@@ -1,0 +1,1 @@
+RV124A-RM pass: Frame name row on OptionsSwitch 2 all{mode==frame, provider==custom}; tick tooltip via Tip.ShowLines(gtip.value, skin=addonName)/HideFor, bespoke body retired; new tests red on old code (2 FAIL), characterization green; gate Retail 890/0/1skip, Forever 890/0/1skip, luacheck 0/0 (119 files), seeds pytest 23 passed; CRLF on disk
