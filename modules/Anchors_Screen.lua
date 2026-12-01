@@ -13,7 +13,9 @@ local _, NS = ...
 --                                       top and `down` px under its bottom (modules/Anchors_Mockplate.lua)
 --   NS.Anchors.Screen.RefreshLift(inst) the root's laid-out size or an outside caption's reach moved
 --                                       (`inst.captionLift` over the top, `inst.captionDrop` under the
---                                       bottom, modules/Container.lua): the strip is placed again
+--                                       bottom, modules/Container.lua): the extent follows, and the
+--                                       strip is placed again while it or a preview strip shows
+--                                       (out of combat)
 --   NS.Anchors.Screen.Handle(inst) -> strip|nil   the drag strip, built (hidden) when it is not yet:
 --                                       the preview strips dock beyond it (modules/Container.lua)
 --
@@ -53,8 +55,11 @@ local _, NS = ...
 -- DragStop's (THE POSITION IS THE REGISTRY'S). Without `onDrop` the library places only on the
 -- strip's show and hide and the extent's resize, so every move here calls `handle:Place()`: an
 -- apply (Track: a drag's save, Reset position, a profile change, an appearance pass), a drag's stop,
--- a re-layout of the root (RefreshLift) and a label change. One `openSettings` is the gear's click
--- and every right-click (the strip, each mark and a docked preview strip).
+-- a re-layout of the root (RefreshLift, out of combat and while the strip or a docked preview strip
+-- shows; the extent's resize places it otherwise) and a label change. Hidden, the strip carries no
+-- label: it is the slot a locked preview strip takes, as wide as the display or the bare marks.
+-- One `openSettings` is the gear's click and every right-click (the strip, each mark and a docked
+-- preview strip).
 
 local Anchors = NS.Anchors
 local Screen = {}
@@ -202,10 +207,24 @@ function Screen.Handle(inst)
     return inst.dragHandle or nil
 end
 
+--- Whether a preview strip docked on `inst`'s strip shows (modules/Container.lua's inst.strips).
+local function stripShown(inst)
+    for _, s in pairs(inst.strips or {}) do
+        if s and s:IsShown() then return true end
+    end
+    return false
+end
+
+--- The extent follows the root and the reaches at once. The re-place (and its re-measure of the
+--- width) runs only while something it places shows, and never in combat: the library's
+--- OnSizeChanged watch on the extent places the stack then (anchoring, no re-measure), and a show
+--- places it again (showHandle, Container's showStrips). A locked display's render resizes the root
+--- on a text change, so this keeps Layout's hot path from measuring a hidden strip.
 function Screen.RefreshLift(inst)
     local h = inst.dragHandle
     if not h then return end
     reachExtent(inst, inst.dragExtent)
+    if InCombatLockdown() or not (h:IsShown() or stripShown(inst)) then return end
     h:Place()
 end
 
@@ -240,12 +259,12 @@ end
 local function showHandle(inst, on)
     local h = on and Screen.Handle(inst) or inst.dragHandle
     if not h then return dragFrameItself(inst, on and draggable(inst)) end
-    if on then
-        h:SetLabel(label(inst))
-        h:Show()
-    else
-        h:Hide()
-    end
+    -- Hidden, the strip is the slot a locked preview strip takes and gives it its width (the anchor
+    -- dock: modules/Container.lua dockSpec). Its label is emptied, as it is built, so that width is
+    -- the display's or the bare marks' (DRAG_HANDLE: about 116 px), whichever is wider, and never
+    -- a name and tag left over from the last unlock (PS-RM review F1).
+    h:SetLabel(on and label(inst) or "")
+    if on then h:Show() else h:Hide() end
     -- Placed (and re-fitted to the label) on every apply and lock change: the root may have moved.
     h:Place()
     -- The preview's TestStrip follows: hidden while this strip is the marker (THE STRIP, above).

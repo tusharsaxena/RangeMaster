@@ -960,13 +960,16 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   flipped strip over the caption or the plate, or one that stays under the display mid-screen. Result:
 - **ANCHOR-16. The TestStrip docks beyond the drag strip (PS-RM, `dock = "anchor"`).** Test mode on,
   locked: every container's amber TEST strip sits centered 2 px above its display (over an
-  outside-top caption where it has one; a hair higher than before, which sat flush), as wide as the
-  display or its text. `/rm unlock` → each drag strip shows, ending in TEST, and no amber strip shows
+  outside-top caption where it has one; a hair higher than before, which sat flush). It is as wide as
+  the display or the drag strip's bare marks (about 116 px), whichever is wider: over a display
+  narrower than that it overhangs both sides evenly (before, it was exactly the display's width).
+  Two displays of the same size draw the same width, and an unlock and a lock never change it.
+  `/rm unlock` → each drag strip shows, ending in TEST, and no amber strip shows
   beside it; `/rm lock` → the amber strip is back in the drag strip's place. Sim mode: the same with
   SIM and the cyan strip. An All nameplates container in Test mode, locked, with a pack in view: each
   real plate's instance wears its amber strip on its own top edge, as before. Fail: an amber strip
-  over the display, beside the tagged drag strip, missing after a lock, or off a plate's instance.
-  Result:
+  over the display, beside the tagged drag strip, missing after a lock, off a plate's instance, or
+  wider after an unlock and a lock than before it. Result:
 
 | Check | Mode | Retail result | WoW Forever result |
 |---|---|---|---|
@@ -1044,4 +1047,4 @@ Set the rules on Containers → Visibility.
 | BANDS-26, BANDS-27, BANDS-29 (amended) | the band set assigned to each character (R4-RM-01), 2026-11-26 | wherever these expect a character with no set of its own on the profile (a rogue on the paladin's profile) to read Melee / Ranged, a container whose own set is generic to keep it, or a deleted set's character to fall back by class, BANDS-32, BANDS-35 and BANDS-37 supersede them: every character is assigned its own class set at its first load, a container with no pick follows the assignment, and a delete moves the assignment where the containers went |
 | BANDS-1, BANDS-2, BANDS-11 (amended) | the band set manager (RangeMaster#21), 2026-11-25 | wherever these name **New band set**, **Duplicate band set** or **Delete band set…** on the General tab, or Remove band among a band's controls, BANDS-18, BANDS-19 and BANDS-21 supersede them: the acts are in the header as New…, Duplicate and Delete…, and Remove band sits beside Add band under the rail |
 | CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |
-| ANCHOR-14..16 | the LibKa0s v1.124.0 place spec adoption (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, PS-RM; LibKa0s#120), 2026-12-01 | the drag strip placed and sized by the library on an extent over the display and its outside caption or preview plate, its flip with the TestStrip under the display at the screen's top, and the TestStrip docked `dock = "anchor"` (2 px off the display where the HUD dock sat flush) have not been seen in a client yet |
+| ANCHOR-14..16 | the LibKa0s v1.124.0 place spec adoption (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, PS-RM; LibKa0s#120), 2026-12-01 | the drag strip placed and sized by the library on an extent over the display and its outside caption or preview plate, its flip with the TestStrip under the display at the screen's top, and the TestStrip docked `dock = "anchor"` (2 px off the display where the HUD dock sat flush, and as wide as the display or the drag strip's bare marks, about 116 px, whichever is wider, where it was exactly the display's width) have not been seen in a client yet |

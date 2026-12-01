@@ -148,7 +148,7 @@ local byUnit = {}   -- [unit] = { [inst] = true }: the RANGE_UPDATED fan-out
 local NO_SPELLS = {}
 local preview      -- nil, "test" or "sim": the preview drawing (SetPreview)
 local unlockShow = false   -- unlocked and out of combat: every container shows (RefreshLock)
-local dockPlateStrips   -- defined with the strips below; a per-plate instance's Layout calls it
+local dockHudStrips     -- defined with the strips below; Layout calls it for HUD-docked strips
 
 --- Whether every container shows whatever its rules say: a preview runs, or the displays are
 --- unlocked out of combat.
@@ -576,9 +576,10 @@ function Instance:Layout()
     local drop = cap and cap.on and cap.drop or 0
     local reach = lift ~= (self.captionLift or 0) or drop ~= (self.captionDrop or 0)
     self.captionLift, self.captionDrop = lift, drop
-    if self.plateToken then
-        if reach then dockPlateStrips(self) end
-    elseif reach or resized then
+    -- HUD-docked strips (a per-plate instance's, or any without the library's place spec, whose
+    -- handle is false) take the new gap; strips docked on the drag strip follow its extent.
+    if reach and (self.plateToken or not self.dragHandle) then dockHudStrips(self) end
+    if not self.plateToken and (reach or resized) then
         local S = NS.Anchors and NS.Anchors.Screen
         if S and S.RefreshLift then S.RefreshLift(self) end
     end
@@ -657,8 +658,9 @@ local function newStrip(inst, kind)
     return ok and s or false
 end
 
---- A per-plate instance's outside-top caption moved its reach: its HUD-docked strips take the new gap.
-function dockPlateStrips(inst)
+--- An outside-top caption moved its reach: HUD-docked strips (a per-plate instance's, or a display's
+--- without the library's place spec) take the new gap.
+function dockHudStrips(inst)
     if not (inst.strips and KW and KW.DockTestStrip) then return end
     for _, s in pairs(inst.strips) do
         if s then pcall(KW.DockTestStrip, s, dockSpec(inst)) end
@@ -680,9 +682,10 @@ local function showStrips(inst)
         if s then
             local on = marker and preview == kind
             s:SetShown(on)
-            -- Docked beyond the drag strip, the strip is placed (and sized) through it.
+            -- Docked beyond the drag strip (dockSpec: a display's, whenever it has one), the strip
+            -- is placed and sized through it; a HUD-docked strip places itself.
             if on then
-                local h = s.__dock and s.__dock.dock == "anchor" and inst.dragHandle
+                local h = not inst.plateToken and inst.dragHandle
                 if h then pcall(h.Place, h) elseif s.Place then pcall(s.Place, s) end
             end
         end

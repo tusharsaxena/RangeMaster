@@ -366,12 +366,21 @@ test("anchors: a right-click anywhere on the screen strip opens what its gear op
       assertEqual(seen[i + 1], "page containers", "click " .. ((i + 1) / 2) .. " opens the Containers page")
     end
     assertTrue(NS.CM.Get(id).enabled ~= false, "the X's right-click disables nothing")
-    -- PS-RM: the TestStrip docked beyond the strip (`dock = "anchor"`) right-clicks to the same page.
+    -- PS-RM: the TestStrip docked beyond the strip (`dock = "anchor"`). Unlocked, the tagged strip is
+    -- the marker and the TestStrip is hidden, so no right-click reaches it; locked, it marks the
+    -- display but takes no mouse, and a right-click on it opens nothing (it is not a drag surface).
     assertTrue(NS.SetTestMode(true, "test"))
     local strip = inst.strips.test
+    assertTrue(h:IsShown() and not strip:IsShown(), "unlocked: the tagged strip shows, the TestStrip does not")
+    local mouse
+    rawset(strip, "EnableMouse", function(_, v) mouse = v end)
+    unlock(false)
+    rawset(strip, "EnableMouse", nil)
+    assertTrue(strip:IsShown() and not h:IsShown(), "locked: the TestStrip marks the display")
+    assertEqual(mouse, false, "and takes no mouse")
     seen = {}
     strip:__fire("OnMouseUp", "RightButton")
-    assertEqual(table.concat(seen, ", "), "show " .. tostring(id) .. ", page containers", "the TestStrip's right-click")
+    assertEqual(#seen, 0, "a right-click on the locked TestStrip opens nothing")
     NS.SetTestMode(false, "test")
   end)
   NS.ShowContainer, NS.OpenOptionsPanel = show, panel
@@ -479,6 +488,100 @@ test("anchors: test_strip_width_floors_on_extent — the strip is as wide as the
     unlock(false)
     if not ok then error(err, 0) end
   end)
+end)
+
+--- Spy on `h`'s width as the client would answer it: SetWidth arms the read, and Measure grows with
+--- the label it was last given (the mock's font strings measure 0 wide, so a label could not move it
+--- otherwise).
+local function liveWidth(h)
+  local D = M.LibStub("LibKa0s-Widgets-1.0").DRAG_HANDLE
+  local bare = D.FIT_SLACK + h:Reserve() * 2
+  local measure = rawget(h, "Measure")
+  rawset(h, "SetWidth", function(self, w) self:__setGeom(w, D.HEIGHT) end)
+  rawset(h, "Measure", function(self) return bare + 6 * #(self.__label or "") end)
+  return bare, function() rawset(h, "SetWidth", nil); rawset(h, "Measure", measure) end
+end
+
+--- The width the TestStrip was last given while `fn` runs.
+local function stripWidth(strip, fn)
+  local w
+  rawset(strip, "SetWidth", function(_, v) w = v end)
+  local ok, err = pcall(fn)
+  rawset(strip, "SetWidth", nil)
+  if not ok then error(err, 0) end
+  return w
+end
+
+test("anchors: test_locked_preview_strip_width — locked, the TestStrip is as wide as the display or the bare marks, whatever the last unlock left", function()
+  -- PS-RM review F1: the anchor dock sizes the strip to the hidden drag strip (the HUD dock pinned it
+  -- to the root's two top corners). red under: a hidden drag strip that keeps the label (the name and
+  -- the TEST tag) of the last unlock, so the same display drew a wider TestStrip after an unlock.
+  H.with(function()
+    local _, inst = H.container("target")
+    assertTrue(NS.SetTestMode(true, "test"))
+    local strip, h = inst.strips.test, inst.dragHandle
+    local bare, restore = liveWidth(h)
+    local ok, err = pcall(function()
+      local function locked()
+        return stripWidth(strip, function()
+          NS.SetTestMode(false, "test")
+          assertTrue(NS.SetTestMode(true, "test"))
+        end)
+      end
+      inst.dragExtent:__setGeom(40, 20)
+      assertTrue(bare > 40, "a display narrower than the bare marks")
+      local before = locked()
+      assertEqual(before, bare, "a narrow display: the bare marks' width, never the display's 40")
+      unlock(true)
+      assertTrue(#h.__label > 0 and h:IsShown(), "unlocked: the strip carries the name and the tag")
+      unlock(false)
+      assertEqual(h.__label, "", "locked again: the hidden strip carries no label")
+      assertEqual(locked(), before, "the same width after an unlock and a lock")
+      inst.dragExtent:__setGeom(bare + 60, 20)
+      assertEqual(locked(), bare + 60, "a wide display: its own width")
+    end)
+    restore()
+    NS.SetTestMode(false, "test")
+    if not ok then error(err, 0) end
+  end)
+  NS.EndModes("test reset")
+end)
+
+test("anchors: test_refresh_lift_spares_hidden_and_combat — a re-layout re-places the strip only while something shows, out of combat", function()
+  -- PS-RM review N1: Layout calls RefreshLift on every root resize (a locked display's text change).
+  -- red under: a RefreshLift that places (and re-measures) a hidden strip, or does so in combat,
+  -- where the library's OnSizeChanged watch on the extent places it without the re-measure.
+  H.with(function()
+    local _, inst = H.container("target")
+    unlock(true)
+    unlock(false)
+    local h = inst.dragHandle
+    local real, n = h.Place, 0
+    rawset(h, "Place", function(self) n = n + 1; return real(self) end)
+    local ok, err = pcall(function()
+      local function lift(up)
+        n = 0
+        local top = extentAndStrip(inst, function() NS.Anchors.Screen.SetLift(inst, up) end)
+        assertEqual(top[5], up, "the extent follows the reach every time")
+        return n
+      end
+      assertEqual(lift(5), 0, "locked, nothing shown: no re-place")
+      unlock(true)
+      assertTrue(lift(6) >= 1, "unlocked: the shown strip is placed")
+      M.InCombatLockdown = function() return true end
+      assertEqual(lift(7), 0, "in combat: the extent's resize places it, not the host")
+      M.InCombatLockdown = function() return false end
+      unlock(false)
+      assertTrue(NS.SetTestMode(true, "test"))
+      assertTrue(lift(8) >= 1, "locked with the TestStrip showing: placed (its width follows)")
+    end)
+    M.InCombatLockdown = function() return false end
+    rawset(h, "Place", real)
+    NS.SetTestMode(false, "test")
+    NS.Anchors.Screen.SetLift(inst, 0)
+    if not ok then error(err, 0) end
+  end)
+  NS.EndModes("test reset")
 end)
 
 test("anchors: test_strip_flips_at_screen_top — near the top the drag strip and the TestStrip go under the display together", function()

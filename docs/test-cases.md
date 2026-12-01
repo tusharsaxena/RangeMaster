@@ -224,7 +224,7 @@ Total.
 - number: a known state with no far bound and no near bound reads unknown, not 0
 - number: every format writes the bracket trimmed to the drawn band's span (the owner, 2026-11-24)
 
-### test_container_render.lua (64)
+### test_container_render.lua (65)
 
 - render: an enabled container gets one pooled instance, watching its unit, drawn at once
 - render: Release returns the frame to the pool cleanly, and the next Acquire reuses it
@@ -281,6 +281,7 @@ Total.
 - render: test_caption_outside — outside on each side: on the root's edge by the gap, the root the elements' size
 - render: test_caption_inside_sides — the stored plain sides read as inside, an unknown one as inside top
 - render: test_caption_outside_lift — an outside-top caption lifts the drag strip and the preview strips over it
+- render: test_caption_lift_without_place_spec — without the library's place spec, the HUD-docked TestStrip takes a caption's new gap
 - render: test_caption_fixed_size — a fixed-size container keeps its box, the caption inside it
 - render: test_caption_color_modes — band, fixed and class, as the elements
 - render: test_join_default — number and text are one line by default, the label in its own color
@@ -291,7 +292,7 @@ Total.
 - render: test_band_span_spell — a spell band's span is its anchor's reported reach (Hawk Eye 8-41)
 - render: test_align_with_caption — the elements follow the container's Align, not the caption's
 
-### test_anchors_screen.lua (22)
+### test_anchors_screen.lua (24)
 
 - anchors: a screen container sits at its stored point on UIParent
 - anchors: a stored point the client does not know falls back to CENTER
@@ -312,6 +313,8 @@ Total.
 - anchors: test_locked_preview_strip_on_display_edge — locked, the TestStrip sits on the display's top edge, over an outside-top caption
 - anchors: test_strip_place_spec — the strip hands its placement to the library: an extent, no grow, no drop
 - anchors: test_strip_width_floors_on_extent — the strip is as wide as the display, or its own label and marks
+- anchors: test_locked_preview_strip_width — locked, the TestStrip is as wide as the display or the bare marks, whatever the last unlock left
+- anchors: test_refresh_lift_spares_hidden_and_combat — a re-layout re-places the strip only while something shows, out of combat
 - anchors: test_strip_flips_at_screen_top — near the top the drag strip and the TestStrip go under the display together
 - anchors: test_every_move_places_strip — a drag's stop, an apply, a lock change and a re-layout each place the strip
 - anchors: test_extent_clears_below — a flipped strip clears an outside-bottom caption and a stand-in below
@@ -1098,8 +1101,8 @@ Total.
 | test_container_manager.lua | 17 |
 | test_presets.lua | 17 |
 | test_number_format.lua | 6 |
-| test_container_render.lua | 64 |
-| test_anchors_screen.lua | 22 |
+| test_container_render.lua | 65 |
+| test_anchors_screen.lua | 24 |
 | test_anchors_frame.lua | 18 |
 | test_anchors_nameplate.lua | 33 |
 | test_anchors_cursor.lua | 7 |
@@ -1151,4 +1154,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **897** |
+| **Total** | **900** |
