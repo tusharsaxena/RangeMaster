@@ -20,9 +20,10 @@ local _, NS = ...
 -- a real nameplate: nothing here is restricted, and nothing is measured.
 --
 -- THE DRAG STRIP CLEARS IT. The strip sits on the root's top edge; a stand-in above the container
--- (the default: the container under the plate) would sit under it, so the strip is lifted over the
--- stand-in's top (NS.Anchors.Screen.SetLift), worked out from the stored points and the root's laid-out
--- size, never read back from a frame.
+-- (the default: the container under the plate) would sit under it, so the strip's extent reaches over
+-- the stand-in's top, and under its bottom when the stand-in hangs below (the strip flips there at
+-- the screen's top: NS.Anchors.Screen.SetLift, WHERE THE STRIP SITS), worked out from the stored
+-- points and the root's laid-out size, never read back from a frame.
 
 local Anchors = NS.Anchors
 local Mock = {}
@@ -113,9 +114,9 @@ local function place(inst, c)
     p.nameText = nameFor(c)
     p.name:SetText(p.nameText)
     p:Show()
-    local _, _, _, top = Mock.Rect(inst, c)
+    local _, bottom, _, top = Mock.Rect(inst, c)
     local h = tonumber(inst.height) or 0
-    Anchors.Screen.SetLift(inst, math.max(0, top + NAME_GAP + NAME_H - h))
+    Anchors.Screen.SetLift(inst, math.max(0, top + NAME_GAP + NAME_H - h), math.max(0, -bottom))
 end
 
 function Mock.Apply(inst, c)
@@ -132,7 +133,7 @@ end
 function Mock.Detach(inst)
     shown[inst] = nil
     Anchors.Screen.Detach(inst)
-    Anchors.Screen.SetLift(inst, 0)
+    Anchors.Screen.SetLift(inst, 0, 0)
     local p = plates[inst]
     if p then p:Hide() end
 end

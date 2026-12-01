@@ -291,7 +291,7 @@ Total.
 - render: test_band_span_spell — a spell band's span is its anchor's reported reach (Hawk Eye 8-41)
 - render: test_align_with_caption — the elements follow the container's Align, not the caption's
 
-### test_anchors_screen.lua (15)
+### test_anchors_screen.lua (22)
 
 - anchors: a screen container sits at its stored point on UIParent
 - anchors: a stored point the client does not know falls back to CENTER
@@ -308,6 +308,13 @@ Total.
 - anchors: switching a container's mode detaches the old anchor
 - anchors: a container leaving the screen anchor is no longer clamped to the screen
 - anchors: a right-click anywhere on the screen strip opens what its gear opens
+- anchors: test_strip_refits_to_its_label — the strip is sized to its label on the unlock and on a tag
+- anchors: test_locked_preview_strip_on_display_edge — locked, the TestStrip sits on the display's top edge, over an outside-top caption
+- anchors: test_strip_place_spec — the strip hands its placement to the library: an extent, no grow, no drop
+- anchors: test_strip_width_floors_on_extent — the strip is as wide as the display, or its own label and marks
+- anchors: test_strip_flips_at_screen_top — near the top the drag strip and the TestStrip go under the display together
+- anchors: test_every_move_places_strip — a drag's stop, an apply, a lock change and a re-layout each place the strip
+- anchors: test_extent_clears_below — a flipped strip clears an outside-bottom caption and a stand-in below
 
 ### test_anchors_frame.lua (18)
 
@@ -678,7 +685,7 @@ Total.
 - modes: test_test_mode_placeholders_all_containers — every enabled container shows a placeholder
 - modes: test_unlock_shows_all — unlocked shows every container out of combat, the absent ones on the placeholder
 - modes: test_test_strip_on_late_instances — a container or plate that appears during Test mode wears the strip
-- modes: test_strip_clears_drag_handle — a strip built while locked docks beyond the handle an unlock builds
+- modes: test_strip_clears_drag_handle — a strip built while locked docks beyond the handle an unlock shows
 - modes: test_strip_on_a_plate — a display on a nameplate wears its docked strip, and nothing raises
 - modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed
 - modes: Test mode keeps the ticker reading the placeholder while it is on
@@ -1092,7 +1099,7 @@ Total.
 | test_presets.lua | 17 |
 | test_number_format.lua | 6 |
 | test_container_render.lua | 64 |
-| test_anchors_screen.lua | 15 |
+| test_anchors_screen.lua | 22 |
 | test_anchors_frame.lua | 18 |
 | test_anchors_nameplate.lua | 33 |
 | test_anchors_cursor.lua | 7 |
@@ -1144,4 +1151,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **890** |
+| **Total** | **897** |

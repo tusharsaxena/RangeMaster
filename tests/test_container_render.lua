@@ -1301,8 +1301,11 @@ test("render: test_caption_outside_lift — an outside-top caption lifts the dra
   withRenderer(function()
     local id, _, inst = newContainer({ label = { enabled = true, gap = 5, position = "outsideTop" } })
     assertEqual(inst.captionLift, inst.caption.h + 5, "the caption's height and its gap")
+    assertEqual(inst.captionDrop, 0, "nothing under the root")
     relabel(id, { position = "outsideBottom" })
     assertEqual(inst.captionLift, 0, "below the root: nothing to clear")
+    -- PS-RM: a strip flipped under the display (LibKa0s#120's place spec) clears it there.
+    assertEqual(inst.captionDrop, inst.caption.h + 5, "under it: a flipped strip clears it")
     relabel(id, { position = "top" })
     assertEqual(inst.captionLift, 0, "inside: the root already holds it")
     relabel(id, { position = "outsideTop" })

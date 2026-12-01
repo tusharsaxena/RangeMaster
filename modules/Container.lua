@@ -18,9 +18,6 @@ local _, NS = ...
 --                                        decides which plates get one), applied now
 --   NS.Container.ReleasePlate(id, token), GetPlate(id, token), ForEachPlate(fn(inst, id, token))
 --   inst:SetAnchorHidden(hidden)         the anchor's say: hidden while its frame or plate is missing
---   inst:DockStrips(always?)             dock the preview strips again, beyond a drag handle built
---                                        after them (modules/Anchors_Screen.lua, on the first unlock);
---                                        `always`: with no handle too (the caption's lift moved)
 --   inst:RefreshStrips()                 the drag strip showed or hid, or the root came onto or off
 --                                        a nameplate: the preview strips follow
 --                                        (modules/Anchors_Nameplate.lua)
@@ -89,13 +86,19 @@ local _, NS = ...
 -- `nameplates` container gets one stand-in instance of its own (the main pool, keyed by its id) so it
 -- has a placeholder with no plate on screen; the stand-in goes when the preview ends. Each instance
 -- wears LibKa0s-Widgets' TestStrip while a preview runs (preview-mode: amber for Test mode, cyan for
--- Sim mode), docked on its top edge (`dock = "hud"`), built on first use and kept with the frame. A
--- preview never runs in combat (refused in it, ended by it), so the stand-ins are built out of combat.
+-- Sim mode), built on first use and kept with the frame. A container instance's strip docks beyond
+-- its drag strip (`dock = "anchor"`, LibKa0s#120: built hidden for it if need be, and while that is
+-- hidden the TestStrip takes its slot on the display's top edge, both flipped under it at the
+-- screen's top; modules/Anchors_Screen.lua, WHERE THE STRIP SITS). A per-plate instance wears no drag
+-- strip, so its TestStrip docks on its own top edge (`dock = "hud"`, lifted over an outside-top
+-- caption). A preview never runs in combat (refused in it, ended by it), so the stand-ins are built
+-- out of combat.
 --
 -- A ROOT ON A NAMEPLATE CANNOT BE MEASURED (the client refuses GetTop and its kin on a region
--- anchored to a nameplate). The HUD dock measures its target to flip the strip near the screen's
--- top, and from LibKa0s-Widgets minor 28 (v1.106.0, RangeMaster#17) a refused read answers nil, so a
--- strip docked on a root riding a plate sits on its top edge, unflipped, and raises nothing.
+-- anchored to a nameplate). Both docks measure the display to flip the strip near the screen's top,
+-- and a refused read answers nil (the HUD dock from LibKa0s-Widgets minor 28, v1.106.0,
+-- RangeMaster#17; the anchor dock from WidgetsDragPlace 1), so a strip on a root riding a plate sits
+-- on its top edge, unflipped, and raises nothing.
 --
 -- WHILE ITS DRAG STRIP SHOWS TAGGED, a display wears no TestStrip: the drag strip's TEST or SIM tag
 -- is its preview marker (preview-mode, *Where the strip sits*, v2.114.0; NS.Anchors.Screen.Tagged).
@@ -117,7 +120,8 @@ local _, NS = ...
 -- caption goes inside it with the elements. An OUTSIDE position ("outsideTop" ...) anchors it on the
 -- root's edge, `gap` px off it, beyond the border and the background, and the root keeps the elements'
 -- size; an outside-top caption lifts the drag strip and the preview strips by its height and gap
--- (`inst.captionLift`, its laid-out size: nothing is measured, so a root on a nameplate is safe). Its
+-- (`inst.captionLift`, its laid-out size: nothing is measured, so a root on a nameplate is safe), and
+-- an outside-bottom one keeps a flipped strip clear under it the same way (`inst.captionDrop`). Its
 -- color is read in Paint, as an element's is.
 --
 -- BAND SOUNDS (modules/Sounds.lua) hear every shown render's band and every steady read of a shown
@@ -144,6 +148,7 @@ local byUnit = {}   -- [unit] = { [inst] = true }: the RANGE_UPDATED fan-out
 local NO_SPELLS = {}
 local preview      -- nil, "test" or "sim": the preview drawing (SetPreview)
 local unlockShow = false   -- unlocked and out of combat: every container shows (RefreshLock)
+local dockPlateStrips   -- defined with the strips below; a per-plate instance's Layout calls it
 
 --- Whether every container shows whatever its rules say: a preview runs, or the displays are
 --- unlocked out of combat.
@@ -270,6 +275,8 @@ local function restack(inst, c)
     Style.Stack(inst.border.frame, root, LV.BORDER)
     Style.Stack(inst.overlay, root, LV.OVERLAY)
     for _, el in pairs(inst.elements) do Style.Stack(el.frame, inst.overlay, LV.ELEMENT) end
+    -- The drag strip's extent sits level with the root: the strips docked on it take its level + 5.
+    if inst.dragExtent then Style.Stack(inst.dragExtent, root, 0) end
     local h = inst.dragHandle
     if h and type(h.ApplyLevel) == "function" then pcall(h.ApplyLevel, h) end
 end
@@ -446,13 +453,15 @@ local OUTSIDE_ANCHOR = {
 
 --- An outside caption: anchored on the root's edge, `gap` px off it, and no part of the root's size
 --- (the border and the background stay the elements'). Keeps its anchor on `cap` (`point`, `rel`,
---- `ox`, `oy`) and how far it reaches over the root's top (`lift`: the strips docked there clear it).
+--- `ox`, `oy`) and how far it reaches over the root's top (`lift`) or under its bottom (`drop`): the
+--- strips clear it, on top or flipped under (modules/Anchors_Screen.lua's extent).
 local function outsideCaption(cap, lab, where)
     local g = math.max(tonumber(lab.gap) or 0, 0)
     local a = OUTSIDE_ANCHOR[where]
     local pair = (where == "top" or where == "bottom") and a[lab.align] or a.center
     cap.outside, cap.point, cap.rel, cap.ox, cap.oy = true, pair[1], pair[2], a.dx * g, a.dy * g
     cap.lift = where == "top" and (g + cap.h) or 0
+    cap.drop = where == "bottom" and (g + cap.h) or 0
 end
 
 --- The caption beside the cells' block (`bw` x `bh`): answers the block's offset inside the content
@@ -467,7 +476,7 @@ local function alignOff(room, align)
 end
 
 local function captionBox(cap, lab, bw, bh, hasCells, align)
-    if cap then cap.outside, cap.lift = false, 0 end
+    if cap then cap.outside, cap.lift, cap.drop = false, 0, 0 end
     if not (cap and cap.on) then return 0, 0, bw, bh end
     local where, outside = captionSide(lab.position)
     if outside then
@@ -557,14 +566,19 @@ function Instance:Layout()
             cap.fs:SetPoint(cap.point, self.frame, "TOPLEFT", pad + cap.x + dx, -(pad + cap.y + dy))
         end
     end
+    local resized = w ~= self.width or h ~= self.height
     self.width, self.height = w, h
     self.frame:SetSize(w, h)
-    -- An outside-top caption reaches over the root's top: the drag strip and the preview strips
-    -- docked there are lifted clear of it (no measure: the lift is the caption's own laid-out size).
+    -- An outside caption reaches past the root's top (or bottom): the strips are kept clear of it
+    -- (no measure: the reach is the caption's own laid-out size). A new reach or a new size places
+    -- the drag strip and the TestStrip beyond it again (Screen.RefreshLift: the extent, then Place).
     local lift = cap and cap.on and cap.lift or 0
-    if lift ~= (self.captionLift or 0) then
-        self.captionLift = lift
-        self:DockStrips(true)
+    local drop = cap and cap.on and cap.drop or 0
+    local reach = lift ~= (self.captionLift or 0) or drop ~= (self.captionDrop or 0)
+    self.captionLift, self.captionDrop = lift, drop
+    if self.plateToken then
+        if reach then dockPlateStrips(self) end
+    elseif reach or resized then
         local S = NS.Anchors and NS.Anchors.Screen
         if S and S.RefreshLift then S.RefreshLift(self) end
     end
@@ -625,10 +639,12 @@ local function resolveBand(inst, state, lo, hi)
     return true
 end
 
---- The dock of this instance's strips: on the display's top edge, stacked beyond its drag handle
---- while that shows (preview-mode, *Where the strip sits*).
+--- The dock of this instance's strips (THE PREVIEW MODES): beyond its drag strip, else (a per-plate
+--- instance, which wears none) on its own top edge over an outside-top caption.
 local function dockSpec(inst)
-    return { dock = "hud", target = inst.frame, clear = inst.dragHandle or nil, gap = inst.captionLift or 0 }
+    local h = not inst.plateToken and NS.Anchors.Screen.Handle(inst)
+    if h then return { dock = "anchor", handle = h } end
+    return { dock = "hud", target = inst.frame, gap = inst.captionLift or 0 }
 end
 
 --- A new preview strip of `kind`, docked on the display; false without the library.
@@ -641,13 +657,11 @@ local function newStrip(inst, kind)
     return ok and s or false
 end
 
---- The drag handle was built after the strips were (modules/Anchors_Screen.lua builds it on the
---- first unlock): dock every strip again, so each stacks beyond the handle rather than over it.
---- `always` re-docks with no handle too: an outside-top caption's lift (the dock's gap) moved.
-function Instance:DockStrips(always)
-    if not (self.strips and (always or self.dragHandle) and KW and KW.DockTestStrip) then return end
-    for _, s in pairs(self.strips) do
-        if s then pcall(KW.DockTestStrip, s, dockSpec(self)) end
+--- A per-plate instance's outside-top caption moved its reach: its HUD-docked strips take the new gap.
+function dockPlateStrips(inst)
+    if not (inst.strips and KW and KW.DockTestStrip) then return end
+    for _, s in pairs(inst.strips) do
+        if s then pcall(KW.DockTestStrip, s, dockSpec(inst)) end
     end
 end
 
@@ -666,7 +680,11 @@ local function showStrips(inst)
         if s then
             local on = marker and preview == kind
             s:SetShown(on)
-            if on and s.Place then pcall(s.Place, s) end
+            -- Docked beyond the drag strip, the strip is placed (and sized) through it.
+            if on then
+                local h = s.__dock and s.__dock.dock == "anchor" and inst.dragHandle
+                if h then pcall(h.Place, h) elseif s.Place then pcall(s.Place, s) end
+            end
         end
     end
 end

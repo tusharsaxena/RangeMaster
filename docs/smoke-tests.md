@@ -26,7 +26,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | CONT-1..16 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
 | PRESET-1..5 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row |
-| ANCHOR-1..13 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click |
+| ANCHOR-1..16 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
 
@@ -937,6 +937,36 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   the gear, then the X → each opens the same page on the same display, and the X's right-click
   disables nothing. Repeat on the first container's strip → it is the one selected. Fail: a right-click
   that opens another page or display, opens nothing, or disables the display. Result:
+- **ANCHOR-14. The drag strip is placed by the library (PS-RM, LibKa0s#120 place spec).** A screen
+  container and a target container on Nameplate, `/rm unlock`, out of combat. Each strip (name, ?,
+  gear, X) sits centered 2 px above its display, as wide as the display, or as its own name and
+  marks where the display is narrower (a wide display now gets a strip as wide as it). Give the
+  screen container an outside-top caption (Display → Label, Outside top): the strip sits 2 px over
+  the caption, never on it. The nameplate container's strip sits over the red preview nameplate and
+  its name line. Change the screen container's layout so it grows (add an element, or Fixed size and
+  a larger width): the strip follows the new width at once. Drag each by its strip, then `/reload`
+  → each is where it was dropped (the save is unchanged), and the gear and a right-click still open
+  the Containers page on that display (ANCHOR-13). `/rm resetposition` and switching profile move the
+  displays and each strip goes with its display. Fail: a strip off-center, narrower than its display,
+  over a caption or the preview plate, left behind after a move, or a drop that does not stick. Result:
+- **ANCHOR-15. The strip flips under the display at the screen's top (PS-RM).** `/rm unlock`, drag a
+  screen container until its strip touches the screen's top edge and release → the strip now sits 2
+  px under the display, not off the screen. Drag it back to mid-screen → the strip is on top again.
+  Give it an outside-bottom caption (Outside bottom) and push it to the top again → the flipped strip
+  sits under the caption, not over it. With a target container on Nameplate whose preview plate hangs
+  under it (Nameplate point Bottom, relative point Top), unlocked at the screen's top → the flipped
+  strip sits under the preview plate. `/rm lock`, then Test mode on with the display still at the top
+  → the amber TEST strip sits under the display too. Fail: a strip clipped by the screen's top, a
+  flipped strip over the caption or the plate, or one that stays under the display mid-screen. Result:
+- **ANCHOR-16. The TestStrip docks beyond the drag strip (PS-RM, `dock = "anchor"`).** Test mode on,
+  locked: every container's amber TEST strip sits centered 2 px above its display (over an
+  outside-top caption where it has one; a hair higher than before, which sat flush), as wide as the
+  display or its text. `/rm unlock` → each drag strip shows, ending in TEST, and no amber strip shows
+  beside it; `/rm lock` → the amber strip is back in the drag strip's place. Sim mode: the same with
+  SIM and the cyan strip. An All nameplates container in Test mode, locked, with a pack in view: each
+  real plate's instance wears its amber strip on its own top edge, as before. Fail: an amber strip
+  over the display, beside the tagged drag strip, missing after a lock, or off a plate's instance.
+  Result:
 
 | Check | Mode | Retail result | WoW Forever result |
 |---|---|---|---|
@@ -953,6 +983,9 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
 | ANCHOR-11 | the three Attach to part choices, strata and level on a plate (`nameplate`, All nameplates) | PASS (owner, 2026-11-24) | PASS (owner, 2026-11-24). Passed on both clients, the owner, 2026-11-24. |
 | ANCHOR-12 | the preview nameplate under a skin switch (`mockplate`) | PASS (owner, 2026-11-24) | PASS (owner, 2026-11-24). Passed on both clients, the owner, 2026-11-24. |
 | ANCHOR-13 | the drag strip's right-click (`screen`) | | |
+| ANCHOR-14 | the library-placed drag strip (`screen`, `mockplate`) | | |
+| ANCHOR-15 | the strip's flip at the screen's top (`screen`, `mockplate`) | | |
+| ANCHOR-16 | the TestStrip docked beyond the drag strip (`screen`, All nameplates) | | |
 
 ## Visibility
 
@@ -1011,3 +1044,4 @@ Set the rules on Containers → Visibility.
 | BANDS-26, BANDS-27, BANDS-29 (amended) | the band set assigned to each character (R4-RM-01), 2026-11-26 | wherever these expect a character with no set of its own on the profile (a rogue on the paladin's profile) to read Melee / Ranged, a container whose own set is generic to keep it, or a deleted set's character to fall back by class, BANDS-32, BANDS-35 and BANDS-37 supersede them: every character is assigned its own class set at its first load, a container with no pick follows the assignment, and a delete moves the assignment where the containers went |
 | BANDS-1, BANDS-2, BANDS-11 (amended) | the band set manager (RangeMaster#21), 2026-11-25 | wherever these name **New band set**, **Duplicate band set** or **Delete band set…** on the General tab, or Remove band among a band's controls, BANDS-18, BANDS-19 and BANDS-21 supersede them: the acts are in the header as New…, Duplicate and Delete…, and Remove band sits beside Add band under the rail |
 | CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |
+| ANCHOR-14..16 | the LibKa0s v1.124.0 place spec adoption (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, PS-RM; LibKa0s#120), 2026-12-01 | the drag strip placed and sized by the library on an extent over the display and its outside caption or preview plate, its flip with the TestStrip under the display at the screen's top, and the TestStrip docked `dock = "anchor"` (2 px off the display where the HUD dock sat flush) have not been seen in a client yet |
