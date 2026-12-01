@@ -736,7 +736,7 @@ Total.
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (32)
+### test_settings_containers.lua (35)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -770,6 +770,9 @@ Total.
 - settings: test_dot_style_tiles_onrelease — a release the page does not see still takes the tiles off their slot
 - settings: test_dot_shape_row — the Shape row offers the seven shapes, Bar and Spell icon, and /rm set takes the new ones
 - settings: test_plate_part_and_level_rows — Attach to part opens On the nameplate wherever it shows; Frame level sits under Attach to in every mode
+- settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
+- settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
+- settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
 
 ### test_settings_bandsets.lua (29)
 
@@ -1071,6 +1074,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -1110,7 +1118,7 @@ Total.
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 7 |
-| test_settings_containers.lua | 32 |
+| test_settings_containers.lua | 35 |
 | test_settings_bandsets.lua | 29 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 15 |
@@ -1134,5 +1142,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 20 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **885** |
+| **Total** | **890** |

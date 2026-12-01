@@ -855,3 +855,112 @@ test("settings: test_plate_part_and_level_rows — Attach to part opens On the n
   assertTrue(level.order > strata.order)
   assertEqual(level.min, 0); assertEqual(level.max, NS.Constants.LAYERS.LEVEL.SLOTS); assertEqual(level.step, 1)
 end)
+
+-- ── RV124A-RM: the Frame name row and the element tick's tooltip ────────────────────────────────
+
+--- Whether the Position tab draws "Frame name" for a target container attached by `mode`, its
+--- unit frames from `provider`.
+local function drawsFrameName(mode, provider)
+  local id = CM.Create("target")
+  CM.SetField(id, "anchor.mode", mode)
+  CM.SetField(id, "anchor.frame.provider", provider)
+  NS.SelectContainer(id)
+  local ctx = E.page("containers", "Containers")
+  ctx.activeSection, ctx.sectionTabs = "containers", { containers = NS.L["Position"] }
+  NS.__renderContainersPage(ctx)
+  return E.labels(ctx)[NS.L["Frame name"]] == true
+end
+
+test("settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen", function()
+  -- red under: the Frame name row gated on the provider alone (LibKa0s OptionsSwitch 2's `all`
+  -- form unused), so a screen, cursor or nameplate container with a custom provider stored drew
+  -- a lone Frame name box under On the unit frame.
+  E.with(function()
+    assertTrue(drawsFrameName("frame", "custom"), "on the unit frame, custom: drawn")
+    assertFalse(drawsFrameName("frame", "blizzard"), "on the unit frame, Blizzard: not drawn")
+    assertFalse(drawsFrameName("screen", "custom"), "on screen, custom stored: not drawn")
+    assertFalse(drawsFrameName("cursor", "custom"), "at the cursor, custom stored: not drawn")
+    assertFalse(drawsFrameName("nameplate", "custom"), "on the nameplate, custom stored: not drawn")
+  end)
+  local row
+  for _, r in ipairs(NS.Schema) do if r.path == "container.anchor.frame.name" then row = r end end
+  assertTrue(row ~= nil and type(row.shownWhen) == "table" and type(row.shownWhen.all) == "table",
+    "the row is gated by an `all` clause")
+end)
+
+--- Run `body(log)` with the kit's GameTooltip recording what it is told, in order.
+local function withTipLog(body)
+  local tip, log = T.mocks.GameTooltip, {}
+  local names = { "SetOwner", "GetOwner", "AddLine", "Show", "Hide", "ClearAllPoints", "SetPoint" }
+  local saved = {}
+  for _, k in ipairs(names) do saved[k] = rawget(tip, k) end
+  local owner
+  rawset(tip, "SetOwner", function(_, o, anchor) owner = o; log[#log + 1] = { op = "SetOwner", owner = o, anchor = anchor } end)
+  rawset(tip, "GetOwner", function() return owner end)
+  rawset(tip, "AddLine", function(_, text, r, g, b, wrap)
+    log[#log + 1] = { op = "AddLine", text = text, r = r, g = g, b = b, wrap = wrap }
+  end)
+  rawset(tip, "Show", function() log[#log + 1] = { op = "Show" } end)
+  rawset(tip, "Hide", function() owner = nil; log[#log + 1] = { op = "Hide" } end)
+  rawset(tip, "ClearAllPoints", function() log[#log + 1] = { op = "ClearAllPoints" } end)
+  rawset(tip, "SetPoint", function(_, p, rel, relP, x, y)
+    log[#log + 1] = { op = "SetPoint", point = p, rel = rel, relPoint = relP, x = x, y = y }
+  end)
+  local ok, err = pcall(body, log, function(o) owner = o end)
+  for _, k in ipairs(names) do rawset(tip, k, saved[k]) end
+  if not ok then error(err, 0) end
+end
+
+local function opsOf(log, op)
+  local out = {}
+  for _, e in ipairs(log) do if e.op == op then out[#out + 1] = e end end
+  return out
+end
+
+test("settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed", function()
+  E.with(function()
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    CM.SetField(id, "elements.indicator.enabled", true)
+    local ctx = layoutTab()
+    local rows = {}
+    for _, row in ipairs(ctx.rmOrderRows) do rows[row.rmName] = row end
+    withTipLog(function(log)
+      local glyph = rows.indicator.rmGlyph
+      glyph:__fire("OnEnter")
+      local owners = opsOf(log, "SetOwner")
+      assertEqual(#owners, 1, "owned once")
+      assertTrue(owners[1].owner == glyph, "by the tick")
+      local lines = opsOf(log, "AddLine")
+      assertEqual(#lines, 1, "one line")
+      assertEqual(lines[1].text, NS.L["Click to turn this element off"], "what a click on a drawn element does")
+      local r, g, b = NS.Skin.Color("gtip.value")
+      assertEqual(type(r), "number", "the skin answers gtip.value")
+      assertEqual(lines[1].r, r); assertEqual(lines[1].g, g); assertEqual(lines[1].b, b)
+      assertTrue(#opsOf(log, "Show") == 1, "shown")
+      local points = opsOf(log, "SetPoint")
+      assertTrue(#points >= 1, "and placed")
+      glyph:__fire("OnLeave")
+      assertEqual(#opsOf(log, "Hide"), 1, "leaving the tick hides its tooltip")
+
+      rows.spells.rmGlyph:__fire("OnEnter")
+      lines = opsOf(log, "AddLine")
+      assertEqual(lines[#lines].text, NS.L["Click to turn this element on"], "an element turned off says on")
+    end)
+  end)
+end)
+
+test("settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up", function()
+  -- red under: an OnLeave that hides GameTooltip whoever owns it now.
+  E.with(function()
+    NS.SelectContainer(CM.Create("target"))
+    local ctx = layoutTab()
+    withTipLog(function(log, setOwner)
+      local glyph = ctx.rmOrderRows[1].rmGlyph
+      glyph:__fire("OnEnter")
+      setOwner({})   -- another frame took the tooltip before the tick's OnLeave arrived
+      glyph:__fire("OnLeave")
+      assertEqual(#opsOf(log, "Hide"), 0, "another frame's tooltip is not hidden")
+    end)
+  end)
+end)

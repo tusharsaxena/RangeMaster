@@ -23,7 +23,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
 | DRAW-1..12 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow |
-| CONT-1..14 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label |
+| CONT-1..16 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
 | PRESET-1..5 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row |
 | ANCHOR-1..13 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click |
@@ -461,6 +461,17 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
 - **CONT-14. The frame picker's label.** Position → On the unit frame → Unit frames from Custom →
   **Pick on screen**: the hint by the pointer draws in the skin's accent color and the skin's body
   face (WoW Default's, Azeroth's Open Sans), not the client's large gold font (SD-SK-RM.9). Result:
+- **CONT-15. Frame name only on a custom unit frame.** A target container: Position → Attach to
+  On the unit frame, Unit frames from Custom frame (by name) → Frame name is drawn under On the unit
+  frame. Switch Attach to On screen, then At the cursor, then On the nameplate (Custom stays stored)
+  → no Frame name box is drawn under any of them, and On the unit frame shows no lone row. Back to
+  On the unit frame → Frame name is drawn again with the name kept; Unit frames from Blizzard → it
+  goes (RV124A-RM). Result:
+- **CONT-16. The element tick's tooltip.** Display → Layout → Element order: hover a drawn element's
+  tick → one line, "Click to turn this element off", in the skin's tooltip value color, beside the
+  settings window as before; an element turned off says "Click to turn this element on". Move off
+  the tick → the tooltip goes. Hover a tick, then sweep quickly onto another control that shows its
+  own tooltip → that tooltip stays up (RV124A-RM). Result:
 
 ## Band sets page
 
@@ -999,3 +1010,4 @@ Set the rules on Containers → Visibility.
 | BANDS-1, BANDS-13, BANDS-14, BANDS-15 (amended) | the one-set seed (R4-RM-02), 2026-11-26 | wherever these expect a new profile's picker to list the four generic sets (Melee / Ranged, Caster 40, Healer, Hunter) after the class's own, or a Devourer's new profile to list the Demon Hunter set second, BANDS-31 and BANDS-38 supersede them: a new profile holds its creator's set alone, and the generic sets are under Shipped presets · General. Each class's own bands (BANDS-14, BANDS-15) are unchanged |
 | BANDS-26, BANDS-27, BANDS-29 (amended) | the band set assigned to each character (R4-RM-01), 2026-11-26 | wherever these expect a character with no set of its own on the profile (a rogue on the paladin's profile) to read Melee / Ranged, a container whose own set is generic to keep it, or a deleted set's character to fall back by class, BANDS-32, BANDS-35 and BANDS-37 supersede them: every character is assigned its own class set at its first load, a container with no pick follows the assignment, and a delete moves the assignment where the containers went |
 | BANDS-1, BANDS-2, BANDS-11 (amended) | the band set manager (RangeMaster#21), 2026-11-25 | wherever these name **New band set**, **Duplicate band set** or **Delete band set…** on the General tab, or Remove band among a band's controls, BANDS-18, BANDS-19 and BANDS-21 supersede them: the acts are in the header as New…, Duplicate and Delete…, and Remove band sits beside Add band under the rail |
+| CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |

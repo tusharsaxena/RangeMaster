@@ -16,7 +16,16 @@
   `ka0s-bounded lua tests/run.lua` gave 887 passed, 0 failed, 1 skipped (888) under both the Retail
   profile and `KA0S_KIT_CLIENT=forever`. `pytest tools/seeds` gave 23 passed. The largest file is
   1467 lines, under the 1500-line cap.
-- **Not in this commit.** Milestone M2 of the run adds `02_CANDIDATES.md`, `03_DECISIONS.md` and
-  `04_EXECUTION_PLAN.md` to this bundle, and this summary gets their outcome. The candidates are
-  `shownWhen {all=}` for the Frame name row, the glyph tooltip on `Tip.ShowLines` / `HideFor`, the
-  DragHandle place spec (PS-RM, adopted by owner ruling) and the four-act PageBanner (a comment only).
+- **M2, RV124A-RM** (`02_CANDIDATES.md`, `03_DECISIONS.md`, `04_EXECUTION_PLAN.md` land with it):
+  1. `shownwhen-all`: the Frame name row (`settings/Containers.lua`) is gated on
+     `{ all = { whenMode("frame"), provider == "custom" } }`, so a screen, cursor or nameplate container
+     with Custom stored no longer draws a lone Frame name box.
+  2. `tooltip-showlines`: the element tick's tooltip (`settings/Containers_Display.lua`) is
+     `Tip.ShowLines` in the skin's `gtip.value`, and leaving the tick is `Tip.HideFor`, which no longer
+     hides another frame's tooltip. The bespoke Own / AddLine / PlaceBeside body is retired.
+  Tests: `test_frame_name_row`, `test_element_tick_tip`, `test_element_tick_tip_owner`
+  (`tests/test_settings_containers.lua`). Gate: luacheck 0/0 in 119 files; 890 passed, 0 failed,
+  1 skipped under Retail and `KA0S_KIT_CLIENT=forever`; `pytest tools/seeds` 23 passed; largest file
+  1467 lines. Smoke CONT-15, CONT-16.
+- **Still to come.** PS-RM adopts the DragHandle place spec (owner ruling). `pagebanner-four-acts` is
+  declined (`03_DECISIONS.md`); its comment is reworded at sync-docs.
