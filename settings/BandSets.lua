@@ -18,8 +18,8 @@ local _, NS = ...
 -- THE BAND SET MANAGER (RangeMaster#21: docs/superpowers/specs/2026-11-25-band-set-manager-design.md,
 -- the owner's six asks and the approved mockup; docs/settings-panel.md describes the page as built).
 --
--- THE HEADER is O.PageHeader's block, not O.PageBanner: the picker and four
--- page-wide acts are more than the banner's three, and the origin line sits under them. Its acts
+-- THE HEADER is O.PageHeader's block, not O.PageBanner: the banner holds the picker and four acts
+-- (OptionsTabs minor 18), but not the origin line under them or a grouped picker. Its acts
 -- apply to the set whole, so they sit above the strip (options-ui-§14) and none is under General.
 -- Delete is disabled on the last set. The block is one AceGUI SimpleGroup with a Flow layout,
 -- parented to the header's frame by hand (QuickComms' band, settings/Groups.lua: the shape known to

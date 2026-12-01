@@ -35,7 +35,7 @@ marked as such rather than listed as a requirement.
 
 | Library | Source | Version | Used for |
 |---|---|---|---|
-| LibKa0s (`libs/LibKa0s/`) and its test kit (`tests/_kit/`) | the `LibKa0s` repo, tag `v1.124.0`, by `git archive` | v1.124.0, the tag root `CLAUDE.md`'s Bundles line names | every shared subsystem: printer, console, options, slash, launcher, perf, skins, schema, bus, lifecycle, compat; `media/icons/` pruned to `CLAUDE.md`'s `LibKa0s icons:` line, `media/sounds/` pruned to none |
+| LibKa0s (`libs/LibKa0s/`) and its test kit (`tests/_kit/`) | the `LibKa0s` repo, tag `v1.124.0`, by `git archive` | v1.124.0, the tag root `CLAUDE.md`'s Bundles line names; kit revision 68 (`Kit.VERSION` in `tests/_kit/framework.lua`) | every shared subsystem: printer, console, options, slash, launcher, perf, skins, schema, bus, lifecycle, compat; `media/icons/` pruned to `CLAUDE.md`'s `LibKa0s icons:` line, `media/sounds/` pruned to none |
 | LibRangeCheck-3.0 (`libs/LibRangeCheck-3.0/`) | <https://github.com/WeakAuras/LibRangeCheck-3.0>, branch `main`, commit `3f9e454971a011d08fc1b5c73c0a0ad4168c2f44` (2026-11-07, "Check for secret values in Forever as well") | MINOR 39 (`MINOR_VERSION` in `libs/LibRangeCheck-3.0/LibRangeCheck-3.0.lua`) | the range estimate (`GetRange`) the range engine wraps; `LibRangeCheck-3.0.lua` and its MIT `LICENSE`, byte-identical to that commit |
 | Ace3, CallbackHandler-1.0, LibStub, LibDataBroker-1.1, LibDBIcon-1.0, LibSharedMedia-3.0 | copied from the sibling Ka0s addon AuraMaster's `libs/` (library-stack-§3), so versions match the collection | as vendored there | the addon substrate, the launcher and shared media |
 
@@ -47,7 +47,7 @@ marked as such rather than listed as a requirement.
 | `luacheck` | any recent | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`, the other half of the green gate | `.luacheckrc` at the repo root |
 | `ka0s-bounded` | the dev-copilot plugin | the bounded runner lint goes through, because `luacheck` loads no kit and cannot bound itself (testing-§15) | installed with the dev-copilot Claude Code plugin |
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh` (automated-tests-§3) | the runner probes `command -v lizard` |
-| `git` | any recent | the vendored-payload gate, the line-ending gate, the layout-cap gate, the lint-config gate and the runner's manifest | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua`, `tests/_kit/test_layout_cap.lua`, `tests/test_lintconfig.lua` all shell out to `git` |
+| `git` | any recent | the vendored-payload gate, the line-ending gate, the layout-cap gate, the TOC-comment path gate, the lint-config gate and the runner's manifest | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua`, `tests/_kit/test_layout_cap.lua`, `tests/_kit/toc_paths.lua` (`git ls-files`), `tests/test_lintconfig.lua` all shell out to `git` |
 | `bash` | any recent | running the vendored automated-test runner and the text tools it pipes through (`sed`, `grep`, `awk`, `date`, `find`, `wc`, `sort`, `head`, `tail`, `tr`) | `tests/_kit/run-automated-tests.sh` is `#!/usr/bin/env bash` |
 | POSIX shell with `ls` and `grep` | any | suites that list or scan source files by shelling out | `tests/test_locale.lua` (`ls -1`), `tests/_kit/framework.lua` (`ls -A`) |
 | `python3` (3.8+) with `pytest` | any recent | the seed tool `tools/seeds/seeds.py` and its suite `python3 -m pytest -q -p no:cacheprovider tools/seeds`, part of the commit gate; the tool itself is standard library only | `docs/validate-seeds.md`, `## Gate` |

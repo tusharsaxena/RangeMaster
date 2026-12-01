@@ -86,10 +86,15 @@ Wired, one setup file each: Core, Env, Compat, Media, Skin, Bus, Lifecycle, Perf
 Schema (in `settings/Schema.lua`), Slash, Options, Pool (`core/PoolSetup.lua`: the container
 instances and the spell chips). Widgets is read where it is drawn, as the library's optional
 widgets are: `W.Bar` for the bar indicator (`modules/Elements_Indicator.lua`, a flat strip without
-it), the drag strip on unlocked screen containers (`modules/Anchors_Screen.lua`) and the TestStrip a
-container wears in Test mode and Sim mode (`modules/Container.lua`). Sim is wired in
-`modules/Sim.lua` (Sim mode's sweep, on an empty seam). Vendored but not yet wired (normal: adoption
-is per module): Tooltip, Role, Item, Glow, Callout, Charts, IconBrowser, Toast and WaypointArrow.
+it), the drag strip on unlocked containers, placed by its place spec (`modules/Anchors_Screen.lua`),
+the TestStrip a container wears in Test mode and Sim mode (`modules/Container.lua`), the Element
+order `ReorderList` (`settings/Containers_Display.lua`), the preset picker's `Dropdown`
+(`settings/Presets.lua`) and the title marks (`HeaderButtons`) of the preset picker and the Band sets
+dialogs (`settings/BandSetDialogs.lua`). Tooltip is read
+the same way: `ShowLines` and `HideFor` draw and hide the element tick's tooltip
+(`settings/Containers_Display.lua`). Sim is wired in `modules/Sim.lua` (Sim mode's sweep, on an
+empty seam). Vendored but not yet wired (normal: adoption is per module): Role, Item, Glow, Callout,
+Charts, IconBrowser, Toast, WaypointArrow, Feed, ForeverDB, TooltipBlock and Verdict.
 
 ## Media
 

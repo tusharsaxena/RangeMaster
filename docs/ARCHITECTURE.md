@@ -19,8 +19,8 @@ the visibility and sound rules, Test mode and Sim mode, and the settings pages (
 Presets tab, Containers, Band sets, Profiles). On top of it the spell-driven dynamic bands
 (`docs/superpowers/plans/2026-11-19-dynamic-bands.md`): a band may carry a spell rule decided each
 tick by the class's anchor spells, with its yards as the fallback, and schema v2 converts every
-stored set. The addon has not been run in a client yet: every in-game check in
-`docs/smoke-tests.md` is still owed.
+stored set. The owner ran the v0.1.0 in-game checks on both clients on 2026-11-24; what each later
+change still owes a client is the *Pending sign-off* table in `docs/smoke-tests.md`.
 
 **The design is dictated by one client fact.** The game answers "is this unit within reach of
 spell or item X", never "how far". The range engine asks LibRangeCheck-3.0 (vendored,
@@ -260,10 +260,12 @@ addon's own frames (never a `SetPoint`); the preview modes' stand-ins and screen
 placed out of combat, because both modes are refused in it and ended at its start.
 
 A region anchored to a nameplate cannot be measured: the client raises *Can't measure restricted
-regions* on `GetTop` and its kin. Nothing in this addon measures a container root. LibKa0s-Widgets'
-HUD-docked TestStrip measures its target to flip near the screen's top, and from Widgets minor 28
-(LibKa0s v1.106.0, RangeMaster#17) every such read is guarded, so a strip docked on a root riding a
-plate sits on its top edge, unflipped, and raises nothing. The nameplate anchors clear a root's
+regions* on `GetTop` and its kin. Nothing in this addon measures a container root. LibKa0s-Widgets
+measures to flip a strip near the screen's top: the drag strip's place spec measures its extent (a
+child of the root), and the TestStrip docked beyond it (`dock = "anchor"`, LibKa0s#120) flips with
+it; a per-plate instance's HUD-docked TestStrip measures the root. Every such read is guarded (the HUD dock
+from Widgets minor 28, LibKa0s v1.106.0, RangeMaster#17; the anchor dock from WidgetsDragPlace 1), so
+a strip on a root riding a plate sits on its top edge, unflipped, and raises nothing. The nameplate anchors clear a root's
 points when it leaves its plate, so `inst.anchorPlate` always says whether the root's points name
 one. The unlocked preview nameplate (`modules/Anchors_Mockplate.lua`) is this addon's own frame,
 never a real plate, and nothing measures it. It keeps an enemy nameplate's look under every skin

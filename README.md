@@ -62,8 +62,9 @@ chat, `/rm new focus` makes a display, `/rm containers` lists them, and `/rm sel
 that `container.` settings change, for example `/rm set container.anchor.mode cursor`.
 
 Displays start locked. Type `/rm unlock` and every display shows, even one whose unit isn't there
-(it shows a placeholder range until combat starts) with a handle on top: its name, a gear that opens
-its settings and an X that turns it off. Drag a free-on-screen display by its handle. A display that
+(it shows a placeholder range until combat starts) with a handle on top: its name, a ? that says how
+that display moves, a gear that opens its settings and an X that turns it off. At the very top of the
+screen the handle sits under the display instead. Drag a free-on-screen display by its handle. A display that
 follows the cursor or sits on a nameplate waits at a fixed spot while unlocked, and dragging it
 picks that spot. A display on a unit frame stays on its frame; `/rm lock` locks them again, and `/rm resetposition` brings them all back near the middle. Under
 Visibility on the Containers page, a display can show only in combat or only out of it, only for enemies or only for
