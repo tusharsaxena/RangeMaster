@@ -55,7 +55,7 @@ runner's load list to the TOC.
 | `modules/Container.lua` | `NS.Container`: the renderer: one pooled instance per enabled container (`Acquire`, `Get`, `ForEach`, `Sync`, `Repaint`, `UnitChanged`, `RefreshVisibility`, `RefreshLock`, `SetPreview`, `StandDown`; `inst:Render`, `inst:Update`, `inst:PollSpells`, `inst:Release`, `inst:SetAnchorHidden`) and one per plate for a `nameplates` container (`AcquirePlate`, `GetPlate`, `ReleasePlate`, `ForEachPlate`), the `RANGE_UPDATED` fan-out by unit, the spell chips' steady re-ask, the visibility and band-sound calls, the preview's stand-ins and TestStrips |
 | `modules/Anchors.lua` | `NS.Anchors`: the dispatcher (`Apply`, `Detach`, `Refresh`, `ShownChanged`, `UnitChanged`, `FlushDeferred`, `RefreshLock`, `StandDown`), the mode registry and the point and offset readers. LOAD-BEARING: before the mode files |
 | `modules/FrameProviders.lua` | `NS.FrameProviders`: the `blizzard`, `ellesmere` and `custom` frame names per unit (`NameFor`), the guarded global lookup (`Resolve`, `Lookup`), and a nameplate's cast bar (`PlateCastBar`: EllesmereUI's, else the client's) |
-| `modules/Anchors_Screen.lua` | The `screen` mode (`NS.Anchors.Screen`): the stored point on `UIParent`, LibKa0s-Widgets' drag strip (name, then the help, settings and close marks) on every container instance but a per-plate one while unlocked (`Track`, `Untrack`, `RefreshLock`), a drag saved through `NS.CM.SetPosition` |
+| `modules/Anchors_Screen.lua` | The `screen` mode (`NS.Anchors.Screen`): the stored point on `UIParent`, LibKa0s-Widgets' drag strip (name, then the help, settings and close marks), placed and sized by the library's place spec on an extent over the root (LibKa0s#120; the TestStrip docks beyond it, `dock = "anchor"`), on every container instance but a per-plate one while unlocked (`Track`, `Untrack`, `RefreshLock`), a drag saved through `NS.CM.SetPosition` |
 | `modules/Anchors_Frame.lua` | The `frame` mode (`NS.Anchors.Frame`): a unit frame from the providers, a missing one hidden and retried, a write held through combat, mouseover to the cursor |
 | `modules/Anchors_Nameplate.lua` | `NS.Plates`, the plate registry (`Get`, `ForEachHostile`, `Added`, `Removed`, `SyncAll`, `CastChanged`, the one-frame re-check, a retarget re-asking every plate for `nameplatesExceptTarget`), the `nameplate.attachTo` part (plate, cast bar, or the cast bar while shown, followed through its hooked OnShow / OnHide), and the `nameplate` (own plate) and `plates` (per-plate instance) modes |
 | `modules/Anchors_Cursor.lua` | The `cursor` mode (`NS.Anchors.Cursor`): one shared OnUpdate for every cursor container, armed only while one is shown |
@@ -86,10 +86,15 @@ Wired, one setup file each: Core, Env, Compat, Media, Skin, Bus, Lifecycle, Perf
 Schema (in `settings/Schema.lua`), Slash, Options, Pool (`core/PoolSetup.lua`: the container
 instances and the spell chips). Widgets is read where it is drawn, as the library's optional
 widgets are: `W.Bar` for the bar indicator (`modules/Elements_Indicator.lua`, a flat strip without
-it), the drag strip on unlocked screen containers (`modules/Anchors_Screen.lua`) and the TestStrip a
-container wears in Test mode and Sim mode (`modules/Container.lua`). Sim is wired in
-`modules/Sim.lua` (Sim mode's sweep, on an empty seam). Vendored but not yet wired (normal: adoption
-is per module): Tooltip, Role, Item, Glow, Callout, Charts, IconBrowser, Toast and WaypointArrow.
+it), the drag strip on unlocked containers, placed by its place spec (`modules/Anchors_Screen.lua`),
+the TestStrip a container wears in Test mode and Sim mode (`modules/Container.lua`), the Element
+order `ReorderList` (`settings/Containers_Display.lua`), the preset picker's `Dropdown`
+(`settings/Presets.lua`) and the title marks (`HeaderButtons`) of the preset picker and the Band sets
+dialogs (`settings/BandSetDialogs.lua`). Tooltip is read
+the same way: `ShowLines` and `HideFor` draw and hide the element tick's tooltip
+(`settings/Containers_Display.lua`). Sim is wired in `modules/Sim.lua` (Sim mode's sweep, on an
+empty seam). Vendored but not yet wired (normal: adoption is per module): Role, Item, Glow, Callout,
+Charts, IconBrowser, Toast, WaypointArrow, Feed, ForeverDB, TooltipBlock and Verdict.
 
 ## Media
 

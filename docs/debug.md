@@ -30,10 +30,11 @@ What the addon logs, one gated line each:
 | `[Bus]` | `core/Bus.lua` | a subscription the stand-up could not restore |
 | `[Events]` | `core/RangeMaster.lua` | each event the client refused, once a session |
 | `[Migrate]` | `core/Database.lua` | each migration step |
+| `[Launcher]` | `core/LauncherSetup.lua` | a launcher menu entry whose `/rm` verb has no handler |
 
 The range engine, the ticker and the renderer log nothing per tick: a line per read at 20 Hz would
 bury everything else, and the perf harness (`docs/performance.md`) is how their cost is seen. The library writes its own lines through the same sink: the
-dispatcher's refusals (`[Cmd]`), the options combat lock (`[Cfg]`), Add a table row: | `[Launcher]` | `core/LauncherSetup.lua` | a launcher menu entry whose `/rm` verb has no handler | and every stand-down and stand-up edge (`[Lifecycle]`).
+dispatcher's refusals (`[Cmd]`), the options combat lock (`[Cfg]`) and every stand-down and stand-up edge (`[Lifecycle]`).
 
 ## The diagnostics report (debug-logging-§14)
 

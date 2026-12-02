@@ -320,35 +320,36 @@ test("modes: test_test_strip_on_late_instances — a container or plate that app
     local plate = NS.Container.GetPlate(plates, "nameplate1")
     assertTrue(plate ~= nil, "the plate has an instance")
     assertTrue(plate.strips and plate.strips.test and plate.strips.test:IsShown(), "and it wears the strip")
+    -- PS-RM: a per-plate instance wears no drag strip, so its TestStrip stays on its own top edge.
+    assertTrue(plate.dragHandle == nil and plate.strips.test.__dock.dock == "hud"
+      and plate.strips.test.__dock.target == plate.frame, "docked on the plate instance itself")
     NS.SetTestMode(false, "test")
     assertFalse(again.strips.test:IsShown() or plate.strips.test:IsShown(), "the strips go with the mode")
   end)
   off()
 end)
 
-test("modes: test_strip_clears_drag_handle — a strip built while locked docks beyond the handle an unlock builds", function()
-  -- red under: a strip whose `clear` was captured (as nil) before the drag handle existed.
+test("modes: test_strip_clears_drag_handle — a strip built while locked docks beyond the handle an unlock shows", function()
+  -- red under: a strip docked before the drag handle existed, left over it.
+  -- PS-RM re-pin (LibKa0s#120): the strip docks `dock = "anchor"` on the drag handle, which is built
+  -- hidden for it (it was built on the first unlock and the strip re-docked then), and the library
+  -- stacks it beyond the shown handle on the extent's side: GAP + the handle + GAP.
+  local D = M.LibStub("LibKa0s-Widgets-1.0").DRAG_HANDLE
   off()
   withEnv(function()
     local _, inst = H.container("target")
     assertTrue(NS.SetTestMode(true, "test"))
     local strip = inst.strips.test
-    assertTrue(inst.dragHandle == nil, "locked: no handle yet")
-    NS.SetByPath("locked", false)
     local h = inst.dragHandle
-    assertTrue(h and h:IsShown(), "the unlock built and showed the handle")
-    -- Geometry: the display's top at 500, the handle 20 above it.
-    for f, top in pairs({ [inst.frame] = 500, [h] = 520 }) do
-      rawset(f, "GetTop", function() return top end)
-      rawset(f, "GetBottom", function() return top - 18 end)
-      rawset(f, "GetEffectiveScale", function() return 1 end)
-    end
-    rawset(strip, "GetEffectiveScale", function() return 1 end)
+    assertTrue(h and not h:IsShown(), "locked: the handle is built hidden, for the strip to dock on")
+    assertTrue(strip.__dock.dock == "anchor" and strip.__dock.handle == h, "docked on the handle")
+    NS.SetByPath("locked", false)
+    assertTrue(inst.dragHandle == h and h:IsShown(), "the unlock showed that handle")
     local calls = H.points(strip, function() strip:Place() end)
     local point, rel, relPoint, _, y = unpack(calls[1])
-    assertEqual(point, "BOTTOMLEFT")
-    assertTrue(rel == inst.frame and relPoint == "TOPLEFT", "on the display's top edge")
-    assertEqual(y, 20, "stacked beyond the handle, never over it")
+    assertEqual(point, "BOTTOM")
+    assertTrue(rel == inst.dragExtent and relPoint == "TOP", "on the display's top edge")
+    assertEqual(y, D.GAP + D.HEIGHT + D.GAP, "stacked beyond the handle, never over it")
     NS.SetByPath("locked", true)
   end)
   off()
@@ -408,7 +409,9 @@ test("modes: test_strip_on_a_plate — a display on a nameplate wears its docked
     restrict(inst.frame)
     local strip = inst.strips and inst.strips.test
     assertTrue(strip and strip:IsShown(), "it wears the test strip")
-    assertTrue(strip.__dock ~= nil and strip.__dock.target == inst.frame, "docked on the display itself")
+    -- PS-RM re-pin (LibKa0s#120): docked beyond the display's drag strip, which sits on the display.
+    assertTrue(strip.__dock ~= nil and strip.__dock.dock == "anchor" and strip.__dock.handle == inst.dragHandle,
+      "docked beyond the display's drag strip")
     assertTrue(reaches(strip, plate), "so it rides the plate too")
     restrict(strip)
     for _, f in ipairs({ inst.frame, strip }) do

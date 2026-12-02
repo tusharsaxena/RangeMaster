@@ -1301,14 +1301,42 @@ test("render: test_caption_outside_lift — an outside-top caption lifts the dra
   withRenderer(function()
     local id, _, inst = newContainer({ label = { enabled = true, gap = 5, position = "outsideTop" } })
     assertEqual(inst.captionLift, inst.caption.h + 5, "the caption's height and its gap")
+    assertEqual(inst.captionDrop, 0, "nothing under the root")
     relabel(id, { position = "outsideBottom" })
     assertEqual(inst.captionLift, 0, "below the root: nothing to clear")
+    -- PS-RM: a strip flipped under the display (LibKa0s#120's place spec) clears it there.
+    assertEqual(inst.captionDrop, inst.caption.h + 5, "under it: a flipped strip clears it")
     relabel(id, { position = "top" })
     assertEqual(inst.captionLift, 0, "inside: the root already holds it")
     relabel(id, { position = "outsideTop" })
     relabel(id, { enabled = false })
     assertEqual(inst.captionLift, 0, "turned off: the lift goes")
   end)
+end)
+
+test("render: test_caption_lift_without_place_spec — without the library's place spec, the HUD-docked TestStrip takes a caption's new gap", function()
+  -- PS-RM review N4: a display whose drag strip could not be built (no KW.AnchorSide) docks its
+  -- TestStrip on the HUD, gapped by the caption's reach. red under: a re-dock run for per-plate
+  -- instances alone, which left the display's strip at the old gap, over the moved caption.
+  local KW = M.LibStub("LibKa0s-Widgets-1.0")
+  local side = KW.AnchorSide
+  KW.AnchorSide = nil
+  local ok, err = pcall(withRenderer, function()
+    local id, _, inst = newContainer({ label = { enabled = true, gap = 5, position = "outsideTop" } })
+    assertTrue(NS.SetTestMode(true, "test"), "test mode started")
+    local strip = inst.strips and inst.strips.test
+    assertTrue(inst.dragHandle == false and strip, "no drag strip; the TestStrip is built")
+    assertEqual(strip.__dock.dock, "hud", "docked on the HUD")
+    assertEqual(strip.__dock.gap, inst.captionLift, "gapped by the caption's reach")
+    relabel(id, { gap = 12 })
+    assertEqual(strip.__dock.gap, inst.caption.h + 12, "a new reach: the new gap")
+    relabel(id, { position = "outsideBottom" })
+    assertEqual(strip.__dock.gap, 0, "the caption moved under the display: flush on its top")
+    NS.SetTestMode(false, "test")
+  end)
+  KW.AnchorSide = side
+  NS.EndModes("test reset")
+  if not ok then error(err, 0) end
 end)
 
 test("render: test_caption_fixed_size — a fixed-size container keeps its box, the caption inside it", function()

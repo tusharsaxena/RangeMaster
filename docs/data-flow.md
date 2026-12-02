@@ -354,8 +354,9 @@ is missing (`inst:SetAnchorHidden`), and the renderer tells the anchors each sho
   container and a `nameplates` container's stand-in sit at their screen point (and drag, as a screen
   container does) beside a stand-in nameplate, a child of the root hung off it by the inverse of
   the container's `nameplate` point and offsets, so the pair reads as the container will sit on a
-  real plate. A write to those rows re-places it at once. The drag strip is lifted over the stand-in
-  (`NS.Anchors.Screen.SetLift`), worked out from the stored points and the laid-out size alone.
+  real plate. A write to those rows re-places it at once. The drag strip's extent reaches over the
+  stand-in, and under it when it hangs below (`NS.Anchors.Screen.SetLift`), worked out from the
+  stored points and the laid-out size alone.
   Locking or combat puts the container back on `nameplate` (or its per-plate instances).
 
 `NS.FramePicker.Start(onPick)` (`modules/FramePicker.lua`) is the custom provider's pick on screen: an
@@ -393,13 +394,17 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   `NS.Container.SetPreview`. Test mode's source is the `20–25` placeholder (every spell chip in range).
   While a preview runs every enabled container shows, whatever its visibility says: one whose frame
   or plate is missing at its screen point, and a `nameplates` container through a stand-in instance
-  in the main pool that goes with the preview. Each wears LibKa0s-Widgets' TestStrip (`dock =
-  "hud"`, amber `TEST`, cyan `SIM`), including an instance acquired while the preview runs (a
-  container created or enabled, a plate added, a pooled frame coming back). The strip stacks beyond
-  the screen anchor's drag handle: one built before the first unlock is docked again when the handle
-  is built (`inst:DockStrips`). Its dock target is the root, a root on a nameplate included: the
-  library's dock answers a refused measurement as "no flip" (LibKa0s v1.106.0; ARCHITECTURE.md,
-  *Taint Notes*). While a display's drag
+  in the main pool that goes with the preview. Each wears LibKa0s-Widgets' TestStrip (amber `TEST`,
+  cyan `SIM`), including an instance acquired while the preview runs (a container created or
+  enabled, a plate added, a pooled frame coming back). A container instance's strip docks beyond its
+  drag strip (`dock = "anchor"`, LibKa0s#120), which is built hidden for it if need be: while the
+  drag strip is hidden the TestStrip takes its slot on the display's top edge, and near the screen's
+  top both flip under the display together. The drag strip itself is placed and sized by the
+  library (the place spec: an extent over the root and any outside caption or stand-in reach, no
+  growth, no drop record), and every move calls its `Place()`. A per-plate instance wears no drag
+  strip, so its TestStrip docks on its own top edge (`dock = "hud"`). Both docks answer a refused
+  measurement (a root on a nameplate) as "no flip" (LibKa0s v1.106.0; ARCHITECTURE.md, *Taint
+  Notes*). While a display's drag
   strip shows, its label ends in the TEST or SIM tag and the TestStrip is hidden: the tagged drag
   strip is that display's marker (preview-mode, *Where the strip sits*, v2.114.0;
   `NS.Anchors.Screen.Tagged`), and the TestStrip returns when the drag strip hides. The ticker, the memo, `RANGE_UPDATED` and the render are the live

@@ -83,10 +83,17 @@ test("mockplate: test_strip_clears_preview_plate — the drag strip is lifted ov
     assertEqual(left .. " " .. bottom .. " " .. right .. " " .. top, "-40 22 80 34",
       "the plate's box from the stored points alone, nothing measured")
     inst.handleLift = 0
-    local calls = H.points(inst.dragHandle, function() Mock.Relaid(inst) end)
+    -- PS-RM re-pin (LibKa0s#120): the extent carries the lift and the strip sits GAP over the
+    -- extent's top (it was at 2 + lift on the root: the same 30).
+    local hc
+    local ec = H.points(inst.dragExtent, function()
+      hc = H.points(inst.dragHandle, function() Mock.Relaid(inst) end)
+    end)
     assertEqual(inst.handleLift, 28, "over the plate and its name line")
-    local h = calls[#calls] or {}
-    assertEqual(h[1] .. " " .. h[3] .. " " .. h[5], "BOTTOM TOP 30", "the strip sits that much higher")
+    local et = ec[#ec] or {}
+    assertEqual(et[1] .. " " .. et[3] .. " " .. et[5], "TOPRIGHT TOPRIGHT 28", "the extent reaches over it")
+    local h = hc[#hc] or {}
+    assertEqual(h[1] .. " " .. h[3] .. " " .. h[5], "BOTTOM TOP 2", "and the strip sits on the extent")
     -- A container over the plate leaves its strip on its own top edge.
     NS.CM.SetField(id, "nameplate.point", "BOTTOM")
     NS.CM.SetField(id, "nameplate.relPoint", "TOP")
@@ -94,8 +101,14 @@ test("mockplate: test_strip_clears_preview_plate — the drag strip is lifted ov
     inst.width, inst.height = 40, 20
     Mock.Relaid(inst)
     assertEqual(inst.handleLift, 0, "nothing above it to clear")
+    -- PS-RM: the plate now hangs under the container: a strip flipped under the display at the
+    -- screen's top clears it (the extent reaches down to the stand-in's bottom).
+    local _, under = Mock.Rect(inst, NS.CM.Get(id))
+    assertTrue(under < 0, "the stand-in reaches under the root")
+    assertEqual(inst.handleDrop, -under, "the reach under it")
     unlock(false)
     assertEqual(inst.handleLift, 0, "the lift goes with the stand-in")
+    assertEqual(inst.handleDrop, 0, "and the reach under it")
   end)
 end)
 

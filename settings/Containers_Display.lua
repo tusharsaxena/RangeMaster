@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 -- settings/Containers_Display.lua — the Containers page's Display entry: how the selected container is
 -- laid out and framed, the elements it draws (its number, text, dot and spell chips), and its caption.
 --
@@ -474,21 +474,20 @@ local function toggleElement(name)
     writeOrder(order)
 end
 
---- The tick's tooltip: what a click will do, placed beside the window as the handle's is.
+--- The tick's tooltip: what a click will do, in the skin's `gtip.value`, placed beside the window as
+--- the handle's is (LibKa0s-Tooltip ShowLines; no tooltip on a copy older than minor 2).
 local function glyphTip(glyph)
     local row = glyph.rmRow
-    if not (GameTooltip and row and row.rmName) then return end
     local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
-    if Tip and Tip.Own then Tip.Own(GameTooltip, glyph) else GameTooltip:SetOwner(glyph, "ANCHOR_NONE") end
-    local r, g, b = NS.Skin.Color("gtip.value")
-    if type(r) ~= "number" then r, g, b = HIGHLIGHT_FONT_COLOR:GetRGB() end
-    GameTooltip:AddLine(isOn(row.rmName) and L["Click to turn this element off"] or L["Click to turn this element on"],
-        r, g, b)
-    GameTooltip:Show()
-    if not (Tip and Tip.PlaceBeside and Tip.PlaceBeside(GameTooltip, glyph)) then
-        GameTooltip:ClearAllPoints()
-        GameTooltip:SetPoint("BOTTOM", glyph, "TOP", 0, (Tip and Tip.TIP_GAP) or 2)
-    end
+    if not (row and row.rmName and Tip and Tip.ShowLines) then return end
+    local text = isOn(row.rmName) and L["Click to turn this element off"] or L["Click to turn this element on"]
+    Tip.ShowLines(glyph, nil, { { left = text, token = "gtip.value", wrap = false } }, nil, { skin = addonName })
+end
+
+--- Leaving the tick hides its tooltip, and only while the tick still owns it.
+local function glyphTipHide(glyph)
+    local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
+    if Tip and Tip.HideFor then Tip.HideFor(GameTooltip, glyph) end
 end
 
 --- A row frame, from the free list or newly built, filling `parent`'s top.
@@ -508,7 +507,7 @@ local function acquireRow(parent)
             if name then toggleElement(name) end
         end)
         glyph:SetScript("OnEnter", glyphTip)
-        glyph:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+        glyph:SetScript("OnLeave", glyphTipHide)
         row.rmGlyph = glyph
         row.rmLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         row.rmLabel:SetPoint("RIGHT", row, "RIGHT", -12, 0)

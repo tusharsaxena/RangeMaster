@@ -44,26 +44,38 @@ test("anchors: a locked screen container shows no drag strip; unlocking shows it
   end)
 end)
 
+--- The TOPRIGHT offset the extent was last given, and the strip's last point, while `fn` runs.
+local function extentAndStrip(inst, fn)
+  local ext, h = inst.dragExtent, inst.dragHandle
+  local hc
+  local ec = H.points(ext, function() hc = H.points(h, fn) end)
+  local top
+  for _, p in ipairs(ec) do if p[1] == "TOPRIGHT" then top = p end end
+  return top or {}, hc[#hc] or {}
+end
+
 test("anchors: test_strip_clears_outside_caption — the drag strip sits over an outside-top caption", function()
-  -- red under: a strip left on the root's top edge (2 px) over the caption (plan 2026-11-19 M11), or a
-  -- lift that takes the stand-in's and the caption's sum rather than the higher of the two.
+  -- red under: a strip left on the root's top edge over the caption (plan 2026-11-19 M11), or a lift
+  -- that takes the stand-in's and the caption's sum rather than the higher of the two.
+  -- PS-RM re-pin (LibKa0s#120): the strip sits on its extent's top edge, DRAG_HANDLE.GAP out, and the
+  -- extent carries the lift (the strip was at 2 + lift on the root; the figure it reaches is the same).
+  local GAP = M.LibStub("LibKa0s-Widgets-1.0").DRAG_HANDLE.GAP
   H.with(function()
     local _, inst = H.container("target")
     unlock(true)
-    local h = inst.dragHandle
-    local calls = H.points(h, function()
+    local top, p = extentAndStrip(inst, function()
       inst.captionLift = 16
       NS.Anchors.Screen.RefreshLift(inst)
     end)
-    local p = calls[#calls] or {}
-    assertEqual(p[1] .. " " .. p[3] .. " " .. p[5], "BOTTOM TOP 18", "lifted by the caption's reach")
-    calls = H.points(h, function() NS.Anchors.Screen.SetLift(inst, 10) end)
-    p = calls[#calls] or {}
-    assertEqual(p[5], 18, "a lower stand-in lift: the caption's still wins")
-    calls = H.points(h, function() NS.Anchors.Screen.SetLift(inst, 30) end)
-    p = calls[#calls] or {}
-    assertEqual(p[5], 32, "a higher stand-in lift wins")
-    inst.captionLift, inst.handleLift = 0, 0
+    assertTrue(top[2] == inst.frame and top[3] == "TOPRIGHT" and top[5] == 16, "the extent reaches the caption's top")
+    assertEqual(p[1] .. " " .. p[3] .. " " .. p[5], "BOTTOM TOP " .. GAP, "the strip on the extent's top edge")
+    assertTrue(p[2] == inst.dragExtent, "anchored on the extent")
+    top = extentAndStrip(inst, function() NS.Anchors.Screen.SetLift(inst, 10) end)
+    assertEqual(top[5], 16, "a lower stand-in lift: the caption's still wins")
+    top = extentAndStrip(inst, function() NS.Anchors.Screen.SetLift(inst, 30) end)
+    assertEqual(top[5], 30, "a higher stand-in lift wins")
+    inst.captionLift = 0
+    NS.Anchors.Screen.SetLift(inst, 0)
     unlock(false)
   end)
 end)
@@ -354,7 +366,319 @@ test("anchors: a right-click anywhere on the screen strip opens what its gear op
       assertEqual(seen[i + 1], "page containers", "click " .. ((i + 1) / 2) .. " opens the Containers page")
     end
     assertTrue(NS.CM.Get(id).enabled ~= false, "the X's right-click disables nothing")
+    -- PS-RM: the TestStrip docked beyond the strip (`dock = "anchor"`). Unlocked, the tagged strip is
+    -- the marker and the TestStrip is hidden, so no right-click reaches it; locked, it marks the
+    -- display but takes no mouse, and a right-click on it opens nothing (it is not a drag surface).
+    assertTrue(NS.SetTestMode(true, "test"))
+    local strip = inst.strips.test
+    assertTrue(h:IsShown() and not strip:IsShown(), "unlocked: the tagged strip shows, the TestStrip does not")
+    local mouse
+    rawset(strip, "EnableMouse", function(_, v) mouse = v end)
+    unlock(false)
+    rawset(strip, "EnableMouse", nil)
+    assertTrue(strip:IsShown() and not h:IsShown(), "locked: the TestStrip marks the display")
+    assertEqual(mouse, false, "and takes no mouse")
+    seen = {}
+    strip:__fire("OnMouseUp", "RightButton")
+    assertEqual(#seen, 0, "a right-click on the locked TestStrip opens nothing")
+    NS.SetTestMode(false, "test")
   end)
   NS.ShowContainer, NS.OpenOptionsPanel = show, panel
+  NS.EndModes("test reset")
   if not ok then error(err, 0) end
+end)
+
+-- ---------------------------------------------------------------------------
+-- PS-RM characterization (LibKa0s#120 place spec): what the strip and the preview strip draw today,
+-- pinned before the adoption so each figure that moves is re-pinned with its reason.
+-- ---------------------------------------------------------------------------
+
+test("anchors: test_strip_refits_to_its_label — the strip is sized to its label on the unlock and on a tag", function()
+  H.with(function()
+    local _, inst = H.container("target")
+    unlock(true)
+    local h = inst.dragHandle
+    local widths = {}
+    rawset(h, "SetWidth", function(_, w) widths[#widths + 1] = w end)
+    local ok, err = pcall(function()
+      assertTrue(NS.SetTestMode(true, "test"))
+      assertTrue(#widths >= 1, "the tag re-fits the shown strip")
+      assertEqual(widths[#widths], h:Measure(), "to its own measure: label and marks")
+    end)
+    rawset(h, "SetWidth", nil)
+    NS.SetTestMode(false, "test")
+    unlock(false)
+    if not ok then error(err, 0) end
+  end)
+  NS.EndModes("test reset")
+end)
+
+test("anchors: test_locked_preview_strip_on_display_edge — locked, the TestStrip sits on the display's top edge, over an outside-top caption", function()
+  -- PS-RM re-pin (LibKa0s#120): the strip docks beyond the drag strip (`dock = "anchor"`) and, while
+  -- that is hidden, takes its slot: the extent's top edge, DRAG_HANDLE.GAP out (the HUD dock put it
+  -- flush on the root's top, the caption's reach as its gap). The extent carries the caption's reach.
+  local GAP = M.LibStub("LibKa0s-Widgets-1.0").DRAG_HANDLE.GAP
+  H.with(function()
+    local _, inst = H.container("target")
+    assertTrue(NS.SetTestMode(true, "test"))
+    local strip = inst.strips.test
+    assertTrue(strip:IsShown(), "the TestStrip marks the locked display")
+    local calls = H.points(strip, function() strip:Place() end)
+    local p = calls[1] or {}
+    assertEqual(p[1] .. " " .. p[3] .. " " .. p[5], "BOTTOM TOP " .. GAP, "in the hidden drag strip's slot")
+    assertTrue(p[2] == inst.dragExtent, "on the extent's top edge")
+    local top = extentAndStrip(inst, function()
+      inst.captionLift = 16
+      NS.Anchors.Screen.RefreshLift(inst)
+    end)
+    assertEqual(top[5], 16, "the extent lifted over the caption's reach")
+    inst.captionLift = 0
+    NS.Anchors.Screen.RefreshLift(inst)
+    NS.SetTestMode(false, "test")
+  end)
+  NS.EndModes("test reset")
+end)
+
+-- ---------------------------------------------------------------------------
+-- PS-RM new behavior: the place spec (LibKa0s#120, WidgetsDragHandle 18, WidgetsDragPlace 1).
+-- ---------------------------------------------------------------------------
+
+test("anchors: test_strip_place_spec — the strip hands its placement to the library: an extent, no grow, no drop", function()
+  -- red under: a host that places and sizes its own strip (placeHandle, ApplyWidth), a free drop or a
+  -- snap that would rewrite the stored point, or a settings function beside openSettings.
+  H.with(function()
+    local KW = M.LibStub("LibKa0s-Widgets-1.0")
+    local realDH, seen = KW.DragHandle, nil
+    KW.DragHandle = function(parent, spec) seen = spec; return realDH(parent, spec) end
+    local ok, err = pcall(function()
+      local _, inst = H.container("target")
+      unlock(true)
+      local h = inst.dragHandle
+      assertTrue(type(seen.place) == "table" and seen.place.extent == inst.dragExtent, "placed on the extent")
+      assertTrue(h:Extent() == inst.dragExtent, "which the strip reports")
+      assertTrue(seen.place.grow == nil and seen.place.side == nil, "no growth: on top, the screen edge alone flips it")
+      assertTrue(seen.place.onDrop == nil and seen.place.snap == nil, "no drop record and no snap: DragStop saves")
+      assertTrue(type(seen.openSettings) == "function" and seen.settings == nil, "one openSettings")
+      local src = io.open("modules/Anchors_Screen.lua", "r"):read("*a")
+      assertFalse(src:find("ApplyWidth", 1, true) ~= nil, "the host sizes no strip")
+      assertFalse(src:find("h:SetPoint", 1, true) ~= nil, "and anchors none")
+    end)
+    KW.DragHandle = realDH
+    unlock(false)
+    if not ok then error(err, 0) end
+  end)
+end)
+
+test("anchors: test_strip_width_floors_on_extent — the strip is as wide as the display, or its own label and marks", function()
+  H.with(function()
+    local _, inst = H.container("target")
+    unlock(true)
+    local h = inst.dragHandle
+    local widths = {}
+    rawset(h, "SetWidth", function(_, w) widths[#widths + 1] = w end)
+    local ok, err = pcall(function()
+      inst.dragExtent:__setGeom(h:Measure() + 120, 30)
+      h:Place()
+      assertEqual(widths[#widths], h:Measure() + 120, "a wide display: its width")
+      inst.dragExtent:__setGeom(4, 30)
+      h:Place()
+      assertEqual(widths[#widths], h:Measure(), "a narrow one: the strip's own measure")
+    end)
+    rawset(h, "SetWidth", nil)
+    unlock(false)
+    if not ok then error(err, 0) end
+  end)
+end)
+
+--- Spy on `h`'s width as the client would answer it: SetWidth arms the read, and Measure grows with
+--- the label it was last given (the mock's font strings measure 0 wide, so a label could not move it
+--- otherwise).
+local function liveWidth(h)
+  local D = M.LibStub("LibKa0s-Widgets-1.0").DRAG_HANDLE
+  local bare = D.FIT_SLACK + h:Reserve() * 2
+  local measure = rawget(h, "Measure")
+  rawset(h, "SetWidth", function(self, w) self:__setGeom(w, D.HEIGHT) end)
+  rawset(h, "Measure", function(self) return bare + 6 * #(self.__label or "") end)
+  return bare, function() rawset(h, "SetWidth", nil); rawset(h, "Measure", measure) end
+end
+
+--- The width the TestStrip was last given while `fn` runs.
+local function stripWidth(strip, fn)
+  local w
+  rawset(strip, "SetWidth", function(_, v) w = v end)
+  local ok, err = pcall(fn)
+  rawset(strip, "SetWidth", nil)
+  if not ok then error(err, 0) end
+  return w
+end
+
+test("anchors: test_locked_preview_strip_width — locked, the TestStrip is as wide as the display or the bare marks, whatever the last unlock left", function()
+  -- PS-RM review F1: the anchor dock sizes the strip to the hidden drag strip (the HUD dock pinned it
+  -- to the root's two top corners). red under: a hidden drag strip that keeps the label (the name and
+  -- the TEST tag) of the last unlock, so the same display drew a wider TestStrip after an unlock.
+  H.with(function()
+    local _, inst = H.container("target")
+    assertTrue(NS.SetTestMode(true, "test"))
+    local strip, h = inst.strips.test, inst.dragHandle
+    local bare, restore = liveWidth(h)
+    local ok, err = pcall(function()
+      local function locked()
+        return stripWidth(strip, function()
+          NS.SetTestMode(false, "test")
+          assertTrue(NS.SetTestMode(true, "test"))
+        end)
+      end
+      inst.dragExtent:__setGeom(40, 20)
+      assertTrue(bare > 40, "a display narrower than the bare marks")
+      local before = locked()
+      assertEqual(before, bare, "a narrow display: the bare marks' width, never the display's 40")
+      unlock(true)
+      assertTrue(#h.__label > 0 and h:IsShown(), "unlocked: the strip carries the name and the tag")
+      unlock(false)
+      assertEqual(h.__label, "", "locked again: the hidden strip carries no label")
+      assertEqual(locked(), before, "the same width after an unlock and a lock")
+      inst.dragExtent:__setGeom(bare + 60, 20)
+      assertEqual(locked(), bare + 60, "a wide display: its own width")
+    end)
+    restore()
+    NS.SetTestMode(false, "test")
+    if not ok then error(err, 0) end
+  end)
+  NS.EndModes("test reset")
+end)
+
+test("anchors: test_refresh_lift_spares_hidden_and_combat — a re-layout re-places the strip only while something shows, out of combat", function()
+  -- PS-RM review N1: Layout calls RefreshLift on every root resize (a locked display's text change).
+  -- red under: a RefreshLift that places (and re-measures) a hidden strip, or does so in combat,
+  -- where the library's OnSizeChanged watch on the extent places it without the re-measure.
+  H.with(function()
+    local _, inst = H.container("target")
+    unlock(true)
+    unlock(false)
+    local h = inst.dragHandle
+    local real, n = h.Place, 0
+    rawset(h, "Place", function(self) n = n + 1; return real(self) end)
+    local ok, err = pcall(function()
+      local function lift(up)
+        n = 0
+        local top = extentAndStrip(inst, function() NS.Anchors.Screen.SetLift(inst, up) end)
+        assertEqual(top[5], up, "the extent follows the reach every time")
+        return n
+      end
+      assertEqual(lift(5), 0, "locked, nothing shown: no re-place")
+      unlock(true)
+      assertTrue(lift(6) >= 1, "unlocked: the shown strip is placed")
+      M.InCombatLockdown = function() return true end
+      assertEqual(lift(7), 0, "in combat: the extent's resize places it, not the host")
+      M.InCombatLockdown = function() return false end
+      unlock(false)
+      assertTrue(NS.SetTestMode(true, "test"))
+      assertTrue(lift(8) >= 1, "locked with the TestStrip showing: placed (its width follows)")
+    end)
+    M.InCombatLockdown = function() return false end
+    rawset(h, "Place", real)
+    NS.SetTestMode(false, "test")
+    NS.Anchors.Screen.SetLift(inst, 0)
+    if not ok then error(err, 0) end
+  end)
+  NS.EndModes("test reset")
+end)
+
+test("anchors: test_strip_flips_at_screen_top — near the top the drag strip and the TestStrip go under the display together", function()
+  -- red under: the HUD dock beside a host-placed handle (the strip flipped alone, the handle stayed
+  -- over the screen's edge).
+  local scr = dofile("tests/_kit/mock_screen.lua")(M, { width = 1920, height = 1080, scale = 1 })
+  local GAP = M.LibStub("LibKa0s-Widgets-1.0").DRAG_HANDLE.GAP
+  local ok, err = pcall(H.with, function()
+    local _, inst = H.container("target")
+    assertTrue(NS.SetTestMode(true, "test"))
+    local strip, h, ext = inst.strips.test, inst.dragHandle, inst.dragExtent
+    strip:__setGeom(200, 18)
+    local function at(top)
+      rawset(ext, "GetTop", function() return top end)
+      rawset(ext, "GetBottom", function() return top - 30 end)
+      rawset(ext, "GetEffectiveScale", function() return 1 end)
+    end
+    at(600)
+    assertEqual(h:Place(), "TOP", "mid-screen: on top")
+    assertFalse(strip:IsFlipped(), "the TestStrip with it")
+    at(1075)
+    local calls = H.points(strip, function() h:Place() end)
+    assertTrue(h:IsFlipped() and strip:IsFlipped(), "at the top: both flipped")
+    local p = calls[#calls] or {}
+    assertEqual(p[1] .. " " .. p[3] .. " " .. p[5], "TOP BOTTOM " .. -GAP, "the TestStrip under the extent")
+    unlock(true)
+    assertEqual(h:Side(), "BOTTOM", "unlocked, the drag strip sits under the display")
+    unlock(false)
+    NS.SetTestMode(false, "test")
+  end)
+  scr.restore()
+  NS.EndModes("test reset")
+  if not ok then error(err, 0) end
+end)
+
+test("anchors: test_every_move_places_strip — a drag's stop, an apply, a lock change and a re-layout each place the strip", function()
+  -- red under: a place spec with no onDrop and no host Place call (the library places only on show,
+  -- hide and resize, so a moved display would keep a stale side and width).
+  H.with(function()
+    local id, inst = H.container("target")
+    unlock(true)
+    local h = inst.dragHandle
+    local real, n = h.Place, 0
+    rawset(h, "Place", function(self) n = n + 1; return real(self) end)
+    local ok, err = pcall(function()
+      local function placed(what, fn)
+        n = 0
+        fn()
+        assertTrue(n >= 1, what .. " places the strip")
+      end
+      placed("a drag's stop", function()
+        rawset(inst.frame, "GetPoint", function() return "CENTER", M.UIParent, "CENTER", 10, 20 end)
+        h:__fire("OnDragStart")
+        h:__fire("OnDragStop")
+        rawset(inst.frame, "GetPoint", nil)
+      end)
+      placed("the apply a save asks for", function() NS.CM.FlushPending() end)
+      placed("Reset position", function()
+        NS.ResetPositions()
+        NS.CM.FlushPending()
+      end)
+      placed("an appearance pass", function()
+        NS.CM.RequestApply()
+        NS.CM.FlushPending()
+      end)
+      placed("a re-layout to a new size", function()
+        inst.width = (inst.width or 0) + 37
+        inst:Layout()
+      end)
+      placed("an outside caption's reach", function() NS.Anchors.Screen.SetLift(inst, 0, 14) end)
+      placed("a lock", function() unlock(false) end)
+      assertEqual(NS.CM.Get(id).anchor.x, 0, "and the drop was saved by DragStop, then reset")
+    end)
+    rawset(h, "Place", nil)
+    NS.Anchors.Screen.SetLift(inst, 0, 0)
+    unlock(false)
+    if not ok then error(err, 0) end
+  end)
+end)
+
+test("anchors: test_extent_clears_below — a flipped strip clears an outside-bottom caption and a stand-in below", function()
+  -- red under: an extent on the root alone (a strip flipped under the display would cover them).
+  H.with(function()
+    local _, inst = H.container("target")
+    unlock(true)
+    local function bottom(fn)
+      local calls = H.points(inst.dragExtent, fn)
+      for _, p in ipairs(calls) do if p[1] == "BOTTOMLEFT" then return p[5] end end
+    end
+    assertEqual(bottom(function()
+      inst.captionDrop = 12
+      NS.Anchors.Screen.RefreshLift(inst)
+    end), -12, "an outside-bottom caption's reach")
+    assertEqual(bottom(function() NS.Anchors.Screen.SetLift(inst, 0, 9) end), -12, "a shorter stand-in: the caption's")
+    assertEqual(bottom(function() NS.Anchors.Screen.SetLift(inst, 0, 20) end), -20, "a longer one wins")
+    inst.captionDrop = 0
+    NS.Anchors.Screen.SetLift(inst, 0, 0)
+    unlock(false)
+  end)
 end)
