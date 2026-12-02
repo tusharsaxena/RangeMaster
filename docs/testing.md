@@ -73,7 +73,7 @@ kit's `vendor_sync.lua` against the tag on `CLAUDE.md`'s Bundles line) and `test
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
 `test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
 `settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 68, vendored with
-LibKa0s v1.124.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+LibKa0s v1.124.1 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 ## The case inventory
 
