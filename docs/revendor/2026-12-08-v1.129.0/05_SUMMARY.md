@@ -19,15 +19,17 @@
   Each gained an inert mirror in the re-vendor commit `91a1a84`.
 - **Adopted.** `panel.close = false`, retiring `pinPanel` (RNG-3, `66091a2`); `TextRow{gapBelow}` at the three
   #127 sites (`8818f8c`); the Slash descriptor's `isPerfHeld`, retiring the per-verb perf wrap and
-  `NS.RefusalLine` (`b6b5bd8`).
+  `NS.RefusalLine` (`b6b5bd8`); the Skin facade's `S.Escape` (minor 19, LIB-TC-35) for the screen strip's label
+  tints in `modules/Anchors_Screen.lua` `tinted()`, added after review (`fa39c88`, its test made discriminating in
+  `016714e`).
 - **Declined.** Twelve, recorded in the sweep's `plan-data/declines/RangeMaster.md` (no GitHub issue, owner
   ruling): SkinNoticeArm (no `NOTICE_RETRY` here), Sim `onShown`, DebugLog `unchangedSuffix`, `PixelStop` /
   `pixelStopAt`, `place.width`, function tooltips, `Section{gapAbove}`, `CreateMediaPicker`, the IconBrowser
   request fields, the kit's `__fireHooks`, Export and Recipes.
 - **Gate.** After each commit: `ka0s-bounded luacheck .` 0 warnings / 0 errors in 123 files;
   `ka0s-bounded lua tests/run.lua` green under both the Retail profile and `KA0S_KIT_CLIENT=forever` (909 passed,
-  1 skipped at the re-vendor; 912 passed, 1 skipped, 913 total after the #127 cases); `pytest tools/seeds`
-  23 passed at the re-vendor. Every authored file is under the 1500-line cap (largest `tests/test_range.lua`, 1343).
+  1 skipped at the re-vendor; 912 passed, 1 skipped, 913 total after the #127 cases; final 913 passed, 0 failed,
+  1 skipped, 914 total under both profiles after the `S.Escape` case); `pytest tools/seeds` 23 passed. Every authored file is under the 1500-line cap (largest `tests/test_range.lua`, 1343).
 - **Smoke owed (Results blank).** MODES-9 (the idle step panel pinned), PRESET-6 (no flush note), DIAG-5 (a feature
   verb under a capture). Sim moved (the preview re-look applies to this addon), so MODES-6 and MODES-8 are worth a
   re-run too.

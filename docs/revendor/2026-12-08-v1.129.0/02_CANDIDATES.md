@@ -31,6 +31,7 @@ characterization test first; every decline a row in the sweep's `DECLINES.md`, n
 | B11 | `lib.CreateMediaPicker` (LIB-LKST-17) | Options 40 doc `:40-44` | none | additive | decline: no internal media-picker reach |
 | B12 | IconBrowser `fileIdOnly`, `onPickerOpen` / `onPickerClose` | CHANGELOG v1.129.0, *The icon browser* | none | additive | decline: IconBrowser not consumed |
 | B13 | Kit `M.__hooks` / `M.__fireHooks` (LIB-DW-18) | `docs/api/testkit/version-72-docs.md` | `tests/test_disabled.lua` | test-only | decline: the mock frames' `__fire` already reaches the hooks |
+| B14 | Skin facade `S.Escape(token, text)` (Skin minor 19, LIB-TC-35) | `docs/api/Skin/version-19.1.28.11.20.19.2.1.21.1.4.10-docs.md:23-35`, `:433`, `:475` | `modules/Anchors_Screen.lua` (`tinted()`, the strip label's three tints) | replaces host code (a `\|cffRRGGBB` format over `S.Color`) | **adopt**: the library now builds the token escape the host formatted itself; the host RGB stays only as the plain-text fallback. Added after review (RV-RangeMaster-ESCAPE: the candidate was missing from this list) |
 
 ## Class C: whole-module adoption
 

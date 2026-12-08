@@ -20,5 +20,6 @@ Decided by the sweep's plan and its run lead (Ka0sAddonsCommonTasks `docs/2026-1
 | B11 | `CreateMediaPicker` | decline | lead | declines row 8 |
 | B12 | IconBrowser per-request fields | decline | lead | declines row 9 |
 | B13 | kit `__hooks` / `__fireHooks` | decline | lead | declines row 10 |
+| B14 | Skin `S.Escape` in the strip's `tinted()` | adopt | review (RV-RangeMaster-ESCAPE): retires the host's escape format over `S.Color`, no visible change, testable headless | commit `fa39c88`; test made discriminating in `016714e` |
 | C1 | Export | decline | lead | declines row 11 |
 | C2 | Recipes | decline | lead | declines row 12 |
