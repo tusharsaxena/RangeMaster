@@ -164,6 +164,12 @@ if not lib then
     Helpers.HideSkinPicker     = function() end
     Helpers.SkinVerb           = function() return nil, "absent" end
     Helpers.SkinNotice         = function() return nil, "unavailable" end
+    -- LibKa0s v1.129.0 (OptionsSkinPickerQueue minor 2): the notice's armed form, a handle that asks
+    -- nothing and arms nothing. This addon keeps its own combat-edge wait (core/SkinSetup.lua).
+    Helpers.SkinNoticeArm      = function()
+        return { Ask = function() return nil, "unavailable" end, Cancel = function() end,
+                 Pending = function() return false end }
+    end
     Helpers.PositionBlock      = function() return {}, function() end end
     Helpers.LabelFont          = function() end
     Helpers.__panels   = function() return {} end

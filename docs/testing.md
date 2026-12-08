@@ -75,8 +75,8 @@ kit's `vendor_sync.lua` against the tag on `CLAUDE.md`'s Bundles line) and `test
 subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diagnostics`). The kit's own suites are wired too: `test_prose`, `test_eol`,
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
 `test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
-`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 68, vendored with
-LibKa0s v1.124.1 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 72, vendored with
+LibKa0s v1.129.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 ## The case inventory
 

@@ -392,6 +392,8 @@ if not SlashLib then
         stub.DisabledLine = function()
             return STUB_DISABLED_LINE_FORMAT:format(tostring(d.brandName or d.slash), d.slash .. " enable")
         end
+        -- LibKa0s v1.129.0 (Slash minor 24): the perf hold's refusal line, the collection's wording.
+        stub.PerfHeldLine = function() return L["Not available during a performance capture."] end
         stub.OnSlash = function(_, msg)
             local raw = (msg or ""):match("^%s*(.-)%s*$") or ""
             -- The bare command opens the panel in EITHER state: it is where the addon is switched
