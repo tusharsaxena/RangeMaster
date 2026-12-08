@@ -78,11 +78,11 @@ Q1 to Q5 all (a), and the eight amendments of `APPROVAL.md`, all applied:
 
 | Step | What | Status | Commit |
 |---|---|---|---|
-| 1 | Plan (this file) | done | (this commit) |
-| 2 | Rows: Visibility and Sounds folded into General; Layout, Number, Text, Dot and Band sets subsections; S-3 | done | (this commit) |
-| 3 | Hooks: the Sounds note on `afterSubgroup` (merged with Pick on screen's), the Used by readout on `afterSubgroup` | done | (this commit) |
-| 4 | Duplicates: the Visibility and Sounds rail entries and their files removed | done | (this commit) |
-| 5 | Words: Caption / Show band label, row 50's tail, Width and Height, the rail and Defaults tooltips, the preset footer, retired keys removed | done | (this commit) |
-| 6 | Tests: layout cases updated; strip-order cases for General, Layout, Number and Text, Dot, Band sets General, the order tie and the General Defaults tooltip; inventory and badge (920) | done | (this commit) |
-| 7 | Docs: settings-panel, module-map, ARCHITECTURE, common-tasks, README, file headers, TOC comments, smoke-tests | done | (this commit) |
-| 8 | Gate: luacheck 0/0; lua tests/run.lua 920 passed, 0 failed, 1 skipped, under Retail and Forever; seeds pytest green | done | (this commit) |
+| 1 | Plan (this file) | done | 985c180 |
+| 2 | Rows: Visibility and Sounds folded into General; Layout, Number, Text, Dot and Band sets subsections; S-3 | done | 985c180 |
+| 3 | Hooks: the Sounds note on `afterSubgroup` (merged with Pick on screen's), the Used by readout on `afterSubgroup` | done | 985c180 |
+| 4 | Duplicates: the Visibility and Sounds rail entries and their files removed | done | 985c180 |
+| 5 | Words: Caption / Show band label, row 50's tail, Width and Height, the rail and Defaults tooltips, the preset footer, retired keys removed | done | 985c180 |
+| 6 | Tests: layout cases updated; strip-order cases for General, Layout, Number and Text, Dot, Band sets General, the order tie and the General Defaults tooltip; inventory and badge (920) | done | 985c180 |
+| 7 | Docs: settings-panel, module-map, ARCHITECTURE, common-tasks, README, file headers, TOC comments, smoke-tests | done | 985c180 |
+| 8 | Gate: luacheck 0/0; lua tests/run.lua 920 passed, 0 failed, 1 skipped, under Retail and Forever; seeds pytest green | done | 985c180 |
