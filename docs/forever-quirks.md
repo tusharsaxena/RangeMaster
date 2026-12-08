@@ -319,11 +319,12 @@ not carry. Each was moved here from `docs/midnight-quirks.md` when the standard 
 client (v2.117.0). Except where an entry says *Measured* with a date, each is read from the reference
 addons or the design's research (`docs/superpowers/research/2026-11-18-range-research.md`,
 `docs/superpowers/specs/2026-11-19-dynamic-bands-research.md`), and each is a smoke check
-(`docs/smoke-tests.md`) until a client run confirms it.
+(`docs/smoke-tests.md`) until a client run confirms it. The ones still unmeasured are probes on
+`docs/forever-probes.md`, the owner's sheet, where each result is recorded (forever-quirks-§1).
 
 - **WoW Forever's item checks are reliable only at 20, 30 and 35 yards.** Other item yards answer
-  wrongly or not at all. *Measured:* not measured here; AppelSwingsForever `Bands.lua`, on Forever
-  1.60.1. *Client:* Forever. *Cost:* a bracket edge at a yard the client does not honor. *Do:* keep
+  wrongly or not at all. *Measured:* not measured here, an open probe (`docs/forever-probes.md`,
+  P1); AppelSwingsForever `Bands.lua`, on Forever 1.60.1. *Client:* Forever. *Cost:* a bracket edge at a yard the client does not honor. *Do:* keep
   Forever's item rungs at those three yards (`core/Compat.lua`, `FOREVER_ITEMS`). *Source:* the
   research, *WoW Forever*.
 - **A nameplate on WORLD strata** (the catalog, section 5, the owner's 2026-11-20 measurement): *Do*
@@ -333,7 +334,8 @@ addons or the design's research (`docs/superpowers/research/2026-11-18-range-res
 - **Which event a talent point fires** (the catalog, section 5): *Do* here, rebuild on
   `CHARACTER_POINTS_CHANGED`, `PLAYER_TALENT_UPDATE` and `TRAIT_CONFIG_UPDATED` wherever the client has
   them (`ifValid`, `core/RangeMaster.lua`'s `LIFECYCLE_EVENTS`) and on `SPELLS_CHANGED`, never
-  filtering `CHARACTER_POINTS_CHANGED` on its points argument (smoke RANGE-9).
+  filtering `CHARACTER_POINTS_CHANGED` on its points argument (smoke RANGE-9). Which of them fire is
+  an open probe (`docs/forever-probes.md`, P2).
 - **A 0-to-0 melee spell answering in range from any distance** (the catalog, section 5): *Do* here,
   void a melee anchor's true, for every class, when LibRangeCheck's bracket starts at 8 yd or more,
   when a min-range ranged anchor says true, or when the spell or its live override reaches past 8 yd
@@ -346,8 +348,8 @@ addons or the design's research (`docs/superpowers/research/2026-11-18-range-res
   Hawk Eye (smoke RANGE-7, PASS, 2026-11-24). *Do:* decide a spell band by the spell's answer, never by
   its reported number; the number is only the read-out and Sim (`modules/BandSets.lua`,
   `modules/Range.lua`).
-- **`NAME_PLATE_UNIT_ADDED` can fire before the plate is populated.** *Measured:* not measured here;
-  RangeLens's `OnPlateAdded` re-runs a frame later for it. *Client:* Forever. *Cost:* a container
+- **`NAME_PLATE_UNIT_ADDED` can fire before the plate is populated.** *Measured:* not measured here, an
+  open probe (`docs/forever-probes.md`, P3); RangeLens's `OnPlateAdded` re-runs a frame later for it. *Client:* Forever. *Cost:* a container
   drawn at the screen's corner, or on no plate, until the next event. *Do:* re-check every added
   token one frame later (`modules/Anchors_Nameplate.lua`); the re-check runs on both clients, so no
   client branch sits outside the Compat layer. *Source:* the research, *WoW Forever*.
