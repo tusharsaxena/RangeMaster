@@ -760,7 +760,7 @@ Total.
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (35)
+### test_settings_containers.lua (37)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -797,6 +797,8 @@ Total.
 - settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
 - settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
 - settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
+- settings: the Layout tab has no flush note (the element order's note over its drag list)
+- settings: the Dot tab has no flush note (Bar's no-style note over the tile holder)
 
 ### test_settings_bandsets.lua (29)
 
@@ -847,7 +849,7 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
-### test_settings_presets.lua (15)
+### test_settings_presets.lua (16)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
@@ -862,6 +864,7 @@ Total.
 - presets: combat starting restores a preview, and a pick in combat is refused
 - presets: a profile change while the picker is up shows only the new profile's preset picker
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
+- presets: the Presets tab has no flush note (each card's last item line over its Apply button)
 - presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them
 - presets: the picker dropdown's selected row stands off its plain rows, under every skin walked
 
@@ -1149,10 +1152,10 @@ Total.
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 7 |
-| test_settings_containers.lua | 35 |
+| test_settings_containers.lua | 37 |
 | test_settings_bandsets.lua | 29 |
 | test_settings_bandset_dialogs.lua | 14 |
-| test_settings_presets.lua | 15 |
+| test_settings_presets.lua | 16 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 16 |
 | test_skin_picker_preview.lua | 9 |
@@ -1175,4 +1178,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **909** |
+| **Total** | **912** |

@@ -575,7 +575,7 @@ local function renderOrder(ctx)
     if not (c and scroll and NS.AceGUI) then return end
     H.Section(ctx, ORDER_LABEL)
     H.TextRow(ctx, L["Drag an element by its handle to change where it is drawn. Click the tick or the cross to turn an element on or off."],
-        { fontObject = "GameFontDisableSmall" })
+        { fontObject = "GameFontDisableSmall", gapBelow = true })   -- over the drag list (LibKa0s#127)
     local order, boundary = shownOrder()
     local list = newList(boundary)
     ctx.rmOrderList, ctx.rmOrderRows = list, {}
@@ -776,7 +776,7 @@ local function renderStyleTiles(ctx, group)
     local off = noStyle()
     if off then
         H.TextRow(ctx, L["Bar and Spell icon take no style. Pick a shape to choose its finish."],
-            { fontObject = "GameFontDisableSmall" })
+            { fontObject = "GameFontDisableSmall", gapBelow = true })   -- over the tiles (LibKa0s#127)
     end
     local slot = NS.AceGUI:Create("SimpleGroup")
     slot:SetLayout(nil)

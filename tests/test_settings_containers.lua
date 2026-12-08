@@ -984,3 +984,37 @@ test("settings: test_element_tick_tip_owner — leaving the tick leaves another 
     end)
   end)
 end)
+
+-- LibKa0s#127 (OptionsWidgets minor 47, `O.TextRow{gapBelow}`): a note this page draws itself with
+-- TextRow gets no row gap, so one standing over a control the host draws (the drag list, the tile
+-- holder) sat flush on it. Kit.flushNotes reads the scroll's children; an empty answer is a clean page.
+local function flushOf(ctx)
+  local out = {}
+  for _, f in ipairs(T.flushNotes(ctx.scroll)) do out[#out + 1] = tostring(f.text) .. " -> " .. tostring(f.next) end
+  return out
+end
+
+test("settings: the Layout tab has no flush note (the element order's note over its drag list)", function()
+  -- red under: the order note's TextRow without gapBelow (settings/Containers_Display.lua renderOrder).
+  E.with(function()
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    local ctx = layoutTab()
+    assertTrue(ctx.rmOrderList ~= nil, "precondition: the drag list is drawn")
+    local flush = flushOf(ctx)
+    assertEqual(#flush, 0, "a note sits flush on the control below it: " .. table.concat(flush, "; "))
+  end)
+end)
+
+test("settings: the Dot tab has no flush note (Bar's no-style note over the tile holder)", function()
+  -- red under: the no-style note's TextRow without gapBelow (renderStyleTiles).
+  E.with(function()
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    CM.SetField(id, "elements.indicator.shape", "bar")
+    local ctx = dotTab()
+    assertTrue(#(ctx.rmStyleTiles or {}) == 6, "precondition: the tiles are drawn")
+    local flush = flushOf(ctx)
+    assertEqual(#flush, 0, "a note sits flush on the control below it: " .. table.concat(flush, "; "))
+  end)
+end)
