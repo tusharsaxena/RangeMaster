@@ -101,12 +101,13 @@ end
 
 local function canDrag(inst) return draggable(inst) and not InCombatLockdown() end
 
---- `text` in the skin's color token `token` (else r, g, b), as a chat escape.
+--- `text` in the skin's color token `token` as a chat escape (LibKa0s Skin minor 19's `S.Escape`);
+--- r, g, b only where the skin hands the text back plain, as the no-library facade always does.
 local function tinted(text, token, r, g, b)
-    local cr, cg, cb = NS.Skin.Color(token)
-    if type(cr) ~= "number" then cr, cg, cb = r, g, b end
-    return string.format("|cff%02x%02x%02x%s|r", math.floor(cr * 255 + 0.5), math.floor(cg * 255 + 0.5),
-        math.floor(cb * 255 + 0.5), text)
+    local s = NS.Skin.Escape(token, text)
+    if s ~= text then return s end
+    return string.format("|cff%02x%02x%02x%s|r", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5),
+        math.floor(b * 255 + 0.5), text)
 end
 
 --- The preview's tag ending the label: TEST in Test mode, SIM in Sim mode, else nil.

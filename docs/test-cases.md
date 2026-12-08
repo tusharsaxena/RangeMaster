@@ -302,7 +302,7 @@ Total.
 
 - layout: every caption position x sizing x direction x alignment lays out as the snapshot
 
-### test_anchors_screen.lua (25)
+### test_anchors_screen.lua (26)
 
 - anchors: a screen container sits at its stored point on UIParent
 - anchors: a stored point the client does not know falls back to CENTER
@@ -314,6 +314,7 @@ Total.
 - anchors: test_unlock_parks_cursor — unlocked, a cursor container waits at its screen point with a strip
 - anchors: test_unlock_strip_on_every_container — a frame container wears a muted strip it cannot drag by
 - anchors: test_tagged_handle_is_the_marker — while the tagged drag strip shows, the TestStrip hides
+- anchors: test_strip_label_escapes — the strip's tints are the skin's token escapes, else the host colors
 - anchors: test_strip_marks — the strip's settings mark opens the display, its close mark disables it
 - anchors: test_strip_three_marks — the built strip carries ? settings close, each mark wired and explained
 - anchors: Reset position puts every screen container back at its default point
@@ -1126,7 +1127,7 @@ Total.
 | test_container_art.lua | 2 |
 | test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
-| test_anchors_screen.lua | 25 |
+| test_anchors_screen.lua | 26 |
 | test_anchors_frame.lua | 19 |
 | test_anchors_nameplate.lua | 33 |
 | test_anchors_cursor.lua | 7 |
@@ -1178,4 +1179,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **912** |
+| **Total** | **913** |

@@ -227,6 +227,47 @@ test("anchors: test_tagged_handle_is_the_marker — while the tagged drag strip 
   NS.EndModes("test reset")
 end)
 
+test("anchors: test_strip_label_escapes — the strip's tints are the skin's token escapes, else the host colors", function()
+  -- Pins the bytes of the label's three tints: text.muted on a frame display's name, sem.warn on the
+  -- TEST tag, sem.info on the SIM tag, under the default skin; and the host's own RGB when the skin
+  -- answers no color (the no-library facade's Escape hands the text back plain).
+  local function strip(fn)
+    H.with(function()
+      local tf = H.frame("TargetFrame")
+      local had = rawget(_G, "TargetFrame")
+      rawset(_G, "TargetFrame", tf)
+      local ok, err = pcall(function()
+        local _, inst = H.container("target", { anchor = { mode = "frame", frame = { provider = "blizzard", name = "" } } })
+        unlock(true)
+        fn(inst.dragHandle, inst.container.name)
+        unlock(false)
+      end)
+      rawset(_G, "TargetFrame", had)
+      NS.EndModes("test reset")
+      if not ok then error(err, 0) end
+    end)
+  end
+  local function check(h, name, muted, warn, info)
+    assertEqual(h.__label, muted .. name .. "|r", "the name, muted")
+    assertTrue(NS.SetTestMode(true, "test"))
+    assertEqual(h.__label, muted .. name .. "|r  " .. warn .. NS.L["TEST"] .. "|r", "and the TEST tag")
+    NS.SetTestMode(false, "test")
+    assertTrue(NS.SetSimMode(true, "test"))
+    assertEqual(h.__label, muted .. name .. "|r  " .. info .. NS.L["SIM"] .. "|r", "and the SIM tag")
+    NS.SetSimMode(false, "test")
+  end
+  -- The default skin's text.muted is per client (WoW Forever's parchment gray); the two sem tokens are not.
+  local muted = NS.Compat.ClientKey() == "forever" and "|cffa39e97" or "|cffb3b3b8"
+  strip(function(h, name) check(h, name, muted, "|cffff8000", "|cff4dccff") end)
+  local S = NS.Skin
+  local realEscape, realColor = S.Escape, S.Color
+  S.Escape = function(_, text) return text end
+  S.Color = function() return nil end
+  local ok, err = pcall(strip, function(h, name) check(h, name, "|cff999999", "|cffffa600", "|cff4dccff") end)
+  S.Escape, S.Color = realEscape, realColor
+  if not ok then error(err, 0) end
+end)
+
 test("anchors: test_strip_marks — the strip's settings mark opens the display, its close mark disables it", function()
   H.with(function()
     local id, inst = H.container("target")
