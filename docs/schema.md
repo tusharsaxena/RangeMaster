@@ -173,8 +173,10 @@ set when its `bandSet` names none, and sets `seeded` to `false` when absent.
 - **Containers**: `containers`, `containerOrder`, `nextContainerId`, and the first-run sentinel
   `seeded`. Runtime writer `modules/ContainerManager.lua` (`NS.CM`: `Create`, `Delete`, `Duplicate`,
   `Rename`, `CopySettings`, `Clear`, `RestoreSnapshot`, `SetField` for one dotted field, which
-  the `container.*` rows reach, and `MarkSeeded` for `seeded`, which `NS.Presets.MarkPickerSeen`
-  calls), whose apply a profile switch, copy or reset also requests.
+  the `container.*` rows reach and which holds a number to its row's `min`/`max` as the CLI does,
+  `SetPosition` for a drag's point and offsets and `ResetPosition` for Reset position, both of which
+  write each `anchor.*` field through `SetField`, and `MarkSeeded` for `seeded`, which
+  `NS.Presets.MarkPickerSeen` calls), whose apply a profile switch, copy or reset also requests.
 
 The member shapes are `NS.CONTAINER_TEMPLATE`, `NS.BANDSET_TEMPLATE` and `NS.BAND_TEMPLATE`
 (`defaults/Profile.lua`); the keys are bookkeeping with no schema row, so none is an AceDB default.

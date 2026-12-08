@@ -100,6 +100,28 @@ test("anchors: test_screen_drag_saves_point — a drag on the strip saves point 
   end)
 end)
 
+test("anchors: test_screen_drag_clamps_to_rows — a drag past the X and Y rows' range stores the range's edge", function()
+  -- red under: CM.SetPosition writing container.anchor.x/y directly again, around CM.SetField and
+  -- the rows' -2000..2000 range (the CLI clamps a typed value to it; the drag takes the same seam).
+  H.with(function()
+    local id, inst = H.container("target")
+    unlock(true)
+    local h = inst.dragHandle
+    h:__fire("OnDragStart")
+    rawset(inst.frame, "GetPoint", function() return "TOPLEFT", M.UIParent, "BOTTOMLEFT", 2500.4, -3000 end)
+    h:__fire("OnDragStop")
+    rawset(inst.frame, "GetPoint", nil)
+    local a = NS.CM.Get(id).anchor
+    assertEqual(a.point .. " " .. a.relPoint .. " " .. a.x .. " " .. a.y, "TOPLEFT BOTTOMLEFT 2000 -2000",
+      "clamped to the rows' range")
+    assertTrue(NS.CM.ResetPosition(id), "Reset position takes the same seam")
+    a = NS.CM.Get(id).anchor
+    assertEqual(a.point .. " " .. a.relPoint .. " " .. a.x, "CENTER CENTER 0", "back at the new-container point")
+    NS.CM.FlushPending()
+    unlock(false)
+  end)
+end)
+
 test("anchors: a drag is refused in combat, and nothing is saved", function()
   H.with(function()
     local id, inst = H.container("target", { anchor = { x = 5, y = 6 } })

@@ -296,13 +296,14 @@ Total.
 
 - layout: every caption position x sizing x direction x alignment lays out as the snapshot
 
-### test_anchors_screen.lua (24)
+### test_anchors_screen.lua (25)
 
 - anchors: a screen container sits at its stored point on UIParent
 - anchors: a stored point the client does not know falls back to CENTER
 - anchors: a locked screen container shows no drag strip; unlocking shows it, locking hides it
 - anchors: test_strip_clears_outside_caption — the drag strip sits over an outside-top caption
 - anchors: test_screen_drag_saves_point — a drag on the strip saves point and offsets through NS.CM
+- anchors: test_screen_drag_clamps_to_rows — a drag past the X and Y rows' range stores the range's edge
 - anchors: a drag is refused in combat, and nothing is saved
 - anchors: test_unlock_parks_cursor — unlocked, a cursor container waits at its screen point with a strip
 - anchors: test_unlock_strip_on_every_container — a frame container wears a muted strip it cannot drag by
@@ -1112,7 +1113,7 @@ Total.
 | test_number_format.lua | 6 |
 | test_container_render.lua | 65 |
 | test_container_layout.lua | 1 |
-| test_anchors_screen.lua | 24 |
+| test_anchors_screen.lua | 25 |
 | test_anchors_frame.lua | 18 |
 | test_anchors_nameplate.lua | 33 |
 | test_anchors_cursor.lua | 7 |
@@ -1164,4 +1165,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **906** |
+| **Total** | **907** |
