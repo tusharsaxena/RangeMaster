@@ -263,10 +263,13 @@ test("settings: the Containers Defaults button restores the entry on screen, for
     CM.SetField(a, "layout.spacing", 30)
     CM.SetField(b, "layout.spacing", 30)
     CM.SetField(a, "visibility.combat", "in")
+    CM.SetField(a, "label.gap", 33)
     NS.SelectContainer(a)
     ctx.activeSection = "containers_display"
     ctx.panel.defaultsOnClick()
     assertEqual(CM.Get(a).layout.spacing, NS.CONTAINER_TEMPLATE.layout.spacing, "the Display entry reset")
+    assertEqual(CM.Get(a).label.gap, NS.CONTAINER_TEMPLATE.label.gap,
+      "the caption, on the Text tab's Label block since RNG-11, reset with the entry")
     assertEqual(CM.Get(a).visibility.combat, "in", "another entry is not reached")
     assertEqual(CM.Get(b).layout.spacing, 30, "nor another container")
     assertEqual(CM.Get(a).name, "Target", "a container keeps its name")
@@ -482,15 +485,17 @@ local function displayRows()
   return out
 end
 
-test("settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Label, Dot and Spell chips; the rail has no Indicator", function()
-  -- red under: the v0.1.0 rail, whose Indicator entry held the dot and the spell chips.
+test("settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator", function()
+  -- red under: the v0.1.0 rail, whose Indicator entry held the dot and the spell chips; and a seventh
+  -- tab (the Label tab of its own, RNG-11: options-ui-§13 holds a rail page to six labels).
   local L = NS.L
   local groups, seen = {}, {}
   for _, row in ipairs(NS.SchemaForPage("containers_display")) do
     if not seen[row.group] then seen[row.group] = true; groups[#groups + 1] = row.group end
   end
   assertEqual(table.concat(groups, ","), table.concat({ L["Layout"], L["Frame"], L["Number"], L["Text"],
-    L["Label"], L["Dot"], L["Spell chips"] }, ","), "the tabs, in order")
+    L["Dot"], L["Spell chips"] }, ","), "the tabs, in order")
+  assertTrue(#groups <= 6, "at most six tabs on a rail page (options-ui-§13): " .. #groups)
   for _, row in ipairs(NS.Schema) do
     assertTrue(row.page ~= "containers_indicator", tostring(row.path) .. " still names the Indicator entry")
   end
@@ -520,18 +525,29 @@ test("settings: test_display_tabs — Display carries Layout, Frame, Number, Tex
   end)
 end)
 
-test("settings: test_label_tab — the Label tab's rows, in order: show, text, position, align, gap, the Font block", function()
-  -- red under: no container.label rows (the caption reachable only by a raw store).
+test("settings: test_label_tab — the Text tab's Label block, in order: show, text, position, align, gap, the Label font block", function()
+  -- red under: no container.label rows (the caption reachable only by a raw store); or the caption
+  -- back on a Label tab of its own (RNG-11), or its rows ahead of the text element's.
   local L = NS.L
-  local got = {}
+  local got, textRows, subs = {}, {}, {}
   for _, row in ipairs(NS.SchemaForPage("containers_display")) do
-    if row.group == L["Label"] then got[#got + 1] = row.path:match("^container%.label%.(.+)$") or row.path end
+    if row.group == L["Text"] then
+      local field = row.path:match("^container%.label%.(.+)$")
+      if field then
+        got[#got + 1] = field
+        subs[row.subgroup or "-"] = true
+      elseif #got == 0 then
+        textRows[#textRows + 1] = row.path
+      end
+    end
   end
+  assertEqual(#textRows, 10, "the text element's own rows (show, uppercase, its Font block) come first")
+  assertTrue(subs[L["Label"]] and subs[L["Label font"]], "under a Label heading and a Label font heading")
   -- LibKa0s v1.108.0 (SD-SK-RM.2, .3): the Font block ends with its two skin companions, and the
   -- face takes none (its "Skin's font" value is the skin's own).
   assertEqual(table.concat(got, ","),
     "enabled,text,position,align,gap,font,size,color,colorMode,outline,shadow,colorFromSkin,shadowFromSkin",
-    "every Label row is a container.label field, the Font block's color pair and companions included")
+    "every Label block row is a container.label field, the Font block's color pair and companions included")
   local rows = displayRows()
   local text = rows["container.label.text"]
   assertEqual(text.dialogControl, "EditBox", "the text is typed, and applies on Enter")
@@ -670,9 +686,13 @@ test("settings: test_dot_style_tiles_scope — stock while Ignore settings panel
     local stockBg, stockEdge = { 0.08, 0.07, 0.06 }, { 0.25, 0.22, 0.16 }
     assertTrue(sameRGB(plain.rmBgRGB, stockBg), "ignored: the stock fill")
     assertTrue(sameRGB(plain.rmEdgeRGB, stockEdge), "ignored: the stock edge")
+    local picked = ctx.rmStyleTiles[2]  -- the stored style (matte): edged in the accent
+    assertTrue(picked.rmPicked and sameRGB(picked.rmEdgeRGB, { 1, 0.82, 0 }), "ignored: the stock accent edge")
+    assertTrue(sameRGB(picked.rmBgRGB, stockBg), "ignored: the picked tile takes the same fill")
     Skin:SetIgnore("RangeMaster", false, fonts)
     assertTrue(sameRGB(plain.rmBgRGB, { NS.Skin.Color("input.bg") }), "cleared: the skin's input.bg, repainted live")
     assertTrue(sameRGB(plain.rmEdgeRGB, { NS.Skin.Color("input.border") }), "cleared: the skin's input.border")
+    assertTrue(sameRGB(picked.rmEdgeRGB, { NS.Skin.Color("text.accent") }), "cleared: the skin's text.accent")
     Skin:SetIgnore("RangeMaster", true, fonts)
     assertTrue(sameRGB(plain.rmBgRGB, stockBg), "ignored again: stock, live")
   end)
@@ -962,5 +982,39 @@ test("settings: test_element_tick_tip_owner — leaving the tick leaves another 
       glyph:__fire("OnLeave")
       assertEqual(#opsOf(log, "Hide"), 0, "another frame's tooltip is not hidden")
     end)
+  end)
+end)
+
+-- LibKa0s#127 (OptionsWidgets minor 47, `O.TextRow{gapBelow}`): a note this page draws itself with
+-- TextRow gets no row gap, so one standing over a control the host draws (the drag list, the tile
+-- holder) sat flush on it. Kit.flushNotes reads the scroll's children; an empty answer is a clean page.
+local function flushOf(ctx)
+  local out = {}
+  for _, f in ipairs(T.flushNotes(ctx.scroll)) do out[#out + 1] = tostring(f.text) .. " -> " .. tostring(f.next) end
+  return out
+end
+
+test("settings: the Layout tab has no flush note (the element order's note over its drag list)", function()
+  -- red under: the order note's TextRow without gapBelow (settings/Containers_Display.lua renderOrder).
+  E.with(function()
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    local ctx = layoutTab()
+    assertTrue(ctx.rmOrderList ~= nil, "precondition: the drag list is drawn")
+    local flush = flushOf(ctx)
+    assertEqual(#flush, 0, "a note sits flush on the control below it: " .. table.concat(flush, "; "))
+  end)
+end)
+
+test("settings: the Dot tab has no flush note (Bar's no-style note over the tile holder)", function()
+  -- red under: the no-style note's TextRow without gapBelow (renderStyleTiles).
+  E.with(function()
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    CM.SetField(id, "elements.indicator.shape", "bar")
+    local ctx = dotTab()
+    assertTrue(#(ctx.rmStyleTiles or {}) == 6, "precondition: the tiles are drawn")
+    local flush = flushOf(ctx)
+    assertEqual(#flush, 0, "a note sits flush on the control below it: " .. table.concat(flush, "; "))
   end)
 end)

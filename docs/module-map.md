@@ -61,7 +61,7 @@ runner's load list to the TOC.
 | `modules/Anchors_Cursor.lua` | The `cursor` mode (`NS.Anchors.Cursor`): one shared OnUpdate for every cursor container, armed only while one is shown |
 | `modules/Anchors_Mockplate.lua` | The `mockplate` mode (`NS.Anchors.Mockplate`): unlocked out of combat, a container on a nameplate waits at its screen point beside a stand-in plate placed by its `nameplate` point and offsets (`Rect`, `Relaid`, `PLATE`) |
 | `modules/FramePicker.lua` | `NS.FramePicker`: the pick-on-screen overlay, Enter picks and Escape cancels (`Start`, `Stop`, `Cancel`, `IsActive`, `NamedAncestor`), refused in and ended by combat |
-| `modules/Visibility.lua` | `NS.Visibility`: `Evaluate(container, unit, state?) -> shown, alpha` (General visibility, the combat, no-unit and reaction rules, Master opacity times `oocAlpha`), the combat edge's flag (`SetCombat`, `InCombat`) |
+| `modules/Visibility.lua` | `NS.Visibility`: `Evaluate(container, unit, state?) -> shown, alpha` (General visibility, the combat, no-unit and reaction rules, Master opacity times `oocAlpha`), the combat edge's flag (`SetCombat`, `InCombat`), dropped and re-read by the latch (`StandDown`, `StandUp`) |
 | `modules/Sounds.lua` | `NS.Sounds`: `OnBand(inst, band, now)` (the 0.2 s settle, the 1 s gap, the silent first band, per-instance state), `Reset`, `Wants` (never a plate container: `nameplates` or `nameplatesExceptTarget`), `BUILTIN` (the out-of-range chime, registered with LibSharedMedia at load) |
 | `modules/Sim.lua` | `NS.Sim`: Sim mode's 0 to 50 to 0 yd sweep on LibKa0s-Sim-1.0 (an empty seam, the session, its step panel), `Source` (a bracket around the distance, chips by their own range, band rules by their anchors' reported range, a reported max of 0 read as a 5 yd melee reach), `IsRunning`, `RunVerb` (`/rm sim <verb>`), `SetSimMode` through the one writer |
 | `modules/Preview.lua` | `NS.Preview`: what Test mode draws (the `20–25` placeholder), `Kind` (Sim wins), `Refresh`, the one caller of `NS.Range.SetSource` and `NS.Container.SetPreview`; `SetTestMode` through the one writer |
@@ -103,13 +103,13 @@ Charts, IconBrowser, Toast, WaypointArrow, Feed, ForeverDB, TooltipBlock and Ver
 the styles `plain`, `matte`, `glossy`, `glowing`, `neon`, `gem`, each a white 128x128 uncompressed
 32-bit TGA tinted at draw time, drawn by `tools/indicator_art.py`; plain, matte, glossy and gem fill
 the box as the v0.1.0 single-file art did (the dot 87.5%), glowing and neon draw a smaller core (about
-70%) so their halo fits; `tests/test_container_render.lua` checks the headers and the fill).
+70%) so their halo fits; `tests/test_container_art.lua` checks the headers and the fill).
 
 ## Tests
 
 `tests/run.lua` (the load list, the lifecycle kick and the suite list), `tests/wow_mock.lua` (a thin
 extender over the kit's base mock), `tests/degraded_env.lua` (a second environment with LibKa0s
-absent), `tests/mock_menu.lua` (the context-menu stand-in), `tests/anchors_env.lua` (the four anchor suites' shared harness), `tests/settings_env.lua` (the
+absent), `tests/mock_menu.lua` (the context-menu stand-in), `tests/anchors_env.lua` (the four anchor suites' shared harness), `tests/container_render_env.lua` (the three renderer suites' shared harness: render, art and caption), `tests/settings_env.lua` (the
 settings suites' shared harness), `tests/perf.lua` (offline scenarios,
 outside the gate), `tests/client_globals_allow.lua` (the kit gate's allowlist) and one
 `tests/test_*.lua` per seam. `tests/_kit/` is vendored and never edited.

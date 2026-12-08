@@ -79,7 +79,7 @@ local _, NS = ...
 -- a class-color companion. Class color is the container's own Color from (the Containers page).
 --
 -- Both choices, and the Bands tab's rows being out of `/rm set`'s reach, are recorded as decided in the
--- design spec (5.6, "As built") and docs/ARCHITECTURE.md's Known Limitations, as are the band set
+-- design spec (5.6, "As built") and docs/known-limitations.md, as are the band set
 -- manager's limits (an origin guessed by name, no sync to a changed preset, the Undo a verb).
 
 local L = NS.L

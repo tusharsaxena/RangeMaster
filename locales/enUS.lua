@@ -28,7 +28,7 @@ L["Not available during a performance capture."] = "Not available during a perfo
 L["%s, so performance measurement is unavailable."] = "%s, so performance measurement is unavailable."
 
 -- core/Database.lua
-L["Settings upgrade stopped at v%s -> v%s; saved settings were left as they were."] = "Settings upgrade stopped at v%s -> v%s; saved settings were left as they were."
+L["Settings upgrade stopped at v%s -> v%s; it will try again at the next login."] = "Settings upgrade stopped at v%s -> v%s; it will try again at the next login."
 
 -- core/DebugLogSetup.lua
 L["%s, so the debug console window is unavailable."] = "%s, so the debug console window is unavailable."
@@ -226,7 +226,7 @@ L["List the range displays; the selected one is marked"] = "List the range displ
 L["Select a range display by number or name \226\128\148 /rm select 2"] = "Select a range display by number or name \226\128\148 /rm select 2"
 L["Create a range display \226\128\148 /rm new [target|focus|pet|mouseover|nameplates|nameplatesExceptTarget]"] = "Create a range display \226\128\148 /rm new [target|focus|pet|mouseover|nameplates|nameplatesExceptTarget]"
 L["Delete a range display by number or name \226\128\148 /rm delete 2"] = "Delete a range display by number or name \226\128\148 /rm delete 2"
-L["Attach the selected range display to a frame you click on screen"] = "Attach the selected range display to a frame you click on screen"
+L["Attach the selected range display to a frame: point at it and press Enter"] = "Attach the selected range display to a frame: point at it and press Enter"
 L["List the band sets, select one by number or name, or undo the last Copy bands from or Restore preset \226\128\148 /rm bands [2|undo]"] = "List the band sets, select one by number or name, or undo the last Copy bands from or Restore preset \226\128\148 /rm bands [2|undo]"
 L["Open the preset picker, apply a preset, or undo the last \226\128\148 /rm preset [simple|text|numbers|advanced|expert|ka0s|undo]"] = "Open the preset picker, apply a preset, or undo the last \226\128\148 /rm preset [simple|text|numbers|advanced|expert|ka0s|undo]"
 L["No range displays yet \226\128\148 /rm new or /rm preset simple makes some."] = "No range displays yet \226\128\148 /rm new or /rm preset simple makes some."
@@ -401,6 +401,7 @@ L["Draw the current band's label (MELEE, LONG, ...)."] = "Draw the current band'
 L["Uppercase"] = "Uppercase"
 L["Draw the band's label in capitals."] = "Draw the band's label in capitals."
 L["Label"] = "Label"
+L["Label font"] = "Label font"
 L["Show label"] = "Show label"
 L["Draw a caption naming this container."] = "Draw a caption naming this container."
 L["Label text"] = "Label text"

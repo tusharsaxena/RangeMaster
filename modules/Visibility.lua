@@ -10,9 +10,13 @@ local _, NS = ...
 --       alpha  the Master opacity, times `visibility.oocAlpha` out of combat (1 in combat)
 --   NS.Visibility.SetCombat(on)    the combat edge (core/RangeMaster.lua's OnCombatChanged)
 --   NS.Visibility.InCombat()       the edge's flag, or the client's lockdown
+--   NS.Visibility.StandDown()      the lifecycle stand-down: the edge's flag is dropped
+--   NS.Visibility.StandUp()        the lifecycle stand-up: the flag is read again off the lockdown
 --
 -- THE COMBAT FLAG. PLAYER_REGEN_DISABLED is dispatched before InCombatLockdown answers true, so the
 -- edge's own flag counts as combat; the lockdown covers a reload inside a fight, which has no edge.
+-- The edges are unregistered while the addon is stood down, so a leave edge inside a hold is never
+-- heard: the stand-down drops the flag and the stand-up reads it again (core/LifecycleSetup.lua).
 --
 -- A REACTION IS READ THROUGH NS.Compat (CanAttack, IsFriend), each guarded: an answer the client will
 -- not give (nil, a raise, a secret) passes neither the hostile nor the friendly rule, the side that
@@ -35,6 +39,16 @@ end
 
 function Visibility.InCombat()
     return inCombat or (InCombatLockdown() and true or false)
+end
+
+--- The stand-down: no combat edge is heard until the stand-up, so the flag is not kept.
+function Visibility.StandDown()
+    inCombat = false
+end
+
+--- The stand-up: the flag is taken again off the client, as Ticker.StandUp takes its rate.
+function Visibility.StandUp()
+    inCombat = InCombatLockdown() and true or false
 end
 
 --- The Master controls' General visibility row (options-ui-§15's four values).

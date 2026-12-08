@@ -493,6 +493,22 @@ function Range.RoleInRange(role, unit, spells)
 end
 roleAnswer = Range.RoleInRange
 
+--- The bracket's proof (Range.Near): a known far bound at or under the anchor's min, or one under its
+--- max with the near bound under the min.
+local function bracketProvesNear(a, min, state, maxYd, minYd)
+    if state ~= "known" or type(maxYd) ~= "number" then return false end
+    if maxYd <= min then return true end
+    local max, lo = a.maxRange, type(minYd) == "number" and minYd or 0
+    return type(max) == "number" and maxYd < max and lo < min
+end
+
+--- The duel interact distance's proof (Range.Near): never asked of a preview, a unit that is not
+--- there, or one the client refuses the check on.
+local function duelProvesNear(unit)
+    if source or type(unit) ~= "string" or not UnitExists(unit) or spellsOnly(unit) then return false end
+    return Compat.InteractInRange(NEAR_INTERACT, unit) == true
+end
+
 --- Whether a check shorter than the ranged anchor's reach puts `unit` inside that anchor's min
 --- range: the bracket's far bound at or under the min; or, with its near bound under the min, under
 --- the anchor's max range, so the
@@ -506,13 +522,8 @@ function Range.Near(unit, state, maxYd, minYd)
     local a = Range.Anchor("ranged")
     local min = a and a.minRange
     if type(min) ~= "number" or min <= 0 then return false end
-    if state == "known" and type(maxYd) == "number" then
-        if maxYd <= min then return true end
-        local max, lo = a.maxRange, type(minYd) == "number" and minYd or 0
-        if type(max) == "number" and maxYd < max and lo < min then return true end
-    end
-    if source or type(unit) ~= "string" or not UnitExists(unit) or spellsOnly(unit) then return false end
-    return Compat.InteractInRange(NEAR_INTERACT, unit) == true
+    if bracketProvesNear(a, min, state, maxYd, minYd) then return true end
+    return duelProvesNear(unit)
 end
 
 --- Start a new tick: every memo entry from the last one goes stale. Nothing is freed.

@@ -16,16 +16,16 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..4 | Panel | the landing page, General's three tabs, Defaults, tooltips |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..8 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start |
+| MODES-1..9 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the panel pinned when idle |
 | COMBAT-1 | Combat | the settings panel under combat lockdown |
-| DIAG-1..4 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar |
+| DIAG-1..5 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
 | DRAW-1..12 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow |
 | CONT-1..16 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
-| PRESET-1..5 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row |
+| PRESET-1..6 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control |
 | ANCHOR-1..16 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
@@ -156,6 +156,11 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   running, and it carries no close mark (Escape leaves it up). Mid-run, `/rm sim restart` → the
   panel is still up and the sweep starts over. **Fail:** a sweep running with no step panel, or a
   close mark on it while it runs. Result:
+- **MODES-9. The step panel is pinned when idle too (RNG-3, LibKa0s v1.129.0, Sim minor 7's
+  `panel.close = false`).** Let a sweep end, then `/rm sim panel` → the idle `Range Master - SIM` step
+  panel opens with no close mark, the settings mark alone in its corner; Escape leaves it up;
+  `/rm sim panel` again (or the panel's own Start, then `/rm sim stop`) closes it. **Fail:** a close
+  mark on the idle panel, Escape closing it, or a panel that cannot be closed at all. Result:
 
 ## Combat
 
@@ -177,6 +182,12 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   → the copy window's title bar carries the close mark alone, no gear; the console behind it still
   carries its gear. The close mark closes the copy window and leaves the console up. **Fail:** a gear on
   the copy window, a blank mark, or a Lua error naming a file under `libs/LibKa0s/`. Result:
+- **DIAG-5. A feature verb under a capture (LibKa0s v1.129.0, Slash minor 24's `isPerfHeld`;
+  slash-commands-§7, *Which refusal, by hold*).** `/rm debug` with logging on, `/rm perf` and start a
+  capture, then `/rm unlock` → one chat line, `Not available during a performance capture.`, nothing
+  unlocks, and the console gains `[Cmd] refused unlock: perf`. Cancel the capture, `/rm unlock` → it
+  unlocks. **Fail:** the frames unlocking under the capture, the disabled line (`... enable it with
+  /rm enable`), or two chat lines. Result:
 
 ## Degraded
 
@@ -344,7 +355,7 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   border at once, with no reload. Under Glass → a soft shine lies over the filled part only, and it
   grows and shrinks with the fill. The fill keeps the band's color under every skin (LibKa0s v1.108.0,
   SD-RV-RM). Result: PASS (owner, 2026-11-24, both clients)
-- **DRAW-7. Fixed colors follow the skin.** Show the caption (Display → Label → Show label): under
+- **DRAW-7. Fixed colors follow the skin.** Show the caption (Display → Text → Label → Show label): under
   Ka0s Default it reads the skin's gold label color, not white. Set the Number's Color from to Fixed
   color → it draws the skin's HUD text color whatever the swatch says; untick Use the skin's color →
   the swatch draws. Do the same for the Text element, the Dot, the border and the background (the
@@ -446,8 +457,8 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   and text on one line off → two elements again. Align Left / Center / Right with Size → Fixed size
   at 200 px → the line sits left, centered, right. Number → Format → Band span: a Forever hunter with
   Hawk Eye reads 8–41 in AUTO, 0–5 in MELEE, 41+ in OOR, instead of the 5 yd steps. Result: PASS (owner, 2026-11-24, both clients)
-- **CONT-12. The skin companion rows.** Display → Number (and Text, Label): after the color pair and
-  Font flags, the block ends with Use the skin's color and Use the skin's shadow, both ticked; Font
+- **CONT-12. The skin companion rows.** Display → Number (and Text, both its Font block and its
+  Label font block): after the color pair and Font flags, the block ends with Use the skin's color and Use the skin's shadow, both ticked; Font
   flags leads with From skin, picked; the Font picker has no companion (its Skin's font value is the
   skin's). Frame → Border ends with Use the skin's border and Use the skin's color, then Border
   opacity; Frame → Background and Dot each end their color pair with Use the skin's color. Hover each
@@ -822,6 +833,11 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   skin → the selected row is gold too, not the skin's tan accent. Put the skin back when done.
   **Fail:** a selected row the same color as the rows around it, or in a skin's accent rather than
   gold. Result:
+- **PRESET-6. No note sits flush on the control under it (LibKa0s#127, v1.129.0's `TextRow{gapBelow}`).**
+  General > **Presets** → each card's last item line has the same 8 px gap above its **Apply …** button
+  that a settings row has above the next one. Containers > Display > **Layout** → the element order's
+  note has that gap above the drag list; on the **Dot** tab with Shape **Bar**, the no-style note has it
+  above the tiles. **Fail:** a line of text touching the button, the list or the tiles. Result:
 
 ## Anchors
 
@@ -915,7 +931,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
      Friendly nameplates too) keeps its copy on the plate under every choice, no error.
   5. Frame strata **Background** on a container on a plate, a cast overlapping it: with Cast
      Overlay **on**, the cast bar draws over the container; record what draws with Cast Overlay
-     **off** (expected: the container over the bar; see `docs/ARCHITECTURE.md` Known Limitations).
+     **off** (expected: the container over the bar; see `docs/known-limitations.md`).
      Then Frame level **1** with Background, Cast Overlay off, and record again. The probe below,
      with the target's plate casting, records the numbers:
      `/run local p=C_NamePlate.GetNamePlateForUnit("target") local e=EllesmereNameplates_NS and EllesmereNameplates_NS.plates[p.namePlateUnitToken] print(p:GetFrameStrata(),p:GetFrameLevel(),e and e.cast:GetFrameStrata(),e and e.cast:GetFrameLevel())`
@@ -941,7 +957,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   container and a target container on Nameplate, `/rm unlock`, out of combat. Each strip (name, ?,
   gear, X) sits centered 2 px above its display, as wide as the display, or as its own name and
   marks where the display is narrower (a wide display now gets a strip as wide as it). Give the
-  screen container an outside-top caption (Display → Label, Outside top): the strip sits 2 px over
+  screen container an outside-top caption (Display → Text → Label, Position Outside top): the strip sits 2 px over
   the caption, never on it. The nameplate container's strip sits over the red preview nameplate and
   its name line. Change the screen container's layout so it grows (add an element, or Fixed size and
   a larger width): the strip follows the new width at once. Drag each by its strip, then `/reload`
@@ -1048,3 +1064,7 @@ Set the rules on Containers → Visibility.
 | BANDS-1, BANDS-2, BANDS-11 (amended) | the band set manager (RangeMaster#21), 2026-11-25 | wherever these name **New band set**, **Duplicate band set** or **Delete band set…** on the General tab, or Remove band among a band's controls, BANDS-18, BANDS-19 and BANDS-21 supersede them: the acts are in the header as New…, Duplicate and Delete…, and Remove band sits beside Add band under the rail |
 | CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |
 | ANCHOR-14..16 | the LibKa0s v1.124.0 place spec adoption (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, PS-RM; LibKa0s#120), 2026-12-01 | the drag strip placed and sized by the library on an extent over the display and its outside caption or preview plate, its flip with the TestStrip under the display at the screen's top, and the TestStrip docked `dock = "anchor"` (2 px off the display where the HUD dock sat flush, and as wide as the display or the drag strip's bare marks, about 116 px, whichever is wider, where it was exactly the display's width) have not been seen in a client yet |
+| CONT-7, CONT-9 (amended) | the caption folded into the Text tab (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-11; options-ui-§13, six tabs on a rail page), 2026-12-08 | wherever these name a Label tab, Display's tabs now read Layout, Frame, Number, Text, Dot, Spell chips, and the caption's rows (Show label, Label text, Position, Align, Gap (px)) sit on the Text tab under a **Label** heading after the text element's own Font block, with its Font block under **Label font**; no stored path moved. The six-tab strip and the merged Text tab have not been seen in a client yet |
+| MODES-9 | the LibKa0s v1.129.0 Sim pin (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-3; LIB-RNG-3), 2026-12-08 | the step panel pinned by its descriptor (`panel.close = false`) rather than composed on the frame: no close mark and off `UISpecialFrames` while idle as well as while a sweep runs, closed through `/rm sim panel` or the stop; not seen in a client yet |
+| PRESET-6 | the LibKa0s v1.129.0 note gap (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LibKa0s#127), 2026-12-08 | the 8 px gap under the preset cards' last item line, the element order note and the Dot tab's no-style note has not been seen in a client yet |
+| DIAG-5 | the LibKa0s v1.129.0 perf-hold refusal (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LIB-ABT-6), 2026-12-08 | the dispatcher's own refusal under the `perf` hold, in place of the host's per-verb wrap: the line and its `[Cmd]` console line have not been seen in a client yet |

@@ -239,17 +239,6 @@ function CM.Create(unit, opts)
     return id
 end
 
---- Store where container `id` sits: `point` of the frame on `relPoint` of its anchor, offset `x`, `y`
---- (whole numbers). Refuses an unknown id and non-numeric offsets.
-function CM.SetPosition(id, point, relPoint, x, y)
-    local c = CM.Get(id)
-    if not c or type(point) ~= "string" or type(x) ~= "number" or type(y) ~= "number" then return false end
-    local a = c.anchor
-    a.point, a.relPoint, a.x, a.y = point, relPoint or point, x, y
-    NS.Debug("Containers", "moved %s to %s %s %d %d", id, point, a.relPoint, x, y)
-    CM.RequestApply()
-    return true
-end
 
 --- The fields whose template value is nil, and what each may hold: a band-set id (nil = the default
 --- set for `bandSet`, "use bandSet for every reaction" for `bandSetFriendly`).
@@ -304,17 +293,48 @@ local function writeField(c, field, value)
     node[parts[#parts]] = copy(value)
 end
 
+--- `value` held to the range of the `container.<field>` schema row, when it is a number and the row
+--- declares one: the same clamp the CLI gives a typed value (LibKa0s-SlashParse), so a drag, a reset
+--- and `/rm set` store the same thing for the same number. Looked up at call time: the rows register
+--- after this file loads.
+local function inRowRange(field, value)
+    if type(value) ~= "number" or not NS.FindSchemaRow then return value end
+    local row = NS.FindSchemaRow("container." .. field)
+    if not row then return value end
+    if type(row.min) == "number" and value < row.min then value = row.min end
+    if type(row.max) == "number" and value > row.max then value = row.max end
+    return value
+end
+
 --- Store one setting of container `id`: `field` is a dotted path inside the container
---- ("anchor.mode", "elements.number.size"). A nil `bandSet` stores the default set. Refuses an
---- unknown id, a field the template does not have, a value of the wrong type, and the name (Rename).
+--- ("anchor.mode", "elements.number.size"). A nil `bandSet` stores the default set; a number is held
+--- to its row's range. Refuses an unknown id, a field the template does not have, a value of the
+--- wrong type, and the name (Rename). Every write of a container setting goes through here (the
+--- schema rows' stamped set, the drag, Reset position, the frame pick), architecture-§5.
 function CM.SetField(id, field, value)
     local c = CM.Get(id)
     if not c or type(field) ~= "string" or OWN_WRITER[field] then return false end
     if field == "bandSet" and value == nil then value = NS.BandSets.DefaultId() end
     if not acceptable(field, value) then return false end
+    value = inRowRange(field, value)
     -- No line of its own: the schema seam's [Set] line already names the write.
     writeField(c, field, value)
     CM.RequestApply()
+    return true
+end
+
+--- Store where container `id` sits: `point` of the frame on `relPoint` of its anchor, offset `x`, `y`
+--- (whole numbers), each field through CM.SetField, so the X and Y rows' range holds a drag too.
+--- Refuses an unknown id and non-numeric offsets.
+function CM.SetPosition(id, point, relPoint, x, y)
+    if not CM.Get(id) or type(point) ~= "string" or type(x) ~= "number" or type(y) ~= "number" then return false end
+    relPoint = relPoint or point
+    CM.SetField(id, "anchor.point", point)
+    CM.SetField(id, "anchor.relPoint", relPoint)
+    CM.SetField(id, "anchor.x", x)
+    CM.SetField(id, "anchor.y", y)
+    local a = CM.Get(id).anchor
+    NS.Debug("Containers", "moved %s to %s %s %d %d", id, a.point, a.relPoint, a.x, a.y)
     return true
 end
 

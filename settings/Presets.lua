@@ -101,7 +101,11 @@ end
 local function renderCard(ctx, key)
     local d = Presets.Describe(key)
     H.Section(ctx, L["%s \194\183 %d containers"]:format(d.name, d.count))
-    for _, item in ipairs(d.items) do H.TextRow(ctx, "  " .. item) end
+    -- The last item line stands over the Apply button, a control this page draws itself: it takes
+    -- the row gap (LibKa0s#127, `gapBelow`); the lines above it stack on text and take none.
+    for i, item in ipairs(d.items) do
+        H.TextRow(ctx, "  " .. item, i == #d.items and { gapBelow = true } or nil)
+    end
     H.InlineButtonPair(ctx, {
         text = L["Apply %s\226\128\166"]:format(d.name),
         tooltip = L["Replace this profile's containers with this preset. Asks first; Undo last preset puts them back."],

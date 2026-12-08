@@ -40,9 +40,9 @@ verb answers one line, the library's `DisabledLine()`: `Ka0s Range Master is dis
 `[Cmd]` line to the console; no host verb repeats it.
 
 **Perf-suspended.** Under a performance capture's `perf` hold alone the stored `enabled` path is on,
-so the library's gate lets a feature verb through; each feature verb is wrapped once
-(`settings/Slash.lua`) to answer `NS.RefusalLine()` on one line, `Not available during a performance
-capture.`, and do nothing else. It never names `/rm enable`, which would change nothing. Under both
+so the dispatcher asks the descriptor's `isPerfHeld` (the `perf` hold, `settings/Slash.lua`; LibKa0s
+Slash minor 24) and a feature verb answers one line, the library's `PERF_HELD_LINE`, `Not available
+during a performance capture.`, writes its `[Cmd] refused <verb>: perf` line and does nothing else. It never names `/rm enable`, which would change nothing. Under both
 holds the disabled line wins (slash-commands-§7, *Which refusal, by hold*).
 
 **Library absent.** The stub answers every verb: the host verbs keep working, the schema verbs print

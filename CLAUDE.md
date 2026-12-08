@@ -26,7 +26,8 @@ When in doubt, treat standard conformance as a hard requirement and ask.
 Start here, then read the docs:
 
 - **`docs/ARCHITECTURE.md`** — module map, settings schema, message bus, slash surface, event
-  wiring, taint notes, known limitations, documented deviations. What this addon actually is.
+  wiring, taint notes, known limitations (in full in `docs/known-limitations.md`), documented
+  deviations. What this addon actually is.
 - **`docs/testing.md`** — how to verify: the headless harness, lint, and the green commit gate.
 - Topic detail in `docs/` as needed (`schema.md`, `settings-panel.md`, `smoke-tests.md`, …).
 - The v0.1.0 design and plan of record: `docs/superpowers/specs/2026-11-18-rangemaster-design.md`
@@ -35,5 +36,5 @@ Start here, then read the docs:
 
 Green gate before every commit: `lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua` (the addon serves Retail and WoW Forever, so the suite runs under both kit profiles, clients-§6), `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and `luacheck` loads no kit, so it runs through the bounded runner, testing-§15) and `python3 -m pytest -q -p no:cacheprovider tools/seeds` (the seed tool's suite, `docs/validate-seeds.md` `## Gate`). Never auto-stage/commit/push and never bump the version without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.124.1 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.129.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, segment, settings, volume-high.

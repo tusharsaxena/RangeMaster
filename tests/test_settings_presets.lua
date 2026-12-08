@@ -305,6 +305,23 @@ test("presets: test_presets_tab_five — the Presets tab draws the five cards wi
   end)
 end)
 
+test("presets: the Presets tab has no flush note (each card's last item line over its Apply button)", function()
+  -- red under: the card's item lines without gapBelow on the last one (settings/Presets.lua
+  -- renderCard): LibKa0s#127, a TextRow note flush on the host-drawn InlineButtonPair under it.
+  E.with(function()
+    local ctx = E.page("general", "General")
+    if ctx.panel and ctx.panel.Show then ctx.panel:Show() end   -- a hidden page only marks itself dirty
+    ctx.activeTab = "Presets"
+    NS.Helpers.RefreshPanel(ctx, true)
+    assertTrue(E.labels(ctx)["Apply Simple\226\128\166"], "precondition: the Presets tab is drawn")
+    local flush = {}
+    for _, f in ipairs(T.flushNotes(ctx.scroll)) do flush[#flush + 1] = tostring(f.text) .. " -> " .. tostring(f.next) end
+    ctx.activeTab = "Master controls"
+    NS.Helpers.RefreshPanel(ctx, true)
+    assertEqual(#flush, 0, "a note sits flush on the control below it: " .. table.concat(flush, "; "))
+  end)
+end)
+
 test("presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them", function()
   -- red under: an unlock that shows nothing and says nothing on a profile with no containers.
   E.with(function()

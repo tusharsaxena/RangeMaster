@@ -17,7 +17,6 @@ local addonName, NS = ...
 -- descriptor field and raises without one; after core/Bus.lua, whose stand-down record it drives.
 
 local lib = LibStub and LibStub("LibKa0s-Lifecycle-1.0", true)
-local L = NS.L
 
 --- Run NS[module][fn]() for each { module, fn } in `steps` whose module and function are loaded.
 local function runSteps(steps)
@@ -41,9 +40,13 @@ local DOWN_STEPS = {
     { "Ticker", "StandDown" },
     -- The container registry's coalescing timer; an owed apply stays owed for the stand-up.
     { "CM", "StandDown" },
+    -- The visibility rules' combat flag: the edges go with the stand-down, so the flag goes too.
+    { "Visibility", "StandDown" },
 }
 
 local UP_STEPS = {
+    -- First: the combat flag read off the client, so nothing below renders as the hold found it.
+    { "Visibility", "StandUp" },
     -- Last, once every receiver is back: each watched unit is read and announced again.
     { "Ticker", "StandUp" },
     -- The nameplates shown now, which no NAME_PLATE_UNIT_ADDED will announce again.
@@ -134,16 +137,6 @@ end
 --- names `/rm enable`: a perf capture is not something `/rm enable` fixes.
 function NS.IsDisabled()
     return NS.lifecycle:IsHeld(NS.HOLD_DISABLED)
-end
-
---- The one refusal helper (slash-commands-§7, *Which refusal, by hold*): the line a feature verb, or
---- any other site that refuses on a stood-down addon, prints, chosen by WHICH hold is taken. The
---- disabled line wins when both are; the perf hold alone answers the capture line, which names no
---- command (the harness releases its own hold); nil while the addon stands up.
-function NS.RefusalLine()
-    if NS.IsDisabled() then return NS.Slash and NS.Slash:DisabledLine() or nil end
-    if NS.lifecycle:IsHeld(NS.HOLD_PERF) then return L["Not available during a performance capture."] end
-    return nil
 end
 
 --- Is the addon enabled, from the stored path? EXPLICITLY false only: before core/Database.lua

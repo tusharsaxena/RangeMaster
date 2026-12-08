@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "addon": "RangeMaster",
+  "addonVersion": "0.1.0",
+  "run": "20261208-110215",
+  "startedAt": "2026-12-08T11:02:15+05:30",
+  "durationMs": 64588,
+  "label": "rng-2",
+  "release": null,
+  "git": { "sha": "1fc6f1092e8efb45e65e7e755bab9fee1e9c870f", "branch": "feat/2026-12-08-collection-sweep", "dirty": false },
+  "host": { "lua": "Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio", "luacheck": "Luacheck: 1.2.0", "lizard": "1.24.0", "timingSource": "date +%s%3N" },
+  "suites": {
+    "lint": { "status": "pass", "durationMs": 7815, "warnings": 0, "errors": 0, "files": 120, "gating": true, "gates": { "commit": true, "release": true } },
+    "tests": { "status": "pass", "durationMs": 47291, "passed": 905, "failed": 0, "skipped": 1, "total": 906, "gating": true, "gates": { "commit": true, "release": true } },
+    "perf": { "status": "pass", "durationMs": 2780, "scenarios": 15, "gating": false, "gates": { "commit": false, "release": true } },
+    "complexity": { "status": "pass", "durationMs": 4166, "warnings": 0, "maxCcn": 15, "nloc": 27697, "functions": 4093, "avgCcn": 2.2, "avgNloc": 6.3, "avgToken": 53.8, "warnFunRatio": 0.00, "warnNlocRatio": 0.00, "bandFiles": 4, "overCapFiles": 0, "blindFiles": 0, "crashedFiles": 0, "gating": false, "gates": { "commit": false, "release": true } }
+  },
+  "verdict": "green"
+}

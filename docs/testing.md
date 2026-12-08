@@ -62,18 +62,21 @@ owner's Hawk Eye case among them), the v1 -> v2 band-rule migration, the contain
 (screen drag, unit frames missing and then loaded, combat-held writes, nameplate recycling, the
 cursor), the visibility and sound rules, Test mode and Sim mode, the slash surface, the launcher, the
 skin seam, the settings pages and their selection-relative rows, and the documentation gates. The
-anchor suites share `tests/anchors_env.lua` and the settings suites `tests/settings_env.lua`. It
+anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_container_render`,
+`test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
+suites `tests/settings_env.lua`. It
 cannot see a real range, a secret value the client returns, taint or drawn frames: that is the smoke
 suite, `docs/smoke-tests.md`.
 
 Suites named by the rules that mandate them: `tests/test_surface_parity.lua` (testing-§8: every
 degradation stub carries the live surface), `tests/test_vendor_sync.lua` (testing-§11: delegates to the
 kit's `vendor_sync.lua` against the tag on `CLAUDE.md`'s Bundles line) and `tests/test_disabled.lua`
-(slash-commands-§7, the ten steps). The kit's own suites are wired too: `test_prose`, `test_eol`,
+(slash-commands-§7, the ten steps; its walk also covers the LibRangeCheck `CHECKERS_CHANGED`
+subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diagnostics`). The kit's own suites are wired too: `test_prose`, `test_eol`,
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
 `test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
-`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 68, vendored with
-LibKa0s v1.124.1 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 72, vendored with
+LibKa0s v1.129.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 ## The case inventory
 

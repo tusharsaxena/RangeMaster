@@ -68,6 +68,9 @@ test("database: a step that raises leaves the stamp unmoved and says so once in 
   assertEqual(stamp, 0, "the stamp did not move past the failed step")
   assertEqual(#printed, 1, "one chat line: " .. table.concat(printed, " / "))
   assertTrue(printed[1]:find("v0 -> v1", 1, true) ~= nil, "it names the step: " .. printed[1])
+  -- red under: the old line promising saved settings were untouched (earlier profiles may be rewritten).
+  assertTrue(printed[1]:find("it will try again at the next login", 1, true) ~= nil,
+    "it promises the retry, not untouched settings: " .. printed[1])
 end)
 
 test("database: InitDB produced a profile carrying every default key", function()

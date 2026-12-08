@@ -2,7 +2,7 @@ local addonName, NS = ...
 -- settings/Containers_Display.lua — the Containers page's Display entry: how the selected container is
 -- laid out and framed, the elements it draws (its number, text, dot and spell chips), and its caption.
 --
---     [ Layout ][ Frame ][ Number ][ Text ][ Label ][ Dot ][ Spell chips ]
+--     [ Layout ][ Frame ][ Number ][ Text ][ Dot ][ Spell chips ]
 --
 --     Layout   [Direction] [Spacing (px)] / [Padding (px)] / [Container scale] [Container opacity]
 --              [Size] / [Width (px)] [Height (px)]  (grayed while Size fits the content)
@@ -14,8 +14,8 @@ local addonName, NS = ...
 --                                [Band tint opacity]
 --     Number   [Show number] [Format]  -- Font --  the composed Font block
 --     Text     [Show text label] [Uppercase]  -- Font --  the composed Font block
---     Label    [Show label] [Label text] / [Position] [Align] / [Gap (px)]  -- Font --  the composed
---              Font block (Align is drawn only for Top and Bottom)
+--              -- Label --  [Show label] [Label text] / [Position] [Align] / [Gap (px)]
+--              -- Label font --  the composed Font block (Align is drawn only for Top and Bottom)
 --     Dot      [Show dot] [Shape] / [Size (px)] / [Dot color] [Color from]
 --              -- Style --  a tile per style, each drawn in the stored shape (grayed while the
 --                           shape is Bar or Spell icon, which take no style)
@@ -26,9 +26,12 @@ local addonName, NS = ...
 -- Which spells the chips show is the logged-in character's class seeds for this client until a list
 -- is stored (NS.CM.SpellChips, modules/ContainerManager.lua).
 --
--- The Label tab is the CAPTION naming the display (`container.label.*`, modules/Container.lua): no
--- element, so it is not in the element order. Its Label text row is an EditBox that applies on Enter;
--- left empty, the caption reads the container's name (the General tab's Name row), and follows a rename.
+-- The Text tab's Label block is the CAPTION naming the display (`container.label.*`,
+-- modules/Container.lua): no element, so it is not in the element order. Its Label text row is an
+-- EditBox that applies on Enter; left empty, the caption reads the container's name (the General
+-- tab's Name row), and follows a rename. It had a tab of its own until RNG-11: options-ui-§13 holds a
+-- page with a nav rail to six tab labels, and the caption is the other text this container draws, so it
+-- joined the Text tab under its own two headings. No schema path moved.
 --
 -- THE BLOCKS ARE COMPOSED (options-ui-§16, anti-pattern #73): H.FontGroup and H.BorderGroup emit the
 -- canonical rows and their order; `keys` maps each canonical leaf onto the field the container
@@ -68,7 +71,8 @@ local H = NS.Helpers
 local V = NS.ContainerValues
 
 local PAGE = "containers_display"
-local LAYOUT, FRAME, NUMBER, TEXT, LABEL = L["Layout"], L["Frame"], L["Number"], L["Text"], L["Label"]
+local LAYOUT, FRAME, NUMBER, TEXT = L["Layout"], L["Frame"], L["Number"], L["Text"]
+local S_LABEL, S_LABEL_FONT = L["Label"], L["Label font"]
 local DOT, SPELLS, S_STYLE = L["Dot"], L["Spell chips"], L["Style"]
 
 local UNIT_CLASS = { source = "unit" }
@@ -186,10 +190,10 @@ add({
 local FONT_KEYS = { font = "font", fontSize = "size", fontColor = "color", useClassColorFont = "colorMode",
     fontFlags = "outline", fontShadow = "shadow" }
 
---- One element's Font block, its face offered with the skin's own first.
-local function fontBlock(prefix, group, order)
+--- One element's Font block, its face offered with the skin's own first, under `subgroup` (Font).
+local function fontBlock(prefix, group, order, subgroup)
     local block = H.FontGroup({
-        prefix = prefix, page = PAGE, group = group, subgroup = L["Font"], order = order,
+        prefix = prefix, page = PAGE, group = group, subgroup = subgroup or L["Font"], order = order,
         classColor = UNIT_CLASS, keys = FONT_KEYS, omit = { fontFromSkin = true },
         tooltips = { fontColorFromSkin = FIXED_SKIN_TIP },
     })
@@ -217,9 +221,9 @@ add({
 })
 add(fontBlock("container.elements.text.", TEXT, 100))
 
--- ── Label ───────────────────────────────────────────────────────────────────────────────────
+-- ── Label (the Text tab's caption block) ────────────────────────────────────────────────────
 
--- The plain sides are inside the container (what the first Label tab stored); "outside*" sit beyond its
+-- The plain sides are inside the container (what the first caption rows stored); "outside*" sit beyond its
 -- border (modules/Container.lua's CaptionSide).
 local CAPTION_SIDES = {
     top = L["Inside top"], outsideTop = L["Outside top"], bottom = L["Inside bottom"],
@@ -232,24 +236,24 @@ local CAPTION_ALIGNS = { left = L["Left"], center = L["Center"], right = L["Righ
 local CAPTION_ALIGNS_SORT = { "left", "center", "right" }
 
 add({
-    { path = "container.label.enabled", page = PAGE, group = LABEL, order = 10, type = "bool",
+    { path = "container.label.enabled", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 210, type = "bool",
       startsLine = true, label = L["Show label"], desc = L["Draw a caption naming this container."] },
-    { path = "container.label.text", page = PAGE, group = LABEL, order = 20, type = "string",
+    { path = "container.label.text", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 220, type = "string",
       dialogControl = "EditBox", maxLetters = 40, label = L["Label text"],
       desc = L["What the caption reads. Leave it empty to show the container's name. Press Enter to apply."],
       validate = function(v) return type(v) == "string" end },
-    { path = "container.label.position", page = PAGE, group = LABEL, order = 30, type = "string",
+    { path = "container.label.position", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 230, type = "string",
       startsLine = true, values = CAPTION_SIDES, sorting = CAPTION_SIDES_SORT, label = L["Position"],
       desc = L["Where the caption sits: inside the container, beside the elements and within its border, or outside it, beyond the border."] },
-    { path = "container.label.align", page = PAGE, group = LABEL, order = 40, type = "string",
+    { path = "container.label.align", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 240, type = "string",
       values = CAPTION_ALIGNS, sorting = CAPTION_ALIGNS_SORT, label = L["Align"],
       shownWhen = { path = "container.label.position", equals = { "top", "bottom", "outsideTop", "outsideBottom" } },
       desc = L["Where the caption sits along the container's top or bottom."] },
-    { path = "container.label.gap", page = PAGE, group = LABEL, order = 50, type = "number",
+    { path = "container.label.gap", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 250, type = "number",
       startsLine = true, min = 0, max = 40, step = 1, label = L["Gap (px)"],
       desc = L["The space between the caption and the elements (inside) or the container's edge (outside), in pixels."] },
 })
-add(fontBlock("container.label.", LABEL, 100))
+add(fontBlock("container.label.", TEXT, 300, S_LABEL_FONT))
 
 -- ── Dot and Spell chips ─────────────────────────────────────────────────────────────────────
 
@@ -571,7 +575,7 @@ local function renderOrder(ctx)
     if not (c and scroll and NS.AceGUI) then return end
     H.Section(ctx, ORDER_LABEL)
     H.TextRow(ctx, L["Drag an element by its handle to change where it is drawn. Click the tick or the cross to turn an element on or off."],
-        { fontObject = "GameFontDisableSmall" })
+        { fontObject = "GameFontDisableSmall", gapBelow = true })   -- over the drag list (LibKa0s#127)
     local order, boundary = shownOrder()
     local list = newList(boundary)
     ctx.rmOrderList, ctx.rmOrderRows = list, {}
@@ -692,6 +696,27 @@ local function acquireTile(parent)
     return tile
 end
 
+--- A tile's edge color: the accent when it is the stored style, the input border otherwise.
+local function tileEdgeRGB(picked)
+    if picked then return skinRGB("text.accent", 1, 0.82, 0) end
+    return skinRGB("input.border", 0.25, 0.22, 0.16)
+end
+
+--- A tile's label role: grayed, the accent when picked, the body otherwise.
+local function tileTextRole(picked, off)
+    if off then return "disabled" end
+    return picked and "accent" or "body"
+end
+
+--- The tile's own shape: its fill and its edges, kept on the tile as what a test reads back.
+local function paintTileBox(tile, picked)
+    local br, bg, bb = skinRGB("input.bg", 0.08, 0.07, 0.06)
+    tile.rmBg:SetColorTexture(br, bg, bb, 0.9)
+    local er, eg, eb = tileEdgeRGB(picked)
+    for _, edge in ipairs(tile.rmEdges) do edge:SetColorTexture(er, eg, eb, 1) end
+    tile.rmBgRGB, tile.rmEdgeRGB = { br, bg, bb }, { er, eg, eb }
+end
+
 --- Paint `tile` as style `key` of shape `shape`: picked (edged in the accent) or not, grayed or not.
 local function paintTile(tile, key, shape, picked, off, r, g, b)
     -- The art's path and the gray state are kept on the tile too: what a test (and /dump) reads back.
@@ -700,14 +725,9 @@ local function paintTile(tile, key, shape, picked, off, r, g, b)
     tile.rmArt:SetTexture(tile.rmArtPath)
     tile.rmArt:SetVertexColor(r, g, b)
     tile.rmLabel:SetText(STYLES[key])
-    local br, bg, bb = skinRGB("input.bg", 0.08, 0.07, 0.06)
-    tile.rmBg:SetColorTexture(br, bg, bb, 0.9)
-    local er, eg, eb = skinRGB(picked and "text.accent" or "input.border", picked and 1 or 0.25,
-        picked and 0.82 or 0.22, picked and 0 or 0.16)
-    for _, edge in ipairs(tile.rmEdges) do edge:SetColorTexture(er, eg, eb, 1) end
-    tile.rmBgRGB, tile.rmEdgeRGB = { br, bg, bb }, { er, eg, eb }
+    paintTileBox(tile, picked)
     if NS.Skin and NS.Skin.Text then
-        NS.Skin.Text(tile.rmLabel, off and "disabled" or (picked and "accent" or "body"), PANEL_TEXT)
+        NS.Skin.Text(tile.rmLabel, tileTextRole(picked, off), PANEL_TEXT)
     end
     tile:SetAlpha(off and 0.4 or 1)
     tile:EnableMouse(not off)
@@ -756,7 +776,7 @@ local function renderStyleTiles(ctx, group)
     local off = noStyle()
     if off then
         H.TextRow(ctx, L["Bar and Spell icon take no style. Pick a shape to choose its finish."],
-            { fontObject = "GameFontDisableSmall" })
+            { fontObject = "GameFontDisableSmall", gapBelow = true })   -- over the tiles (LibKa0s#127)
     end
     local slot = NS.AceGUI:Create("SimpleGroup")
     slot:SetLayout(nil)

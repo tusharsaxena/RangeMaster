@@ -11,9 +11,8 @@
 
 local base = dofile("tests/_kit/mock_base.lua")
 
-return function()
-  local M = base()
-
+--- The client's default face and class colors, the reads this addon makes that the base does not answer.
+local function addClientBasics(M)
   -- The client's default face, read by core/SkinSetup.lua's degraded HudFont.
   M.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 
@@ -23,7 +22,10 @@ return function()
     PRIEST  = { r = 1.00, g = 1.00, b = 1.00 },
     WARRIOR = { r = 0.78, g = 0.61, b = 0.43 },
   }
+end
 
+--- What LibRangeCheck-3.0 reads at load, answered so the vendored library loads as the TOC loads it.
+local function addLibraryLoadReads(M)
   -- LibRangeCheck-3.0's load-time reads (libs/LibRangeCheck-3.0/LibRangeCheck-3.0.lua:75-131 and its
   -- activate()): the spellbook bank enum and API, the hands slot, and the interact-distance check.
   -- An empty spellbook: the library builds its checker lists from its interact defaults alone.
@@ -43,6 +45,10 @@ return function()
   M.securecallfunction = M.securecallfunction or function(fn, ...) return fn(...) end
   M.C_PaperDollInfo = M.C_PaperDollInfo or { GetInventorySlotInfo = function() return 10 end }
   M.CheckInteractDistance = M.CheckInteractDistance or function() return false end
+end
+
+--- The range engine's client reads, each answering "no answer" until a suite swaps it.
+local function addRangeReads(M)
   -- The range engine's client reads (core/Compat.lua), each answering "no answer" until a suite
   -- swaps it: a spell or item range check answers nil (not applicable), an interact check false.
   M.C_Spell = M.C_Spell or {}
@@ -55,9 +61,12 @@ return function()
   M.UnitRace = M.UnitRace or function() return "Human", "Human", 1 end
   M.UnitCanAttack = M.UnitCanAttack or function() return false end
   -- Not friendly unless a case says so, so a band set's friendly override is opt-in per case. Set
-  -- outright: the kit carries no UnitIsFriend, and an `or` here would push this builder past CCN 15.
+  -- outright: the kit carries no UnitIsFriend.
   M.UnitIsFriend = function() return false end
+end
 
+--- The anchors' client reads: nameplates, the cursor and the frames under it.
+local function addAnchorReads(M)
   -- The anchors' client reads (core/Compat.lua's plate and mouse-focus shims, modules/Anchors_*.lua):
   -- a nameplate per token in M.__plates (a suite builds the frames, each with its own IsForbidden),
   -- the cursor at M.__cursor, the frames under it in M.__mouseFoci, the buttons held in M.__mouseDown.
@@ -76,7 +85,10 @@ return function()
   M.GetCursorPosition = function() return M.__cursor[1], M.__cursor[2] end
   M.GetMouseFoci = function() return M.__mouseFoci end
   M.IsMouseButtonDown = function(button) return M.__mouseDown[button] == true end
+end
 
+--- C_Timer.NewTicker, re-arming as the client's does.
+local function addTicker(M)
   -- C_Timer.NewTicker, which the kit's C_Timer does not carry (LibRangeCheck arms a 5 s cache
   -- ticker at load; modules/Ticker.lua is one). Built on the kit's NewTimer, so it queues, cancels
   -- and reports in M.__timers() exactly as that handle does, and it RE-ARMS as the client's does:
@@ -100,10 +112,13 @@ return function()
     t.iterations = iterations
     return t
   end
+end
 
+--- The Sim step panel reachable by its global name.
+local function addNamedFrames(M)
   -- The step panel is reachable by its global name, as in the client. The kit records a frame's
-  -- name on the frame only; modules/Sim.lua reaches the panel by `RangeMasterSimPanel` (the one
-  -- frame this addon reads back by name), so a suite has to be able to as well. Every other named
+  -- name on the frame only; the Sim suites read the panel back by `RangeMasterSimPanel` to check its
+  -- pin (no close mark, off UISpecialFrames), so the mock publishes that one name. Every other named
   -- frame stays off _G: the frame-anchor suites own which names resolve.
   local createFrame = M.CreateFrame
   M.CreateFrame = function(frameType, name, ...)
@@ -111,6 +126,15 @@ return function()
     if name == "RangeMasterSimPanel" then rawset(_G, name, f) end
     return f
   end
+end
 
+return function()
+  local M = base()
+  addClientBasics(M)
+  addLibraryLoadReads(M)
+  addRangeReads(M)
+  addAnchorReads(M)
+  addTicker(M)
+  addNamedFrames(M)
   return M
 end

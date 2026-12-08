@@ -224,7 +224,7 @@ Total.
 - number: a known state with no far bound and no near bound reads unknown, not 0
 - number: every format writes the bracket trimmed to the drawn band's span (the owner, 2026-11-24)
 
-### test_container_render.lua (65)
+### test_container_render.lua (43)
 
 - render: an enabled container gets one pooled instance, watching its unit, drawn at once
 - render: Release returns the frame to the pool cleanly, and the next Acquire reuses it
@@ -267,10 +267,16 @@ Total.
 - render: an element font naming a LibSharedMedia key draws that face at the stored size
 - render: an element's shadow turns the font string's shadow offset on and off
 - render: a LibSharedMedia border draws on a backdrop of its own, band-colored, its tiling tracked
-- render: every indicator shape x style ships as a white 128x128 uncompressed 32-bit TGA
-- render: the halo-free styles draw each shape at the old art's fill, glowing and neon smaller
 - render: a stored container draws at login, whatever the skin settings are
 - render: a container with no stored chip list draws the logged-in character's class chips
+
+### test_container_art.lua (2)
+
+- render: every indicator shape x style ships as a white 128x128 uncompressed 32-bit TGA
+- render: the halo-free styles draw each shape at the old art's fill, glowing and neon smaller
+
+### test_container_caption.lua (20)
+
 - render: test_caption_text — the caption reads the container's name until it has its own, and follows a rename
 - render: test_caption_hidden — off by default and while disabled, the root sized as before
 - render: test_caption_no_text — an enabled caption with no text and no name draws nothing
@@ -292,17 +298,23 @@ Total.
 - render: test_band_span_spell — a spell band's span is its anchor's reported reach (Hawk Eye 8-41)
 - render: test_align_with_caption — the elements follow the container's Align, not the caption's
 
-### test_anchors_screen.lua (24)
+### test_container_layout.lua (1)
+
+- layout: every caption position x sizing x direction x alignment lays out as the snapshot
+
+### test_anchors_screen.lua (26)
 
 - anchors: a screen container sits at its stored point on UIParent
 - anchors: a stored point the client does not know falls back to CENTER
 - anchors: a locked screen container shows no drag strip; unlocking shows it, locking hides it
 - anchors: test_strip_clears_outside_caption — the drag strip sits over an outside-top caption
 - anchors: test_screen_drag_saves_point — a drag on the strip saves point and offsets through NS.CM
+- anchors: test_screen_drag_clamps_to_rows — a drag past the X and Y rows' range stores the range's edge
 - anchors: a drag is refused in combat, and nothing is saved
 - anchors: test_unlock_parks_cursor — unlocked, a cursor container waits at its screen point with a strip
 - anchors: test_unlock_strip_on_every_container — a frame container wears a muted strip it cannot drag by
 - anchors: test_tagged_handle_is_the_marker — while the tagged drag strip shows, the TestStrip hides
+- anchors: test_strip_label_escapes — the strip's tints are the skin's token escapes, else the host colors
 - anchors: test_strip_marks — the strip's settings mark opens the display, its close mark disables it
 - anchors: test_strip_three_marks — the built strip carries ? settings close, each mark wired and explained
 - anchors: Reset position puts every screen container back at its default point
@@ -319,7 +331,7 @@ Total.
 - anchors: test_every_move_places_strip — a drag's stop, an apply, a lock change and a re-layout each place the strip
 - anchors: test_extent_clears_below — a flipped strip clears an outside-bottom caption and a stand-in below
 
-### test_anchors_frame.lua (18)
+### test_anchors_frame.lua (19)
 
 - frames: the providers name Blizzard's and EllesmereUI's frames per unit, and nothing for mouseover
 - frames: Resolve answers the live global frame, and nil for a missing, forbidden or non-frame one
@@ -336,6 +348,7 @@ Total.
 - picker: NamedAncestor walks to the nearest named ancestor, skipping UIParent and forbidden frames
 - picker: Enter on a named frame calls back with its name and ends the pick
 - picker: a mouse press neither picks nor cancels (the click belongs to the game)
+- picker: a stand-down drops the pick's callbacks
 - picker: refused in combat with one gray line, and combat during a pick cancels it
 - picker: Escape cancels
 - frame picker: test_picker_label_skin — the label draws in the skin's accent and the skin's body face
@@ -409,7 +422,7 @@ Total.
 - visibility: writing General visibility or Master opacity re-evaluates every container
 - visibility: Master scale multiplies each container's own scale on the next apply
 
-### test_sounds.lua (12)
+### test_sounds.lua (13)
 
 - sounds: test_settle_200ms — a band's sound waits out the settle, then plays once
 - sounds: a band left inside the settle never plays, and coming back to the settled one is quiet
@@ -423,6 +436,7 @@ Total.
 - sounds: through the render path, a band change plays after the next steady read
 - sounds: a hidden container plays nothing
 - sounds: the out-of-range key the Expert preset uses is built in
+- sounds: an unlocked placeholder's steady reads touch no band sound state
 
 ### test_compat.lua (14)
 
@@ -441,7 +455,7 @@ Total.
 - compat: ShapeshiftFormID answers the form, nil for none, a secret, a raise or no API
 - compat: the degraded load's anchor reads answer nil
 
-### test_range.lua (59)
+### test_range.lua (60)
 
 - range: test_known_bracket — a 20 to 25 yd answer reads known 20, 25
 - range: the library is asked with no cache of its own (maxCacheAge 0)
@@ -492,6 +506,7 @@ Total.
 - rules: a druid's melee band follows the form, and reads its yards out of Cat and Bear
 - rules: a friendly spell band reads its anchor's answer on a friendly unit (review D6)
 - rules: a ranged anchor with no min range has no dead zone, so a gap band never holds by rule (review D6)
+- rules: Range.Near answers each branch: the bracket's proof, then the duel distance (RNG-2)
 - rules: one range call per spell per unit per tick, shared by the bands and the chips
 - rules: a spell band's own list overrides the class's anchors for its role
 - rules: a malformed rule reads as a yard band
@@ -746,7 +761,7 @@ Total.
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (35)
+### test_settings_containers.lua (37)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -767,8 +782,8 @@ Total.
 - settings: the element order list is canceled before the next render draws anything (options-ui-§18)
 - settings: test_position_rows — each attach mode reads as AuraMaster's: its anchor point, this container's, then X and Y
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
-- settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Label, Dot and Spell chips; the rail has no Indicator
-- settings: test_label_tab — the Label tab's rows, in order: show, text, position, align, gap, the Font block
+- settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
+- settings: test_label_tab — the Text tab's Label block, in order: show, text, position, align, gap, the Label font block
 - settings: test_element_order_dot — the element order list calls the indicator Dot
 - settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, disabled for Bar and Spell icon
 - settings: test_dot_style_tiles — the Dot tab draws a tile per style in the stored shape, and a click writes the style
@@ -783,6 +798,8 @@ Total.
 - settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
 - settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
 - settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
+- settings: the Layout tab has no flush note (the element order's note over its drag list)
+- settings: the Dot tab has no flush note (Bar's no-style note over the tile holder)
 
 ### test_settings_bandsets.lua (29)
 
@@ -833,7 +850,7 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
-### test_settings_presets.lua (15)
+### test_settings_presets.lua (16)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
@@ -848,6 +865,7 @@ Total.
 - presets: combat starting restores a preview, and a pick in combat is refused
 - presets: a profile change while the picker is up shows only the new profile's preset picker
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
+- presets: the Presets tab has no flush note (each card's last item line over its Apply button)
 - presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them
 - presets: the picker dropdown's selected row stands off its plain rows, under every skin walked
 
@@ -974,16 +992,18 @@ Total.
 - events: one unknown lifecycle name costs only itself, and is listed once
 - events: the registered set is exactly the one lifecycle list
 
-### test_disabled.lua (17)
+### test_disabled.lua (21)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 2: the hold follows the STORED path, read when the addon comes up
 - disabled 3: writing the enable path leaves NOTHING registered
 - disabled 4: no timer, ticker or OnUpdate is left armed, and both preview modes end
 - disabled 4: a skin notice owed through combat leaves nothing armed and writes nothing
+- disabled 4: Escape on a frame pick, then a disable in the same frame, leaves nothing armed
 - disabled 5: every frame the enabled addon drew is hidden
 - disabled 5: a preview mode cannot be started while disabled, so nothing can be shown
 - disabled 6: every baseline event, fired anyway, reaches its handler and writes, prints and shows nothing
+- disabled 6: the one-way hooks, fired while disabled, write, print and show nothing
 - disabled 7: every reserved verb answers, and only a feature verb refuses
 - disabled 7: a refused feature verb reaches no write seam
 - disabled 7: under the perf hold alone a feature verb answers the capture line, not the enable one
@@ -993,6 +1013,8 @@ Total.
 - disabled 9: a bus subscription comes back once, and reaches its receiver once
 - disabled 10: releasing one hold does not stand up an addon the other still holds down
 - disabled 10: the perf hold is session-only and the disabled hold is the stored path
+- disabled 10: a disabled hold taken in combat and released after it stands up out of combat
+- disabled 10: a perf hold taken in combat and released after it stands up out of combat
 
 ### test_diagnostics.lua (8)
 
@@ -1101,16 +1123,19 @@ Total.
 | test_container_manager.lua | 17 |
 | test_presets.lua | 17 |
 | test_number_format.lua | 6 |
-| test_container_render.lua | 65 |
-| test_anchors_screen.lua | 24 |
-| test_anchors_frame.lua | 18 |
+| test_container_render.lua | 43 |
+| test_container_art.lua | 2 |
+| test_container_caption.lua | 20 |
+| test_container_layout.lua | 1 |
+| test_anchors_screen.lua | 26 |
+| test_anchors_frame.lua | 19 |
 | test_anchors_nameplate.lua | 33 |
 | test_anchors_cursor.lua | 7 |
 | test_anchors_mockplate.lua | 6 |
 | test_visibility.lua | 11 |
-| test_sounds.lua | 12 |
+| test_sounds.lua | 13 |
 | test_compat.lua | 14 |
-| test_range.lua | 59 |
+| test_range.lua | 60 |
 | test_ticker.lua | 13 |
 | test_envsetup.lua | 6 |
 | test_coresetup.lua | 8 |
@@ -1128,10 +1153,10 @@ Total.
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 7 |
-| test_settings_containers.lua | 35 |
+| test_settings_containers.lua | 37 |
 | test_settings_bandsets.lua | 29 |
 | test_settings_bandset_dialogs.lua | 14 |
-| test_settings_presets.lua | 15 |
+| test_settings_presets.lua | 16 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 16 |
 | test_skin_picker_preview.lua | 9 |
@@ -1143,7 +1168,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 3 |
-| test_disabled.lua | 17 |
+| test_disabled.lua | 21 |
 | test_diagnostics.lua | 8 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1154,4 +1179,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **900** |
+| **Total** | **913** |

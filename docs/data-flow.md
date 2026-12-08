@@ -35,7 +35,8 @@ the ticker (one C_Timer.NewTicker, 10 Hz idle / 20 Hz in combat, stopped while n
           (a rule band asks NS.Range.RoleInRange / NS.Range.Near; the spell memo, one ask a tick)
         band or set changed → recolor the border, the fill and every element (else nothing)
         text changed        → SetText (else nothing); a cell's width moved → re-layout
-        sounds on           → NS.Sounds.OnBand(inst, band, GetTime()) (also on each steady read)
+        sounds on           → NS.Sounds.OnBand(inst, band, GetTime()) (also on each steady read;
+                              never for the unlocked placeholder)
 the combat edge, a General visibility or Master opacity write ─► NS.Container.RefreshVisibility
 SPELLS_CHANGED ─► NS.Range.Rebuild()  0.5 s after the last one: the known-spell cache again, the ladder dropped (rebuilt on the next Forever walk),
                                       the anchors resolved again (ANCHORS_CHANGED ─► Container.Repaint, only when they moved); the talent, spec,
@@ -120,8 +121,10 @@ login ─► OnInitialize: InitDB → RunMigrations → ApplySkinChoice → slas
 - **The latch.** `core/LifecycleSetup.lua` holds two named holds, `disabled` (the stored switch) and
   `perf` (a capture's suspended arm). The first hold taken runs `StandDown` (both modes end, the skin
   picker goes down, the lifecycle events unregister, the range ticker and the pending spell rebuild
-  are canceled, and every tracked bus subscription unregisters); the last released runs `StandUp`,
-  which re-registers from the settings as they are then and re-reads every watched unit.
+  are canceled, the visibility rules' combat flag is dropped, and every tracked bus subscription
+  unregisters); the last released runs `StandUp`, which reads the combat flag again off
+  `InCombatLockdown` (a leave edge inside a hold is never heard), re-registers from the settings as
+  they are then and re-reads every watched unit.
 - **The preview modes.** `NS.SetTestMode` and `NS.SetSimMode` are the one writer of each. A start is
   refused in combat and while stood down; a change sends `MODE_CHANGED (mode, on)` and refreshes an
   open panel. `PLAYER_REGEN_DISABLED` ends both (`addon:OnCombatChanged`, bracketed `combatEdge`).
@@ -380,7 +383,8 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   or Master opacity rows; a unit or reaction change re-renders through the ticker. Master scale
   multiplies each container's scale on its next apply (`NS.CM.RequestApply`, held through combat).
 - **Band sounds** (`modules/Sounds.lua`): the renderer reports each shown instance's band on every
-  render and every steady read (`NS.Ticker.OnSteady`) to `NS.Sounds.OnBand(inst, band, now)`. State
+  render and every steady read (`NS.Ticker.OnSteady`) to `NS.Sounds.OnBand(inst, band, now)`, except
+  the unlocked placeholder (`inst.stand`), which is no real read and reports on neither path. State
   lives on the render instance (`inst.sound`): a band plays its LibSharedMedia sound once it has held
   0.2 s, not within 1 s of the container's last sound, never for the first band after the unit
   changed (`NS.Container.UnitChanged`, or the unit going away), and a flicker back into the band that
@@ -413,9 +417,10 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   client read), one scenario `sweep`: 0, 5, … 50, … 0 yd, one step a second, then the step that ends
   it. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
   distance is inside the spell's own range. The step panel shows for the whole session and is pinned
-  while it runs: no window strip marks this addon's session, so its close mark is hidden and it comes
-  off `UISpecialFrames` (the vendored library takes no `close = false` on its panel descriptor, so
-  the pin is composed on the frame, `RangeMasterSimPanel`); the stop puts both back. Sim mode on
+  by its descriptor: no window strip marks this addon's session, so `panel.close = false`
+  (LibKa0s-Sim-1.0 minor 7) draws no close mark and keeps it off `UISpecialFrames`. The pin is fixed
+  for the instance, so the idle panel (`/rm sim panel`) is pinned too and closes through its toggle
+  or the stop's hide. Sim mode on
   starts and runs the session; the session ending (its last step, `/rm sim stop`, the panel, combat,
   a stand-down, Sim mode off) turns the mode off and the live range back on; a typed `/rm sim start
   sweep` turns the mode on. A running sweep wins over Test mode, and Test mode is refused while one

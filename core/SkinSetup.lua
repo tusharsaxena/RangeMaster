@@ -426,6 +426,8 @@ if not Skin then
     end
     -- SkinPaintExtras minor 16: no skin to state a border, so the stored three stand.
     S.BarBorder = function(style, show, size) return style, show, size end
+    -- LibKa0s v1.129.0 (Skin minor 19): a token's inline escape. No skin, no color: the text as is.
+    S.Escape = function(_, text) return text end
     S.OnLooksChanged = function(fn) return fn end   -- the skin never changes without the library
     S.IsEnabled = function() return false end
     S.GetStyle = function() return "ka0s:" .. DEFAULT end

@@ -26,6 +26,15 @@ local function libraryOwned(x)
   return LRC ~= nil and x ~= nil and (x == LRC.frame or x == LRC.cacheResetTimer)
 end
 
+--- Whether the addon holds its subscription to the library's CHECKERS_CHANGED (core/RangeMaster.lua,
+--- SubscribeRangeLibrary): the library's callback, not a client event, so the mock's registration
+--- list never sees it and every step that counts registrations asks this as well.
+local function lrcSubscribed()
+  local events = LRC and LRC.callbacks and LRC.callbacks.events
+  local subs = events and events[LRC.CHECKERS_CHANGED]
+  return subs ~= nil and subs[NS.addon] ~= nil
+end
+
 --- The addon's live registrations, the library's left out.
 local function addonRegistrations()
   local out = {}
@@ -134,8 +143,9 @@ local function bringUp()
   return regSet(), addonTimers(), addonShown()
 end
 
--- The perf hold's refusal (slash-commands-§7, *Which refusal, by hold*), pinned here because no
--- library constant carries it: the collection's wording, a plain sentence with its period.
+-- The perf hold's refusal (slash-commands-§7, *Which refusal, by hold*): the collection's wording, a
+-- plain sentence with its period. The dispatcher prints it (Slash minor 24's `isPerfHeld`), and the
+-- perf-hold case pins it to the library's constant, PERF_HELD_LINE.
 local PERF_LINE = "Not available during a performance capture."
 
 local function disable() NS.SetByPath("enabled", false) end
@@ -144,6 +154,7 @@ local function enable()  NS.SetByPath("enabled", true)  end
 test("disabled 1: the enabled addon registers something to stand down from", function()
   local R_on, T_on, F_on = bringUp()
   assertTrue(#R_on > 0, "R_on is non-empty: an addon registering nothing passes every later step")
+  assertTrue(lrcSubscribed(), "the LibRangeCheck CHECKERS_CHANGED subscription is in the baseline")
   assertEqual(type(T_on), "table", "T_on is taken")
   assertEqual(type(F_on), "table", "F_on is taken")
   local events = {}
@@ -172,7 +183,11 @@ test("disabled 3: writing the enable path leaves NOTHING registered", function()
   -- core/LifecycleSetup.lua's StandDown (the lifecycle events, or the bus messages, survive).
   local after = regSet()
   assertEqual(#after, 0, "survivors of the stand-down:\n  " .. joined(after))
+  -- red under: drop the self:SubscribeRangeLibrary(false) from core/RangeMaster.lua's
+  -- UnregisterLifecycleEvents (the library's callback survives the disable and rebuilds into it).
+  assertFalse(lrcSubscribed(), "the LibRangeCheck CHECKERS_CHANGED subscription survived the disable")
   enable()
+  assertTrue(lrcSubscribed(), "and the enable subscribes again")
 end)
 
 test("disabled 4: no timer, ticker or OnUpdate is left armed, and both preview modes end", function()
@@ -221,6 +236,22 @@ test("disabled 4: a skin notice owed through combat leaves nothing armed and wri
   g.skinNotice = savedNotice
   if picker then picker.__noticeClaimed = savedClaim end
   assertTrue(ok, tostring(err))
+end)
+
+test("disabled 4: Escape on a frame pick, then a disable in the same frame, leaves nothing armed", function()
+  -- The picker swallows the key for one press and restores keyboard propagation on the next frame.
+  -- red under: that restore back on a handle-less C_Timer.After in modules/FramePicker.lua's
+  -- onKeyDown (FramePicker.Stop cannot reach it, and the one-shot survives the stand-down).
+  local FP = NS.FramePicker
+  bringUp()
+  assertTrue(FP.Start(function() end, function() end), "precondition: the pick started")
+  local overlay = FP.__overlay()
+  overlay:__fire("OnUpdate")
+  overlay:__fire("OnKeyDown", "ESCAPE")
+  assertFalse(FP.IsActive(), "precondition: Escape ended the pick")
+  disable()
+  assertNoTimers("after an Escape in the same frame")
+  enable()
 end)
 
 test("disabled 5: every frame the enabled addon drew is hidden", function()
@@ -295,6 +326,61 @@ test("disabled 6: every baseline event, fired anyway, reaches its handler and wr
   assertEqual(table.concat(regSet(), "\n"), table.concat(R_on, "\n"), "and the set comes back")
 end)
 
+test("disabled 6: the one-way hooks, fired while disabled, write, print and show nothing", function()
+  -- HookScript cannot be undone, so the stand-down cannot unregister these: the cast bar's OnShow and
+  -- OnHide (modules/Anchors_Nameplate.lua, watchBar) and the Settings panel's OnHide
+  -- (settings/BandSetDialogs.lua, hookSettings). Their bodies must go quiet on their own.
+  -- red under: barToggled without its NS.IsStoodDown() return TOGETHER WITH a Container.StandDown
+  -- that leaves the per-plate instances tracked (modules/Container.lua, the platePool release): the
+  -- hook then re-places a parked instance onto the bar while disabled. Either alone keeps it quiet,
+  -- the guard being the second wall behind the release.
+  local H = dofile("tests/anchors_env.lua")
+  H.with(function()
+    local plate = H.plate("nameplate1", true)
+    local bar = H.frame(nil)
+    plate.UnitFrame = H.frame(nil)
+    plate.UnitFrame.castBar = bar
+    bar:Hide()
+    H.added("nameplate1")
+    local id = H.container("nameplates", { nameplate = { attachTo = "castbarWhenCasting" } })
+    local function inst()
+      local found
+      NS.Container.ForEachPlate(function(i, cid) if cid == id then found = i end end)
+      return found
+    end
+    assertTrue(inst() and inst().anchorPart == plate, "precondition: between casts, on the plate")
+    -- The Settings panel hook is installed by the first dialog; open and close one so it is there.
+    if NS.AceGUI and NS.ShowNewBandSetDialog then
+      pcall(NS.ShowNewBandSetDialog, {})
+      NS.HideBandSetDialog()
+    end
+    local parked = inst()
+    disable()
+    bar:Show()   -- the client's own bar starts a cast; the hooks below are what this addon hears
+    M.__resetSvWrites()
+    M.__resetPrinted()
+    local shownBefore = #M.__shownFrames()
+    local moved = 0
+    if parked then
+      local real = parked.frame.SetPoint
+      rawset(parked.frame, "SetPoint", function(self, ...) moved = moved + 1; return real(self, ...) end)
+    end
+    bar:__fire("OnShow")
+    bar:__fire("OnHide")
+    bar:__fire("OnShow")
+    M.SettingsPanel:__fire("OnHide")
+    if parked then rawset(parked.frame, "SetPoint", nil) end
+    assertEqual(moved, 0, "a cast-bar hook placed a container while disabled")
+    assertEqual(#M.__svWrites(), 0, "SavedVariables writes from a one-way hook")
+    assertEqual(#M.__printed(), 0, "lines printed from a one-way hook: " .. joined(M.__printed()))
+    assertEqual(#M.__shownFrames(), shownBefore, "a frame was shown by a one-way hook while disabled")
+    assertNoTimers("after the one-way hooks fired")
+    enable()
+    NS.CM.FlushPending()
+    assertTrue(inst() and inst().anchorPart == bar, "the enable re-places the container on the bar now casting")
+  end)
+end)
+
 test("disabled 7: every reserved verb answers, and only a feature verb refuses", function()
   local LIVE = {
     help = true, config = true, version = true, enable = true, disable = true,
@@ -326,6 +412,18 @@ test("disabled 7: every reserved verb answers, and only a feature verb refuses",
       assertTrue(out[1]:find(refusal, 1, true) ~= nil, "`/rm " .. verb .. "`: " .. out[1])
     end
   end
+
+  -- The two-word form (settings/Slash.lua's runDebug): the report, never the console toggle and
+  -- never the refusal.
+  disable()
+  M.__resetPrinted()
+  local diagRuns = 0
+  NS.DebugLog.RunDiagnostics = function() diagRuns = diagRuns + 1; return 0 end
+  NS.Slash:OnSlash("debug diagnostics")
+  for _, line in ipairs(M.__printed()) do
+    assertFalse(line:find(refusal, 1, true) ~= nil, "`/rm debug diagnostics` refused while disabled: " .. line)
+  end
+  assertEqual(diagRuns, 1, "`/rm debug diagnostics` writes the report while disabled")
 
   disable()
   opened = 0
@@ -365,14 +463,27 @@ test("disabled 7: under the perf hold alone a feature verb answers the capture l
   NS.Perf.Suspend()
   local ok, err = pcall(function()
     assertTrue(NS.IsStoodDown() and not NS.IsDisabled(), "precondition: the perf hold alone")
+    T.assertLibraryConstant(PERF_LINE, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
     local refusal = NS.Slash:DisabledLine()
     for _, verb in ipairs({ "unlock", "test", "skin" }) do
       M.__resetPrinted()
-      NS.Slash:OnSlash(verb)
+      -- The library's gate refuses it (the descriptor's isPerfHeld) and logs its own `[Cmd]` line;
+      -- red under: a host wrap answering the line with no `refused <verb>: perf` written.
+      local logged, realDebug = {}, NS.Debug
+      NS.Debug = function(tag, fmt, ...)
+        local okf, text = pcall(string.format, fmt, ...)
+        logged[#logged + 1] = "[" .. tostring(tag) .. "] " .. (okf and text or tostring(fmt))
+      end
+      local okSlash, errSlash = pcall(NS.Slash.OnSlash, NS.Slash, verb)
+      NS.Debug = realDebug
+      assertTrue(okSlash, tostring(errSlash))
       local out = M.__printed()
       assertEqual(#out, 1, "`/rm " .. verb .. "` answers ONE line under the perf hold: " .. joined(out))
       assertTrue(out[1]:find(PERF_LINE, 1, true) ~= nil, "`/rm " .. verb .. "`: " .. tostring(out[1]))
       assertFalse(out[1]:find(refusal, 1, true) ~= nil, "the disabled line under the perf hold alone")
+      local wrote = false
+      for _, l in ipairs(logged) do if l:find("refused " .. verb .. ": perf", 1, true) then wrote = true end end
+      assertTrue(wrote, "the dispatcher logged its perf refusal: " .. joined(logged))
     end
     assertTrue(NS.GetSetting("locked"), "the refused unlock wrote nothing")
     assertFalse(NS.IsTestMode(), "and Test mode did not start")
@@ -538,4 +649,43 @@ test("disabled 10: the perf hold is session-only and the disabled hold is the st
   assertTrue(NS.lifecycle:IsHeld("disabled"), "and the hold follows it")
   enable()
   assertFalse(NS.lifecycle:IsDown(), "with no hold left, the addon is up")
+end)
+
+--- Take `hold` in combat, leave combat while it is held, release it, and answer what the visibility
+--- rules see: the stand-down drops the combat edges, so the leave edge never reaches Visibility.
+local function combatAcrossHold(take, release)
+  bringUp()
+  local realCombat = M.InCombatLockdown
+  local ok, err = pcall(function()
+    M.InCombatLockdown = function() return true end
+    M.__fireEvent("PLAYER_REGEN_DISABLED")
+    assertTrue(NS.Visibility.InCombat(), "precondition: the enter edge reached the visibility rules")
+    take()
+    assertTrue(NS.lifecycle:IsDown(), "precondition: the hold stood the addon down")
+    M.InCombatLockdown = function() return false end
+    M.__fireEvent("PLAYER_REGEN_ENABLED")   -- unregistered while stood down: nobody hears it
+    release()
+    assertFalse(NS.lifecycle:IsDown(), "precondition: the release stood the addon up")
+    assertFalse(NS.Visibility.InCombat(), "the stand-up out of combat still reads as in combat")
+    local out = { unit = "target", visibility = { combat = "out", reaction = "any", oocAlpha = 1 } }
+    local inn = { unit = "target", visibility = { combat = "in", reaction = "any", oocAlpha = 1 } }
+    assertTrue(NS.Visibility.Evaluate(out, "target", "known"), "an out-of-combat container stays hidden")
+    assertFalse(NS.Visibility.Evaluate(inn, "target", "known"), "an in-combat container still shows")
+  end)
+  M.InCombatLockdown = realCombat
+  NS.Visibility.SetCombat(false)
+  if NS.lifecycle:IsDown() then enable(); NS.Perf.Resume() end
+  assertTrue(ok, tostring(err))
+end
+
+test("disabled 10: a disabled hold taken in combat and released after it stands up out of combat", function()
+  -- red under: neither Visibility row in core/LifecycleSetup.lua's DOWN_STEPS and UP_STEPS (either
+  -- one alone clears the flag): the combat flag the enter edge set survives the stand-down, and the
+  -- stood-up addon behaves as in combat.
+  combatAcrossHold(disable, enable)
+end)
+
+test("disabled 10: a perf hold taken in combat and released after it stands up out of combat", function()
+  -- red under: neither Visibility row in core/LifecycleSetup.lua's DOWN_STEPS and UP_STEPS.
+  combatAcrossHold(NS.Perf.Suspend, NS.Perf.Resume)
 end)

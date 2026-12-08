@@ -512,18 +512,9 @@ local function captionBox(cap, lab, bw, bh, hasCells, align)
     return alignOff(cw - bw, align), cap.h + g, cw, ch
 end
 
---- Place the cells along the main axis, centered across it, the caption on its side of them, all
---- inside the padding, and size the root: to that content (`layout.sizing` "fit"), or at
---- `layout.width` x `layout.height` with the content centered in it ("fixed"; content larger than the
---- box overflows it evenly on both sides). The caption is anchored by the point its alignment names
---- and keeps its own drawn width, so a measure that ran short never truncates it.
-function Instance:Layout()
-    self.layoutDirty = false
-    local c = self.container
-    local lay = c.layout
-    local pad, gap = tonumber(lay.padding) or 0, tonumber(lay.spacing) or 0
-    local row = lay.direction ~= "column"
-    local cells, n = collect(self, c)
+--- The cells along the main axis from 0, `gap` apart, each centered across the block: answers the
+--- block's width and height (before the caption and the padding).
+local function placeCells(cells, n, row, gap)
     local cross = 0
     for i = 1, n do cross = math.max(cross, row and cells[i].h or cells[i].w) end
     local pos = 0
@@ -536,53 +527,88 @@ function Instance:Layout()
         end
     end
     local main = n > 0 and (pos - gap) or 0
-    local bw, bh = cross, main
-    if row then bw, bh = main, cross end
+    if row then return main, cross end
+    return cross, main
+end
+
+--- The root's size and the content's offset in it: the content's own size ("fit"), or the stored box
+--- with the content aligned across it and centered down it ("fixed").
+local function fixedBox(lay, w, h)
+    if lay.sizing ~= "fixed" then return 0, 0, w, h end
+    local T = NS.CONTAINER_TEMPLATE.layout
+    local fw, fh = side(lay.width, T.width), side(lay.height, T.height)
+    return alignOff(fw - w, lay.align), (fh - h) / 2, fw, fh
+end
+
+--- Size and anchor every cell's frame at its place, shifted by the fixed box's offset.
+local function pinCells(inst, cells, n, dx, dy)
+    for i = 1, n do
+        local cell = cells[i]
+        local f = cell.el.frame
+        f:SetSize(cell.w, cell.h)
+        f:ClearAllPoints()
+        f:SetPoint("TOPLEFT", inst.frame, "TOPLEFT", cell.x + dx, -(cell.y + dy))
+    end
+end
+
+--- Anchor the caption: on the root's edge when outside, else at its place inside the padding.
+local function pinCaption(inst, cap, pad, dx, dy)
+    if not (cap and cap.on) then return end
+    cap.fs:ClearAllPoints()
+    if cap.outside then
+        cap.fs:SetPoint(cap.point, inst.frame, cap.rel, cap.ox, cap.oy)
+    else
+        cap.fs:SetPoint(cap.point, inst.frame, "TOPLEFT", pad + cap.x + dx, -(pad + cap.y + dy))
+    end
+end
+
+--- How far an outside caption reaches over the root's top (lift) and under its bottom (drop).
+local function captionReach(cap)
+    if not (cap and cap.on) then return 0, 0 end
+    return cap.lift or 0, cap.drop or 0
+end
+
+--- An outside caption reaches past the root's top (or bottom): the strips are kept clear of it (no
+--- measure: the reach is the caption's own laid-out size). A new reach or a new size (`resized`)
+--- places the drag strip and the TestStrip beyond it again (Screen.RefreshLift: the extent, then
+--- Place).
+local function refreshReach(inst, cap, resized)
+    local lift, drop = captionReach(cap)
+    local reach = lift ~= (inst.captionLift or 0) or drop ~= (inst.captionDrop or 0)
+    inst.captionLift, inst.captionDrop = lift, drop
+    -- HUD-docked strips (a per-plate instance's, or any without the library's place spec, whose
+    -- handle is false) take the new gap; strips docked on the drag strip follow its extent.
+    if reach and (inst.plateToken or not inst.dragHandle) then dockHudStrips(inst) end
+    if inst.plateToken or not (reach or resized) then return end
+    local S = NS.Anchors and NS.Anchors.Screen
+    if S and S.RefreshLift then S.RefreshLift(inst) end
+end
+
+--- Place the cells along the main axis, centered across it, the caption on its side of them, all
+--- inside the padding, and size the root: to that content (`layout.sizing` "fit"), or at
+--- `layout.width` x `layout.height` with the content centered in it ("fixed"; content larger than the
+--- box overflows it evenly on both sides). The caption is anchored by the point its alignment names
+--- and keeps its own drawn width, so a measure that ran short never truncates it.
+function Instance:Layout()
+    self.layoutDirty = false
+    local c = self.container
+    local lay = c.layout
+    local pad, gap = tonumber(lay.padding) or 0, tonumber(lay.spacing) or 0
+    local cells, n = collect(self, c)
+    local bw, bh = placeCells(cells, n, lay.direction ~= "column", gap)
     local cap = self.caption
     local ex, ey, cw, ch = captionBox(cap, c.label, bw, bh, n > 0, lay.align)
     for i = 1, n do
         local cell = cells[i]
         cell.x, cell.y = cell.x + pad + ex, cell.y + pad + ey
     end
-    local w, h = cw + pad * 2, ch + pad * 2
-    local dx, dy = 0, 0
-    if lay.sizing == "fixed" then
-        local T = NS.CONTAINER_TEMPLATE.layout
-        local fw, fh = side(lay.width, T.width), side(lay.height, T.height)
-        dx, dy, w, h = alignOff(fw - w, lay.align), (fh - h) / 2, fw, fh
-    end
-    for i = 1, n do
-        local cell = cells[i]
-        local f = cell.el.frame
-        f:SetSize(cell.w, cell.h)
-        f:ClearAllPoints()
-        f:SetPoint("TOPLEFT", self.frame, "TOPLEFT", cell.x + dx, -(cell.y + dy))
-    end
-    if cap and cap.on then
-        cap.fs:ClearAllPoints()
-        if cap.outside then
-            cap.fs:SetPoint(cap.point, self.frame, cap.rel, cap.ox, cap.oy)
-        else
-            cap.fs:SetPoint(cap.point, self.frame, "TOPLEFT", pad + cap.x + dx, -(pad + cap.y + dy))
-        end
-    end
+    local dx, dy, w, h = fixedBox(lay, cw + pad * 2, ch + pad * 2)
+    pinCells(self, cells, n, dx, dy)
+    pinCaption(self, cap, pad, dx, dy)
     local resized = w ~= self.width or h ~= self.height
     self.width, self.height = w, h
     self.frame:SetSize(w, h)
-    -- An outside caption reaches past the root's top (or bottom): the strips are kept clear of it
-    -- (no measure: the reach is the caption's own laid-out size). A new reach or a new size places
-    -- the drag strip and the TestStrip beyond it again (Screen.RefreshLift: the extent, then Place).
-    local lift = cap and cap.on and cap.lift or 0
-    local drop = cap and cap.on and cap.drop or 0
-    local reach = lift ~= (self.captionLift or 0) or drop ~= (self.captionDrop or 0)
-    self.captionLift, self.captionDrop = lift, drop
-    -- HUD-docked strips (a per-plate instance's, or any without the library's place spec, whose
-    -- handle is false) take the new gap; strips docked on the drag strip follow its extent.
-    if reach and (self.plateToken or not self.dragHandle) then dockHudStrips(self) end
-    if not self.plateToken and (reach or resized) then
-        local S = NS.Anchors and NS.Anchors.Screen
-        if S and S.RefreshLift then S.RefreshLift(self) end
-    end
+    refreshReach(self, cap, resized)
     -- Beside a stand-in nameplate (unlocked), the drag strip's lift over it follows the new size.
     if self.anchorMode == "mockplate" then NS.Anchors.Mockplate.Relaid(self) end
 end
@@ -591,34 +617,51 @@ end
 -- Rendering
 -- ---------------------------------------------------------------------------
 
---- Every color: the border, the fill, the caption, then each element. Answers whether a cell's or the
---- caption's width moved.
-function Instance:Paint(ctx)
-    local c = self.container
+--- A stored opacity factor clamped to [0, 1]; anything not a number reads as 1.
+local function clamp01(v)
+    local k = tonumber(v) or 1
+    if k < 0 then return 0 end
+    if k > 1 then return 1 end
+    return k
+end
+
+--- The root's own colors: the border (times its opacity) and the fill (a band fill at its band
+--- opacity).
+local function paintFrame(inst, c, ctx)
     local bd, bg = c.frame.border, c.frame.background
-    if self.border.shown then
+    if inst.border.shown then
         local r, g, b, a = Style.Color(bd.colorMode, bd.color, ctx, "frameColor", Style.SkinColor(bd, "bar.border"))
-        local k = tonumber(bd.alpha) or 1
-        if k < 0 then k = 0 elseif k > 1 then k = 1 end
-        Style.PaintBorder(self.border, r, g, b, a * k)
+        Style.PaintBorder(inst.border, r, g, b, a * clamp01(bd.alpha))
     end
     if bg.enabled then
         local r, g, b, a = Style.Color(bg.colorMode, bg.color, ctx, "frameColor", Style.SkinColor(bg, "bar.bg"))
         if bg.colorMode == "band" then a = a * (tonumber(bg.bandAlpha) or 0.15) end
-        self.background:SetColorTexture(r, g, b, a)
+        inst.background:SetColorTexture(r, g, b, a)
     end
-    local cap = self.caption
-    if cap and cap.on then
-        local lab = c.label
-        cap.fs:SetTextColor(Style.Color(lab.colorMode, lab.color, ctx, "textColor", Style.SkinColor(lab, "label")))
+end
+
+--- The caption's color, and its width measured again, as the Number and Text elements are: a face
+--- not loaded at the apply's measure (the estimate stood in) is corrected on the next band change.
+--- Answers whether its width moved.
+local function paintCaption(inst, c, ctx)
+    local cap = inst.caption
+    if not (cap and cap.on) then return false end
+    local lab = c.label
+    cap.fs:SetTextColor(Style.Color(lab.colorMode, lab.color, ctx, "textColor", Style.SkinColor(lab, "label")))
+    local w = Style.TextWidth(cap.fs, cap.text, cap.size)
+    if w > 0 and w ~= cap.w then
+        cap.w = w
+        return true
     end
-    local moved = false
-    if cap and cap.on then
-        -- Measured again, as the Number and Text elements are: a face not loaded at the apply's
-        -- measure (the estimate stood in) is corrected on the next band change.
-        local w = Style.TextWidth(cap.fs, cap.text, cap.size)
-        if w > 0 and w ~= cap.w then cap.w, moved = w, true end
-    end
+    return false
+end
+
+--- Every color: the border, the fill, the caption, then each element. Answers whether a cell's or the
+--- caption's width moved.
+function Instance:Paint(ctx)
+    local c = self.container
+    paintFrame(self, c, ctx)
+    local moved = paintCaption(self, c, ctx)
     for name, mod in pairs(ELEMENT) do
         local el = self.elements[name]
         if el and el.on and mod.Paint(el, c.elements[name], ctx) then moved = true end
@@ -718,23 +761,36 @@ local function standInFor(stand)
     return nil
 end
 
+--- Unlocked with no unit: the placeholder's state, so the display has something to show (see the
+--- header). Answers whether it stands in, then the state, near and far bounds to draw.
+local function placeholderTriple(state, lo, hi)
+    if not (unlockShow and not preview and (state == nil or state == "none")) then
+        return false, state, lo, hi
+    end
+    local PH = NS.Preview.PLACEHOLDER
+    return true, PH[1], PH[2], PH[3]
+end
+
+--- The band drawn, reported to the band sounds: never for the placeholder, which is no real read.
+local function reportBand(inst, c, stand)
+    if stand or not (c.sounds and c.sounds.enabled) then return end
+    NS.Sounds.OnBand(inst, inst.bandIndex, GetTime())
+end
+
 function Instance:Render(state, lo, hi, spellResults)
     local c = self.container
     if not c then return end
     self.state, self.lo, self.hi = state, lo, hi
     if not present(self, state) then return end
-    -- Unlocked with no unit: the placeholder, so the display has something to show (see the header).
-    local stand = unlockShow and not preview and (state == nil or state == "none")
-    if stand then
-        local PH = NS.Preview.PLACEHOLDER
-        state, lo, hi = PH[1], PH[2], PH[3]
-    end
+    local stand
+    stand, state, lo, hi = placeholderTriple(state, lo, hi)
+    self.stand = stand
     local ctx = self.ctx
     ctx.state, ctx.lo, ctx.hi, ctx.spells = state, lo, hi, spellResults or NO_SPELLS
     ctx.unit = self.unit
     ctx.standIn = standInFor(stand)
     local moved = resolveBand(self, state, lo, hi) and self:Paint(ctx) or false
-    if c.sounds and c.sounds.enabled and not stand then NS.Sounds.OnBand(self, self.bandIndex, GetTime()) end
+    reportBand(self, c, stand)
     for name, mod in pairs(ELEMENT) do
         local el = self.elements[name]
         if el and el.on and mod.Update(el, c.elements[name], ctx) then moved = true end
@@ -804,7 +860,7 @@ local function park(inst)
     unwatch(inst)
     inst.key, inst.id, inst.container, inst.pool, inst.plateToken = nil, nil, nil, nil, nil
     inst.state, inst.lo, inst.hi, inst.shown, inst.anchorHidden = nil, nil, nil, nil, nil
-    inst.bandIndex, inst.setId, inst.sound, inst.alpha = nil, nil, nil, nil
+    inst.bandIndex, inst.setId, inst.sound, inst.alpha, inst.stand = nil, nil, nil, nil, nil
     for _, s in pairs(inst.strips or {}) do
         if s then s:Hide() end
     end
@@ -1032,7 +1088,8 @@ end
 
 --- A steady read (NS.Ticker.OnSteady): the instances on that unit re-ask their spell chips and their
 --- band rules. One that renders is recorded in container.render like a RANGE_UPDATED render; one on a
---- set with no rule and no chips costs its set's yard pick.
+--- set with no rule and no chips costs its set's yard pick. The unlocked placeholder (inst.stand, set
+--- by Render) reports no band to the sounds here either, as on the render path.
 local function onSteady(unit)
     local set = byUnit[unit]
     if not set then return end
@@ -1040,7 +1097,7 @@ local function onSteady(unit)
     local rendered, now = false, nil
     for inst in pairs(set) do
         if inst:PollSpells() then rendered = true end
-        local snd = inst.shown and inst.container and inst.container.sounds
+        local snd = inst.shown and not inst.stand and inst.container and inst.container.sounds
         if snd and snd.enabled then
             now = now or GetTime()
             NS.Sounds.OnBand(inst, inst.bandIndex, now)

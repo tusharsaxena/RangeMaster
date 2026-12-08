@@ -46,7 +46,7 @@ How each one works, its seams and its edge cases: `docs/data-flow.md`, *Componen
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.124.1 (whole, its icons and sounds pruned to
+LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.129.0 (whole, its icons and sounds pruned to
 `CLAUDE.md`'s declarations) and LibRangeCheck-3.0 MINOR 39 (commit and source in root
 `DEPENDENCIES.md`). Which LibKa0s modules are wired, one setup file each: `docs/module-map.md`.
 
@@ -95,76 +95,10 @@ Containers page's `container.<field>` rows (`settings/Containers*.lua`) and the 
 `bandSet.<field>` rows (`settings/BandSets.lua`). The full shape, every default and the migration
 path: `docs/schema.md`.
 
-**Selection-relative paths.** A container or band set is made at runtime, so no row names one by id:
-`container.<field>` means the SELECTED container's field and `bandSet.<field>` the selected band
-set's (design spec 5.6). The selection is session state (`NS.State.selectedContainer`,
-`selectedBandSet`), written only by `NS.SelectContainer` / `NS.SelectBandSet` (the page banners,
-`/rm select`, `/rm bands`); an unset or stale selection reads the first in order. `NS.StampSelectionRows`
-gives each such row its own `get`, `set` and `validate`: the set hands the value to the registry's
-writer (`NS.CM.SetField` / `Rename`, `NS.BandSets.SetField` / `Rename`), never a raw store at a path,
-so the panel, `/rm set` and every reset take one route (`tests/test_settings_containers.lua` spies
-both writers over every row). The default is the registry template's; a field the template leaves
-nil declares `nilAs` (0 for "no band set"), and one stored as `""` declares `emptyAs` (`Skin`,
-`Solid`), because the CLI cannot type an empty value. `NS.ValidateSchema` resolves each path against
-its template. A delete re-selects the deleted item's neighbor (`NS.NeighborAfterDelete`).
-
-**Structural registries.** Two, both in the profile, with one load pass between them,
-`core/Database.lua`'s `Database.PrepareProfile` (called from `NS:RunMigrations`, so only from
-`InitDB` and the three AceDB profile callbacks): it re-keys and backfills every member from its
-template, rebuilds each order array, bumps each counter past the highest stored id, normalizes every
-band set, seeds the creating character's own class (or spec) preset band set alone on a profile with none (R4-RM-02), points a container at the default
-set when its `bandSet` names none, and sets `seeded` to `false` when absent.
-
-- **Band set picks and assignments** (`db.char`, not the profile): `bandSetChoice[<profile>][<container id>]`
-  and `bandSetAssigned[<profile>]`. Runtime writer `modules/BandSetChoice.lua` (`Set`, `Assign`,
-  `EnsureAssigned`, `Forget`, `CopyContainer`, `CopyProfile`, `ForgetProfile`, `Prepare`, schema v5's
-  `Migrate` and v6's `MigrateAssigned`). It holds the band set each character is assigned on each profile
-  and the Band set and Friendly band set each character picked. `EnsureAssigned` runs in the load pass
-  and, for a character whose default waits on its spec, from `PLAYER_ENTERING_WORLD` and the spell and
-  spec events; it may create the character's class set there, through `NS.BandSets.Create`.
-  `NS.BandSets.ForUnit(container, unit, id)` reads them (`docs/schema.md`, The character store).
-- **Band sets**: `bandSets`, `bandSetOrder`, `nextBandSetId`. Runtime writer `modules/BandSets.lua`
-  (`Create`, `Delete`, `Duplicate`, `Rename`, `Normalize`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`,
-  `RestoreSnapshot`); its
-  seed routine `BandSets.Seed` and its
-  per-set repair `BandSets.NormalizeSet` are shared with the load pass, and its v1 -> v2 conversion
-  `BandSets.ConvertSet` with the migration ladder (`docs/schema.md`). `Delete` also moves the
-  `bandSet` / `bandSetFriendly` references of the containers that used the deleted set, through the
-  container registry's writer `NS.CM.SetField` (architecture-§5), and clears or moves every character's
-  pick on it, and moves every character's assignment on it to where the containers went, through
-  `NS.BandSetChoice.Forget`. The Band
-  sets page writes through `SetField` (match rule, unknown label and color), `SetBand` (an edge, a
-  label, a color; an edge that would leave a band without width is refused), `AddBand` and
-  `RemoveBand`, each normalizing after the write, and `SetBandRule` (a band's rule: Defined by, Role,
-  Spell IDs), which touches no edge and so normalizes nothing.
-- **A set remembers its preset** (RangeMaster#21): `set.origin` is the preset key it was made from
-  (`"paladin"`, `"melee_ranged"`), or nil. `Create` from a key and the seed store it, `Duplicate` copies
-  it, a set made from a bands array (New's Blank) has none, and `CopyFrom` sets it to the source preset
-  or to the source set's own origin. Schema step 4 back-fills it by name on sets stored before
-  (`docs/schema.md`). A preset is still copied, never referenced: `Diff(id)` builds a fresh copy of the
-  origin and lists what differs (`{ band?, field, mine, preset }`, sounds never counted, nil with no
-  origin on this client), `IsModified` is a non-empty `Diff`, and `RestorePreset(id, keepSounds)` takes
-  the fresh copy's bands, match rule and unknown label and color, keeping the name, id and containers.
-  `PresetKeys()` lists each preset once (`classes`: `CLASS_KEYS`, Hunter included; `general`: the rest
-  of `ORDER`), and `PresetSet(key)` is a copy stored nowhere, which the Band sets page shows while a
-  preset is viewed read-only. The page takes `Snapshot()` before a restore or a copy, and `/rm bands
-  undo` puts back that one set (`settings/BandSetDialogs.lua`).
-- **Containers**: `containers`, `containerOrder`, `nextContainerId`, and the first-run sentinel
-  `seeded`. Runtime writer `modules/ContainerManager.lua` (`NS.CM`: `Create`, `Delete`, `Duplicate`,
-  `Rename`, `CopySettings`, `Clear`, `RestoreSnapshot`, `SetField` for one dotted field, which
-  the `container.*` rows reach, and `MarkSeeded` for `seeded`, which `NS.Presets.MarkPickerSeen`
-  calls), whose apply a profile switch, copy or reset also requests.
-
-The member shapes are `NS.CONTAINER_TEMPLATE`, `NS.BANDSET_TEMPLATE` and `NS.BAND_TEMPLATE`
-(`defaults/Profile.lua`); the keys are bookkeeping with no schema row, so none is an AceDB default.
-Detail: `docs/schema.md`.
-
-**Named non-setting state.** `global.minimap` is LibDBIcon's own table (its `hide` and its saved
-angle); the owner is `core/LauncherSetup.lua`, and its writers are LibDBIcon itself and
-`NS.SetMinimapShown` (`core/Data.lua`), which the `global.minimap.shown` row's `set` calls.
-`global.skinNotice` is the one-time skin notice's record, written by `NS.MaybeShowSkinNotice`
-(`core/SkinSetup.lua`) through the library's store. Session-only state (`NS.State.debug`,
-`testMode`, `simMode`, `rejectedEvents`) is never persisted (`core/State.lua`).
+The selection-relative paths (`container.<field>`, `bandSet.<field>`) and their write route, the two
+structural registries with every runtime writer, the member shapes and the named non-setting state
+(`global.minimap`, `global.skinNotice`, the session-only state) are in `docs/schema.md`, *The write
+routes and named state*.
 
 ## Message Bus
 
@@ -191,7 +125,7 @@ Ten or fewer messages, so `docs/message-bus.md` is not required; this table is t
 `/rm` opens the settings panel. While the addon is disabled the reserved verbs, the schema CLI,
 `diagnostics` and `profile` keep answering, and the feature verbs refuse on the collection's one line.
 Under a performance capture's `perf` hold alone a feature verb answers `Not available during a
-performance capture.` instead; `NS.RefusalLine()` (`core/LifecycleSetup.lua`) picks the line by hold.
+performance capture.` instead: the dispatcher picks the line by hold (its `isPerfHeld` descriptor field).
 Each verb, its arguments and its refusals: `docs/slash-dispatch.md`.
 
 ## Event Subscriptions
@@ -274,109 +208,14 @@ follows the skin.
 
 ## Known Limitations
 
-- Two container fields have no settings row: the spell
-  chips' list (`elements.spells.list`, stored empty on create; while it is empty the chips show the
-  logged-in character's class seeds for this client, resolved at render time by `NS.CM.SpellChips`,
-  so an alt of another class on the shared Default profile sees its own spells) and the icon
-  indicator's spell (`elements.indicator.spellID`, nil = the first chip). They keep their stored
-  values and are copied by Duplicate and Copy settings from.
-- A band's own fields (its edge, label, three colors, sound and rule) and Add band / Remove band are the
-  Band sets page's Bands editor only: a band is one of a list the player grows, which no schema path
-  can name, so `/rm get|set` reaches a band set's name, match rule and unknown label and color, not
-  its bands (design spec 5.6 records this).
-- A Healer set the Expert or Ka0s preset made before R5-RM-04 (round 5: a preset now makes no set but
-  the class's) stays under Your band sets, and so does the old seed's on a profile older than R4-RM-02.
-  No migration removes it: such a set is byte for byte the set the player gets from Shipped presets
-  · General → Healer → Use this preset…, a container's friendly field pointing at it is written the
-  same by a preset and by a pick made before the band set per character, and nothing records which
-  made it. The player deletes it on the Band sets page (Delete…; the containers on it fall back to
-  their own set for friends).
-- A set's `origin` on a profile stored before schema v4 is a guess by name: a set still named after one
-  preset (case-blind, trimmed) gets that preset, and a renamed one, or a name two presets share, gets
-  none and so has no origin line and no Restore. Copy bands from a preset gives it one.
-- A set is never synced to its preset: when an addon update changes a preset, a set made from it reads
-  `· modified` (the differences are the update's), and Restore takes the new preset. An origin whose
-  preset this client lacks (a Retail class key on a profile opened on WoW Forever) is kept, but shows no
-  origin line and no Restore there. A sound never counts as a difference, because no preset carries one.
-- The Undo after Copy bands from or Restore preset is `/rm bands undo`, named in the chat line: neither
-  the addon nor LibKa0s has a clickable chat link. It is one level, per profile and this session only,
-  puts back only the set that was written, and is refused once that set is deleted.
-- A shipped preset viewed on the Band sets page is read-only: it is never seeded into the profile and a
-  first edit never makes a copy (the owner, 2026-11-25). While one is viewed, every `bandSet.*` write is
-  refused; `/rm get bandSet.*` still reads the selected set of yours.
-- The picker's group names (Your band sets, Shipped presets · Classes, Shipped presets · General) are
-  disabled rows, not true headers: AceGUI's dropdown takes one item type for every row. Each is dressed
-  after `SetList` (a larger font, flush left, nothing drawn behind it; R5-RM-01, R6-RM-01) and
-  undressed on the pooled item's next release, so another addon's dropdown that reuses the item draws
-  it stock.
-- The preset picker (a window shaped as AuraMaster's: a dropdown, each pick previewed on the real
-  screen in test mode, Apply / Not now) has no style switch and no Empty preset, which this addon's
-  presets do not have; a disabled addon that is enabled later is not offered it on first run.
-- Sim mode's sweep moves every container through one simulated distance; it does not simulate a
-  unit's reaction, class or existence.
-- A container on a nameplate is anchored to the plate (or, with Attach to part on Cast bar, to the
-  plate's cast bar) but stays a child of `UIParent`: it does not take the plate's scale or fade, and
-  it draws in its own strata, outside the plate. A nameplate composites as one unit (EllesmereUI's
-  `EllesmereUINameplates_CastOverlay.lua` and `EUI_MythicTimer_KickPlates.lua` record it, live-verified
-  there), so no strata or level on a `UIParent` frame can slip between a plate and that plate's own
-  cast bar: with EllesmereUI's cast bar left on its plate, Frame strata Background has been seen to
-  draw over it (the owner, 2026-11-20). With EllesmereUI's **Casts In Front of Nameplates** on, the
-  cast bar leaves the plate for a `UIParent` frame at `HIGH`, and any Frame strata below High puts the
-  container under it. Whether Frame level 1 at Background reaches under a plate drawn in the same
-  strata is unconfirmed (smoke check ANCHOR-11 records it). Attach to part on Cast bar (or Cast bar
-  while casting, else nameplate) moves the container off the bar instead.
-- *Cast bar while casting* is decided on both clients by whether the plate's cast bar is shown: the bar's own `OnShow` / `OnHide` (hooked once per bar) place the container, and the cast events only nudge it. No cast read (`UnitCastingInfo` / `UnitChannelInfo`) is made. The unlocked preview nameplate draws no cast bar.
-- Without LibKa0s-Widgets-1.0 the bar indicator draws as a flat strip in the band color, not a fill.
-- The built-in out-of-range chime is a stock game sound by file id (567397, the raid warning); it is
-  not yet heard on WoW Forever (`docs/smoke-tests.md`, SOUND-1).
-- On a load where LibKa0s is missing, the bus's degraded stub keeps no stand-down record, so a disable
-  leaves bus subscriptions live there (the untracked-target stub, `core/Bus.lua`).
-- A unit LibRangeCheck will not measure because the client does not draw it (`UnitIsVisible` false)
-  reads *unknown*, not out of range: the engine never guesses a distance it was not given.
-- Forever's interact rungs (duel 10 yd, follow 28 yd, race-adjusted) and both clients' seed spell IDs
-  (`defaults/SpellSeeds.lua`) are not yet confirmed in a client; `docs/smoke-tests.md` carries the
-  checks.
-- A spell band trusts the anchor's own answer, and whether `C_Spell.IsSpellInRange` follows range
-  talents, and whether `C_Spell.GetSpellInfo` reports the talented range, are undocumented on both
-  clients (WoW Forever's reported range was measured talented: 41 yd with Hawk Eye 3/3, RANGE-6;
-  Retail and RANGE-7 still open). If the reported range is the base one, the Bands page read-out and Sim show the base
-  number while the band still follows the spell (`docs/midnight-quirks.md`; smoke checks RANGE-6,
-  RANGE-7, RANGE-10).
-- A dead-zone (gap) band holds by rule only where the ranged anchor reports a minimum range (the
-  WoW Forever hunter's 8 yd); on Retail no ranged anchor has one, so a gap band there falls to its
-  yards. In combat on a unit the player cannot attack the interact check is refused, so the dead
-  zone is confirmed by LibRangeCheck's bracket alone.
-- Harmful anchors give no answer on a friendly unit, so a friendly container reads its yards unless
-  its set has a friendly spell band. Melee reach is the client's own, so against a large boss or a
-  player the melee band follows the spell, not 5 yd.
-- `beyond` holds whenever no spell band's anchor says true and the farthest one says false past its
-  reach (a nearer band with no answer, a class with no melee spell, does not stop it), even while the
-  bracket is short of the beyond band's fallback edge, and it beats a yard band whose yards match too
-  (the owner's rulings, 2026-11-19: a Forever caster's 30 yd spell out of range reads OOR at 30-40,
-  and an Evoker's 25-30 yd friend is not NEAR). Two exceptions read *unknown* instead, never out of
-  range on a guess: a bracket that still reaches into a gap band's yards (an unconfirmed dead zone),
-  and a min-range anchor's false with no bracket at its min (Auto Shot, Throw or Charge may only be
-  saying "too close").
-- For a friendly unit in combat LibRangeCheck answers from spells only, and a Retail Priest, Paladin
-  or Druid has none under 40 yd, so the Healer set reads FAR from 0 to 40 there (NEAR needs the
-  out-of-combat checks); a class with no friendly spell (Warrior, Hunter, Death Knight, Demon Hunter;
-  Forever Warrior, Hunter, Rogue) reads *unknown* on a friend in combat. LibRangeCheck's own
-  restriction (the cross-validation review, 2026-11-19).
-- A role's candidates are ordered at rebuild by the range the client reports; a buff that stretches a
-  ranged spell for a few seconds (Spatial Paradox, Sniper Shot) is read through that spell's own
-  in-range answer, but does not reorder the candidates until the next rebuild.
-- A character's band set is assigned at its first load on a profile, by class, and by spec only for
-  Devourer (Caster 40); a later spec change never moves it (R4-RM-01), so a Demon Hunter who respecs
-  picks its set with **Use for this character**. A Devourer whose spec the client cannot read at load
-  is assigned at the first event that can. Deleting a set with no replacement named moves every other
-  character's assignment on it to the profile's first set, which may be another class's (their classes
-  are not stored; the deleting character's own goes to its class set or a generic one): that
-  character picks its own again with **Use for this character** (the assignment is never cleared, so
-  a deleted class set is never re-created behind the player's back). A profile made before R4-RM-02
-  keeps every set the older seed gave it (the owner: "New profiles only").
-- A tier band (`tier10` ... `tier30`) asks a spell the class learns at some level or through a talent
-  (Shadowstep, Felblade, Skull Bash, WoW Forever's Drain Life); until it is learned, and while it is
-  unusable (WoW Forever's spell 20271 with no seal up, Charge in combat), the band reads its yards.
+The full list is `docs/known-limitations.md` (spilled, documentation-§3). In short: a few container
+and band fields have no schema row (the spell chips' list, the icon indicator's spell, a band's own
+fields); a preset is copied, never synced, and a viewed one is read-only; a container on a nameplate
+stays a child of `UIParent`, so it takes neither the plate's scale nor its fade, and no strata slips
+between a plate and its own cast bar; the range engine never guesses a distance it was not given
+(an undrawn unit, a refused check, a friend in combat with no spell) and reads *unknown* instead;
+the talented-range reads rest on the smoke record, not on Blizzard's documentation; and a character's
+band set is assigned once, by class.
 
 ## Documentation map
 
@@ -404,10 +243,11 @@ generated directories are named once and never enumerated: `docs/audits/`, `docs
 | `slash-dispatch.md` | Present | 27 commands in `NS.COMMANDS` as measured on 2026-11-18, over the eight-or-more threshold |
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3): the vendored `client-quirks` catalog block, then the addon's own section |
 | `forever-quirks.md` | Present | Clients includes Forever (documentation-§3, forever-quirks-§1): the vendored `forever-quirks` catalog block, then the addon's own WoW Forever section |
+| `forever-probes.md` | Present | Clients includes Forever and three WoW Forever probes are unanswered (documentation-§3, v2.127.0): which item yards answer, which events a talent point fires, and whether `NAME_PLATE_UNIT_ADDED` fires before the plate is populated |
 | `compat-layer.md` | Present | `core/Compat.lua` publishes the range reads, the two band-set unit reads, the anchors' four frame reads, the band rules' anchor reads (with `OverrideSpell` and the spec read `PlayerSpecID`) and the per-client ladder, 23 shims by documentation-§3's count as measured on 2026-11-20, nineteen of them addon-specific beyond what LibKa0s supplies, over the three-or-more threshold |
 | `message-bus.md` | Not applicable | 5 messages in `NS.MSG` as measured on 2026-11-19 (`RANGE_UPDATED`, `CONTAINERS_CHANGED`, `BANDSETS_CHANGED`, `ANCHORS_CHANGED`, `MODE_CHANGED`); the trigger is more than ten. The table lives in `## Message Bus` above |
 | `profiles.md` | Present | AceDB profiles are user-visible: the Profiles sub-page is a profile control in the options UI |
-| `known-limitations.md` | Not applicable | `## Known Limitations` above is under ~60 lines |
+| `known-limitations.md` | Present | `## Known Limitations` ran over ~60 lines (106 as measured on 2026-12-08), so it spilled; the hub keeps a summary and the link |
 | `taint.md` | Not applicable | `## Taint Notes` above is under ~60 lines |
 | `debug.md` | Present | `/rm diagnostics` (or `/rm debug diagnostics`), the report `modules/Diagnostics.lua` writes to the console |
 
@@ -434,7 +274,7 @@ generated directories are named once and never enumerated: `docs/audits/`, `docs
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
 | `skinning-§9` (*Every option default follows the skin*) | A container's looks start as its own: Font flags `OUTLINE` on the caption, number and text, and every `colorFromSkin`, `shadowFromSkin` and the border's `textureFromSkin` off (`NS.CONTAINER_TEMPLATE`). Each can still be ticked. | The R-2 pass of 2026-11-20 turned the presets' white captions gold and drew borders on the frameless Ka0s preset under four skins. The owner restored the looks on 2026-11-23. Schema v3 takes back what the retired step wrote. | 2026-11-23 | The owner names these options. A collection-wide follow-the-skin sweep or audit is not a trigger |
-| `options-ui-§14` (*The band is ONE ROW*) | The Band sets header draws a second row under the picker row (`settings/BandSets.lua`, `ORIGIN_H`): the origin line, with **Restore <Preset> preset…** on a set of yours from a preset, or **Use this preset…** and **Copy into a set of mine…** on a viewed preset. The picker row itself keeps the picker, New…, Duplicate, Copy bands from… and Delete…. | The owner's approved band set manager mockup (RangeMaster#21, 2026-11-25) puts the origin and Restore under the picker. `General` cannot hold them: it is drawn disabled while a preset is viewed, and Use this preset… is the one way out of that view. | 2026-11-25 | The standard rules on a second band row (raised with the owner as an open evolution), or the owner moves the origin acts |
+| `options-ui-§14` (*The band is ONE ROW*) | The Band sets header draws a second row under the picker row (`settings/BandSets.lua`, `ORIGIN_H`): the origin line, with **Restore <Preset> preset…** on a set of yours from a preset, or **Use this preset…** and **Copy into a set of mine…** on a viewed preset. Only that second row differs: the picker row itself (the picker plus New…, Duplicate, Copy bands from… and Delete…, four acts) is within §14 since v2.127.0, which allows the picker and up to four acts on the band's one row. | The owner's approved band set manager mockup (RangeMaster#21, 2026-11-25) puts the origin and Restore under the picker. `General` cannot hold them: it is drawn disabled while a preset is viewed, and Use this preset… is the one way out of that view. | 2026-11-25 | The standard rules on a second band row (raised with the owner as an open evolution), or the owner moves the origin acts |
 
 ### Files over the 1500-line cap
 

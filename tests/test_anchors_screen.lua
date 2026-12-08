@@ -100,6 +100,28 @@ test("anchors: test_screen_drag_saves_point — a drag on the strip saves point 
   end)
 end)
 
+test("anchors: test_screen_drag_clamps_to_rows — a drag past the X and Y rows' range stores the range's edge", function()
+  -- red under: CM.SetPosition writing container.anchor.x/y directly again, around CM.SetField and
+  -- the rows' -2000..2000 range (the CLI clamps a typed value to it; the drag takes the same seam).
+  H.with(function()
+    local id, inst = H.container("target")
+    unlock(true)
+    local h = inst.dragHandle
+    h:__fire("OnDragStart")
+    rawset(inst.frame, "GetPoint", function() return "TOPLEFT", M.UIParent, "BOTTOMLEFT", 2500.4, -3000 end)
+    h:__fire("OnDragStop")
+    rawset(inst.frame, "GetPoint", nil)
+    local a = NS.CM.Get(id).anchor
+    assertEqual(a.point .. " " .. a.relPoint .. " " .. a.x .. " " .. a.y, "TOPLEFT BOTTOMLEFT 2000 -2000",
+      "clamped to the rows' range")
+    assertTrue(NS.CM.ResetPosition(id), "Reset position takes the same seam")
+    a = NS.CM.Get(id).anchor
+    assertEqual(a.point .. " " .. a.relPoint .. " " .. a.x, "CENTER CENTER 0", "back at the new-container point")
+    NS.CM.FlushPending()
+    unlock(false)
+  end)
+end)
+
 test("anchors: a drag is refused in combat, and nothing is saved", function()
   H.with(function()
     local id, inst = H.container("target", { anchor = { x = 5, y = 6 } })
@@ -203,6 +225,61 @@ test("anchors: test_tagged_handle_is_the_marker — while the tagged drag strip 
     unlock(false)
   end)
   NS.EndModes("test reset")
+end)
+
+test("anchors: test_strip_label_escapes — the strip's tints are the skin's token escapes, else the host colors", function()
+  -- Pins the bytes of the label's three tints: text.muted on a frame display's name, sem.warn on the
+  -- TEST tag, sem.info on the SIM tag, under the default skin; and the host's own RGB when the skin
+  -- answers no color (the no-library facade's Escape hands the text back plain).
+  local function strip(fn)
+    H.with(function()
+      local tf = H.frame("TargetFrame")
+      local had = rawget(_G, "TargetFrame")
+      rawset(_G, "TargetFrame", tf)
+      local ok, err = pcall(function()
+        local _, inst = H.container("target", { anchor = { mode = "frame", frame = { provider = "blizzard", name = "" } } })
+        unlock(true)
+        fn(inst.dragHandle, inst.container.name)
+        unlock(false)
+      end)
+      rawset(_G, "TargetFrame", had)
+      NS.EndModes("test reset")
+      if not ok then error(err, 0) end
+    end)
+  end
+  local function check(h, name, muted, warn, info)
+    assertEqual(h.__label, muted .. name .. "|r", "the name, muted")
+    assertTrue(NS.SetTestMode(true, "test"))
+    assertEqual(h.__label, muted .. name .. "|r  " .. warn .. NS.L["TEST"] .. "|r", "and the TEST tag")
+    NS.SetTestMode(false, "test")
+    assertTrue(NS.SetSimMode(true, "test"))
+    assertEqual(h.__label, muted .. name .. "|r  " .. info .. NS.L["SIM"] .. "|r", "and the SIM tag")
+    NS.SetSimMode(false, "test")
+  end
+  -- The default skin's text.muted is per client (WoW Forever's parchment gray); the two sem tokens are not.
+  local muted = NS.Compat.ClientKey() == "forever" and "|cffa39e97" or "|cffb3b3b8"
+  strip(function(h, name) check(h, name, muted, "|cffff8000", "|cff4dccff") end)
+  local S = NS.Skin
+  local realEscape, realColor = S.Escape, S.Color
+  -- The escape comes from the skin's Escape, not a host format over its Color: stub Escape alone (Color stays
+  -- real) with a sentinel, and the label must carry the sentinel. A tinted() built on S.Color fails here.
+  S.Escape = function(token, text) return "<E:" .. token .. ">" .. text end
+  local okE, errE = pcall(strip, function(h, name)
+    assertEqual(h.__label, "<E:text.muted>" .. name, "the name, through S.Escape")
+    assertTrue(NS.SetTestMode(true, "test"))
+    assertEqual(h.__label, "<E:text.muted>" .. name .. "  <E:sem.warn>" .. NS.L["TEST"], "the TEST tag, through S.Escape")
+    NS.SetTestMode(false, "test")
+    assertTrue(NS.SetSimMode(true, "test"))
+    assertEqual(h.__label, "<E:text.muted>" .. name .. "  <E:sem.info>" .. NS.L["SIM"], "the SIM tag, through S.Escape")
+    NS.SetSimMode(false, "test")
+  end)
+  S.Escape = realEscape
+  if not okE then error(errE, 0) end
+  S.Escape = function(_, text) return text end
+  S.Color = function() return nil end
+  local ok, err = pcall(strip, function(h, name) check(h, name, "|cff999999", "|cffffa600", "|cff4dccff") end)
+  S.Escape, S.Color = realEscape, realColor
+  if not ok then error(err, 0) end
 end)
 
 test("anchors: test_strip_marks — the strip's settings mark opens the display, its close mark disables it", function()

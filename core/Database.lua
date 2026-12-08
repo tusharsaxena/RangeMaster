@@ -406,7 +406,7 @@ local function climbLadder(g)
             local ok, err = pcall(step.apply, NS.db)
             if not ok then
                 NS.Debug("Migrate", "v%s -> v%s failed: %s", from, step.to, tostring(err))
-                NS.Printf(NS.L["Settings upgrade stopped at v%s -> v%s; saved settings were left as they were."],
+                NS.Printf(NS.L["Settings upgrade stopped at v%s -> v%s; it will try again at the next login."],
                     from, step.to)
                 return false
             end

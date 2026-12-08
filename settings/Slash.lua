@@ -72,7 +72,7 @@ NS.COMMANDS = {
         function(rest) runNew(rest) end},
     {"delete",        L["Delete a range display by number or name \226\128\148 /rm delete 2"],
         function(rest) runDelete(rest) end},
-    {"pick",          L["Attach the selected range display to a frame you click on screen"],
+    {"pick",          L["Attach the selected range display to a frame: point at it and press Enter"],
         function() runPick() end},
     {"bands",         L["List the band sets, select one by number or name, or undo the last Copy bands from or Restore preset \226\128\148 /rm bands [2|undo]"],
         function(rest) runBands(rest) end},
@@ -392,6 +392,8 @@ if not SlashLib then
         stub.DisabledLine = function()
             return STUB_DISABLED_LINE_FORMAT:format(tostring(d.brandName or d.slash), d.slash .. " enable")
         end
+        -- LibKa0s v1.129.0 (Slash minor 24): the perf hold's refusal line, the collection's wording.
+        stub.PerfHeldLine = function() return L["Not available during a performance capture."] end
         stub.OnSlash = function(_, msg)
             local raw = (msg or ""):match("^%s*(.-)%s*$") or ""
             -- The bare command opens the panel in EITHER state: it is where the addon is switched
@@ -407,34 +409,13 @@ if not SlashLib then
             local e = verb(cmd)
             local down = type(d.isEnabled) == "function" and not d.isEnabled()
             if down and e and not live[cmd] then return print(stub.DisabledLine()) end
+            local held = type(d.isPerfHeld) == "function" and d.isPerfHeld()
+            if held and e and not live[cmd] then return print(stub.PerfHeldLine()) end
             if e then return e[3](rest or "") end
             printf(L["Unknown command '%s'"], cmd)
             stub.PrintHelp()
         end
         return stub
-    end
-end
-
--- ---------------------------------------------------------------------------
--- The perf hold's refusal (slash-commands-§7, *Which refusal, by hold*)
--- ---------------------------------------------------------------------------
---
--- The library's gate reads the stored `enabled` path, so under a performance capture's `perf` hold
--- alone it lets a feature verb through. Each feature verb (every verb not in liveVerbs) is wrapped
--- once, here, to answer NS.RefusalLine() on one line instead: the capture line, never the disabled
--- one, which names `/rm enable` and would be false advice while `enabled` is on.
-do
-    local live = {}
-    for _, name in ipairs(liveVerbs()) do live[name] = true end
-    for _, e in ipairs(NS.COMMANDS) do
-        if not live[e[1]] then
-            local run = e[3]
-            e[3] = function(rest)
-                local line = NS.RefusalLine()
-                if line then return print(line) end
-                return run(rest)
-            end
-        end
     end
 end
 
@@ -450,6 +431,10 @@ cli = SlashLib:New({
 
     -- The disabled gate. core/LifecycleSetup.lua's one enabled predicate, asked at DISPATCH time.
     isEnabled    = NS.EnabledStored,
+    -- The perf hold's refusal (slash-commands-§7, *Which refusal, by hold*; Slash minor 24): under a
+    -- capture's `perf` hold alone a feature verb answers the library's PERF_HELD_LINE, never the
+    -- disabled line, which names `/rm enable`; with both holds the disabled line wins.
+    isPerfHeld   = function() return NS.lifecycle:IsHeld(NS.HOLD_PERF) end,
     -- The brand in plain text, the same string the launcher's `label` carries (launcher-§1).
     brandName    = NS.Constants.BRAND,
     liveVerbs    = liveVerbs(),

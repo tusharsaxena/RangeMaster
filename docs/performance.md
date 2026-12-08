@@ -60,10 +60,20 @@ store.
 
 ## What it cannot resolve
 
-On the host the rule path is near-free in allocation on a quiet tick (a few bytes) and costs about three times the yard
-path's time over the same twenty plates (the anchors asked and the rules walked per instance); a
-moving tick allocates what the same band swap costs on a yard set (AUTO to OOR paints the same either
-way). Orientation only, like every offline number.
+On the host the rule path is near-free in allocation on a quiet tick (a few bytes). Its cost against
+the yard path over the same twenty plates differs by client, measured within one run of
+`~/.claude/dev-copilot/bin/ka0s-bounded lua tests/perf.lua` per `KA0S_KIT_CLIENT` value on
+2026-12-08:
+
+| Client | Quiet tick, time (`rules.quiet` / `quiet`) | Moving tick, allocation (`rules` / `plates`) |
+|---|---|---|
+| Retail | about 2.2x (0.264 / 0.119 ms) | about 4.0x (7675.6 / 1921.1 B) |
+| Forever | about 1.4x (0.249 / 0.180 ms) | equal (7675.6 / 7675.3 B) |
+
+The time is the anchors asked and the rules walked per instance. The moving-tick allocation gap is
+Retail's alone: there the yard set's band swap is cheaper than the rule set's, while on Forever the two
+swaps (AUTO to OOR, which paints the same either way) allocate the same. Orientation only, like every
+offline number: the ratios move from run to run.
 
 The harness measures this addon's Lua time and allocations. It cannot attribute the client's own
 cost of the range checks LibRangeCheck makes, and it cannot see frame-time differences under 0.1 ms
