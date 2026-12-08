@@ -3,7 +3,7 @@ local _, NS = ...
 -- name (design spec 5.4, the custom provider's pick on screen).
 --
 --   NS.FramePicker.Start(onPick(frameName), onCancel?) -> started   refused in combat
---   NS.FramePicker.Stop()          end a pick with no callback (the stand-down)
+--   NS.FramePicker.Stop()          end a pick with no callback, and drop both (the stand-down)
 --   NS.FramePicker.Cancel(why)     end a pick as a cancel (the combat edge)
 --   NS.FramePicker.IsActive()
 --   NS.FramePicker.NamedAncestor(frame) -> frame|nil, name|nil
@@ -81,6 +81,7 @@ end
 
 local function stop()
     hovered = nil
+    onPick, onCancel = nil, nil
     if restoreTimer then
         restoreTimer:Cancel()
         restoreTimer = nil
@@ -96,18 +97,16 @@ function FP.Stop() stop() end
 
 function FP.Cancel(why)
     if not FP.IsActive() then return end
-    stop()
-    NS.Debug("Anchor", "frame pick canceled (%s)", tostring(why))
     local cb = onCancel
-    onPick, onCancel = nil, nil
+    stop()                                 -- drops onPick and onCancel
+    NS.Debug("Anchor", "frame pick canceled (%s)", tostring(why))
     if cb then cb() end
 end
 
 local function picked(name)
-    stop()
-    NS.Debug("Anchor", "frame picked: %s", name)
     local cb = onPick
-    onPick, onCancel = nil, nil
+    stop()                                 -- drops onPick and onCancel
+    NS.Debug("Anchor", "frame picked: %s", name)
     if cb then cb(name) end
 end
 
@@ -199,6 +198,7 @@ end
 -- Suite seams (tests/test_anchors_frame.lua; tests/run.lua's skin-switch surface, which drops the
 -- overlay so the next Start builds it under the kit's paint recorder).
 function FP.__overlay() return overlay end
+function FP.__held() return onPick, onCancel end
 function FP.__drop()
     if overlay then
         overlay:SetScript("OnUpdate", nil)

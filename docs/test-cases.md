@@ -330,7 +330,7 @@ Total.
 - anchors: test_every_move_places_strip — a drag's stop, an apply, a lock change and a re-layout each place the strip
 - anchors: test_extent_clears_below — a flipped strip clears an outside-bottom caption and a stand-in below
 
-### test_anchors_frame.lua (18)
+### test_anchors_frame.lua (19)
 
 - frames: the providers name Blizzard's and EllesmereUI's frames per unit, and nothing for mouseover
 - frames: Resolve answers the live global frame, and nil for a missing, forbidden or non-frame one
@@ -347,6 +347,7 @@ Total.
 - picker: NamedAncestor walks to the nearest named ancestor, skipping UIParent and forbidden frames
 - picker: Enter on a named frame calls back with its name and ends the pick
 - picker: a mouse press neither picks nor cancels (the click belongs to the game)
+- picker: a stand-down drops the pick's callbacks
 - picker: refused in combat with one gray line, and combat during a pick cancels it
 - picker: Escape cancels
 - frame picker: test_picker_label_skin — the label draws in the skin's accent and the skin's body face
@@ -1123,7 +1124,7 @@ Total.
 | test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
 | test_anchors_screen.lua | 25 |
-| test_anchors_frame.lua | 18 |
+| test_anchors_frame.lua | 19 |
 | test_anchors_nameplate.lua | 33 |
 | test_anchors_cursor.lua | 7 |
 | test_anchors_mockplate.lua | 6 |
@@ -1174,4 +1175,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **908** |
+| **Total** | **909** |

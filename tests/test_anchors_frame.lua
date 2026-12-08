@@ -287,6 +287,16 @@ test("picker: a mouse press neither picks nor cancels (the click belongs to the 
   FP.Stop()
 end)
 
+test("picker: a stand-down drops the pick's callbacks", function()
+  -- red under: a stop() that cleared the overlay but kept onPick/onCancel until the next Start.
+  assertTrue(FP.Start(function() end, function() end))
+  FP.Stop()
+  assertFalse(FP.IsActive())
+  local pick, cancel = FP.__held()
+  assertNil(pick, "no pick callback held after Stop")
+  assertNil(cancel, "no cancel callback held after Stop")
+end)
+
 test("picker: refused in combat with one gray line, and combat during a pick cancels it", function()
   local realCombat = M.InCombatLockdown
   M.InCombatLockdown = function() return true end
