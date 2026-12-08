@@ -110,6 +110,82 @@ one before it ends, zero-width bands dropped, the last band open-ended, at least
 `matchBy` read as `"max"`). A container whose `bandSet` names no set gets the default; a dangling
 `bandSetFriendly` is cleared.
 
+## The write routes and named state
+
+How the rows reach the store, which code writes each registry, and the state that is no setting.
+Moved here whole from `docs/ARCHITECTURE.md`'s `## Settings Schema` (documentation-§3 spill), which
+keeps a summary and a link.
+
+**Selection-relative paths.** A container or band set is made at runtime, so no row names one by id:
+`container.<field>` means the SELECTED container's field and `bandSet.<field>` the selected band
+set's (design spec 5.6). The selection is session state (`NS.State.selectedContainer`,
+`selectedBandSet`), written only by `NS.SelectContainer` / `NS.SelectBandSet` (the page banners,
+`/rm select`, `/rm bands`); an unset or stale selection reads the first in order. `NS.StampSelectionRows`
+gives each such row its own `get`, `set` and `validate`: the set hands the value to the registry's
+writer (`NS.CM.SetField` / `Rename`, `NS.BandSets.SetField` / `Rename`), never a raw store at a path,
+so the panel, `/rm set` and every reset take one route (`tests/test_settings_containers.lua` spies
+both writers over every row). The default is the registry template's; a field the template leaves
+nil declares `nilAs` (0 for "no band set"), and one stored as `""` declares `emptyAs` (`Skin`,
+`Solid`), because the CLI cannot type an empty value. `NS.ValidateSchema` resolves each path against
+its template. A delete re-selects the deleted item's neighbor (`NS.NeighborAfterDelete`).
+
+**Structural registries.** Two, both in the profile, with one load pass between them,
+`core/Database.lua`'s `Database.PrepareProfile` (called from `NS:RunMigrations`, so only from
+`InitDB` and the three AceDB profile callbacks): it re-keys and backfills every member from its
+template, rebuilds each order array, bumps each counter past the highest stored id, normalizes every
+band set, seeds the creating character's own class (or spec) preset band set alone on a profile with none (R4-RM-02), points a container at the default
+set when its `bandSet` names none, and sets `seeded` to `false` when absent.
+
+- **Band set picks and assignments** (`db.char`, not the profile): `bandSetChoice[<profile>][<container id>]`
+  and `bandSetAssigned[<profile>]`. Runtime writer `modules/BandSetChoice.lua` (`Set`, `Assign`,
+  `EnsureAssigned`, `Forget`, `CopyContainer`, `CopyProfile`, `ForgetProfile`, `Prepare`, schema v5's
+  `Migrate` and v6's `MigrateAssigned`). It holds the band set each character is assigned on each profile
+  and the Band set and Friendly band set each character picked. `EnsureAssigned` runs in the load pass
+  and, for a character whose default waits on its spec, from `PLAYER_ENTERING_WORLD` and the spell and
+  spec events; it may create the character's class set there, through `NS.BandSets.Create`.
+  `NS.BandSets.ForUnit(container, unit, id)` reads them (The character store, below).
+- **Band sets**: `bandSets`, `bandSetOrder`, `nextBandSetId`. Runtime writer `modules/BandSets.lua`
+  (`Create`, `Delete`, `Duplicate`, `Rename`, `Normalize`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`,
+  `RestoreSnapshot`); its
+  seed routine `BandSets.Seed` and its
+  per-set repair `BandSets.NormalizeSet` are shared with the load pass, and its v1 -> v2 conversion
+  `BandSets.ConvertSet` with the migration ladder (Migrations, below). `Delete` also moves the
+  `bandSet` / `bandSetFriendly` references of the containers that used the deleted set, through the
+  container registry's writer `NS.CM.SetField` (architecture-§5), and clears or moves every character's
+  pick on it, and moves every character's assignment on it to where the containers went, through
+  `NS.BandSetChoice.Forget`. The Band
+  sets page writes through `SetField` (match rule, unknown label and color), `SetBand` (an edge, a
+  label, a color; an edge that would leave a band without width is refused), `AddBand` and
+  `RemoveBand`, each normalizing after the write, and `SetBandRule` (a band's rule: Defined by, Role,
+  Spell IDs), which touches no edge and so normalizes nothing.
+- **A set remembers its preset** (RangeMaster#21): `set.origin` is the preset key it was made from
+  (`"paladin"`, `"melee_ranged"`), or nil. `Create` from a key and the seed store it, `Duplicate` copies
+  it, a set made from a bands array (New's Blank) has none, and `CopyFrom` sets it to the source preset
+  or to the source set's own origin. Schema step 4 back-fills it by name on sets stored before
+  (Migrations, below). A preset is still copied, never referenced: `Diff(id)` builds a fresh copy of the
+  origin and lists what differs (`{ band?, field, mine, preset }`, sounds never counted, nil with no
+  origin on this client), `IsModified` is a non-empty `Diff`, and `RestorePreset(id, keepSounds)` takes
+  the fresh copy's bands, match rule and unknown label and color, keeping the name, id and containers.
+  `PresetKeys()` lists each preset once (`classes`: `CLASS_KEYS`, Hunter included; `general`: the rest
+  of `ORDER`), and `PresetSet(key)` is a copy stored nowhere, which the Band sets page shows while a
+  preset is viewed read-only. The page takes `Snapshot()` before a restore or a copy, and `/rm bands
+  undo` puts back that one set (`settings/BandSetDialogs.lua`).
+- **Containers**: `containers`, `containerOrder`, `nextContainerId`, and the first-run sentinel
+  `seeded`. Runtime writer `modules/ContainerManager.lua` (`NS.CM`: `Create`, `Delete`, `Duplicate`,
+  `Rename`, `CopySettings`, `Clear`, `RestoreSnapshot`, `SetField` for one dotted field, which
+  the `container.*` rows reach, and `MarkSeeded` for `seeded`, which `NS.Presets.MarkPickerSeen`
+  calls), whose apply a profile switch, copy or reset also requests.
+
+The member shapes are `NS.CONTAINER_TEMPLATE`, `NS.BANDSET_TEMPLATE` and `NS.BAND_TEMPLATE`
+(`defaults/Profile.lua`); the keys are bookkeeping with no schema row, so none is an AceDB default.
+
+**Named non-setting state.** `global.minimap` is LibDBIcon's own table (its `hide` and its saved
+angle); the owner is `core/LauncherSetup.lua`, and its writers are LibDBIcon itself and
+`NS.SetMinimapShown` (`core/Data.lua`), which the `global.minimap.shown` row's `set` calls.
+`global.skinNotice` is the one-time skin notice's record, written by `NS.MaybeShowSkinNotice`
+(`core/SkinSetup.lua`) through the library's store. Session-only state (`NS.State.debug`,
+`testMode`, `simMode`, `rejectedEvents`) is never persisted (`core/State.lua`).
+
 ## The selection-relative rows (`container.<field>`, `bandSet.<field>`)
 
 The Containers and Band sets pages' rows address a field of the SELECTED container or band set

@@ -17,7 +17,7 @@ if not Bus then
     -- The untracked-target stub (options-ui-§1 names the shape; the Bus API document's "Worked
     -- example" is its text). Receivers still get a private target, so the receiver rule holds, but
     -- nothing is recorded: on an install with LibKa0s missing, a disable leaves the five bus
-    -- subscriptions live. docs/ARCHITECTURE.md → Known Limitations states it. It copies nothing of
+    -- subscriptions live. docs/known-limitations.md states it. It copies nothing of
     -- the library, and it is not this file's old subscription register kept alive as a fallback:
     -- options-ui-§1 does not admit a completing stub for this major.
     Bus = {

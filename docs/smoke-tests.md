@@ -915,7 +915,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
      Friendly nameplates too) keeps its copy on the plate under every choice, no error.
   5. Frame strata **Background** on a container on a plate, a cast overlapping it: with Cast
      Overlay **on**, the cast bar draws over the container; record what draws with Cast Overlay
-     **off** (expected: the container over the bar; see `docs/ARCHITECTURE.md` Known Limitations).
+     **off** (expected: the container over the bar; see `docs/known-limitations.md`).
      Then Frame level **1** with Background, Cast Overlay off, and record again. The probe below,
      with the target's plate casting, records the numbers:
      `/run local p=C_NamePlate.GetNamePlateForUnit("target") local e=EllesmereNameplates_NS and EllesmereNameplates_NS.plates[p.namePlateUnitToken] print(p:GetFrameStrata(),p:GetFrameLevel(),e and e.cast:GetFrameStrata(),e and e.cast:GetFrameLevel())`

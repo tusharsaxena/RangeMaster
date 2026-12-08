@@ -26,7 +26,8 @@ When in doubt, treat standard conformance as a hard requirement and ask.
 Start here, then read the docs:
 
 - **`docs/ARCHITECTURE.md`** — module map, settings schema, message bus, slash surface, event
-  wiring, taint notes, known limitations, documented deviations. What this addon actually is.
+  wiring, taint notes, known limitations (in full in `docs/known-limitations.md`), documented
+  deviations. What this addon actually is.
 - **`docs/testing.md`** — how to verify: the headless harness, lint, and the green commit gate.
 - Topic detail in `docs/` as needed (`schema.md`, `settings-panel.md`, `smoke-tests.md`, …).
 - The v0.1.0 design and plan of record: `docs/superpowers/specs/2026-11-18-rangemaster-design.md`
