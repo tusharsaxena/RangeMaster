@@ -2,7 +2,7 @@ local addonName, NS = ...
 -- settings/Containers_Display.lua — the Containers page's Display entry: how the selected container is
 -- laid out and framed, the elements it draws (its number, text, dot and spell chips), and its caption.
 --
---     [ Layout ][ Frame ][ Number ][ Text ][ Label ][ Dot ][ Spell chips ]
+--     [ Layout ][ Frame ][ Number ][ Text ][ Dot ][ Spell chips ]
 --
 --     Layout   [Direction] [Spacing (px)] / [Padding (px)] / [Container scale] [Container opacity]
 --              [Size] / [Width (px)] [Height (px)]  (grayed while Size fits the content)
@@ -14,8 +14,8 @@ local addonName, NS = ...
 --                                [Band tint opacity]
 --     Number   [Show number] [Format]  -- Font --  the composed Font block
 --     Text     [Show text label] [Uppercase]  -- Font --  the composed Font block
---     Label    [Show label] [Label text] / [Position] [Align] / [Gap (px)]  -- Font --  the composed
---              Font block (Align is drawn only for Top and Bottom)
+--              -- Label --  [Show label] [Label text] / [Position] [Align] / [Gap (px)]
+--              -- Label font --  the composed Font block (Align is drawn only for Top and Bottom)
 --     Dot      [Show dot] [Shape] / [Size (px)] / [Dot color] [Color from]
 --              -- Style --  a tile per style, each drawn in the stored shape (grayed while the
 --                           shape is Bar or Spell icon, which take no style)
@@ -26,9 +26,12 @@ local addonName, NS = ...
 -- Which spells the chips show is the logged-in character's class seeds for this client until a list
 -- is stored (NS.CM.SpellChips, modules/ContainerManager.lua).
 --
--- The Label tab is the CAPTION naming the display (`container.label.*`, modules/Container.lua): no
--- element, so it is not in the element order. Its Label text row is an EditBox that applies on Enter;
--- left empty, the caption reads the container's name (the General tab's Name row), and follows a rename.
+-- The Text tab's Label block is the CAPTION naming the display (`container.label.*`,
+-- modules/Container.lua): no element, so it is not in the element order. Its Label text row is an
+-- EditBox that applies on Enter; left empty, the caption reads the container's name (the General
+-- tab's Name row), and follows a rename. It had a tab of its own until RNG-11: options-ui-§13 holds a
+-- page with a nav rail to six tab labels, and the caption is the other text this container draws, so it
+-- joined the Text tab under its own two headings. No schema path moved.
 --
 -- THE BLOCKS ARE COMPOSED (options-ui-§16, anti-pattern #73): H.FontGroup and H.BorderGroup emit the
 -- canonical rows and their order; `keys` maps each canonical leaf onto the field the container
@@ -68,7 +71,8 @@ local H = NS.Helpers
 local V = NS.ContainerValues
 
 local PAGE = "containers_display"
-local LAYOUT, FRAME, NUMBER, TEXT, LABEL = L["Layout"], L["Frame"], L["Number"], L["Text"], L["Label"]
+local LAYOUT, FRAME, NUMBER, TEXT = L["Layout"], L["Frame"], L["Number"], L["Text"]
+local S_LABEL, S_LABEL_FONT = L["Label"], L["Label font"]
 local DOT, SPELLS, S_STYLE = L["Dot"], L["Spell chips"], L["Style"]
 
 local UNIT_CLASS = { source = "unit" }
@@ -186,10 +190,10 @@ add({
 local FONT_KEYS = { font = "font", fontSize = "size", fontColor = "color", useClassColorFont = "colorMode",
     fontFlags = "outline", fontShadow = "shadow" }
 
---- One element's Font block, its face offered with the skin's own first.
-local function fontBlock(prefix, group, order)
+--- One element's Font block, its face offered with the skin's own first, under `subgroup` (Font).
+local function fontBlock(prefix, group, order, subgroup)
     local block = H.FontGroup({
-        prefix = prefix, page = PAGE, group = group, subgroup = L["Font"], order = order,
+        prefix = prefix, page = PAGE, group = group, subgroup = subgroup or L["Font"], order = order,
         classColor = UNIT_CLASS, keys = FONT_KEYS, omit = { fontFromSkin = true },
         tooltips = { fontColorFromSkin = FIXED_SKIN_TIP },
     })
@@ -217,9 +221,9 @@ add({
 })
 add(fontBlock("container.elements.text.", TEXT, 100))
 
--- ── Label ───────────────────────────────────────────────────────────────────────────────────
+-- ── Label (the Text tab's caption block) ────────────────────────────────────────────────────
 
--- The plain sides are inside the container (what the first Label tab stored); "outside*" sit beyond its
+-- The plain sides are inside the container (what the first caption rows stored); "outside*" sit beyond its
 -- border (modules/Container.lua's CaptionSide).
 local CAPTION_SIDES = {
     top = L["Inside top"], outsideTop = L["Outside top"], bottom = L["Inside bottom"],
@@ -232,24 +236,24 @@ local CAPTION_ALIGNS = { left = L["Left"], center = L["Center"], right = L["Righ
 local CAPTION_ALIGNS_SORT = { "left", "center", "right" }
 
 add({
-    { path = "container.label.enabled", page = PAGE, group = LABEL, order = 10, type = "bool",
+    { path = "container.label.enabled", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 210, type = "bool",
       startsLine = true, label = L["Show label"], desc = L["Draw a caption naming this container."] },
-    { path = "container.label.text", page = PAGE, group = LABEL, order = 20, type = "string",
+    { path = "container.label.text", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 220, type = "string",
       dialogControl = "EditBox", maxLetters = 40, label = L["Label text"],
       desc = L["What the caption reads. Leave it empty to show the container's name. Press Enter to apply."],
       validate = function(v) return type(v) == "string" end },
-    { path = "container.label.position", page = PAGE, group = LABEL, order = 30, type = "string",
+    { path = "container.label.position", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 230, type = "string",
       startsLine = true, values = CAPTION_SIDES, sorting = CAPTION_SIDES_SORT, label = L["Position"],
       desc = L["Where the caption sits: inside the container, beside the elements and within its border, or outside it, beyond the border."] },
-    { path = "container.label.align", page = PAGE, group = LABEL, order = 40, type = "string",
+    { path = "container.label.align", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 240, type = "string",
       values = CAPTION_ALIGNS, sorting = CAPTION_ALIGNS_SORT, label = L["Align"],
       shownWhen = { path = "container.label.position", equals = { "top", "bottom", "outsideTop", "outsideBottom" } },
       desc = L["Where the caption sits along the container's top or bottom."] },
-    { path = "container.label.gap", page = PAGE, group = LABEL, order = 50, type = "number",
+    { path = "container.label.gap", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 250, type = "number",
       startsLine = true, min = 0, max = 40, step = 1, label = L["Gap (px)"],
       desc = L["The space between the caption and the elements (inside) or the container's edge (outside), in pixels."] },
 })
-add(fontBlock("container.label.", LABEL, 100))
+add(fontBlock("container.label.", TEXT, 300, S_LABEL_FONT))
 
 -- ── Dot and Spell chips ─────────────────────────────────────────────────────────────────────
 

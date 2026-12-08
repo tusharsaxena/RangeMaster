@@ -779,8 +779,8 @@ Total.
 - settings: the element order list is canceled before the next render draws anything (options-ui-§18)
 - settings: test_position_rows — each attach mode reads as AuraMaster's: its anchor point, this container's, then X and Y
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
-- settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Label, Dot and Spell chips; the rail has no Indicator
-- settings: test_label_tab — the Label tab's rows, in order: show, text, position, align, gap, the Font block
+- settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
+- settings: test_label_tab — the Text tab's Label block, in order: show, text, position, align, gap, the Label font block
 - settings: test_element_order_dot — the element order list calls the indicator Dot
 - settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, disabled for Bar and Spell icon
 - settings: test_dot_style_tiles — the Dot tab draws a tile per style in the stored shape, and a click writes the style

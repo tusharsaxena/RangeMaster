@@ -344,7 +344,7 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   border at once, with no reload. Under Glass → a soft shine lies over the filled part only, and it
   grows and shrinks with the fill. The fill keeps the band's color under every skin (LibKa0s v1.108.0,
   SD-RV-RM). Result: PASS (owner, 2026-11-24, both clients)
-- **DRAW-7. Fixed colors follow the skin.** Show the caption (Display → Label → Show label): under
+- **DRAW-7. Fixed colors follow the skin.** Show the caption (Display → Text → Label → Show label): under
   Ka0s Default it reads the skin's gold label color, not white. Set the Number's Color from to Fixed
   color → it draws the skin's HUD text color whatever the swatch says; untick Use the skin's color →
   the swatch draws. Do the same for the Text element, the Dot, the border and the background (the
@@ -446,8 +446,8 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   and text on one line off → two elements again. Align Left / Center / Right with Size → Fixed size
   at 200 px → the line sits left, centered, right. Number → Format → Band span: a Forever hunter with
   Hawk Eye reads 8–41 in AUTO, 0–5 in MELEE, 41+ in OOR, instead of the 5 yd steps. Result: PASS (owner, 2026-11-24, both clients)
-- **CONT-12. The skin companion rows.** Display → Number (and Text, Label): after the color pair and
-  Font flags, the block ends with Use the skin's color and Use the skin's shadow, both ticked; Font
+- **CONT-12. The skin companion rows.** Display → Number (and Text, both its Font block and its
+  Label font block): after the color pair and Font flags, the block ends with Use the skin's color and Use the skin's shadow, both ticked; Font
   flags leads with From skin, picked; the Font picker has no companion (its Skin's font value is the
   skin's). Frame → Border ends with Use the skin's border and Use the skin's color, then Border
   opacity; Frame → Background and Dot each end their color pair with Use the skin's color. Hover each
@@ -941,7 +941,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   container and a target container on Nameplate, `/rm unlock`, out of combat. Each strip (name, ?,
   gear, X) sits centered 2 px above its display, as wide as the display, or as its own name and
   marks where the display is narrower (a wide display now gets a strip as wide as it). Give the
-  screen container an outside-top caption (Display → Label, Outside top): the strip sits 2 px over
+  screen container an outside-top caption (Display → Text → Label, Position Outside top): the strip sits 2 px over
   the caption, never on it. The nameplate container's strip sits over the red preview nameplate and
   its name line. Change the screen container's layout so it grows (add an element, or Fixed size and
   a larger width): the strip follows the new width at once. Drag each by its strip, then `/reload`
@@ -1048,3 +1048,4 @@ Set the rules on Containers → Visibility.
 | BANDS-1, BANDS-2, BANDS-11 (amended) | the band set manager (RangeMaster#21), 2026-11-25 | wherever these name **New band set**, **Duplicate band set** or **Delete band set…** on the General tab, or Remove band among a band's controls, BANDS-18, BANDS-19 and BANDS-21 supersede them: the acts are in the header as New…, Duplicate and Delete…, and Remove band sits beside Add band under the rail |
 | CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |
 | ANCHOR-14..16 | the LibKa0s v1.124.0 place spec adoption (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, PS-RM; LibKa0s#120), 2026-12-01 | the drag strip placed and sized by the library on an extent over the display and its outside caption or preview plate, its flip with the TestStrip under the display at the screen's top, and the TestStrip docked `dock = "anchor"` (2 px off the display where the HUD dock sat flush, and as wide as the display or the drag strip's bare marks, about 116 px, whichever is wider, where it was exactly the display's width) have not been seen in a client yet |
+| CONT-7, CONT-9 (amended) | the caption folded into the Text tab (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-11; options-ui-§13, six tabs on a rail page), 2026-12-08 | wherever these name a Label tab, Display's tabs now read Layout, Frame, Number, Text, Dot, Spell chips, and the caption's rows (Show label, Label text, Position, Align, Gap (px)) sit on the Text tab under a **Label** heading after the text element's own Font block, with its Font block under **Label font**; no stored path moved. The six-tab strip and the merged Text tab have not been seen in a client yet |

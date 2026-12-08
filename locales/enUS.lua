@@ -401,6 +401,7 @@ L["Draw the current band's label (MELEE, LONG, ...)."] = "Draw the current band'
 L["Uppercase"] = "Uppercase"
 L["Draw the band's label in capitals."] = "Draw the band's label in capitals."
 L["Label"] = "Label"
+L["Label font"] = "Label font"
 L["Show label"] = "Show label"
 L["Draw a caption naming this container."] = "Draw a caption naming this container."
 L["Label text"] = "Label text"
