@@ -1,0 +1,1 @@
+M6 review r3: pass; luacheck 0/0 (123 files); tests retail 913/0/1 of 914, forever 913/0/1 of 914; seeds pytest 23 passed; payload and kit byte-identical to v1.129.0 minus declared prune; badge 913/913 and docs/test-cases.md match --list
