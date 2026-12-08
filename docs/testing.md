@@ -69,7 +69,8 @@ suite, `docs/smoke-tests.md`.
 Suites named by the rules that mandate them: `tests/test_surface_parity.lua` (testing-§8: every
 degradation stub carries the live surface), `tests/test_vendor_sync.lua` (testing-§11: delegates to the
 kit's `vendor_sync.lua` against the tag on `CLAUDE.md`'s Bundles line) and `tests/test_disabled.lua`
-(slash-commands-§7, the ten steps). The kit's own suites are wired too: `test_prose`, `test_eol`,
+(slash-commands-§7, the ten steps; its walk also covers the LibRangeCheck `CHECKERS_CHANGED`
+subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diagnostics`). The kit's own suites are wired too: `test_prose`, `test_eol`,
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
 `test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
 `settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 68, vendored with

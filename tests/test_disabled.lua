@@ -26,6 +26,15 @@ local function libraryOwned(x)
   return LRC ~= nil and x ~= nil and (x == LRC.frame or x == LRC.cacheResetTimer)
 end
 
+--- Whether the addon holds its subscription to the library's CHECKERS_CHANGED (core/RangeMaster.lua,
+--- SubscribeRangeLibrary): the library's callback, not a client event, so the mock's registration
+--- list never sees it and every step that counts registrations asks this as well.
+local function lrcSubscribed()
+  local events = LRC and LRC.callbacks and LRC.callbacks.events
+  local subs = events and events[LRC.CHECKERS_CHANGED]
+  return subs ~= nil and subs[NS.addon] ~= nil
+end
+
 --- The addon's live registrations, the library's left out.
 local function addonRegistrations()
   local out = {}
@@ -144,6 +153,7 @@ local function enable()  NS.SetByPath("enabled", true)  end
 test("disabled 1: the enabled addon registers something to stand down from", function()
   local R_on, T_on, F_on = bringUp()
   assertTrue(#R_on > 0, "R_on is non-empty: an addon registering nothing passes every later step")
+  assertTrue(lrcSubscribed(), "the LibRangeCheck CHECKERS_CHANGED subscription is in the baseline")
   assertEqual(type(T_on), "table", "T_on is taken")
   assertEqual(type(F_on), "table", "F_on is taken")
   local events = {}
@@ -172,7 +182,11 @@ test("disabled 3: writing the enable path leaves NOTHING registered", function()
   -- core/LifecycleSetup.lua's StandDown (the lifecycle events, or the bus messages, survive).
   local after = regSet()
   assertEqual(#after, 0, "survivors of the stand-down:\n  " .. joined(after))
+  -- red under: drop the self:SubscribeRangeLibrary(false) from core/RangeMaster.lua's
+  -- UnregisterLifecycleEvents (the library's callback survives the disable and rebuilds into it).
+  assertFalse(lrcSubscribed(), "the LibRangeCheck CHECKERS_CHANGED subscription survived the disable")
   enable()
+  assertTrue(lrcSubscribed(), "and the enable subscribes again")
 end)
 
 test("disabled 4: no timer, ticker or OnUpdate is left armed, and both preview modes end", function()
@@ -295,6 +309,61 @@ test("disabled 6: every baseline event, fired anyway, reaches its handler and wr
   assertEqual(table.concat(regSet(), "\n"), table.concat(R_on, "\n"), "and the set comes back")
 end)
 
+test("disabled 6: the one-way hooks, fired while disabled, write, print and show nothing", function()
+  -- HookScript cannot be undone, so the stand-down cannot unregister these: the cast bar's OnShow and
+  -- OnHide (modules/Anchors_Nameplate.lua, watchBar) and the Settings panel's OnHide
+  -- (settings/BandSetDialogs.lua, hookSettings). Their bodies must go quiet on their own.
+  -- red under: barToggled without its NS.IsStoodDown() return TOGETHER WITH a Container.StandDown
+  -- that leaves the per-plate instances tracked (modules/Container.lua, the platePool release): the
+  -- hook then re-places a parked instance onto the bar while disabled. Either alone keeps it quiet,
+  -- the guard being the second wall behind the release.
+  local H = dofile("tests/anchors_env.lua")
+  H.with(function()
+    local plate = H.plate("nameplate1", true)
+    local bar = H.frame(nil)
+    plate.UnitFrame = H.frame(nil)
+    plate.UnitFrame.castBar = bar
+    bar:Hide()
+    H.added("nameplate1")
+    local id = H.container("nameplates", { nameplate = { attachTo = "castbarWhenCasting" } })
+    local function inst()
+      local found
+      NS.Container.ForEachPlate(function(i, cid) if cid == id then found = i end end)
+      return found
+    end
+    assertTrue(inst() and inst().anchorPart == plate, "precondition: between casts, on the plate")
+    -- The Settings panel hook is installed by the first dialog; open and close one so it is there.
+    if NS.AceGUI and NS.ShowNewBandSetDialog then
+      pcall(NS.ShowNewBandSetDialog, {})
+      NS.HideBandSetDialog()
+    end
+    local parked = inst()
+    disable()
+    bar:Show()   -- the client's own bar starts a cast; the hooks below are what this addon hears
+    M.__resetSvWrites()
+    M.__resetPrinted()
+    local shownBefore = #M.__shownFrames()
+    local moved = 0
+    if parked then
+      local real = parked.frame.SetPoint
+      rawset(parked.frame, "SetPoint", function(self, ...) moved = moved + 1; return real(self, ...) end)
+    end
+    bar:__fire("OnShow")
+    bar:__fire("OnHide")
+    bar:__fire("OnShow")
+    M.SettingsPanel:__fire("OnHide")
+    if parked then rawset(parked.frame, "SetPoint", nil) end
+    assertEqual(moved, 0, "a cast-bar hook placed a container while disabled")
+    assertEqual(#M.__svWrites(), 0, "SavedVariables writes from a one-way hook")
+    assertEqual(#M.__printed(), 0, "lines printed from a one-way hook: " .. joined(M.__printed()))
+    assertEqual(#M.__shownFrames(), shownBefore, "a frame was shown by a one-way hook while disabled")
+    assertNoTimers("after the one-way hooks fired")
+    enable()
+    NS.CM.FlushPending()
+    assertTrue(inst() and inst().anchorPart == bar, "the enable re-places the container on the bar now casting")
+  end)
+end)
+
 test("disabled 7: every reserved verb answers, and only a feature verb refuses", function()
   local LIVE = {
     help = true, config = true, version = true, enable = true, disable = true,
@@ -326,6 +395,18 @@ test("disabled 7: every reserved verb answers, and only a feature verb refuses",
       assertTrue(out[1]:find(refusal, 1, true) ~= nil, "`/rm " .. verb .. "`: " .. out[1])
     end
   end
+
+  -- The two-word form (settings/Slash.lua's runDebug): the report, never the console toggle and
+  -- never the refusal.
+  disable()
+  M.__resetPrinted()
+  local diagRuns = 0
+  NS.DebugLog.RunDiagnostics = function() diagRuns = diagRuns + 1; return 0 end
+  NS.Slash:OnSlash("debug diagnostics")
+  for _, line in ipairs(M.__printed()) do
+    assertFalse(line:find(refusal, 1, true) ~= nil, "`/rm debug diagnostics` refused while disabled: " .. line)
+  end
+  assertEqual(diagRuns, 1, "`/rm debug diagnostics` writes the report while disabled")
 
   disable()
   opened = 0
