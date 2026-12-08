@@ -31,11 +31,11 @@ read_globals = {
   "C_Timer",                                 -- modules/Ticker.lua's ticker, modules/Range.lua's rebuild debounce
   "BackdropTemplateMixin", "Mixin",           -- modules/Style.lua's media border, on a plain frame
   -- core/Compat.lua's plate and mouse-focus reads, and the anchors' cursor (design spec 5.4)
-  "C_NamePlate", "GetMouseFoci", "GetCursorPosition", "IsMouseButtonDown",
+  "C_NamePlate", "GetMouseFoci", "GetCursorPosition",
   -- the band sounds' clock and the client's sound call (modules/Sounds.lua, modules/Container.lua)
   "GetTime", "PlaySoundFile",
   -- settings/Containers_Display.lua: the element list's on/off tick tooltip
-  "GameTooltip", "HIGHLIGHT_FONT_COLOR",
+  "GameTooltip",
 }
 
 globals = {
