@@ -41,9 +41,13 @@ local DOWN_STEPS = {
     { "Ticker", "StandDown" },
     -- The container registry's coalescing timer; an owed apply stays owed for the stand-up.
     { "CM", "StandDown" },
+    -- The visibility rules' combat flag: the edges go with the stand-down, so the flag goes too.
+    { "Visibility", "StandDown" },
 }
 
 local UP_STEPS = {
+    -- First: the combat flag read off the client, so nothing below renders as the hold found it.
+    { "Visibility", "StandUp" },
     -- Last, once every receiver is back: each watched unit is read and announced again.
     { "Ticker", "StandUp" },
     -- The nameplates shown now, which no NAME_PLATE_UNIT_ADDED will announce again.

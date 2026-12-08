@@ -120,8 +120,10 @@ login ─► OnInitialize: InitDB → RunMigrations → ApplySkinChoice → slas
 - **The latch.** `core/LifecycleSetup.lua` holds two named holds, `disabled` (the stored switch) and
   `perf` (a capture's suspended arm). The first hold taken runs `StandDown` (both modes end, the skin
   picker goes down, the lifecycle events unregister, the range ticker and the pending spell rebuild
-  are canceled, and every tracked bus subscription unregisters); the last released runs `StandUp`,
-  which re-registers from the settings as they are then and re-reads every watched unit.
+  are canceled, the visibility rules' combat flag is dropped, and every tracked bus subscription
+  unregisters); the last released runs `StandUp`, which reads the combat flag again off
+  `InCombatLockdown` (a leave edge inside a hold is never heard), re-registers from the settings as
+  they are then and re-reads every watched unit.
 - **The preview modes.** `NS.SetTestMode` and `NS.SetSimMode` are the one writer of each. A start is
   refused in combat and while stood down; a change sends `MODE_CHANGED (mode, on)` and refreshes an
   open panel. `PLAYER_REGEN_DISABLED` ends both (`addon:OnCombatChanged`, bracketed `combatEdge`).

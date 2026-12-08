@@ -539,3 +539,42 @@ test("disabled 10: the perf hold is session-only and the disabled hold is the st
   enable()
   assertFalse(NS.lifecycle:IsDown(), "with no hold left, the addon is up")
 end)
+
+--- Take `hold` in combat, leave combat while it is held, release it, and answer what the visibility
+--- rules see: the stand-down drops the combat edges, so the leave edge never reaches Visibility.
+local function combatAcrossHold(take, release)
+  bringUp()
+  local realCombat = M.InCombatLockdown
+  local ok, err = pcall(function()
+    M.InCombatLockdown = function() return true end
+    M.__fireEvent("PLAYER_REGEN_DISABLED")
+    assertTrue(NS.Visibility.InCombat(), "precondition: the enter edge reached the visibility rules")
+    take()
+    assertTrue(NS.lifecycle:IsDown(), "precondition: the hold stood the addon down")
+    M.InCombatLockdown = function() return false end
+    M.__fireEvent("PLAYER_REGEN_ENABLED")   -- unregistered while stood down: nobody hears it
+    release()
+    assertFalse(NS.lifecycle:IsDown(), "precondition: the release stood the addon up")
+    assertFalse(NS.Visibility.InCombat(), "the stand-up out of combat still reads as in combat")
+    local out = { unit = "target", visibility = { combat = "out", reaction = "any", oocAlpha = 1 } }
+    local inn = { unit = "target", visibility = { combat = "in", reaction = "any", oocAlpha = 1 } }
+    assertTrue(NS.Visibility.Evaluate(out, "target", "known"), "an out-of-combat container stays hidden")
+    assertFalse(NS.Visibility.Evaluate(inn, "target", "known"), "an in-combat container still shows")
+  end)
+  M.InCombatLockdown = realCombat
+  NS.Visibility.SetCombat(false)
+  if NS.lifecycle:IsDown() then enable(); NS.Perf.Resume() end
+  assertTrue(ok, tostring(err))
+end
+
+test("disabled 10: a disabled hold taken in combat and released after it stands up out of combat", function()
+  -- red under: neither Visibility row in core/LifecycleSetup.lua's DOWN_STEPS and UP_STEPS (either
+  -- one alone clears the flag): the combat flag the enter edge set survives the stand-down, and the
+  -- stood-up addon behaves as in combat.
+  combatAcrossHold(disable, enable)
+end)
+
+test("disabled 10: a perf hold taken in combat and released after it stands up out of combat", function()
+  -- red under: neither Visibility row in core/LifecycleSetup.lua's DOWN_STEPS and UP_STEPS.
+  combatAcrossHold(NS.Perf.Suspend, NS.Perf.Resume)
+end)

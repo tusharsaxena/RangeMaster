@@ -974,7 +974,7 @@ Total.
 - events: one unknown lifecycle name costs only itself, and is listed once
 - events: the registered set is exactly the one lifecycle list
 
-### test_disabled.lua (17)
+### test_disabled.lua (19)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 2: the hold follows the STORED path, read when the addon comes up
@@ -993,6 +993,8 @@ Total.
 - disabled 9: a bus subscription comes back once, and reaches its receiver once
 - disabled 10: releasing one hold does not stand up an addon the other still holds down
 - disabled 10: the perf hold is session-only and the disabled hold is the stored path
+- disabled 10: a disabled hold taken in combat and released after it stands up out of combat
+- disabled 10: a perf hold taken in combat and released after it stands up out of combat
 
 ### test_diagnostics.lua (8)
 
@@ -1143,7 +1145,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 3 |
-| test_disabled.lua | 17 |
+| test_disabled.lua | 19 |
 | test_diagnostics.lua | 8 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1154,4 +1156,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **900** |
+| **Total** | **902** |
