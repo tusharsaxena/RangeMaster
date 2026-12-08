@@ -18,7 +18,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..9 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the panel pinned when idle |
 | COMBAT-1 | Combat | the settings panel under combat lockdown |
-| DIAG-1..4 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar |
+| DIAG-1..5 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
@@ -182,6 +182,12 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   → the copy window's title bar carries the close mark alone, no gear; the console behind it still
   carries its gear. The close mark closes the copy window and leaves the console up. **Fail:** a gear on
   the copy window, a blank mark, or a Lua error naming a file under `libs/LibKa0s/`. Result:
+- **DIAG-5. A feature verb under a capture (LibKa0s v1.129.0, Slash minor 24's `isPerfHeld`;
+  slash-commands-§7, *Which refusal, by hold*).** `/rm debug` with logging on, `/rm perf` and start a
+  capture, then `/rm unlock` → one chat line, `Not available during a performance capture.`, nothing
+  unlocks, and the console gains `[Cmd] refused unlock: perf`. Cancel the capture, `/rm unlock` → it
+  unlocks. **Fail:** the frames unlocking under the capture, the disabled line (`... enable it with
+  /rm enable`), or two chat lines. Result:
 
 ## Degraded
 
@@ -1061,3 +1067,4 @@ Set the rules on Containers → Visibility.
 | CONT-7, CONT-9 (amended) | the caption folded into the Text tab (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-11; options-ui-§13, six tabs on a rail page), 2026-12-08 | wherever these name a Label tab, Display's tabs now read Layout, Frame, Number, Text, Dot, Spell chips, and the caption's rows (Show label, Label text, Position, Align, Gap (px)) sit on the Text tab under a **Label** heading after the text element's own Font block, with its Font block under **Label font**; no stored path moved. The six-tab strip and the merged Text tab have not been seen in a client yet |
 | MODES-9 | the LibKa0s v1.129.0 Sim pin (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-3; LIB-RNG-3), 2026-12-08 | the step panel pinned by its descriptor (`panel.close = false`) rather than composed on the frame: no close mark and off `UISpecialFrames` while idle as well as while a sweep runs, closed through `/rm sim panel` or the stop; not seen in a client yet |
 | PRESET-6 | the LibKa0s v1.129.0 note gap (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LibKa0s#127), 2026-12-08 | the 8 px gap under the preset cards' last item line, the element order note and the Dot tab's no-style note has not been seen in a client yet |
+| DIAG-5 | the LibKa0s v1.129.0 perf-hold refusal (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LIB-ABT-6), 2026-12-08 | the dispatcher's own refusal under the `perf` hold, in place of the host's per-verb wrap: the line and its `[Cmd]` console line have not been seen in a client yet |

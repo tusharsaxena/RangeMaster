@@ -125,7 +125,7 @@ Ten or fewer messages, so `docs/message-bus.md` is not required; this table is t
 `/rm` opens the settings panel. While the addon is disabled the reserved verbs, the schema CLI,
 `diagnostics` and `profile` keep answering, and the feature verbs refuse on the collection's one line.
 Under a performance capture's `perf` hold alone a feature verb answers `Not available during a
-performance capture.` instead; `NS.RefusalLine()` (`core/LifecycleSetup.lua`) picks the line by hold.
+performance capture.` instead: the dispatcher picks the line by hold (its `isPerfHeld` descriptor field).
 Each verb, its arguments and its refusals: `docs/slash-dispatch.md`.
 
 ## Event Subscriptions

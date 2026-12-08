@@ -143,8 +143,9 @@ local function bringUp()
   return regSet(), addonTimers(), addonShown()
 end
 
--- The perf hold's refusal (slash-commands-§7, *Which refusal, by hold*), pinned here because no
--- library constant carries it: the collection's wording, a plain sentence with its period.
+-- The perf hold's refusal (slash-commands-§7, *Which refusal, by hold*): the collection's wording, a
+-- plain sentence with its period. The dispatcher prints it (Slash minor 24's `isPerfHeld`), and the
+-- perf-hold case pins it to the library's constant, PERF_HELD_LINE.
 local PERF_LINE = "Not available during a performance capture."
 
 local function disable() NS.SetByPath("enabled", false) end
@@ -462,14 +463,27 @@ test("disabled 7: under the perf hold alone a feature verb answers the capture l
   NS.Perf.Suspend()
   local ok, err = pcall(function()
     assertTrue(NS.IsStoodDown() and not NS.IsDisabled(), "precondition: the perf hold alone")
+    T.assertLibraryConstant(PERF_LINE, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
     local refusal = NS.Slash:DisabledLine()
     for _, verb in ipairs({ "unlock", "test", "skin" }) do
       M.__resetPrinted()
-      NS.Slash:OnSlash(verb)
+      -- The library's gate refuses it (the descriptor's isPerfHeld) and logs its own `[Cmd]` line;
+      -- red under: a host wrap answering the line with no `refused <verb>: perf` written.
+      local logged, realDebug = {}, NS.Debug
+      NS.Debug = function(tag, fmt, ...)
+        local okf, text = pcall(string.format, fmt, ...)
+        logged[#logged + 1] = "[" .. tostring(tag) .. "] " .. (okf and text or tostring(fmt))
+      end
+      local okSlash, errSlash = pcall(NS.Slash.OnSlash, NS.Slash, verb)
+      NS.Debug = realDebug
+      assertTrue(okSlash, tostring(errSlash))
       local out = M.__printed()
       assertEqual(#out, 1, "`/rm " .. verb .. "` answers ONE line under the perf hold: " .. joined(out))
       assertTrue(out[1]:find(PERF_LINE, 1, true) ~= nil, "`/rm " .. verb .. "`: " .. tostring(out[1]))
       assertFalse(out[1]:find(refusal, 1, true) ~= nil, "the disabled line under the perf hold alone")
+      local wrote = false
+      for _, l in ipairs(logged) do if l:find("refused " .. verb .. ": perf", 1, true) then wrote = true end end
+      assertTrue(wrote, "the dispatcher logged its perf refusal: " .. joined(logged))
     end
     assertTrue(NS.GetSetting("locked"), "the refused unlock wrote nothing")
     assertFalse(NS.IsTestMode(), "and Test mode did not start")
