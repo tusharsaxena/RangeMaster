@@ -224,7 +224,7 @@ Total.
 - number: a known state with no far bound and no near bound reads unknown, not 0
 - number: every format writes the bracket trimmed to the drawn band's span (the owner, 2026-11-24)
 
-### test_container_render.lua (65)
+### test_container_render.lua (43)
 
 - render: an enabled container gets one pooled instance, watching its unit, drawn at once
 - render: Release returns the frame to the pool cleanly, and the next Acquire reuses it
@@ -267,10 +267,16 @@ Total.
 - render: an element font naming a LibSharedMedia key draws that face at the stored size
 - render: an element's shadow turns the font string's shadow offset on and off
 - render: a LibSharedMedia border draws on a backdrop of its own, band-colored, its tiling tracked
-- render: every indicator shape x style ships as a white 128x128 uncompressed 32-bit TGA
-- render: the halo-free styles draw each shape at the old art's fill, glowing and neon smaller
 - render: a stored container draws at login, whatever the skin settings are
 - render: a container with no stored chip list draws the logged-in character's class chips
+
+### test_container_art.lua (2)
+
+- render: every indicator shape x style ships as a white 128x128 uncompressed 32-bit TGA
+- render: the halo-free styles draw each shape at the old art's fill, glowing and neon smaller
+
+### test_container_caption.lua (20)
+
 - render: test_caption_text — the caption reads the container's name until it has its own, and follows a rename
 - render: test_caption_hidden — off by default and while disabled, the root sized as before
 - render: test_caption_no_text — an enabled caption with no text and no name draws nothing
@@ -1111,7 +1117,9 @@ Total.
 | test_container_manager.lua | 17 |
 | test_presets.lua | 17 |
 | test_number_format.lua | 6 |
-| test_container_render.lua | 65 |
+| test_container_render.lua | 43 |
+| test_container_art.lua | 2 |
+| test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
 | test_anchors_screen.lua | 25 |
 | test_anchors_frame.lua | 18 |

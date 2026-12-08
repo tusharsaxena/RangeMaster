@@ -62,7 +62,9 @@ owner's Hawk Eye case among them), the v1 -> v2 band-rule migration, the contain
 (screen drag, unit frames missing and then loaded, combat-held writes, nameplate recycling, the
 cursor), the visibility and sound rules, Test mode and Sim mode, the slash surface, the launcher, the
 skin seam, the settings pages and their selection-relative rows, and the documentation gates. The
-anchor suites share `tests/anchors_env.lua` and the settings suites `tests/settings_env.lua`. It
+anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_container_render`,
+`test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
+suites `tests/settings_env.lua`. It
 cannot see a real range, a secret value the client returns, taint or drawn frames: that is the smoke
 suite, `docs/smoke-tests.md`.
 

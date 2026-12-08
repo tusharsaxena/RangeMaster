@@ -103,13 +103,13 @@ Charts, IconBrowser, Toast, WaypointArrow, Feed, ForeverDB, TooltipBlock and Ver
 the styles `plain`, `matte`, `glossy`, `glowing`, `neon`, `gem`, each a white 128x128 uncompressed
 32-bit TGA tinted at draw time, drawn by `tools/indicator_art.py`; plain, matte, glossy and gem fill
 the box as the v0.1.0 single-file art did (the dot 87.5%), glowing and neon draw a smaller core (about
-70%) so their halo fits; `tests/test_container_render.lua` checks the headers and the fill).
+70%) so their halo fits; `tests/test_container_art.lua` checks the headers and the fill).
 
 ## Tests
 
 `tests/run.lua` (the load list, the lifecycle kick and the suite list), `tests/wow_mock.lua` (a thin
 extender over the kit's base mock), `tests/degraded_env.lua` (a second environment with LibKa0s
-absent), `tests/mock_menu.lua` (the context-menu stand-in), `tests/anchors_env.lua` (the four anchor suites' shared harness), `tests/settings_env.lua` (the
+absent), `tests/mock_menu.lua` (the context-menu stand-in), `tests/anchors_env.lua` (the four anchor suites' shared harness), `tests/container_render_env.lua` (the three renderer suites' shared harness: render, art and caption), `tests/settings_env.lua` (the
 settings suites' shared harness), `tests/perf.lua` (offline scenarios,
 outside the gate), `tests/client_globals_allow.lua` (the kit gate's allowlist) and one
 `tests/test_*.lua` per seam. `tests/_kit/` is vendored and never edited.
