@@ -3,7 +3,7 @@
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-913%2F913_passing-green)
+![Tests](https://img.shields.io/badge/Tests-920%2F920_passing-green)
 
 Supports Retail and WoW Forever. Range Master lets you build your own range displays for your
 target, your focus, your pet, whatever is under your mouse, and every enemy nameplate on screen.
@@ -55,7 +55,7 @@ change it, and its Restore button (**Restore Paladin preset…** on a paladin's 
 showing what changes. After a copy or a restore,
 `/rm bands undo` puts the set back as it was. On the Bands tab, **Add band** and **Remove band** sit
 side by side under the list of bands.
-Under Display → Label a display can carry a caption, its own name or any text, above, below or beside
+Under Display → Text → Caption a display can carry a caption, its own name or any text, above, below or beside
 it, inside its border or outside it, in its own font and color (the presets name each screen display
 above it). From
 chat, `/rm new focus` makes a display, `/rm containers` lists them, and `/rm select 2` picks the one
@@ -67,7 +67,7 @@ that display moves, a gear that opens its settings and an X that turns it off. A
 screen the handle sits under the display instead. Drag a free-on-screen display by its handle. A display that
 follows the cursor or sits on a nameplate waits at a fixed spot while unlocked, and dragging it
 picks that spot. A display on a unit frame stays on its frame; `/rm lock` locks them again, and `/rm resetposition` brings them all back near the middle. Under
-Visibility on the Containers page, a display can show only in combat or only out of it, only for enemies or only for
+Visibility on Containers → General, a display can show only in combat or only out of it, only for enemies or only for
 friends, and hide when it has no unit. To place and style displays without a target, turn on Test
 mode, which fills each one with a sample range. Sim mode walks a pretend target in and out of your
 bands so you can see every color and hear every sound. Both stop when combat starts and can't be
@@ -117,7 +117,7 @@ Everything else is under Settings → AddOns → Ka0s Range Master, and `/rm hel
 | Symptom | Fix |
 |---------|-----|
 | Nothing shows at all | On General → Master controls, check that **Enable Range Master** is ticked (`/rm enable` ticks it) and that **General visibility** isn't set to *Never*, or to a combat state you're not in. |
-| One display never shows | Check its Visibility tab: it may be set to combat only, to one reaction, or to hide when it has no unit. |
+| One display never shows | Check Visibility on Containers → General: it may be set to combat only, to one reaction, or to hide when it has no unit. |
 | A display meant for a unit frame is missing | The frame it waits for isn't there: EllesmereUI is turned off, that EllesmereUI frame is disabled, or a custom frame name is misspelled. Fix the name on Containers → General → Position, or use **Pick on screen**. |
 | I can't drag a display | Type `/rm unlock`. A display on a unit frame follows its frame and can't be dragged (its handle's name is grayed); nothing drags during combat. |
 | A display shows a gray "?" | The game isn't giving a range for that unit right now, usually because it is out of sight. It is not the same as out of range. |

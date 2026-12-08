@@ -642,6 +642,34 @@ test("bandsets: /rm set bandSet.*, /rm reset bandSet.* and Defaults refuse while
   end)
 end)
 
+test("bandsets: test_general_tab_order — Name and matching, the Used by readout under it, then Unknown range", function()
+  -- red under: Name and Match band by unheaded above the first heading (options-ui-§7, D-3), or the
+  -- Used by line drawn after Unknown range, where it reads as part of it (D-6).
+  local L = NS.L
+  E.with(function()
+    NS.SelectContainer(NS.CM.Create("target"))
+    local ctx = drawPage()
+    local order, at = {}, {}
+    local function walk(w)
+      for _, child in ipairs(w.children or {}) do
+        local text = child.labelText or child.text
+        if text then order[#order + 1] = text; at[text] = at[text] or #order end
+        walk(child)
+      end
+    end
+    walk(ctx.scroll)
+    local used
+    for text, i in pairs(at) do
+      if tostring(text):find("^Used by") then used = i end
+    end
+    assertTrue(at[L["Name and matching"]] ~= nil, "the first heading is drawn: " .. table.concat(order, " | "))
+    assertTrue(used ~= nil, "the readout is drawn")
+    assertTrue(at[L["Name and matching"]] < at[L["Name"]] and at[L["Match band by"]] < used,
+      "the readout follows the Name and matching rows")
+    assertTrue(used < at[L["Unknown range"]], "and comes before Unknown range")
+  end)
+end)
+
 test("bandsets: the Defaults tooltip points to Restore for the bands", function()
   -- red under: the tooltip that sent the player to Delete band set for the bands.
   E.with(function()

@@ -4,8 +4,9 @@ local _, NS = ...
 --     header [Band set v picker      ] [New…] [Duplicate] [Copy bands from…] [Delete…]
 --            From the Paladin preset · modified (band 2 label)     [Restore Paladin preset…]
 --     strip  [ General ][ Bands ]
---     General  [Name] [Match band by] / -- Unknown range -- [Unknown label] [Unknown color]
---              Used by: Target, Pet
+--     General  -- Name and matching -- [Name] [Match band by]
+--              Used by: Target, Pet                  (the readout, under the set's name)
+--              -- Unknown range -- [Unknown label] [Unknown color]
 --     Bands    +------------------+  -- Band 1: 0–5 yd MELEE (Spell: Melee) --
 --              | # 1 MELEE · 0–5 yd |  [Defined by] [Role] / [Spell IDs] [Fallback (yards)] /
 --              | # 2 DEAD · 5–8 yd  |  Now: Raptor Strike (2973), melee range   (a spell band only)
@@ -89,17 +90,18 @@ local printf = NS.Printf
 
 local PAGE = "bandsets"
 local GENERAL, BANDS = L["General"], L["Bands"]
+local S_NAME = L["Name and matching"]
 
 local MATCH = { max = L["Upper bound (farthest range)"], min = L["Lower bound (nearest range)"] }
 local MATCH_SORT = { "max", "min" }
 
 NS.RegisterSchemaRows(NS.StampSelectionRows({
-    { path = "bandSet.name", page = PAGE, group = GENERAL, order = 10, type = "string",
+    { path = "bandSet.name", page = PAGE, group = GENERAL, subgroup = S_NAME, order = 10, type = "string",
       dialogControl = "EditBox", maxLetters = 40, label = L["Name"],
       desc = L["What this band set is called in the pickers. Press Enter to apply."],
       validate = function(v) return type(v) == "string" and v:match("%S") ~= nil end,
       onChange = function() NS.RequestPanelRefresh() end },
-    { path = "bandSet.matchBy", page = PAGE, group = GENERAL, order = 20, type = "string",
+    { path = "bandSet.matchBy", page = PAGE, group = GENERAL, subgroup = S_NAME, order = 20, type = "string",
       values = MATCH, sorting = MATCH_SORT, label = L["Match band by"],
       desc = L["Which end of a range reading picks the band: the farthest the unit may be, or the nearest."] },
     { path = "bandSet.unknown.label", page = PAGE, group = GENERAL, subgroup = L["Unknown range"], order = 30,
@@ -177,7 +179,8 @@ local function doDuplicate()
     if newId then NS.ShowBandSet(newId) end
 end
 
-local function afterGeneral(ctx)
+--- The Name and matching subsection's foot: the containers that use the set.
+local function afterName(ctx)
     local _, id = NS.SelectedBandSet()
     if not id then return end
     local names = usedBy(id)
@@ -939,7 +942,8 @@ local render
 local BANDS_TAB = { key = BANDS, label = BANDS, tooltip = L["Each band's rule, edge, label, colors and sound."],
                     render = function(ctx) renderBands(ctx) end }
 
-local OPTS = { tabs = { BANDS_TAB }, rerender = function(ctx) render(ctx) end }
+local OPTS = { tabs = { BANDS_TAB }, afterSubgroup = { [S_NAME] = afterName },
+               rerender = function(ctx) render(ctx) end }
 
 -- A viewed preset: both tabs are host-drawn from the preset, and the page is drawn disabled.
 local VIEW_OPTS = {
@@ -959,7 +963,7 @@ function render(ctx)
     if viewId then
         H.RenderTabbedSchema(ctx, PAGE, nil, nil, VIEW_OPTS)
     else
-        H.RenderTabbedSchema(ctx, PAGE, { [GENERAL] = afterGeneral }, nil, OPTS)
+        H.RenderTabbedSchema(ctx, PAGE, nil, nil, OPTS)
     end
     if scroll and scroll.DoLayout then scroll:DoLayout() end
 end

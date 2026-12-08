@@ -743,12 +743,11 @@ end
 -- does NOT resolve against the defaults that hold it -- a typo'd path would otherwise silently
 -- read and write nothing. It only PRINTS; it never refuses to register.
 --
--- A page is where a row is EDITED, never where it is stored. The Containers page's four rail entries
+-- A page is where a row is EDITED, never where it is stored. The Containers page's two rail entries
 -- are a page key each (settings/Containers.lua), and the Band sets page is one.
 local VALID_PAGES = {
     general = true, profiles = true, bandsets = true,
     containers = true, containers_display = true,
-    containers_visibility = true, containers_sounds = true,
 }
 
 --- Which defaults tree a row's path resolves against. Almost every row means `defaults.profile`; a

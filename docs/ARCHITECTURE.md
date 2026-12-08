@@ -59,7 +59,7 @@ the AceDB defaults, the templates and the data tables; `modules/` the band sets,
 and its ticker, the container registry and presets, the renderer with its style and element files,
 and the diagnostics sections; `settings/` the schema runtime, the slash
 descriptor, the options descriptor and the pages (General with its Presets tab, Containers with
-its rail entries General, Display, Visibility and Sounds, Band sets, Profiles).
+its rail entries General and Display, Band sets, Profiles).
 
 ### Per-client features
 

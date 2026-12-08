@@ -201,9 +201,9 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("RangeMasterGeneralPanel", "General", {
         pageKey         = "general",
         defaultsButton  = true,
-        defaultsTooltip = H.ResetAllTooltip and H.ResetAllTooltip(
-            L["Restore every General setting on this profile to its addon default."])
-            or L["Restore every General setting on this profile to its addon default."],
+        -- A page reset, not the global one (options-ui-§12: ResetAllTooltip is for a Defaults that
+        -- IS the global reset); Reset all settings on Master controls is that act.
+        defaultsTooltip = L["Restore every Master controls and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."],
     })
     -- Parked, not wired: the Defaults button is built on first OnShow (EnsureDefaultsButton).
     ctx.panel.defaultsOnClick = function()

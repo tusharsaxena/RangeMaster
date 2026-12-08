@@ -148,7 +148,7 @@ NS.PRESETS_TAB = {
 --     On your screen now, in test mode. ...        <- while a pick is previewed
 --     [Containers: unlocked] [Test mode: on]
 --     [Apply                       ] [Not now]
---     -- Change it later on General > Presets. --  <- the footer
+--     -- Change it later on the General page > Presets. --  <- the footer
 --
 -- OPENING records the lock, unlocks the containers and turns test mode on, so a pick is seen where
 -- it lands. A PICK previews the preset on the real screen (NS.Presets.BeginPreview). On a profile
@@ -544,7 +544,7 @@ function refresh()
     f.status:SetShown(state.picked and Presets.IsPreviewing())
     paintToggles(f)
     f.nextHint:SetShown((NS.SkinPickerDue and NS.SkinPickerDue()) and true or false)
-    f.footer:SetLeft(L["Change it later on General > Presets."])
+    f.footer:SetLeft(L["Change it later on the General page > Presets."])
     layout(f)
 end
 

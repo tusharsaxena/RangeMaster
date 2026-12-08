@@ -751,17 +751,18 @@ Total.
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
 
-### test_realpages.lua (7)
+### test_realpages.lua (8)
 
 - the Profiles page self-skips when AceDBOptions is unavailable
 - the main page's About content renders on its first OnShow
 - re-rendering the About page replaces its body rather than stacking a second copy
 - the General page registered a real Blizzard subcategory at build time
 - first OnShow builds the General Defaults button, with the collection's reset tooltip
+- the General page's Defaults tooltip says what the page reset restores and keeps (options-ui-§12, §13)
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (37)
+### test_settings_containers.lua (42)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -770,7 +771,8 @@ Total.
 - settings: with no container, a container. write is refused with how to make one
 - settings: no selection reads the first container, and the selection never outlives its container
 - settings: deleting the selected container selects its neighbor, not the first
-- settings: test_sounds_section_hidden_for_nameplates — the rail lists no Sounds for a nameplates container
+- settings: test_sounds_section_hidden_for_nameplates — the General tab draws no Sounds subsection for a nameplates container
+- settings: test_general_tab_order — Enable leads alone, then Name and what it tracks, Visibility, Sounds
 - settings: the Containers page draws the banner with New container, and New selects what it made
 - settings: Delete container… confirms first, and the confirm deletes the one it named
 - settings: the Containers Defaults button restores the entry on screen, for the selected container only
@@ -783,11 +785,11 @@ Total.
 - settings: test_position_rows — each attach mode reads as AuraMaster's: its anchor point, this container's, then X and Y
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
 - settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
-- settings: test_label_tab — the Text tab's Label block, in order: show, text, position, align, gap, the Label font block
+- settings: test_label_tab — the Text tab's Caption block, in order: show, text, position, align, gap, the Caption font block
 - settings: test_element_order_dot — the element order list calls the indicator Dot
-- settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, disabled for Bar and Spell icon
+- settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, hidden for Bar and Spell icon
 - settings: test_dot_style_tiles — the Dot tab draws a tile per style in the stored shape, and a click writes the style
-- settings: test_dot_style_tiles_off — for Bar and Spell icon the tiles gray and take no click
+- settings: test_dot_style_tiles_off — for Bar and Spell icon the Style subsection is not drawn
 - settings: test_dot_style_tiles_scope — stock while Ignore settings panel is on, the skin's with it cleared, live
 - settings: the style tiles are handed back before the next render clears the scroll
 - settings: test_dot_style_tiles_paint — the stored style is the picked tile, tinted as the dot draws, the dot's art for Bar and Spell icon
@@ -798,10 +800,14 @@ Total.
 - settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
 - settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
 - settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
+- settings: test_layout_tab_order — Arrangement, then Size and opacity, then the element order; Width and Height only for Fixed size
+- settings: test_number_text_tab_order — Show number leads, Reading holds the join; Uppercase closes the band label's Font run
+- settings: test_display_order_unique — no two rows of a Display tab share an order (S-3)
+- settings: test_dot_tab_order — Show dot leads, then Shape and size, Style, Color
 - settings: the Layout tab has no flush note (the element order's note over its drag list)
-- settings: the Dot tab has no flush note (Bar's no-style note over the tile holder)
+- settings: the General tab has no flush note (the Sounds note over the acts)
 
-### test_settings_bandsets.lua (29)
+### test_settings_bandsets.lua (30)
 
 - bandsets: test_bandset_paths_get_set — /rm set bandSet.matchBy changes the selected band set
 - bandsets: SetBand moves an edge and the next band follows; an edge that would leave no width is refused
@@ -827,6 +833,7 @@ Total.
 - bandsets: a viewed preset draws read-only: every control disabled, New alone enabled
 - bandsets: Use this preset and Copy into a set of mine open their dialogs with the preset
 - bandsets: /rm set bandSet.*, /rm reset bandSet.* and Defaults refuse while a preset is viewed; /rm bands ends the view
+- bandsets: test_general_tab_order — Name and matching, the Used by readout under it, then Unknown range
 - bandsets: the Defaults tooltip points to Restore for the bands
 - bandsets: the picker's group rows draw larger and flush left, with no band behind them
 - bandsets: a group row that fails to undress still goes back to AceGUI's pool
@@ -1152,9 +1159,9 @@ Total.
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
-| test_realpages.lua | 7 |
-| test_settings_containers.lua | 37 |
-| test_settings_bandsets.lua | 29 |
+| test_realpages.lua | 8 |
+| test_settings_containers.lua | 42 |
+| test_settings_bandsets.lua | 30 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 16 |
 | test_skinsetup.lua | 12 |
@@ -1179,4 +1186,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **913** |
+| **Total** | **920** |

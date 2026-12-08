@@ -4,30 +4,38 @@ local addonName, NS = ...
 --
 --     [ Layout ][ Frame ][ Number ][ Text ][ Dot ][ Spell chips ]
 --
---     Layout   [Direction] [Spacing (px)] / [Padding (px)] / [Container scale] [Container opacity]
---              [Size] / [Width (px)] [Height (px)]  (grayed while Size fits the content)
+--     Layout   -- Arrangement --       [Direction] [Align] / [Spacing (px)] [Padding (px)]
+--              -- Size and opacity --  [Container scale] [Container opacity] / [Size] /
+--                                      [Width (px)] [Height (px)]  (drawn only for Fixed size)
 --              -- Element order --  a drag list, one row per element: handle, on/off tick, name; the
 --              elements turned on first and only they drag
 --     Frame    -- Border --      the composed border block (options-ui-§16), Show border first, then
 --                                [Border opacity] as the block's extra
 --              -- Background --  [Show background], the background swatch and its color mode,
 --                                [Band tint opacity]
---     Number   [Show number] [Format]  -- Font --  the composed Font block
---     Text     [Show text label] [Uppercase]  -- Font --  the composed Font block
---              -- Label --  [Show label] [Label text] / [Position] [Align] / [Gap (px)]
---              -- Label font --  the composed Font block (Align is drawn only for Top and Bottom)
---     Dot      [Show dot] [Shape] / [Size (px)] / [Dot color] [Color from]
---              -- Style --  a tile per style, each drawn in the stored shape (grayed while the
---                           shape is Bar or Spell icon, which take no style)
+--     Number   [Show number]  -- Reading --  [Format] [Number and text on one line]
+--              -- Font --  the composed Font block
+--     Text     [Show band label]  -- Font --  the composed Font block, then [Uppercase]
+--              -- Caption --  [Show caption] [Caption text] / [Position] [Align] / [Gap (px)]
+--              -- Caption font --  the composed Font block (Align is drawn only for Top and Bottom)
+--     Dot      [Show dot]  -- Shape and size --  [Shape] [Size (px)]
+--              -- Style --  a tile per style, each drawn in the stored shape (the subsection is
+--                           drawn only for an art shape: Bar and Spell icon take no style)
+--              -- Color --  [Dot color] [Color from] / [Use the skin's color]
 --     Spell chips  [Show spell chips] [Style] / [Size (px)]
+--
+-- Each tab's one unheaded row is its master switch (options-ui-§7); Layout has none, so every row is
+-- under a heading. The 2026-12-09 settings rework gave the tabs these headings, moved Number and
+-- text on one line from Layout to Number, and renamed the caption block (Caption) and the band's
+-- word (Show band label) apart, so two "label" switches no longer share one tab. No schema path moved.
 --
 -- The dot is the `indicator` element: its paths (`container.elements.indicator.*`) and its name on
 -- the CLI keep that word, so stored settings and /rm set reach it as before; the panel calls it Dot.
 -- Which spells the chips show is the logged-in character's class seeds for this client until a list
 -- is stored (NS.CM.SpellChips, modules/ContainerManager.lua).
 --
--- The Text tab's Label block is the CAPTION naming the display (`container.label.*`,
--- modules/Container.lua): no element, so it is not in the element order. Its Label text row is an
+-- The Text tab's Caption block is the CAPTION naming the display (`container.label.*`,
+-- modules/Container.lua): no element, so it is not in the element order. Its Caption text row is an
 -- EditBox that applies on Enter; left empty, the caption reads the container's name (the General
 -- tab's Name row), and follows a rename. It had a tab of its own until RNG-11: options-ui-§13 holds a
 -- page with a nav rail to six tab labels, and the caption is the other text this container draws, so it
@@ -62,9 +70,10 @@ local addonName, NS = ...
 -- is skipRender (the tiles are its surface, drawn after its `Style` subgroup's heading) and stays a
 -- dropdown row in the schema, so `/rm set container.elements.indicator.style gem` works. Each tile
 -- is the stored shape's art in that style, tinted as the dot would draw in the first band, and a
--- click writes through the row. Bar and Spell icon take no style: the row is disabledIf them, and
--- the tiles gray and take no click. Their slot's own OnRelease takes them off it, and they carry a
--- refresher of their own, so a Shape or color write repaints them (the tile section, below).
+-- click writes through the row. Bar and Spell icon take no style: the row is `shownWhen` an art
+-- shape (options-ui-§22), so for them the Style subsection, its heading and its tiles are not drawn.
+-- The tiles' slot's own OnRelease takes them off it, and they carry a refresher of their own, so a
+-- Shape or color write repaints them (the tile section, below).
 
 local L = NS.L
 local H = NS.Helpers
@@ -72,8 +81,10 @@ local V = NS.ContainerValues
 
 local PAGE = "containers_display"
 local LAYOUT, FRAME, NUMBER, TEXT = L["Layout"], L["Frame"], L["Number"], L["Text"]
-local S_LABEL, S_LABEL_FONT = L["Label"], L["Label font"]
+local S_ARRANGE, S_SIZE, S_READING = L["Arrangement"], L["Size and opacity"], L["Reading"]
+local S_CAPTION, S_CAPTION_FONT = L["Caption"], L["Caption font"]
 local DOT, SPELLS, S_STYLE = L["Dot"], L["Spell chips"], L["Style"]
+local S_SHAPE, S_COLOR = L["Shape and size"], L["Color"]
 
 local UNIT_CLASS = { source = "unit" }
 
@@ -83,11 +94,8 @@ local DIRECTIONS_SORT = { "row", "column" }
 local SIZINGS = { fit = L["Fit its content"], fixed = L["Fixed size"] }
 local SIZINGS_SORT = { "fit", "fixed" }
 
---- Whether the selected container's size is its own content's (the width and height then gray).
-local function fitsContent()
-    local c = NS.SelectedContainer()
-    return not (c and c.layout.sizing == "fixed")
-end
+-- Width and Height mean something only for a fixed size (options-ui-§22: hidden, not dimmed).
+local FIXED_SIZE = { path = "container.layout.sizing", equals = "fixed" }
 
 local FORMATS = {
     range = L["Range (20\226\128\14725)"], max = L["Farthest (25)"], min = L["Nearest (20)"],
@@ -103,35 +111,33 @@ local MASTER_SCALE = L["Multiplied by Master scale on the General page > Master 
 local MASTER_OPACITY = L["Multiplied by Master opacity on the General page > Master controls."]
 
 local rows = {
-    { path = "container.layout.direction", page = PAGE, group = LAYOUT, order = 10, type = "string",
-      values = DIRECTIONS, sorting = DIRECTIONS_SORT, label = L["Direction"],
+    { path = "container.layout.direction", page = PAGE, group = LAYOUT, subgroup = S_ARRANGE, order = 10,
+      type = "string", values = DIRECTIONS, sorting = DIRECTIONS_SORT, label = L["Direction"],
       desc = L["Whether the elements sit side by side or stacked."] },
-    { path = "container.layout.spacing", page = PAGE, group = LAYOUT, order = 20, type = "number",
-      min = 0, max = 40, step = 1, label = L["Spacing (px)"], desc = L["The gap between two elements, in pixels."] },
-    { path = "container.layout.padding", page = PAGE, group = LAYOUT, order = 30, type = "number",
-      min = 0, max = 40, step = 1, label = L["Padding (px)"],
-      desc = L["The space between the elements and the container's edge, in pixels."] },
-    { path = "container.layout.scale", page = PAGE, group = LAYOUT, order = 40, type = "number",
-      min = 0.5, max = 3, step = 0.05, label = L["Container scale"],
-      desc = L["The size of this container."] .. " " .. MASTER_SCALE },
-    { path = "container.layout.alpha", page = PAGE, group = LAYOUT, order = 50, type = "number",
-      min = 0, max = 1, step = 0.05, isPercent = true, label = L["Container opacity"],
-      desc = L["How opaque this container is."] .. " " .. MASTER_OPACITY },
-    { path = "container.layout.joinText", page = PAGE, group = LAYOUT, order = 46, type = "bool",
-      startsLine = true, label = L["Number and text on one line"],
-      desc = L["Write the range number and the band's name as one line (28+ OOR), instead of two elements side by side. Needs both Number and Text shown; the text keeps its own color and case."] },
-    { path = "container.layout.align", page = PAGE, group = LAYOUT, order = 48, type = "string",
-      values = ALIGNS, sorting = ALIGNS_SORT, label = L["Align"],
+    { path = "container.layout.align", page = PAGE, group = LAYOUT, subgroup = S_ARRANGE, order = 15,
+      type = "string", values = ALIGNS, sorting = ALIGNS_SORT, label = L["Align"],
       desc = L["Where the content sits in the container: left, center or right. Shows when the container is wider than its content (Fixed size, a wider caption, or a short reading)."] },
-    { path = "container.layout.sizing", page = PAGE, group = LAYOUT, order = 52, type = "string",
-      startsLine = true, values = SIZINGS, sorting = SIZINGS_SORT, label = L["Size"],
+    { path = "container.layout.spacing", page = PAGE, group = LAYOUT, subgroup = S_ARRANGE, order = 20,
+      type = "number", min = 0, max = 40, step = 1, label = L["Spacing (px)"],
+      desc = L["The gap between two elements, in pixels."] },
+    { path = "container.layout.padding", page = PAGE, group = LAYOUT, subgroup = S_ARRANGE, order = 30,
+      type = "number", min = 0, max = 40, step = 1, label = L["Padding (px)"],
+      desc = L["The space between the elements and the container's edge, in pixels."] },
+    { path = "container.layout.scale", page = PAGE, group = LAYOUT, subgroup = S_SIZE, order = 40,
+      type = "number", min = 0.5, max = 3, step = 0.05, label = L["Container scale"],
+      desc = L["The size of this container."] .. " " .. MASTER_SCALE },
+    { path = "container.layout.alpha", page = PAGE, group = LAYOUT, subgroup = S_SIZE, order = 50,
+      type = "number", min = 0, max = 1, step = 0.05, isPercent = true, label = L["Container opacity"],
+      desc = L["How opaque this container is."] .. " " .. MASTER_OPACITY },
+    { path = "container.layout.sizing", page = PAGE, group = LAYOUT, subgroup = S_SIZE, order = 52,
+      type = "string", startsLine = true, values = SIZINGS, sorting = SIZINGS_SORT, label = L["Size"],
       desc = L["Fit its content: the container grows and shrinks with what it shows, so a longer number or label widens it. Fixed size: it keeps the width and height below, the elements centered in it."] },
-    { path = "container.layout.width", page = PAGE, group = LAYOUT, order = 54, type = "number",
-      startsLine = true, min = 10, max = 600, step = 1, label = L["Width (px)"], disabledIf = function() return fitsContent() end,
-      desc = L["The container's width while Size is Fixed size."] },
-    { path = "container.layout.height", page = PAGE, group = LAYOUT, order = 56, type = "number",
-      min = 10, max = 300, step = 1, label = L["Height (px)"], disabledIf = function() return fitsContent() end,
-      desc = L["The container's height while Size is Fixed size."] },
+    { path = "container.layout.width", page = PAGE, group = LAYOUT, subgroup = S_SIZE, order = 54,
+      type = "number", startsLine = true, min = 10, max = 600, step = 1, shownWhen = FIXED_SIZE,
+      label = L["Width (px)"], desc = L["The container's width."] },
+    { path = "container.layout.height", page = PAGE, group = LAYOUT, subgroup = S_SIZE, order = 56,
+      type = "number", min = 10, max = 300, step = 1, shownWhen = FIXED_SIZE,
+      label = L["Height (px)"], desc = L["The container's height."] },
 }
 
 --- Append `list` to `rows`.
@@ -180,7 +186,7 @@ add(H.ColorPair({
 }))
 add({
     { path = "container.frame.background.bandAlpha", page = PAGE, group = FRAME, subgroup = L["Background"],
-      order = 130, type = "number", min = 0, max = 1, step = 0.05, isPercent = true,
+      order = 140, type = "number", min = 0, max = 1, step = 0.05, isPercent = true,
       label = L["Band tint opacity"],
       desc = L["How strongly the band color tints the background while Color from is Band color."] },
 })
@@ -207,21 +213,29 @@ end
 
 add({
     { path = "container.elements.number.enabled", page = PAGE, group = NUMBER, order = 10, type = "bool",
-      startsLine = true, label = L["Show number"], desc = L["Draw the distance as a number."] },
-    { path = "container.elements.number.format", page = PAGE, group = NUMBER, order = 20, type = "string",
-      values = FORMATS, sorting = FORMATS_SORT, label = L["Format"],
+      startsLine = true, solo = true, label = L["Show number"], desc = L["Draw the distance as a number."] },
+    { path = "container.elements.number.format", page = PAGE, group = NUMBER, subgroup = S_READING, order = 20,
+      type = "string", values = FORMATS, sorting = FORMATS_SORT, label = L["Format"],
       desc = L["How the distance reads. An open-ended reading shows as 40+ in every format, and an unknown one as its band set's unknown label."] },
+    -- Stored under layout (modules/Elements_Number.lua reads it), drawn beside the number's format.
+    { path = "container.layout.joinText", page = PAGE, group = NUMBER, subgroup = S_READING, order = 30,
+      type = "bool", label = L["Number and text on one line"],
+      desc = L["Write the range number and the band's name as one line (28+ OOR), instead of two elements side by side. The text keeps its own color and case. Needs Show number and Show band label (Containers > Display > Text)."] },
 })
 add(fontBlock("container.elements.number.", NUMBER, 100))
 add({
     { path = "container.elements.text.enabled", page = PAGE, group = TEXT, order = 10, type = "bool",
-      startsLine = true, label = L["Show text label"], desc = L["Draw the current band's label (MELEE, LONG, ...)."] },
-    { path = "container.elements.text.upper", page = PAGE, group = TEXT, order = 20, type = "bool",
-      label = L["Uppercase"], desc = L["Draw the band's label in capitals."] },
+      startsLine = true, solo = true, label = L["Show band label"],
+      desc = L["Draw the current band's label (MELEE, LONG, ...)."] },
 })
 add(fontBlock("container.elements.text.", TEXT, 100))
+-- After the composed block's last row, in the same Font run: one heading, no second one.
+add({
+    { path = "container.elements.text.upper", page = PAGE, group = TEXT, subgroup = L["Font"], order = 180,
+      type = "bool", label = L["Uppercase"], desc = L["Draw the band's label in capitals."] },
+})
 
--- ── Label (the Text tab's caption block) ────────────────────────────────────────────────────
+-- ── Caption (the Text tab's caption block) ──────────────────────────────────────────────────
 
 -- The plain sides are inside the container (what the first caption rows stored); "outside*" sit beyond its
 -- border (modules/Container.lua's CaptionSide).
@@ -236,24 +250,24 @@ local CAPTION_ALIGNS = { left = L["Left"], center = L["Center"], right = L["Righ
 local CAPTION_ALIGNS_SORT = { "left", "center", "right" }
 
 add({
-    { path = "container.label.enabled", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 210, type = "bool",
-      startsLine = true, label = L["Show label"], desc = L["Draw a caption naming this container."] },
-    { path = "container.label.text", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 220, type = "string",
-      dialogControl = "EditBox", maxLetters = 40, label = L["Label text"],
+    { path = "container.label.enabled", page = PAGE, group = TEXT, subgroup = S_CAPTION, order = 210, type = "bool",
+      startsLine = true, label = L["Show caption"], desc = L["Draw a caption naming this container."] },
+    { path = "container.label.text", page = PAGE, group = TEXT, subgroup = S_CAPTION, order = 220, type = "string",
+      dialogControl = "EditBox", maxLetters = 40, label = L["Caption text"],
       desc = L["What the caption reads. Leave it empty to show the container's name. Press Enter to apply."],
       validate = function(v) return type(v) == "string" end },
-    { path = "container.label.position", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 230, type = "string",
+    { path = "container.label.position", page = PAGE, group = TEXT, subgroup = S_CAPTION, order = 230, type = "string",
       startsLine = true, values = CAPTION_SIDES, sorting = CAPTION_SIDES_SORT, label = L["Position"],
       desc = L["Where the caption sits: inside the container, beside the elements and within its border, or outside it, beyond the border."] },
-    { path = "container.label.align", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 240, type = "string",
+    { path = "container.label.align", page = PAGE, group = TEXT, subgroup = S_CAPTION, order = 240, type = "string",
       values = CAPTION_ALIGNS, sorting = CAPTION_ALIGNS_SORT, label = L["Align"],
       shownWhen = { path = "container.label.position", equals = { "top", "bottom", "outsideTop", "outsideBottom" } },
       desc = L["Where the caption sits along the container's top or bottom."] },
-    { path = "container.label.gap", page = PAGE, group = TEXT, subgroup = S_LABEL, order = 250, type = "number",
+    { path = "container.label.gap", page = PAGE, group = TEXT, subgroup = S_CAPTION, order = 250, type = "number",
       startsLine = true, min = 0, max = 40, step = 1, label = L["Gap (px)"],
       desc = L["The space between the caption and the elements (inside) or the container's edge (outside), in pixels."] },
 })
-add(fontBlock("container.label.", TEXT, 300, S_LABEL_FONT))
+add(fontBlock("container.label.", TEXT, 300, S_CAPTION_FONT))
 
 -- ── Dot and Spell chips ─────────────────────────────────────────────────────────────────────
 
@@ -273,6 +287,12 @@ local UNSTYLED = { bar = true, icon = true }
 local CHIP_STYLES = { chip = L["Chip (colored edge)"], icon = L["Icon only"] }
 local CHIP_STYLES_SORT = { "chip", "icon" }
 
+-- The shapes that are art, and so take a style: the Style subsection is drawn only for them.
+local STYLED_SHAPES = {}
+for _, key in ipairs(SHAPES_SORT) do
+    if not UNSTYLED[key] then STYLED_SHAPES[#STYLED_SHAPES + 1] = key end
+end
+
 --- Whether the selected container's dot takes no style (its shape is Bar or Spell icon).
 local function noStyle()
     local c = NS.SelectedContainer()
@@ -281,26 +301,27 @@ end
 
 add({
     { path = "container.elements.indicator.enabled", page = PAGE, group = DOT, order = 10, type = "bool",
-      label = L["Show dot"], desc = L["Draw a shape colored by the current band."] },
-    { path = "container.elements.indicator.shape", page = PAGE, group = DOT, order = 20, type = "string",
-      values = SHAPES, sorting = SHAPES_SORT, label = L["Shape"],
+      solo = true, label = L["Show dot"], desc = L["Draw a shape colored by the current band."] },
+    { path = "container.elements.indicator.shape", page = PAGE, group = DOT, subgroup = S_SHAPE, order = 20,
+      type = "string", values = SHAPES, sorting = SHAPES_SORT, label = L["Shape"],
       desc = L["The dot's shape. Spell icon shows the first spell chip's icon."] },
-    { path = "container.elements.indicator.size", page = PAGE, group = DOT, order = 30, type = "number",
-      min = 4, max = 64, step = 1, startsLine = true, label = L["Size (px)"],
+    { path = "container.elements.indicator.size", page = PAGE, group = DOT, subgroup = S_SHAPE, order = 30,
+      type = "number", min = 4, max = 64, step = 1, label = L["Size (px)"],
       desc = L["The dot's width and height, in pixels."] },
 })
-add(H.ColorPair({
-    prefix = "container.elements.indicator.", page = PAGE, group = DOT, order = 40, key = "color",
-    companionKey = "colorMode", label = L["Dot color"], classColor = UNIT_CLASS,
-    tooltips = { colorFromSkin = FIXED_SKIN_TIP },
-}))
 local styleRow = {
     path = "container.elements.indicator.style", page = PAGE, group = DOT, subgroup = S_STYLE, order = 100,
     type = "string", skipRender = true, values = STYLES, sorting = STYLES_SORT, label = S_STYLE,
-    disabledIf = function() return noStyle() end,
+    shownWhen = { path = "container.elements.indicator.shape", equals = STYLED_SHAPES },
     desc = L["The dot's finish. Bar and Spell icon take no style."],
 }
 add({ styleRow })
+-- Declared after Style, so its own heading follows the tiles.
+add(H.ColorPair({
+    prefix = "container.elements.indicator.", page = PAGE, group = DOT, subgroup = S_COLOR, order = 200,
+    key = "color", companionKey = "colorMode", label = L["Dot color"], classColor = UNIT_CLASS,
+    tooltips = { colorFromSkin = FIXED_SKIN_TIP },
+}))
 add({
     { path = "container.elements.spells.enabled", page = PAGE, group = SPELLS, order = 10, type = "bool",
       label = L["Show spell chips"],
@@ -773,11 +794,9 @@ local function renderStyleTiles(ctx, group)
     local c = NS.SelectedContainer()
     local scroll = H.EnsureScroll(ctx)
     if not (c and scroll and NS.AceGUI) then return end
+    -- The row is shownWhen an art shape, so the flow reaches here only for one; the tiles still
+    -- paint grayed if the shape moves to Bar or Spell icon before the redraw.
     local off = noStyle()
-    if off then
-        H.TextRow(ctx, L["Bar and Spell icon take no style. Pick a shape to choose its finish."],
-            { fontObject = "GameFontDisableSmall", gapBelow = true })   -- over the tiles (LibKa0s#127)
-    end
     local slot = NS.AceGUI:Create("SimpleGroup")
     slot:SetLayout(nil)
     slot:SetFullWidth(true)

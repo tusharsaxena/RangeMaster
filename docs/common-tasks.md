@@ -25,7 +25,7 @@ Recipes for the changes made most often here. Each names the real files; run the
   (`core/Database.lua`, `PrepareProfile`) backfills it into every stored member, and no AceDB default
   is added.
 - Add a row with the path `container.<field>` or `bandSet.<field>` to the page file that draws it
-  (`settings/Containers*.lua`, `settings/BandSets.lua`), inside the `NS.StampSelectionRows({...})`
+  (`settings/Containers.lua`, `settings/Containers_Display.lua`, `settings/BandSets.lua`), inside the `NS.StampSelectionRows({...})`
   list that file already passes to `NS.RegisterSchemaRows`. The stamp gives the row its `get`, `set`,
   `validate` and template default; a field the template leaves nil declares `nilAs`, one stored as
   `""` declares `emptyAs`. Give it `shownWhen` when it belongs to one placement or one unit only
