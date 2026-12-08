@@ -261,6 +261,20 @@ test("anchors: test_strip_label_escapes — the strip's tints are the skin's tok
   strip(function(h, name) check(h, name, muted, "|cffff8000", "|cff4dccff") end)
   local S = NS.Skin
   local realEscape, realColor = S.Escape, S.Color
+  -- The escape comes from the skin's Escape, not a host format over its Color: stub Escape alone (Color stays
+  -- real) with a sentinel, and the label must carry the sentinel. A tinted() built on S.Color fails here.
+  S.Escape = function(token, text) return "<E:" .. token .. ">" .. text end
+  local okE, errE = pcall(strip, function(h, name)
+    assertEqual(h.__label, "<E:text.muted>" .. name, "the name, through S.Escape")
+    assertTrue(NS.SetTestMode(true, "test"))
+    assertEqual(h.__label, "<E:text.muted>" .. name .. "  <E:sem.warn>" .. NS.L["TEST"], "the TEST tag, through S.Escape")
+    NS.SetTestMode(false, "test")
+    assertTrue(NS.SetSimMode(true, "test"))
+    assertEqual(h.__label, "<E:text.muted>" .. name .. "  <E:sem.info>" .. NS.L["SIM"], "the SIM tag, through S.Escape")
+    NS.SetSimMode(false, "test")
+  end)
+  S.Escape = realEscape
+  if not okE then error(errE, 0) end
   S.Escape = function(_, text) return text end
   S.Color = function() return nil end
   local ok, err = pcall(strip, function(h, name) check(h, name, "|cff999999", "|cffffa600", "|cff4dccff") end)
