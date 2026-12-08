@@ -979,13 +979,14 @@ Total.
 - events: one unknown lifecycle name costs only itself, and is listed once
 - events: the registered set is exactly the one lifecycle list
 
-### test_disabled.lua (20)
+### test_disabled.lua (21)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 2: the hold follows the STORED path, read when the addon comes up
 - disabled 3: writing the enable path leaves NOTHING registered
 - disabled 4: no timer, ticker or OnUpdate is left armed, and both preview modes end
 - disabled 4: a skin notice owed through combat leaves nothing armed and writes nothing
+- disabled 4: Escape on a frame pick, then a disable in the same frame, leaves nothing armed
 - disabled 5: every frame the enabled addon drew is hidden
 - disabled 5: a preview mode cannot be started while disabled, so nothing can be shown
 - disabled 6: every baseline event, fired anyway, reaches its handler and writes, prints and shows nothing
@@ -1152,7 +1153,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 3 |
-| test_disabled.lua | 20 |
+| test_disabled.lua | 21 |
 | test_diagnostics.lua | 8 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1163,4 +1164,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **905** |
+| **Total** | **906** |

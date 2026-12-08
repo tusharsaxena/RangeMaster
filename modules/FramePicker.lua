@@ -15,7 +15,9 @@ local _, NS = ...
 -- would be the frame under the cursor), so a click would also reach the frame under it: picking
 -- PlayerFrame would target the player, an action button would cast. A full-screen click catcher is
 -- the shape frame-layering-§4 retired, so the pick is confirmed from the keyboard instead. Enter and
--- Escape are swallowed (out of combat only); every other key propagates.
+-- Escape are swallowed (out of combat only); every other key propagates. The swallow is undone on
+-- the next frame through a C_Timer.NewTimer handle that stop() cancels, so the stand-down leaves
+-- nothing armed.
 --
 -- SAFE IN COMBAT BY NOT RUNNING IN IT. A pick is refused under combat lockdown (one gray line), and
 -- combat starting ends one: core/RangeMaster.lua's combat edge cancels it, and the OnUpdate cancels
@@ -34,6 +36,7 @@ local Style = NS.Style
 local overlay, outline, edges, label
 local onPick, onCancel
 local hovered       -- the named frame under the cursor, as of the last OnUpdate
+local restoreTimer  -- the next-frame propagation restore after a swallowed key; stop() cancels it
 
 -- Never an anchor: the screen itself, and this addon's own frames.
 local REJECT = { UIParent = true, WorldFrame = true }
@@ -69,8 +72,20 @@ function FP.NamedAncestor(f)
     return nil
 end
 
+--- Keyboard propagation back on, out of combat only (the client restricts the call in combat).
+local function restorePropagation()
+    if overlay and overlay.SetPropagateKeyboardInput and not InCombatLockdown() then
+        overlay:SetPropagateKeyboardInput(true)
+    end
+end
+
 local function stop()
     hovered = nil
+    if restoreTimer then
+        restoreTimer:Cancel()
+        restoreTimer = nil
+        restorePropagation()
+    end
     if overlay then
         overlay:SetScript("OnUpdate", nil)
         overlay:Hide()
@@ -124,8 +139,11 @@ local function onKeyDown(self, key)
     if key ~= "ESCAPE" and not name then return end
     if self.SetPropagateKeyboardInput then self:SetPropagateKeyboardInput(false) end
     if name then picked(name) else FP.Cancel("escape") end
-    C_Timer.After(0, function()
-        if self.SetPropagateKeyboardInput and not InCombatLockdown() then self:SetPropagateKeyboardInput(true) end
+    -- A handle, not a bare C_Timer.After: a stand-down in the same frame cancels it (stop()), and
+    -- restores propagation itself (slash-commands-§7).
+    restoreTimer = C_Timer.NewTimer(0, function()
+        restoreTimer = nil
+        restorePropagation()
     end)
 end
 

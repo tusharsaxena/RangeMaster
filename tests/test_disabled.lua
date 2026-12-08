@@ -237,6 +237,22 @@ test("disabled 4: a skin notice owed through combat leaves nothing armed and wri
   assertTrue(ok, tostring(err))
 end)
 
+test("disabled 4: Escape on a frame pick, then a disable in the same frame, leaves nothing armed", function()
+  -- The picker swallows the key for one press and restores keyboard propagation on the next frame.
+  -- red under: that restore back on a handle-less C_Timer.After in modules/FramePicker.lua's
+  -- onKeyDown (FramePicker.Stop cannot reach it, and the one-shot survives the stand-down).
+  local FP = NS.FramePicker
+  bringUp()
+  assertTrue(FP.Start(function() end, function() end), "precondition: the pick started")
+  local overlay = FP.__overlay()
+  overlay:__fire("OnUpdate")
+  overlay:__fire("OnKeyDown", "ESCAPE")
+  assertFalse(FP.IsActive(), "precondition: Escape ended the pick")
+  disable()
+  assertNoTimers("after an Escape in the same frame")
+  enable()
+end)
+
 test("disabled 5: every frame the enabled addon drew is hidden", function()
   -- A container in Test mode draws without a unit: the baseline has something of ours on screen.
   local id = NS.CM.Create("target")
