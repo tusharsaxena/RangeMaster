@@ -62,8 +62,9 @@ end
 -- Each cell's and the caption's measure (width, height), all different, laid over what was measured.
 local SIZES = { indicator = { 18, 18 }, number = { 50, 14 }, text = { 30, 12 }, caption = { 40, 13 } }
 
---- The laid-out instance for one cell of the matrix, as one line.
-local function snapshot(pos, sizing, dir, align)
+--- A target container laid out for one cell of the matrix, on a fresh band set: answers its id and
+--- the set's.
+local function newCell(pos, sizing, dir, align)
   local setId = B.Create("Layout bands", "melee_ranged")
   local label = { enabled = pos ~= "off", gap = 2, align = align }
   if pos ~= "off" then label.position = pos end
@@ -76,31 +77,49 @@ local function snapshot(pos, sizing, dir, align)
     elements = { indicator = { enabled = true, size = 18 }, text = { enabled = true } },
   })
   CM.FlushPending()
-  local inst = Container.Get(id)
-  -- Fixed measures, so the snapshot is the layout's arithmetic alone: a client's font metrics (the
-  -- kit measures text per client profile) never move it.
+  return id, setId
+end
+
+--- Fixed measures, so the snapshot is the layout's arithmetic alone: a client's font metrics (the
+--- kit measures text per client profile) never move it. Every region's anchor is recorded from here.
+local function fixMeasures(inst)
   for name, el in pairs(inst.elements) do
     local size = SIZES[name]
     if size and el.on then el.w, el.h = size[1], size[2] end
     if el.frame then recordPoints(el.frame) end
   end
   local cap = inst.caption
-  if cap and cap.on then cap.w, cap.h = SIZES.caption[1], SIZES.caption[2] end
-  if cap and cap.fs then recordPoints(cap.fs) end
-  inst:Layout()
-  local parts = { ("%s/%s/%s/%s %sx%s"):format(pos, sizing, dir, align, num(inst.width), num(inst.height)) }
+  if not cap then return end
+  if cap.on then cap.w, cap.h = SIZES.caption[1], SIZES.caption[2] end
+  if cap.fs then recordPoints(cap.fs) end
+end
+
+--- The laid-out instance as one line: the root's size, each drawn cell's anchor, the caption's.
+local function describe(inst, head)
+  local parts = { ("%s %sx%s"):format(head, num(inst.width), num(inst.height)) }
   for _, name in ipairs({ "indicator", "number", "text", "spells" }) do
     local el = inst.elements[name]
     if el and el.on and el.w > 0 then parts[#parts + 1] = name .. "=" .. anchor(el.frame) end
   end
+  local cap = inst.caption
   if cap and cap.on then
     parts[#parts + 1] = "caption=" .. anchor(cap.fs)
     parts[#parts + 1] = ("reach=%s,%s"):format(num(inst.captionLift or 0), num(inst.captionDrop or 0))
   end
+  return table.concat(parts, " ")
+end
+
+--- The laid-out instance for one cell of the matrix, as one line.
+local function snapshot(pos, sizing, dir, align)
+  local id, setId = newCell(pos, sizing, dir, align)
+  local inst = Container.Get(id)
+  fixMeasures(inst)
+  inst:Layout()
+  local line = describe(inst, ("%s/%s/%s/%s"):format(pos, sizing, dir, align))
   CM.Delete(id)
   CM.FlushPending()
   B.Delete(setId)
-  return table.concat(parts, " ")
+  return line
 end
 
 local GOLDEN = {
