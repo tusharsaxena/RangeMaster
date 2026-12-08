@@ -6,7 +6,7 @@ reads **done** with its commit and the green gate passed at that commit: `lua te
 `KA0S_KIT_CLIENT=forever lua tests/run.lua`, `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0).
 Every `.lua`/`.md` file is CRLF, ending in CRLF.
 
-Research of record: `docs/superpowers/specs/2026-11-19-dynamic-bands-research.md` (part 2, the critic,
+Research of record: `docs/superpowers/research/2026-11-19-dynamic-bands-research.md` (part 2, the critic,
 overrides part 1 where they disagree).
 
 ## The owner's rulings (2026-11-19)

@@ -318,7 +318,7 @@ The WoW Forever client behaviors this addon's code works around and the vendored
 not carry. Each was moved here from `docs/midnight-quirks.md` when the standard split the catalog per
 client (v2.117.0). Except where an entry says *Measured* with a date, each is read from the reference
 addons or the design's research (`docs/superpowers/research/2026-11-18-range-research.md`,
-`docs/superpowers/specs/2026-11-19-dynamic-bands-research.md`), and each is a smoke check
+`docs/superpowers/research/2026-11-19-dynamic-bands-research.md`), and each is a smoke check
 (`docs/smoke-tests.md`) until a client run confirms it. The ones still unmeasured are probes on
 `docs/forever-probes.md`, the owner's sheet, where each result is recorded (forever-quirks-§1).
 

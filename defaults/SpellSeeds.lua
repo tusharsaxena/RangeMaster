@@ -18,7 +18,7 @@ local _, NS = ...
 --            Forever walks it only when LibRangeCheck has no answer (modules/Range.lua). A class
 --            with no such spell has an empty ladder (Forever's warrior and rogue: Throw is 8-30).
 --   anchors  the spells a band's spell rule asks "in range?" (dynamic-bands plan D1; research doc
---            docs/superpowers/specs/2026-11-19-dynamic-bands-research.md section 6, with part 2's
+--            docs/superpowers/research/2026-11-19-dynamic-bands-research.md section 6, with part 2's
 --            corrections). One ordered fallback list per ROLE: the first one the player knows is
 --            the role's anchor, resolved to its current rank and override (NS.Compat.CurrentSpellID)
 --            and asked per tick (NS.Compat.AnchorInRange). A role a class has no list for is
