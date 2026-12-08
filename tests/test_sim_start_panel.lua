@@ -49,7 +49,8 @@ local function shownAndPinned(session, how)
   assertTrue(session:IsPanelShown(), how .. " showed the step panel")
   local frame = _G[PANEL]
   assertTrue(type(frame) == "table" and frame:IsShown(), how .. ": the panel frame is up")
-  assertFalse(frame.closeButton:IsShown(), how .. ": the panel is pinned, no close mark")
+  assertFalse(frame.closeButton ~= nil and frame.closeButton:IsShown(), how .. ": the panel is pinned, no close mark")
+  for _, n in ipairs(M.UISpecialFrames) do assertFalse(n == PANEL, how .. ": and not on UISpecialFrames") end
 end
 
 --- Each start path from a closed panel.

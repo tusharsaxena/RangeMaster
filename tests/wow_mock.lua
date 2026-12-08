@@ -117,8 +117,8 @@ end
 --- The Sim step panel reachable by its global name.
 local function addNamedFrames(M)
   -- The step panel is reachable by its global name, as in the client. The kit records a frame's
-  -- name on the frame only; modules/Sim.lua reaches the panel by `RangeMasterSimPanel` (the one
-  -- frame this addon reads back by name), so a suite has to be able to as well. Every other named
+  -- name on the frame only; the Sim suites read the panel back by `RangeMasterSimPanel` to check its
+  -- pin (no close mark, off UISpecialFrames), so the mock publishes that one name. Every other named
   -- frame stays off _G: the frame-anchor suites own which names resolve.
   local createFrame = M.CreateFrame
   M.CreateFrame = function(frameType, name, ...)

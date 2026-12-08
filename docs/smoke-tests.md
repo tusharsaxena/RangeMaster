@@ -16,7 +16,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..4 | Panel | the landing page, General's three tabs, Defaults, tooltips |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..8 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start |
+| MODES-1..9 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the panel pinned when idle |
 | COMBAT-1 | Combat | the settings panel under combat lockdown |
 | DIAG-1..4 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded | the library-absent install |
@@ -156,6 +156,11 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   running, and it carries no close mark (Escape leaves it up). Mid-run, `/rm sim restart` → the
   panel is still up and the sweep starts over. **Fail:** a sweep running with no step panel, or a
   close mark on it while it runs. Result:
+- **MODES-9. The step panel is pinned when idle too (RNG-3, LibKa0s v1.129.0, Sim minor 7's
+  `panel.close = false`).** Let a sweep end, then `/rm sim panel` → the idle `Range Master - SIM` step
+  panel opens with no close mark, the settings mark alone in its corner; Escape leaves it up;
+  `/rm sim panel` again (or the panel's own Start, then `/rm sim stop`) closes it. **Fail:** a close
+  mark on the idle panel, Escape closing it, or a panel that cannot be closed at all. Result:
 
 ## Combat
 
@@ -1049,3 +1054,4 @@ Set the rules on Containers → Visibility.
 | CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |
 | ANCHOR-14..16 | the LibKa0s v1.124.0 place spec adoption (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, PS-RM; LibKa0s#120), 2026-12-01 | the drag strip placed and sized by the library on an extent over the display and its outside caption or preview plate, its flip with the TestStrip under the display at the screen's top, and the TestStrip docked `dock = "anchor"` (2 px off the display where the HUD dock sat flush, and as wide as the display or the drag strip's bare marks, about 116 px, whichever is wider, where it was exactly the display's width) have not been seen in a client yet |
 | CONT-7, CONT-9 (amended) | the caption folded into the Text tab (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-11; options-ui-§13, six tabs on a rail page), 2026-12-08 | wherever these name a Label tab, Display's tabs now read Layout, Frame, Number, Text, Dot, Spell chips, and the caption's rows (Show label, Label text, Position, Align, Gap (px)) sit on the Text tab under a **Label** heading after the text element's own Font block, with its Font block under **Label font**; no stored path moved. The six-tab strip and the merged Text tab have not been seen in a client yet |
+| MODES-9 | the LibKa0s v1.129.0 Sim pin (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-3; LIB-RNG-3), 2026-12-08 | the step panel pinned by its descriptor (`panel.close = false`) rather than composed on the frame: no close mark and off `UISpecialFrames` while idle as well as while a sweep runs, closed through `/rm sim panel` or the stop; not seen in a client yet |

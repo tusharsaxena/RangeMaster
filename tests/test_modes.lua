@@ -447,15 +447,21 @@ test("modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, 
     local name = "RangeMasterSimPanel"
     local frame = _G[name]
     assertTrue(type(frame) == "table" and frame:IsShown(), "the step panel shows")
-    assertTrue(frame.closeButton ~= nil, "the panel has a close mark to hide")
-    assertFalse(frame.closeButton:IsShown(), "with no close mark while the session runs")
+    local function closeShown() return frame.closeButton ~= nil and frame.closeButton:IsShown() end
+    assertFalse(closeShown(), "with no close mark while the session runs")
     for _, n in ipairs(M.UISpecialFrames) do assertFalse(n == name, "and Escape does not close it") end
     NS.SetSimMode(false, "test")
     assertFalse(strip:IsShown(), "the strip goes with the mode")
-    assertTrue(frame.closeButton:IsShown(), "the close mark is back once the session ends")
-    local listed = false
-    for _, n in ipairs(M.UISpecialFrames) do if n == name then listed = true end end
-    assertTrue(listed, "and the panel is on UISpecialFrames again")
+    -- The pin is the descriptor's (`panel.close = false`, LibKa0s Sim 7), fixed for the instance:
+    -- the idle panel stays pinned too, so the stop puts no close mark back and lists nothing.
+    -- red under: the composed pin (pinPanel(false) at the stop re-shows the mark and re-lists it).
+    local session = NS.Sim.Session()
+    session:ShowPanel()
+    assertTrue(frame:IsShown(), "the idle panel shows")
+    assertFalse(closeShown(), "and carries no close mark after the session ended")
+    for _, n in ipairs(M.UISpecialFrames) do assertFalse(n == name, "and is never on UISpecialFrames") end
+    session:HidePanel()
+    assertFalse(frame:IsShown(), "HidePanel still closes it")
   end)
   off()
 end)

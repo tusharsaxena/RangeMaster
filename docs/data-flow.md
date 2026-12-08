@@ -417,9 +417,10 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   client read), one scenario `sweep`: 0, 5, … 50, … 0 yd, one step a second, then the step that ends
   it. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
   distance is inside the spell's own range. The step panel shows for the whole session and is pinned
-  while it runs: no window strip marks this addon's session, so its close mark is hidden and it comes
-  off `UISpecialFrames` (the vendored library takes no `close = false` on its panel descriptor, so
-  the pin is composed on the frame, `RangeMasterSimPanel`); the stop puts both back. Sim mode on
+  by its descriptor: no window strip marks this addon's session, so `panel.close = false`
+  (LibKa0s-Sim-1.0 minor 7) draws no close mark and keeps it off `UISpecialFrames`. The pin is fixed
+  for the instance, so the idle panel (`/rm sim panel`) is pinned too and closes through its toggle
+  or the stop's hide. Sim mode on
   starts and runs the session; the session ending (its last step, `/rm sim stop`, the panel, combat,
   a stand-down, Sim mode off) turns the mode off and the live range back on; a typed `/rm sim start
   sweep` turns the mode on. A running sweep wins over Test mode, and Test mode is refused while one
