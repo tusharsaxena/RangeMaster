@@ -338,7 +338,8 @@ pass then seeds the presets, which carry their rules.
 
 The runner climbs from `db.global.schemaVersion`, advances the stamp
 only past a step that returned, and on a raising step prints one line and leaves the stamp where it
-was. After the ladder, the active profile is backfilled from the defaults with `== nil` tests, so a
+was, so the next login retries that step. Profiles the step had already walked may be rewritten by
+then, so the line promises the retry, not untouched settings. After the ladder, the active profile is backfilled from the defaults with `== nil` tests, so a
 stored `false` survives (savedvariables-§5), and the registries' load pass runs (above).
 
 **Step 3, own looks back** (the owner, 2026-11-23). From 2026-11-20 until then, never released, a step

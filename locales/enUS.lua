@@ -28,7 +28,7 @@ L["Not available during a performance capture."] = "Not available during a perfo
 L["%s, so performance measurement is unavailable."] = "%s, so performance measurement is unavailable."
 
 -- core/Database.lua
-L["Settings upgrade stopped at v%s -> v%s; saved settings were left as they were."] = "Settings upgrade stopped at v%s -> v%s; saved settings were left as they were."
+L["Settings upgrade stopped at v%s -> v%s; it will try again at the next login."] = "Settings upgrade stopped at v%s -> v%s; it will try again at the next login."
 
 -- core/DebugLogSetup.lua
 L["%s, so the debug console window is unavailable."] = "%s, so the debug console window is unavailable."
