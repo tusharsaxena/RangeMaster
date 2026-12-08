@@ -72,7 +72,7 @@ NS.COMMANDS = {
         function(rest) runNew(rest) end},
     {"delete",        L["Delete a range display by number or name \226\128\148 /rm delete 2"],
         function(rest) runDelete(rest) end},
-    {"pick",          L["Attach the selected range display to a frame you click on screen"],
+    {"pick",          L["Attach the selected range display to a frame: point at it and press Enter"],
         function() runPick() end},
     {"bands",         L["List the band sets, select one by number or name, or undo the last Copy bands from or Restore preset \226\128\148 /rm bands [2|undo]"],
         function(rest) runBands(rest) end},
