@@ -692,6 +692,27 @@ local function acquireTile(parent)
     return tile
 end
 
+--- A tile's edge color: the accent when it is the stored style, the input border otherwise.
+local function tileEdgeRGB(picked)
+    if picked then return skinRGB("text.accent", 1, 0.82, 0) end
+    return skinRGB("input.border", 0.25, 0.22, 0.16)
+end
+
+--- A tile's label role: grayed, the accent when picked, the body otherwise.
+local function tileTextRole(picked, off)
+    if off then return "disabled" end
+    return picked and "accent" or "body"
+end
+
+--- The tile's own shape: its fill and its edges, kept on the tile as what a test reads back.
+local function paintTileBox(tile, picked)
+    local br, bg, bb = skinRGB("input.bg", 0.08, 0.07, 0.06)
+    tile.rmBg:SetColorTexture(br, bg, bb, 0.9)
+    local er, eg, eb = tileEdgeRGB(picked)
+    for _, edge in ipairs(tile.rmEdges) do edge:SetColorTexture(er, eg, eb, 1) end
+    tile.rmBgRGB, tile.rmEdgeRGB = { br, bg, bb }, { er, eg, eb }
+end
+
 --- Paint `tile` as style `key` of shape `shape`: picked (edged in the accent) or not, grayed or not.
 local function paintTile(tile, key, shape, picked, off, r, g, b)
     -- The art's path and the gray state are kept on the tile too: what a test (and /dump) reads back.
@@ -700,14 +721,9 @@ local function paintTile(tile, key, shape, picked, off, r, g, b)
     tile.rmArt:SetTexture(tile.rmArtPath)
     tile.rmArt:SetVertexColor(r, g, b)
     tile.rmLabel:SetText(STYLES[key])
-    local br, bg, bb = skinRGB("input.bg", 0.08, 0.07, 0.06)
-    tile.rmBg:SetColorTexture(br, bg, bb, 0.9)
-    local er, eg, eb = skinRGB(picked and "text.accent" or "input.border", picked and 1 or 0.25,
-        picked and 0.82 or 0.22, picked and 0 or 0.16)
-    for _, edge in ipairs(tile.rmEdges) do edge:SetColorTexture(er, eg, eb, 1) end
-    tile.rmBgRGB, tile.rmEdgeRGB = { br, bg, bb }, { er, eg, eb }
+    paintTileBox(tile, picked)
     if NS.Skin and NS.Skin.Text then
-        NS.Skin.Text(tile.rmLabel, off and "disabled" or (picked and "accent" or "body"), PANEL_TEXT)
+        NS.Skin.Text(tile.rmLabel, tileTextRole(picked, off), PANEL_TEXT)
     end
     tile:SetAlpha(off and 0.4 or 1)
     tile:EnableMouse(not off)

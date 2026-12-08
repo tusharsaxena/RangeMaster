@@ -292,6 +292,10 @@ Total.
 - render: test_band_span_spell — a spell band's span is its anchor's reported reach (Hawk Eye 8-41)
 - render: test_align_with_caption — the elements follow the container's Align, not the caption's
 
+### test_container_layout.lua (1)
+
+- layout: every caption position x sizing x direction x alignment lays out as the snapshot
+
 ### test_anchors_screen.lua (24)
 
 - anchors: a screen container sits at its stored point on UIParent
@@ -441,7 +445,7 @@ Total.
 - compat: ShapeshiftFormID answers the form, nil for none, a secret, a raise or no API
 - compat: the degraded load's anchor reads answer nil
 
-### test_range.lua (59)
+### test_range.lua (60)
 
 - range: test_known_bracket — a 20 to 25 yd answer reads known 20, 25
 - range: the library is asked with no cache of its own (maxCacheAge 0)
@@ -492,6 +496,7 @@ Total.
 - rules: a druid's melee band follows the form, and reads its yards out of Cat and Bear
 - rules: a friendly spell band reads its anchor's answer on a friendly unit (review D6)
 - rules: a ranged anchor with no min range has no dead zone, so a gap band never holds by rule (review D6)
+- rules: Range.Near answers each branch: the bracket's proof, then the duel distance (RNG-2)
 - rules: one range call per spell per unit per tick, shared by the bands and the chips
 - rules: a spell band's own list overrides the class's anchors for its role
 - rules: a malformed rule reads as a yard band
@@ -1104,6 +1109,7 @@ Total.
 | test_presets.lua | 17 |
 | test_number_format.lua | 6 |
 | test_container_render.lua | 65 |
+| test_container_layout.lua | 1 |
 | test_anchors_screen.lua | 24 |
 | test_anchors_frame.lua | 18 |
 | test_anchors_nameplate.lua | 33 |
@@ -1112,7 +1118,7 @@ Total.
 | test_visibility.lua | 11 |
 | test_sounds.lua | 12 |
 | test_compat.lua | 14 |
-| test_range.lua | 59 |
+| test_range.lua | 60 |
 | test_ticker.lua | 13 |
 | test_envsetup.lua | 6 |
 | test_coresetup.lua | 8 |
@@ -1156,4 +1162,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **902** |
+| **Total** | **904** |

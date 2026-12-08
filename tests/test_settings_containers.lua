@@ -670,9 +670,13 @@ test("settings: test_dot_style_tiles_scope — stock while Ignore settings panel
     local stockBg, stockEdge = { 0.08, 0.07, 0.06 }, { 0.25, 0.22, 0.16 }
     assertTrue(sameRGB(plain.rmBgRGB, stockBg), "ignored: the stock fill")
     assertTrue(sameRGB(plain.rmEdgeRGB, stockEdge), "ignored: the stock edge")
+    local picked = ctx.rmStyleTiles[2]  -- the stored style (matte): edged in the accent
+    assertTrue(picked.rmPicked and sameRGB(picked.rmEdgeRGB, { 1, 0.82, 0 }), "ignored: the stock accent edge")
+    assertTrue(sameRGB(picked.rmBgRGB, stockBg), "ignored: the picked tile takes the same fill")
     Skin:SetIgnore("RangeMaster", false, fonts)
     assertTrue(sameRGB(plain.rmBgRGB, { NS.Skin.Color("input.bg") }), "cleared: the skin's input.bg, repainted live")
     assertTrue(sameRGB(plain.rmEdgeRGB, { NS.Skin.Color("input.border") }), "cleared: the skin's input.border")
+    assertTrue(sameRGB(picked.rmEdgeRGB, { NS.Skin.Color("text.accent") }), "cleared: the skin's text.accent")
     Skin:SetIgnore("RangeMaster", true, fonts)
     assertTrue(sameRGB(plain.rmBgRGB, stockBg), "ignored again: stock, live")
   end)

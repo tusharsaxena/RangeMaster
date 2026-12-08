@@ -1159,6 +1159,35 @@ test("rules: a ranged anchor with no min range has no dead zone, so a gap band n
   end)
 end)
 
+test("rules: Range.Near answers each branch: the bracket's proof, then the duel distance (RNG-2)", function()
+  -- Characterization for the CCN split of Range.Near: every branch it takes, pinned before the split.
+  -- red under: a split that reorders the bracket proof after the duel check, or drops a guard.
+  local spec = hunter({ bracket = { 5, 8 }, interact = { [3] = false } })
+  withRules(spec, function()
+    local Near = NS.Range.Near
+    assertEqual(Near("target", "known", 8, 5), true, "far bound at the min: near on the bracket")
+    assertEqual(Near("target", "known", 6), true, "far bound under the min, no near bound: near")
+    assertEqual(Near("target", "known", 10, 5), true, "near bound under the min, far under the max: near")
+    assertEqual(Near("target", "known", 10, 8), false, "near bound at the min: the duel check, which says no")
+    assertEqual(Near("target", "known", 45, 5), false, "far bound past the max: the duel check, which says no")
+    assertEqual(Near("target", "unknown"), false, "no bracket: the duel check, which says no")
+    spec.interact[3] = true
+    assertEqual(Near("target", "known", 10, 8), true, "near bound at the min, the duel distance in range: near")
+    assertEqual(Near("target", "unknown"), true, "no bracket, the duel distance in range: near")
+    assertEqual(Near("target", "known", "x", 5), true, "a far bound that is no number: the duel check")
+    assertEqual(Near(nil, "unknown"), false, "no unit string: never near off the duel check")
+    assertEqual(Near("focus", "unknown"), false, "a unit that does not exist: never near")
+    assertEqual(Near(nil, "known", 8), true, "the bracket proof needs no unit")
+    local realAttack = M.UnitCanAttack
+    M.InCombatLockdown = function() return true end
+    M.UnitCanAttack = function() return false end
+    assertEqual(Near("target", "unknown"), false, "in combat on a unit the player cannot attack: not asked")
+    assertEqual(Near("target", "known", 8), true, "but the bracket proof still holds there")
+    M.UnitCanAttack = realAttack
+    M.InCombatLockdown = function() return false end
+  end)
+end)
+
 test("rules: one range call per spell per unit per tick, shared by the bands and the chips", function()
   -- red under: a band read that asks the client again for a spell a chip asked this tick.
   local spec = hunter({ bracket = { 20, 25 }, inRange = { [2973] = false, [75] = true } })
