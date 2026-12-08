@@ -327,7 +327,7 @@ Each needs an in-game probe, recorded with the build, before any section of this
 ## RangeMaster-specific quirks
 
 The client behaviors this addon's code works around and the vendored catalog above does not carry.
-None has been measured in a client by this addon yet: each is read from the reference addons, the
+Except where an entry says *Measured* with a date, each is read from the reference addons, the
 vendored LibRangeCheck-3.0 or Blizzard's generated API docs (the design's research,
 `docs/superpowers/research/2026-11-18-range-research.md`), and each is a smoke check
 (`docs/smoke-tests.md`) until a client run confirms it. A secret `UnitGUID` and forbidden frames are
@@ -342,37 +342,26 @@ the catalog's (sections 2 and 4) and are not restated here. A quirk only WoW For
   an `ADDON_ACTION_BLOCKED` per check. *Do:* in combat on a unit `UnitCanAttack` says no, ask spell
   checks only (`modules/Range.lua`'s ladder walk; LibRangeCheck does the same with its `*InCombat`
   lists). *Source:* the research, *API facts*.
-- **A spell can report "in range" from any distance.** On WoW Forever a melee spell whose range is
-  0 to 0 does; on both clients a known spell that is unusable in the current form or stance can.
-  *Measured:* not measured here; RangeLens and AppelSwingsForever. *Client:* Forever (the 0 to 0
-  case), both (the form case). *Cost:* a container, a chip or a ladder rung that reads in range
-  everywhere. *Do:* trust `C_Spell.IsSpellInRange` only for a spell that is known and usable, ask
-  usability on every check (a shapeshift fires no `SPELLS_CHANGED`), and take a ladder rung only from
-  a spell with a max range above 0 and no min range (`modules/Range.lua`, `core/Compat.lua`). A band
-  anchor is asked the same way (`Compat.AnchorInRange`: known and usable first), and a melee anchor
-  answering true is voided, for every class, when LibRangeCheck's bracket starts at 8 yd or more,
-  when a min-range ranged anchor says true, or when the spell or its live override reaches past 8 yd
-  (the melee guard, `modules/Range.lua`). *Measured (2026-11-19, the owner):* a Forever hunter's
-  Raptor Strike answered true at 41-45 and 45-100 yd, so hunters are guarded too. *Measured
-  (2026-11-24, the owner):* the guard did not cover a 5-8 or 5-10 bracket, so the hunter's 5-8 yd dead
-  zone read MELEE. Attack (6603) was tried next and has no range requirement either (the owner,
-  2026-11-24: Attack and Raptor Strike carry none on Forever; Wing Clip and Mongoose Bite say "Melee
-  Range"), so the Forever hunter's melee anchor is Wing Clip (2974, level 12; Mongoose Bite is
-  reactive), and below level 12 the melee band reads its yards (`defaults/SpellSeeds.lua`). *Source:* the research, *Lessons* 9, and the dynamic-bands
-  research (`docs/superpowers/specs/2026-11-19-dynamic-bands-research.md`).
+- **A known spell that is unusable in the current form or stance can report "in range" from any
+  distance.** *Measured:* not measured here; RangeLens. *Client:* both (the Forever-only 0-to-0 melee
+  case is the Forever catalog's, `docs/forever-quirks.md`). *Cost:* a container, a chip or a ladder
+  rung that reads in range everywhere. *Do:* trust `C_Spell.IsSpellInRange` only for a spell that is
+  known and usable, ask usability on every check (a shapeshift fires no `SPELLS_CHANGED`), and take a
+  ladder rung only from a spell with a max range above 0 and no min range (`modules/Range.lua`,
+  `core/Compat.lua`). A band anchor is asked the same way (`Compat.AnchorInRange`: known and usable
+  first). *Source:* the research, *Lessons* 9.
 - **Whether a spell's reported range includes talents is undocumented.** `C_Spell.GetSpellInfo(id)`'s
-  `minRange` / `maxRange` may be the base range (Auto Shot's 35 yd on WoW Forever) or the talented one
-  (41 yd with Hawk Eye 3/3); whether `C_Spell.IsSpellInRange` itself follows the talent is equally
-  undocumented for the `C_Spell` form. *Measured:* WoW Forever 2026-11-19, the owner's hunter at Hawk
-  Eye 3/3: `GetSpellInfo(3044).maxRange` and `(75)` both answer 41, so Forever reports the talented
-  range (smoke RANGE-6). `IsSpellInRange` followed the talent on WoW Forever (Auto Shot under Hawk
-  Eye, RANGE-7) and on Retail (the Balance anchor 5176 under Astral Influence, RANGE-10), both PASS
-  (the owner, 2026-11-24); Retail's reported number itself is not written down. The wiki pages are silent (the dynamic-bands research, part 2). *Client:* both. *Cost:* a band
-  read-out naming the base number, or, if `IsSpellInRange` ignored the talent, a spell band ending at
-  the base range. *Do:* decide a spell band by the spell's answer, never by its reported number, and
-  use the number only for the read-out and Sim; the stored yards stay the fallback
-  (`modules/BandSets.lua`, `modules/Range.lua`). Smoke checks RANGE-6, RANGE-7 and RANGE-10.
-  *Source:* the dynamic-bands research, part 1 section 3 and part 2.
+  `minRange` / `maxRange` may be the base range or the talented one, and whether
+  `C_Spell.IsSpellInRange` itself follows the talent is equally undocumented for the `C_Spell` form;
+  the wiki pages are silent (the dynamic-bands research, part 2). *Measured (Retail, the owner,
+  2026-11-24):* the Balance anchor (5176) answered in range at about 43 yd with Astral Influence, so
+  `IsSpellInRange` follows the talent (smoke RANGE-10, PASS); the reported number itself is not
+  written down. WoW Forever's measurement is in `docs/forever-quirks.md`. *Client:* Retail. *Cost:* a
+  band read-out naming the base number, or, if `IsSpellInRange` ignored the talent, a spell band
+  ending at the base range. *Do:* decide a spell band by the spell's answer, never by its reported
+  number, and use the number only for the read-out and Sim; the stored yards stay the fallback
+  (`modules/BandSets.lua`, `modules/Range.lua`). Smoke check RANGE-10. *Source:* the dynamic-bands
+  research, part 1 section 3 and part 2.
 - **The token still resolves while `NAME_PLATE_UNIT_REMOVED` dispatches.** Inside the handler the
   removed `nameplateN` still answers, and `"target"` still answers the dying plate. *Measured:* not
   measured; read from the event order the anchors are built to. *Client:* both. *Cost:* a re-read

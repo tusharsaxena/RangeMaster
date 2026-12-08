@@ -326,23 +326,26 @@ addons or the design's research (`docs/superpowers/research/2026-11-18-range-res
   1.60.1. *Client:* Forever. *Cost:* a bracket edge at a yard the client does not honor. *Do:* keep
   Forever's item rungs at those three yards (`core/Compat.lua`, `FOREVER_ITEMS`). *Source:* the
   research, *WoW Forever*.
-- **A nameplate sits on WORLD strata, under every UI strata.** *Measured (2026-11-20, the owner,
-  WoW Forever, EllesmereUI nameplates):* `C_NamePlate.GetNamePlateForUnit("target")` answered strata
-  WORLD at level 100 (101 with EllesmereUI's Casts In Front of Nameplates on), and EllesmereUI
-  parents its own plate, cast bar included, into that frame. *Client:* Forever (Retail not measured).
-  *Cost:* a container (a UIParent child) at any Frame strata, Background included, draws over the
-  plate's cast bar. *Do:* draw under the cast bar only by EllesmereUI's Casts In Front of Nameplates
-  (it lifts the bar out to HIGH; then Medium or lower works, confirmed by the owner), or move the
-  container off it (Attach to part: Cast bar, or Cast bar while casting). The owner's probe also
-  found no EllesmereUI map entry under the plate's token, so the cast bar lookup falls back to the
-  entry hosted on that plate (`modules/FrameProviders.lua`).
-- **Which event a WoW Forever talent point fires is unknown.** The client lists
-  `CHARACTER_POINTS_CHANGED`, `PLAYER_TALENT_UPDATE`, `TRAIT_CONFIG_UPDATED` and
-  `TRAIT_CONFIG_LIST_UPDATED`, and being listed does not mean firing. *Measured:* not measured.
-  *Client:* Forever. *Cost:* a read-out that lags a spent point until the next rebuild. *Do:* rebuild
-  on the first three wherever the client has them (`ifValid`, `core/RangeMaster.lua`'s
-  `LIFECYCLE_EVENTS`) and on `SPELLS_CHANGED`, and never filter `CHARACTER_POINTS_CHANGED` on its points argument. Smoke check RANGE-9.
-  *Source:* the dynamic-bands research, part 2, *Gaps* and correction 5.
+- **A nameplate on WORLD strata** (the catalog, section 5, the owner's 2026-11-20 measurement): *Do*
+  here, draw under the cast bar only through EllesmereUI's Casts In Front of Nameplates, or move the
+  container off it with Attach to part, and find EllesmereUI's cast bar by the plate that hosts it
+  (`modules/FrameProviders.lua`).
+- **Which event a talent point fires** (the catalog, section 5): *Do* here, rebuild on
+  `CHARACTER_POINTS_CHANGED`, `PLAYER_TALENT_UPDATE` and `TRAIT_CONFIG_UPDATED` wherever the client has
+  them (`ifValid`, `core/RangeMaster.lua`'s `LIFECYCLE_EVENTS`) and on `SPELLS_CHANGED`, never
+  filtering `CHARACTER_POINTS_CHANGED` on its points argument (smoke RANGE-9).
+- **A 0-to-0 melee spell answering in range from any distance** (the catalog, section 5): *Do* here,
+  void a melee anchor's true, for every class, when LibRangeCheck's bracket starts at 8 yd or more,
+  when a min-range ranged anchor says true, or when the spell or its live override reaches past 8 yd
+  (the melee guard, `modules/Range.lua`); the Forever hunter's melee anchor is Wing Clip (2974, level
+  12), Attack and Raptor Strike carrying no range requirement (the owner, 2026-11-24), and below level
+  12 the melee band reads its yards (`defaults/SpellSeeds.lua`).
+- **The reported range is the talented one** (the catalog, section 5). *Measured (the owner,
+  2026-11-19):* a hunter at Hawk Eye 3/3 printed 41 for both `C_Spell.GetSpellInfo(3044).maxRange` and
+  `(75).maxRange` (0/3 not measured; smoke RANGE-6), and Auto Shot's `C_Spell.IsSpellInRange` followed
+  Hawk Eye (smoke RANGE-7, PASS, 2026-11-24). *Do:* decide a spell band by the spell's answer, never by
+  its reported number; the number is only the read-out and Sim (`modules/BandSets.lua`,
+  `modules/Range.lua`).
 - **`NAME_PLATE_UNIT_ADDED` can fire before the plate is populated.** *Measured:* not measured here;
   RangeLens's `OnPlateAdded` re-runs a frame later for it. *Client:* Forever. *Cost:* a container
   drawn at the screen's corner, or on no plate, until the next event. *Do:* re-check every added
