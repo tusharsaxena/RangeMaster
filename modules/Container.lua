@@ -784,6 +784,7 @@ function Instance:Render(state, lo, hi, spellResults)
     if not present(self, state) then return end
     local stand
     stand, state, lo, hi = placeholderTriple(state, lo, hi)
+    self.stand = stand
     local ctx = self.ctx
     ctx.state, ctx.lo, ctx.hi, ctx.spells = state, lo, hi, spellResults or NO_SPELLS
     ctx.unit = self.unit
@@ -859,7 +860,7 @@ local function park(inst)
     unwatch(inst)
     inst.key, inst.id, inst.container, inst.pool, inst.plateToken = nil, nil, nil, nil, nil
     inst.state, inst.lo, inst.hi, inst.shown, inst.anchorHidden = nil, nil, nil, nil, nil
-    inst.bandIndex, inst.setId, inst.sound, inst.alpha = nil, nil, nil, nil
+    inst.bandIndex, inst.setId, inst.sound, inst.alpha, inst.stand = nil, nil, nil, nil, nil
     for _, s in pairs(inst.strips or {}) do
         if s then s:Hide() end
     end
@@ -1087,7 +1088,8 @@ end
 
 --- A steady read (NS.Ticker.OnSteady): the instances on that unit re-ask their spell chips and their
 --- band rules. One that renders is recorded in container.render like a RANGE_UPDATED render; one on a
---- set with no rule and no chips costs its set's yard pick.
+--- set with no rule and no chips costs its set's yard pick. The unlocked placeholder (inst.stand, set
+--- by Render) reports no band to the sounds here either, as on the render path.
 local function onSteady(unit)
     local set = byUnit[unit]
     if not set then return end
@@ -1095,7 +1097,7 @@ local function onSteady(unit)
     local rendered, now = false, nil
     for inst in pairs(set) do
         if inst:PollSpells() then rendered = true end
-        local snd = inst.shown and inst.container and inst.container.sounds
+        local snd = inst.shown and not inst.stand and inst.container and inst.container.sounds
         if snd and snd.enabled then
             now = now or GetTime()
             NS.Sounds.OnBand(inst, inst.bandIndex, now)

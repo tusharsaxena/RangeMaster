@@ -35,7 +35,8 @@ the ticker (one C_Timer.NewTicker, 10 Hz idle / 20 Hz in combat, stopped while n
           (a rule band asks NS.Range.RoleInRange / NS.Range.Near; the spell memo, one ask a tick)
         band or set changed → recolor the border, the fill and every element (else nothing)
         text changed        → SetText (else nothing); a cell's width moved → re-layout
-        sounds on           → NS.Sounds.OnBand(inst, band, GetTime()) (also on each steady read)
+        sounds on           → NS.Sounds.OnBand(inst, band, GetTime()) (also on each steady read;
+                              never for the unlocked placeholder)
 the combat edge, a General visibility or Master opacity write ─► NS.Container.RefreshVisibility
 SPELLS_CHANGED ─► NS.Range.Rebuild()  0.5 s after the last one: the known-spell cache again, the ladder dropped (rebuilt on the next Forever walk),
                                       the anchors resolved again (ANCHORS_CHANGED ─► Container.Repaint, only when they moved); the talent, spec,
@@ -382,7 +383,8 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   or Master opacity rows; a unit or reaction change re-renders through the ticker. Master scale
   multiplies each container's scale on its next apply (`NS.CM.RequestApply`, held through combat).
 - **Band sounds** (`modules/Sounds.lua`): the renderer reports each shown instance's band on every
-  render and every steady read (`NS.Ticker.OnSteady`) to `NS.Sounds.OnBand(inst, band, now)`. State
+  render and every steady read (`NS.Ticker.OnSteady`) to `NS.Sounds.OnBand(inst, band, now)`, except
+  the unlocked placeholder (`inst.stand`), which is no real read and reports on neither path. State
   lives on the render instance (`inst.sound`): a band plays its LibSharedMedia sound once it has held
   0.2 s, not within 1 s of the container's last sound, never for the first band after the unit
   changed (`NS.Container.UnitChanged`, or the unit going away), and a flicker back into the band that

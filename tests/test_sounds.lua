@@ -242,3 +242,24 @@ end)
 test("sounds: the out-of-range key the Expert preset uses is built in", function()
   assertTrue(type(S.BUILTIN[NS.Presets.OOR_SOUND]) == "number", "a game sound file id")
 end)
+
+test("sounds: an unlocked placeholder's steady reads touch no band sound state", function()
+  -- red under: onSteady without the stand guard (the placeholder's band reaches Sounds.OnBand).
+  withSounds(function(played, inst)
+    M.__unitExists.target = false
+    M.__unitExists.focus = true
+    H.container("focus")                  -- another watched unit, live, keeps the ticker going
+    NS.SetByPath("locked", false)
+    assertTrue(inst.frame:IsShown(), "the absent target shows its placeholder")
+    assertEqual(inst.state, "none", "and keeps its own state")
+    inst.sound = nil                      -- forget the live read the container was made on
+    for i = 1, 4 do
+      M.__now = 200 + i * 0.5
+      NS.Ticker.Refresh()                 -- the first read sends "none"; the rest are steady
+    end
+    assertEqual(inst.sound, nil, "no band reached the sound state")
+    assertEqual(#played, 0)
+    NS.SetByPath("locked", true)
+  end)
+  M.__unitExists.focus = false
+end)

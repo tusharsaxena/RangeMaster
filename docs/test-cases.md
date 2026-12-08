@@ -420,7 +420,7 @@ Total.
 - visibility: writing General visibility or Master opacity re-evaluates every container
 - visibility: Master scale multiplies each container's own scale on the next apply
 
-### test_sounds.lua (12)
+### test_sounds.lua (13)
 
 - sounds: test_settle_200ms — a band's sound waits out the settle, then plays once
 - sounds: a band left inside the settle never plays, and coming back to the settled one is quiet
@@ -434,6 +434,7 @@ Total.
 - sounds: through the render path, a band change plays after the next steady read
 - sounds: a hidden container plays nothing
 - sounds: the out-of-range key the Expert preset uses is built in
+- sounds: an unlocked placeholder's steady reads touch no band sound state
 
 ### test_compat.lua (14)
 
@@ -1127,7 +1128,7 @@ Total.
 | test_anchors_cursor.lua | 7 |
 | test_anchors_mockplate.lua | 6 |
 | test_visibility.lua | 11 |
-| test_sounds.lua | 12 |
+| test_sounds.lua | 13 |
 | test_compat.lua | 14 |
 | test_range.lua | 60 |
 | test_ticker.lua | 13 |
@@ -1173,4 +1174,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **907** |
+| **Total** | **908** |
