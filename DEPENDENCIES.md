@@ -11,7 +11,7 @@ marked as such rather than listed as a requirement.
 |---|---|---|
 | Runtime (in-game) | Players | World of Warcraft, Retail (patch 12.1.5) or WoW Forever. Nothing else. |
 | Development | Contributors | Lua **5.1** (+ `luac`), `luacheck`, `lizard`, `git`, `bash`, `~/.claude/dev-copilot/bin/ka0s-bounded` (the dev-copilot plugin), `python3` with `pytest` (the seed tool's suite), and a POSIX shell with `ls` and `grep`. |
-| Release / assets | Whoever regenerates the logo | Pillow, by hand, only when the logo art changes. Not needed to build, run or test. |
+| Release / assets | Whoever regenerates the logo or the indicator art | Pillow, by hand, only when the logo or indicator art changes (`tools/indicator_art.py` imports `PIL`). Not needed to build, run or test. |
 
 ## Runtime (in-game) — what a player needs
 
@@ -47,7 +47,7 @@ marked as such rather than listed as a requirement.
 | `luacheck` | any recent | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`, the other half of the green gate | `.luacheckrc` at the repo root |
 | `ka0s-bounded` | the dev-copilot plugin | the bounded runner lint goes through, because `luacheck` loads no kit and cannot bound itself (testing-§15) | installed with the dev-copilot Claude Code plugin |
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh` (automated-tests-§3) | the runner probes `command -v lizard` |
-| `git` | any recent | the vendored-payload gate, the line-ending gate, the layout-cap gate, the TOC-comment path gate, the lint-config gate and the runner's manifest | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua`, `tests/_kit/test_layout_cap.lua`, `tests/_kit/toc_paths.lua` (`git ls-files`), `tests/test_lintconfig.lua` all shell out to `git` |
+| `git` | any recent | the vendored-payload gate, the line-ending gate, the layout-cap gate, the TOC-comment path gate, the lint-config gate and the runner's manifest | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua`, `tests/_kit/test_layout_cap.lua`, `tests/_kit/toc_paths.lua` (`git ls-files`), `tests/test_lintconfig.lua`, `tests/test_sample_names.lua` all shell out to `git` |
 | `bash` | any recent | running the vendored automated-test runner and the text tools it pipes through (`sed`, `grep`, `awk`, `date`, `find`, `wc`, `sort`, `head`, `tail`, `tr`) | `tests/_kit/run-automated-tests.sh` is `#!/usr/bin/env bash` |
 | POSIX shell with `ls` and `grep` | any | suites that list or scan source files by shelling out | `tests/test_locale.lua` (`ls -1`), `tests/_kit/framework.lua` (`ls -A`) |
 | `python3` (3.8+) with `pytest` | any recent | the seed tool `tools/seeds/seeds.py` and its suite `python3 -m pytest -q -p no:cacheprovider tools/seeds`, part of the commit gate; the tool itself is standard library only | `docs/validate-seeds.md`, `## Gate` |
