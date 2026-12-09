@@ -691,7 +691,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (27)
+### test_modes.lua (28)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -719,6 +719,7 @@ Total.
 - modes: the simulator's seam leaves no Compat member unwrapped
 - modes: Sim mode answers band rules from its distance and the anchors' reported ranges
 - modes: Sim reads a melee anchor reported at 0 yd as melee reach, and walks through the dead zone (review D6)
+- modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band after a melee rule (the Forever Hunter's DEAD, the Warrior's CLOSE)
 - modes: Test mode draws its placeholder band on a set of band rules
 
 ### test_sim_start_panel.lua (7)
@@ -1159,7 +1160,7 @@ Total.
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 27 |
+| test_modes.lua | 28 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
@@ -1190,4 +1191,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **924** |
+| **Total** | **925** |

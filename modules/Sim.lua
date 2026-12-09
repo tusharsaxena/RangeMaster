@@ -10,6 +10,7 @@ local addonName, NS = ...
 --   NS.Sim.RunVerb(rest)                 `/rm sim <verb>`: the library's own verbs, printed in chat
 --   NS.Sim.Session(), NS.Sim.Seam()      the LibKa0s-Sim instance and its seam (nil without the library)
 --   NS.Sim.TOP, STEP_YD, STEP_DELAY      50 yd, 5 yd a step, 1 s a step
+--   NS.Sim.EXTRA_YD                      { 7 }: yards walked besides the 5 yd steps, out and back
 --
 -- THE WORLD is one number, the simulated distance. Each timeline step sets it and asks the ticker for
 -- a pass (NS.Ticker.Refresh), so every container hears RANGE_UPDATED and renders through the live
@@ -43,6 +44,11 @@ local Sim = NS.Sim
 local L = NS.L
 
 Sim.TOP, Sim.STEP_YD, Sim.STEP_DELAY = 50, 5, 1
+-- 7 yd sits inside every shipped 5-8 band (the Forever Hunter's DEAD, the Warrior's and the Forever
+-- Rogue's CLOSE), which the 5 yd steps jump: 5 yd reads the melee rule and 10 yd the next band. A
+-- fixed list rather than each set's band edges, so the sweep is the same on every run, client and
+-- character (test-sim re-look 2026-12-09, TS-4). On a set with no 5-8 band it reads as 5 or 10 does.
+Sim.EXTRA_YD = { 7 }
 
 local Lib = LibStub and LibStub("LibKa0s-Sim-1.0", true)
 local session, seam
@@ -91,12 +97,28 @@ local function distanceStep(yd)
     return { kind = "distance", yd = yd, label = L["Target at %d yd"]:format(yd) }
 end
 
---- 0, 5, ... 50, 45, ... 0 yd, then the step that ends the session. Fresh tables each call: the
---- library previews the timeline while idle.
+--- The yards one leg walks, nearest first: every STEP_YD from 0 to TOP and each EXTRA_YD inside it,
+--- in order and each once (a step that already lands on an extra yard does not add it twice).
+local function legYards()
+    local seen, yards = {}, {}
+    local function add(yd)
+        if yd >= 0 and yd <= Sim.TOP and not seen[yd] then
+            seen[yd] = true
+            yards[#yards + 1] = yd
+        end
+    end
+    for yd = 0, Sim.TOP, Sim.STEP_YD do add(yd) end
+    for _, yd in ipairs(Sim.EXTRA_YD) do add(yd) end
+    table.sort(yards)
+    return yards
+end
+
+--- 0, 5, 7, 10, ... 50, 45, ... 10, 7, 5, 0 yd, then the step that ends the session. Fresh tables
+--- each call: the library previews the timeline while idle.
 local function timeline()
-    local steps = {}
-    for yd = 0, Sim.TOP, Sim.STEP_YD do steps[#steps + 1] = distanceStep(yd) end
-    for yd = Sim.TOP - Sim.STEP_YD, 0, -Sim.STEP_YD do steps[#steps + 1] = distanceStep(yd) end
+    local steps, yards = {}, legYards()
+    for i = 1, #yards do steps[#steps + 1] = distanceStep(yards[i]) end
+    for i = #yards - 1, 1, -1 do steps[#steps + 1] = distanceStep(yards[i]) end
     steps[#steps + 1] = { kind = "end", label = L["Sweep complete"] }
     return steps
 end

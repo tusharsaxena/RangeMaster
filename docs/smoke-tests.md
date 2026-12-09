@@ -16,7 +16,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..4 | Panel | the landing page, General's three tabs, Defaults, tooltips |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..12 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the panel pinned when idle, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel |
+| MODES-1..13 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the panel pinned when idle, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band |
 | COMBAT-1 | Combat | the settings panel under combat lockdown |
 | DIAG-1..5 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture |
 | DEGRADED-1 | Degraded | the library-absent install |
@@ -186,6 +186,11 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   panel closes and nothing starts. Tick it with nothing shown → the sweep starts with its panel; untick
   → the sweep stops and the panel closes. **Fail:** the box unticked while the idle panel shows, or
   unticking it leaving the panel up. Result:
+- **MODES-13. The sweep shows the 5–8 band (test-sim re-look 2026-12-09, TS-4).** On WoW Forever, as a
+  Hunter on the Hunter preset, `/rm sim` → the step panel lists `Target at 7 yd` after 5 yd on the way
+  out and again before 5 yd on the way back, and at both the target display draws DEAD in its color.
+  On either client, as a Warrior on its class set, `/rm sim` → CLOSE is drawn at the 7 yd steps.
+  **Fail:** the display jumping from the melee band straight to the next band past 8 yd. Result:
 
 ## Combat
 
@@ -1105,4 +1110,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | PRESET-6 | the LibKa0s v1.129.0 note gap (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LibKa0s#127), 2026-12-08 | the 8 px gap under the preset cards' last item line, the element order note and the Dot tab's no-style note has not been seen in a client yet |
 | DIAG-5 | the LibKa0s v1.129.0 perf-hold refusal (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LIB-ABT-6), 2026-12-08 | the dispatcher's own refusal under the `perf` hold, in place of the host's per-verb wrap: the line and its `[Cmd]` console line have not been seen in a client yet |
 | PANEL-3, DRAW-7, CONT-1, CONT-2, CONT-5, CONT-7, CONT-9, CONT-11, VIS-1..3 | the settings rework (`docs/settings-rework/2026-12-09/`; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`), 2026-12-09 | Visibility and Sounds folded into Containers → General → General as subsections (the rail now General, Display; Sounds hidden for a plate unit), Enable this container alone above Name and what it tracks, Layout under Arrangement and Size and opacity with Width and Height shown for Fixed size only, Number and text on one line on Number → Reading, Show band label and the Caption block's new words, Dot under Shape and size, Style (hidden for Bar and Spell icon) and Color, and the General page's Defaults tooltip; no stored path moved. Not seen in a client yet |
-| MODES-4 (amended), MODES-10..12 | the test-sim re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-3; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`), 2026-12-09 | a sim is now refused while Test mode is on, on every start route, so MODES-4 checks each mode's combat end on its own (its steps changed, so its old pass is cleared) and MODES-10 checks the refusal on each route; a sim is refused in a group and in an instance (MODES-11); the Sim mode box and the launcher entry tick while the idle panel shows (MODES-12); not seen in a client yet |
+| MODES-4 (amended), MODES-10..13 | the test-sim re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-4; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`), 2026-12-09 | a sim is now refused while Test mode is on, on every start route, so MODES-4 checks each mode's combat end on its own (its steps changed, so its old pass is cleared) and MODES-10 checks the refusal on each route; a sim is refused in a group and in an instance (MODES-11); the Sim mode box and the launcher entry tick while the idle panel shows (MODES-12); the sweep walks a 7 yd step out and back and draws a 5–8 band (MODES-13); not seen in a client yet |

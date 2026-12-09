@@ -521,9 +521,11 @@ test("modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through ev
       assertEqual(NS.Preview.Kind(), "sim")
       local steps = NS.Sim.Session():Steps()
       assertEqual(steps[1].yd, 0)
-      assertEqual(steps[11].yd, 50, "out to 50 yd")
-      assertEqual(steps[21].yd, 0, "and back to 0")
-      assertEqual(#steps, 22, "21 distances and the end")
+      assertEqual(steps[3].yd, 7, "the 7 yd step between 5 and 10 (Sim.EXTRA_YD)")
+      assertEqual(steps[12].yd, 50, "out to 50 yd")
+      assertEqual(steps[21].yd, 7, "7 yd on the way back too")
+      assertEqual(steps[23].yd, 0, "and back to 0")
+      assertEqual(#steps, 24, "23 distances and the end")
       assertEqual(inst.bandIndex, 1, "the first step is in melee")
       M.__now = M.__now + 0.5
       NS.Ticker.Refresh()                -- the ticker's steady read settles melee, silently
@@ -777,8 +779,8 @@ test("modes: Sim mode answers band rules from its distance and the anchors' repo
         if not session:IsActive() then break end
         bands[#bands + 1] = inst.bandIndex
       end
-      assertEqual(table.concat(bands, ","), "1,1,3,3,3,3,3,3,3,4,4,4,3,3,3,3,3,3,3,1,1",
-        "melee to 5 yd, Auto Shot to 41 yd, then beyond, out and back")
+      assertEqual(table.concat(bands, ","), "1,1,2,3,3,3,3,3,3,3,4,4,4,3,3,3,3,3,3,3,2,1,1",
+        "melee to 5 yd, the dead zone at 7, Auto Shot to 41 yd, then beyond, out and back")
     end)
   end)
   off()
@@ -810,6 +812,30 @@ test("modes: Sim reads a melee anchor reported at 0 yd as melee reach, and walks
   NS.Range.Anchor, NS.Sim.STEP_YD = realAnchor, realStep
   off()
   if not ok then error(err, 0) end
+end)
+
+test("modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band after a melee rule (the Forever Hunter's DEAD, the Warrior's CLOSE)", function()
+  -- red under: a sweep stepping 5 yd alone (5 yd reads the melee rule, 10 yd the next band, so a
+  -- 5-8 band is never drawn).
+  off()
+  withEnv(function()
+    withHunterAnchors(function()
+      local setId = NS.BandSets.Create("Sim dead zone", RULE_BANDS)
+      local _, inst = H.container("target", { bandSet = setId })
+      assertTrue(NS.SetSimMode(true, "test"))
+      local session = NS.Sim.Session()
+      local seen = {}
+      for _ = 1, 40 do
+        local st = session:Status()
+        local step = session:Steps()[st.pos]
+        if step and step.kind == "distance" and inst.bandIndex == 2 then seen[#seen + 1] = step.yd end
+        session:Step()
+        if not session:IsActive() then break end
+      end
+      assertEqual(table.concat(seen, ","), "7,7", "DEAD drawn at 7 yd on the way out and on the way back")
+    end)
+  end)
+  off()
 end)
 
 test("modes: Test mode draws its placeholder band on a set of band rules", function()
