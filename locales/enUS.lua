@@ -207,6 +207,8 @@ L["Restore every Master controls and Skin setting on this profile to its default
 -- Behavior and modes (modules/Preview.lua, modules/Sim.lua, core/RangeMaster.lua; plan Task 7)
 L["Cannot start Test mode while Sim mode runs."] = "Cannot start Test mode while Sim mode runs."
 L["Cannot start Sim mode while Test mode is on."] = "Cannot start Sim mode while Test mode is on."
+L["Cannot start Sim mode in an instance."] = "Cannot start Sim mode in an instance."
+L["Cannot start Sim mode in a group."] = "Cannot start Sim mode in a group."
 L["TEST"] = "TEST"
 L["SIM"] = "SIM"
 L["Target at %d yd"] = "Target at %d yd"

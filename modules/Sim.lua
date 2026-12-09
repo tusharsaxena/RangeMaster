@@ -124,13 +124,16 @@ local function prepare(_, _, _, ready)
 end
 
 --- Why a sweep may not start now, as the line to print, or nil (preview-mode, *The in-game simulator*:
---- refused while test mode is on and in combat, on every surface alike). ONE refusal for every route:
+--- refused while test mode is on, in combat, in an instance and in a group, on every surface alike;
+--- the instance and group reads are NS.Compat's). ONE refusal for every route:
 --- the descriptor's `refusal` is this function, which the library reads inside the seam's Live on its
 --- own routes (`/rm sim start sweep`, the panel's Start, `restart`), and core/RangeMaster.lua's
 --- startRefusal asks it for the mode's routes (the box, the launcher, `/rm sim [on]`).
 function Sim.Refusal()
     if InCombatLockdown() then return L["Cannot start a preview mode during combat."] end
     if NS.IsTestMode() then return L["Cannot start Sim mode while Test mode is on."] end
+    if NS.Compat.IsInInstance() then return L["Cannot start Sim mode in an instance."] end
+    if NS.Compat.IsInGroup() then return L["Cannot start Sim mode in a group."] end
     return nil
 end
 

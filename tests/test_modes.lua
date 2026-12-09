@@ -605,6 +605,59 @@ test("modes: test_sim_refused_in_test_mode — every start route refuses a sim w
   off()
 end)
 
+test("modes: test_sim_refused_in_instance_or_group — a sim start in an instance or a group is refused on every route, Test mode still starts", function()
+  -- red under: a sim refusal with no instance or group rule (preview-mode, *The in-game simulator*:
+  -- refused "in combat, in an instance, or in a group"): the sweep starts.
+  off()
+  local ctx = M.__context
+  local saved = { ctx.inInstance, ctx.instanceType, ctx.inGroup }
+  local ok, err = pcall(withEnv, function()
+    H.container("target")
+    local cases = {
+      { "an instance", function() ctx.inInstance, ctx.instanceType = true, "party" end,
+        "Cannot start Sim mode in an instance." },
+      { "a group", function() ctx.inGroup = true end, "Cannot start Sim mode in a group." },
+    }
+    for _, c in ipairs(cases) do
+      ctx.inInstance, ctx.instanceType, ctx.inGroup = false, "none", false
+      c[2]()
+      for _, route in ipairs({ "writer", "sim", "sim start sweep" }) do
+        M.__resetPrinted()
+        if route == "writer" then
+          assertFalse(NS.SetSimMode(true, "test"), c[1] .. ": the writer answers false")
+        else
+          NS.Slash:OnSlash(route)
+        end
+        assertFalse(NS.Sim.IsRunning(), c[1] .. ", " .. route .. ": no session runs")
+        assertFalse(NS.IsSimMode(), c[1] .. ", " .. route .. ": Sim mode stays off")
+        local printed = M.__printed()
+        assertEqual(#printed, 1, c[1] .. ", " .. route .. ": one line: " .. table.concat(printed, " / "))
+        assertTrue(printed[1]:find(c[3], 1, true) ~= nil, c[1] .. ", " .. route .. ": " .. printed[1])
+      end
+      assertTrue(NS.SetTestMode(true, "test"), c[1] .. ": Test mode is not refused there")
+      NS.SetTestMode(false, "test")
+    end
+    ctx.inInstance, ctx.instanceType, ctx.inGroup = false, "none", false
+    assertTrue(NS.SetSimMode(true, "test"), "accepted solo in the open world")
+  end)
+  ctx.inInstance, ctx.instanceType, ctx.inGroup = saved[1], saved[2], saved[3]
+  off()
+  if not ok then error(err, 0) end
+end)
+
+test("modes: NS.Compat.IsInInstance and IsInGroup read the client at call time, plain booleans", function()
+  -- red under: no such members, or a member that caches its first answer.
+  local ctx = M.__context
+  local saved = { ctx.inInstance, ctx.instanceType, ctx.inGroup }
+  ctx.inInstance, ctx.instanceType, ctx.inGroup = false, "none", false
+  assertEqual(NS.Compat.IsInInstance(), false)
+  assertEqual(NS.Compat.IsInGroup(), false)
+  ctx.inInstance, ctx.instanceType, ctx.inGroup = true, "raid", 1
+  assertEqual(NS.Compat.IsInInstance(), true, "read again, not cached")
+  assertEqual(NS.Compat.IsInGroup(), true, "a truthy answer is a plain true")
+  ctx.inInstance, ctx.instanceType, ctx.inGroup = saved[1], saved[2], saved[3]
+end)
+
 test("modes: entering combat stops the sim session and puts the live range back", function()
   off()
   withEnv(function()

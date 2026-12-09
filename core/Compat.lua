@@ -9,7 +9,8 @@ local _, NS = ...
 -- band rules' anchor reads (CurrentSpellID and AnchorInRange, built on those, and ShapeshiftFormID),
 -- the two unit reads the band sets make (IsFriend, PlayerClass), each pcall-wrapped and secret-checked,
 -- the anchors' frame reads (NamePlateForUnit, PlateToken, NamePlates, GetMouseFocus), each
--- forbidden-checked, and the per-client range ladder (RangeLadder). No other file of
+-- forbidden-checked, the simulator's world reads (IsInInstance, IsInGroup), and the per-client range
+-- ladder (RangeLadder). No other file of
 -- this addon reads a WOW_PROJECT_* global or decides the client from an interface number. Every
 -- shim, what it wraps and who calls it: docs/compat-layer.md.
 NS.Compat = NS.Compat or {}
@@ -324,6 +325,31 @@ function Compat.GetMouseFocus()
     local ok, foci = pcall(GetMouseFoci)
     if not ok or type(foci) ~= "table" then return nil end
     return foci[1]
+end
+
+-- ---------------------------------------------------------------------------
+-- The world reads the simulator's refusal makes (preview-mode, *The in-game simulator*)
+-- ---------------------------------------------------------------------------
+-- A sweep is refused in an instance and in a group (modules/Sim.lua's Refusal). Both APIs exist on
+-- Retail and WoW Forever; each global is looked up at call time, and a client without it answers
+-- false, the side that lets the sweep start where the client cannot say.
+
+--- Whether the player is in an instance (a dungeon, a raid, a battleground, an arena, a scenario).
+--- @return boolean
+function Compat.IsInInstance()
+    local f = IsInInstance
+    if not f then return false end
+    local ok, inInstance = pcall(f)
+    return (ok and inInstance) and true or false
+end
+
+--- Whether the player is in any group, home or instance (no category argument).
+--- @return boolean
+function Compat.IsInGroup()
+    local f = IsInGroup
+    if not f then return false end
+    local ok, inGroup = pcall(f)
+    return (ok and inGroup) and true or false
 end
 
 -- ---------------------------------------------------------------------------
