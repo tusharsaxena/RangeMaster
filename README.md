@@ -3,7 +3,7 @@
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-934%2F934_passing-green)
+![Tests](https://img.shields.io/badge/Tests-936%2F936_passing-green)
 
 Supports Retail and WoW Forever. Range Master lets you build your own range displays. Each one is a
 container that watches one unit: your target, your focus, your pet, whatever is under your mouse, or

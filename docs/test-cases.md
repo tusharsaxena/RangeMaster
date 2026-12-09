@@ -584,7 +584,7 @@ Total.
 - /rm debug on writes an [Init] summary naming our version, schema and profile
 - the console checkbox label the library renders is prose, not its own STRINGS key
 
-### test_slash.lua (18)
+### test_slash.lua (19)
 
 - NS.Print survives AceConsole's embed and stays the [RM]-prefixed printer
 - bare /rm opens the settings panel through the config verb, not the help index
@@ -597,6 +597,7 @@ Total.
 - OpenOptionsPanel logs [Cfg] refused in combat
 - the schema CLI's list header the library renders is prose, not its own STRINGS key
 - slash verbs: the stub's split agrees with the live dispatcher's over a corpus
+- slash verbs: the stub dispatcher's refusals — disabled first, then the perf hold, live verbs never
 - slash: test_new_unit_arg — /rm new takes a unit, defaults to target, and refuses one it does not watch
 - slash: test_select_by_name — /rm select takes a number or a name in any case
 - slash: /rm delete takes a number or a name, asks first, and selects the neighbor
@@ -769,7 +770,7 @@ Total.
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (42)
+### test_settings_containers.lua (43)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -793,6 +794,7 @@ Total.
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
 - settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
 - settings: test_label_tab — the Text tab's Caption block, in order: show, text, position, align, gap, the Caption font block
+- settings: test_label_tab_rows — the Caption rows' controls, Align's shownWhen and the /rm set round trip
 - settings: test_element_order_dot — the element order list calls the indicator Dot
 - settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, hidden for Bar and Spell icon
 - settings: test_dot_style_tiles — the Dot tab draws a tile per style in the stored shape, and a click writes the style
@@ -1165,7 +1167,7 @@ Total.
 | test_coresetup.lua | 8 |
 | test_mediasetup.lua | 10 |
 | test_debuglog.lua | 14 |
-| test_slash.lua | 18 |
+| test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
 | test_perf.lua | 17 |
 | test_bus.lua | 8 |
@@ -1177,7 +1179,7 @@ Total.
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
-| test_settings_containers.lua | 42 |
+| test_settings_containers.lua | 43 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 16 |
@@ -1204,4 +1206,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **934** |
+| **Total** | **936** |

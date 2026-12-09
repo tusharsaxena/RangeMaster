@@ -589,6 +589,13 @@ test("settings: test_label_tab — the Text tab's Caption block, in order: show,
   assertEqual(table.concat(got, ","),
     "enabled,text,position,align,gap,font,size,color,colorMode,outline,shadow,colorFromSkin,shadowFromSkin",
     "every Caption block row is a container.label field, the Font block's color pair and companions included")
+end)
+
+test("settings: test_label_tab_rows — the Caption rows' controls, Align's shownWhen and the /rm set round trip", function()
+  -- red under: a Caption text that is not typed, a Position or Align list that moved, an Align shown
+  -- for the sides, or a caption /rm set and /rm reset cannot reach. (Split out of test_label_tab for
+  -- the release gate's CCN 15 line; the assertions are the ones it carried.)
+  local L = NS.L
   local rows = displayRows()
   local text = rows["container.label.text"]
   assertEqual(text.dialogControl, "EditBox", "the text is typed, and applies on Enter")
