@@ -22,9 +22,9 @@ local _, NS = ...
 -- THE HEADER is O.PageHeader's block, not O.PageBanner: the banner holds the picker and four acts
 -- (OptionsTabs minor 18), but not the origin line under them or a grouped picker. Its acts
 -- apply to the set whole, so they sit above the strip (options-ui-§14) and none is under General.
--- Delete is disabled on the last set. The block is one AceGUI SimpleGroup with a Flow layout,
--- parented to the header's frame by hand (QuickComms' band, settings/Groups.lua: the shape known to
--- draw), and the last render's block is released only after this render's is built.
+-- Delete is disabled on the last set. The block is the library's own Flow group (O.PageHeader's
+-- `layout`, OptionsHeader minor 2, LibKa0s v1.130.0), which parents, shows, sizes and re-flows it
+-- and releases it one render late; until v1.130.0 this file built that bridge by hand.
 --
 -- THE PICKER IS GROUPED: "Your band sets" (the default first, "(default)"; a set that differs from
 -- its preset, "modified"), "Shipped presets · Classes" (every class preset this client has, in its
@@ -868,33 +868,11 @@ local function addOrigin(band, block, line)
     end
 end
 
--- The Flow layout reads the block's content width, which only SetWidth changes, so the header's
--- width is passed on at the build and again from the frame's OnSizeChanged (the first page opened is
--- drawn before the canvas has laid itself out).
-local function fitHeader(ctx, block, frame)
-    local function fit(width)
-        if type(width) ~= "number" or width <= 0 or block.rmLaidOutAt == width then return end
-        block.rmLaidOutAt = width
-        block:SetWidth(width)
-        block:DoLayout()
-    end
-    fit(frame.GetWidth and frame:GetWidth())
-    if frame.SetScript then
-        frame:SetScript("OnSizeChanged", function(_, width)
-            if ctx.rmHeader and ctx.rmHeader.block == block then fit(width) end
-        end)
-    end
-end
-
-local function buildHeader(ctx, frame, value, line)
-    local block = NS.AceGUI:Create("SimpleGroup")
-    if not (block and block.frame) then return end
-    block:SetLayout("Flow")
-    block.frame:SetParent(frame)
-    block.frame:ClearAllPoints()
-    block.frame:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-    block.frame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-    block.frame:Show()
+--- The header's widgets into `block`, O.PageHeader's own Flow group (OptionsHeader minor 2, LibKa0s
+--- v1.130.0): the library parents it to the band, shows it, sizes and re-flows it, and releases it
+--- one render late, so an act whose own click started this render is never pooled under itself.
+local function buildHeader(ctx, block, value, line)
+    if not block then return end
     local band = { block = block, picker = headerPicker(value), acts = {} }
     block:AddChild(band.picker)
     for i, act in ipairs(headerActs()) do
@@ -903,18 +881,14 @@ local function buildHeader(ctx, frame, value, line)
     end
     if line then addOrigin(band, block, line) end
     ctx.rmHeader = band
-    fitHeader(ctx, block, frame)
 end
 
---- Draw the header (O.PageHeader), then release the last render's block: released first, AceGUI's
---- pool could hand its widgets straight back to this render while one is still on the stack.
+--- Draw the header (O.PageHeader, layout "Flow").
 local function drawHeader(ctx, value)
-    local old, line = ctx.rmHeader, originLine()
+    local line = originLine()
     ctx.rmHeader = nil
-    H.PageHeader(ctx, { height = line and (HEADER_H + ORIGIN_H) or HEADER_H, build = function(_, frame)
-        buildHeader(ctx, frame, value, line)
-    end })
-    if old and old.block and NS.AceGUI then NS.AceGUI:Release(old.block) end
+    H.PageHeader(ctx, { height = line and (HEADER_H + ORIGIN_H) or HEADER_H, layout = "Flow",
+        build = function(_, _, group) buildHeader(ctx, group, value, line) end })
 end
 
 -- ---------------------------------------------------------------------------

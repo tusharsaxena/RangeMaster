@@ -814,7 +814,7 @@ Total.
 - settings: the Layout tab has no flush note (the element order's note over its drag list)
 - settings: the General tab has no flush note (the Sounds note over the acts)
 
-### test_settings_bandsets.lua (30)
+### test_settings_bandsets.lua (31)
 
 - bandsets: test_bandset_paths_get_set — /rm set bandSet.matchBy changes the selected band set
 - bandsets: SetBand moves an edge and the next band follows; an edge that would leave no width is refused
@@ -833,6 +833,7 @@ Total.
 - bandsets: an edge change keeps the selected band, and a band the set lost is clamped
 - bandsets: switching band set resets the band selection to band 1
 - bandsets: the header holds the picker and New, Duplicate, Copy bands from and Delete; General has none
+- bandsets: the header is O.PageHeader's own Flow group, shown, and released one render late
 - bandsets: the header's acts reach Duplicate, Delete and the dialogs' call sites
 - bandsets: the picker lists your sets, then the class presets, then the general ones, under group rows
 - bandsets: a group row picks nothing, a preset is viewed, and one of your sets ends the view
@@ -1177,7 +1178,7 @@ Total.
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
 | test_settings_containers.lua | 42 |
-| test_settings_bandsets.lua | 30 |
+| test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 16 |
 | test_settings_refuse_combat.lua | 5 |
@@ -1203,4 +1204,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **933** |
+| **Total** | **934** |

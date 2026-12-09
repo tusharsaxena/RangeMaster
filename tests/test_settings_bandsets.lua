@@ -473,6 +473,28 @@ test("bandsets: the header holds the picker and New, Duplicate, Copy bands from 
   end)
 end)
 
+test("bandsets: the header is O.PageHeader's own Flow group, shown, and released one render late", function()
+  -- LibKa0s v1.130.0, OptionsHeader minor 2 (G-36): the band's SimpleGroup is the library's, not a
+  -- hand-built bridge. Red under the bridge: its block is not ctx.__headerGroup and the page released
+  -- the last render's block at once.
+  E.with(function()
+    local ctx, _, hdr = drawPage()
+    local first = hdr.block
+    assertTrue(first ~= nil and first == rawget(ctx, "__headerGroup"), "the header is the library's group")
+    assertTrue(first.frame:IsShown(), "shown")
+    assertEqual(first.children[1], hdr.picker, "holding the picker first")
+    for i = 1, 4 do assertEqual(first.children[i + 1], hdr.acts[i], "then act " .. i) end
+    NS.__renderBandSetsPage(ctx)
+    local second = NS.__bandSetHeader(ctx).block
+    assertTrue(second ~= first, "a render draws a new group")
+    assertFalse(first.__released == true, "the last render's group is not released yet")
+    assertFalse(first.frame:IsShown(), "but hidden")
+    NS.__renderBandSetsPage(ctx)
+    assertTrue(first.__released == true, "the render after that releases it")
+    assertFalse(second.__released == true, "and holds the one before")
+  end)
+end)
+
 test("bandsets: the header's acts reach Duplicate, Delete and the dialogs' call sites", function()
   E.with(function()
     local _, id = NS.SelectedBandSet()
