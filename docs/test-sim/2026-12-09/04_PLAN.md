@@ -56,11 +56,16 @@ None. All six rows are taken.
 
 ## Ledger
 
+Gate at the last fix, both kit profiles: luacheck 0 warnings / 0 errors in 121 files; `lua tests/run.lua`
+926 passed, 0 failed, 1 skipped (Retail and `KA0S_KIT_CLIENT=forever`); `tools/seeds` 23 passed. The
+case count moved 920 to 926 (`docs/test-cases.md` and the README badge regenerated). Smoke rows owed:
+MODES-4 (amended, Result cleared) and MODES-10 to MODES-14, every Result blank.
+
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | A sim is refused while Test mode is on, on every route | done: the route case was red before the fix (the sim started over Test mode); `test_modes` and `test_disabled` cases that turned both modes on now start each alone; MODES-10 added, MODES-4 amended with its Result cleared | this commit |
-| TS-2 | A sim is refused in an instance or a group | done: the refusal case and the Compat members case were red before the fix (the sweep started; no such members); shims 21 and 22 in `docs/compat-layer.md`; MODES-11 added | this commit |
-| TS-3 | The Sim mode box and the launcher entry follow the idle panel | done: the idle-panel case was red before the fix (no refresh on the show, the box read unticked); `NS.SimShown` read by the row and the launcher, `panel.onShown` passed; MODES-12 added, MODES-9 unchanged | this commit |
-| TS-4 | The sweep walks a 7 yd step out and back | done: the dead-zone case was red before the fix (DEAD never drawn); `test_sim_sweeps_bands` moved to 24 steps and the band-rule sequence gained band 2 twice; MODES-13 added, MODES-6 keeps its text and sign-off | this commit |
-| TS-5 | The sweep ends on an unknown step | done: the unknown case was red before the fix (no such step); `test_sim_sweeps_bands` moved to 25 steps with a trailing `unknown` band and its sound count held at 8, the band-rule sequence gained a trailing `unknown`; MODES-14 added | this commit |
-| TS-6 | The scenario list says why the other event-driven features have no step | done: doc and comment only (no case owed); `docs/known-limitations.md` names the five features and their reasons, `modules/Sim.lua`'s scenario comment points there; `docs/test-sim/` registered in the Documentation map | this commit |
+| TS-1 | A sim is refused while Test mode is on, on every route | done: the route case was red before the fix (the sim started over Test mode); `test_modes` and `test_disabled` cases that turned both modes on now start each alone; MODES-10 added, MODES-4 amended with its Result cleared | e2612ab |
+| TS-2 | A sim is refused in an instance or a group | done: the refusal case and the Compat members case were red before the fix (the sweep started; no such members); shims 21 and 22 in `docs/compat-layer.md`; MODES-11 added | 88c17f0 |
+| TS-3 | The Sim mode box and the launcher entry follow the idle panel | done: the idle-panel case was red before the fix (no refresh on the show, the box read unticked); `NS.SimShown` read by the row and the launcher, `panel.onShown` passed; MODES-12 added, MODES-9 unchanged | 7fed678 |
+| TS-4 | The sweep walks a 7 yd step out and back | done: the dead-zone case was red before the fix (DEAD never drawn); `test_sim_sweeps_bands` moved to 24 steps and the band-rule sequence gained band 2 twice; MODES-13 added, MODES-6 keeps its text and sign-off | 1fff2f9 |
+| TS-5 | The sweep ends on an unknown step | done: the unknown case was red before the fix (no such step); `test_sim_sweeps_bands` moved to 25 steps with a trailing `unknown` band and its sound count held at 8, the band-rule sequence gained a trailing `unknown`; MODES-14 added | 9e7bca3 |
+| TS-6 | The scenario list says why the other event-driven features have no step | done: doc and comment only (no case owed); `docs/known-limitations.md` names the five features and their reasons, `modules/Sim.lua`'s scenario comment points there; `docs/test-sim/` registered in the Documentation map | c05701c |
