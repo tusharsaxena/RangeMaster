@@ -4,7 +4,7 @@ local _, NS = ...
 --
 --   NS.Preview.SetTestMode(on, why?) -> boolean   Test mode through its one writer, NS.SetTestMode
 --                                       (core/RangeMaster.lua); false when a start was refused
---   NS.Preview.Kind() -> "sim"|"test"|nil          the preview drawing now: a running sweep wins
+--   NS.Preview.Kind() -> "sim"|"test"|nil          the preview drawing now (a sweep first)
 --   NS.Preview.Refresh()                 draw what Kind says: NS.Range's source, the renderer's
 --                                       preview (NS.Container.SetPreview) and a ticker pass
 --   NS.Preview.PLACEHOLDER               the placeholder triple, { "known", 20, 25 }
@@ -18,8 +18,9 @@ local _, NS = ...
 --
 -- ONE OWNER OF THE SOURCE. Both modes reach the renderer through Refresh, never on their own: this
 -- file listens for MODE_CHANGED, and modules/Sim.lua calls Refresh when its session starts and stops.
--- So the two can never leave a stale source behind, and Sim mode, while its session runs, wins over
--- Test mode (which core/RangeMaster.lua also refuses to start beside a running sim).
+-- So the two can never leave a stale source behind. The two are never on together: each is refused
+-- while the other is on (core/RangeMaster.lua, modules/Sim.lua's Refusal), so Kind's "a running sweep
+-- wins" is only a tie-break.
 --
 -- Session state only: nothing here is stored, and nothing runs in combat (both modes are refused in
 -- it and ended by it, while secure writes are still allowed).

@@ -58,7 +58,7 @@ None. All six rows are taken.
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | A sim is refused while Test mode is on, on every route | pending | |
+| TS-1 | A sim is refused while Test mode is on, on every route | done: the route case was red before the fix (the sim started over Test mode); `test_modes` and `test_disabled` cases that turned both modes on now start each alone; MODES-10 added, MODES-4 amended with its Result cleared | this commit |
 | TS-2 | A sim is refused in an instance or a group | pending | |
 | TS-3 | The Sim mode box and the launcher entry follow the idle panel | pending | |
 | TS-4 | The sweep walks a 7 yd step out and back | pending | |

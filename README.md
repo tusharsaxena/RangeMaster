@@ -3,7 +3,7 @@
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-920%2F920_passing-green)
+![Tests](https://img.shields.io/badge/Tests-921%2F921_passing-green)
 
 Supports Retail and WoW Forever. Range Master lets you build your own range displays for your
 target, your focus, your pet, whatever is under your mouse, and every enemy nameplate on screen.
@@ -122,7 +122,7 @@ Everything else is under Settings → AddOns → Ka0s Range Master, and `/rm hel
 | I can't drag a display | Type `/rm unlock`. A display on a unit frame follows its frame and can't be dragged (its handle's name is grayed); nothing drags during combat. |
 | A display shows a gray "?" | The game isn't giving a range for that unit right now, usually because it is out of sight. It is not the same as out of range. |
 | I only see sample ranges | Test mode is on. Type `/rm test off`, or untick **Test mode** under General → Master controls. |
-| Test mode or Sim mode will not start | Neither can start during combat. Wait until combat ends and try again. Test mode also waits while Sim mode runs: type `/rm sim off` first. |
+| Test mode or Sim mode will not start | Neither can start during combat. Wait until combat ends and try again. Only one can be on at a time: Test mode waits while Sim mode runs (type `/rm sim off` first), and Sim mode waits while Test mode is on (type `/rm test off` first). |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug

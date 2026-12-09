@@ -5,6 +5,7 @@ local addonName, NS = ...
 --   NS.Sim.SetSimMode(on, why?) -> boolean   Sim mode through its one writer, NS.SetSimMode
 --                                       (core/RangeMaster.lua); false when a start was refused
 --   NS.Sim.IsRunning() -> boolean        a sweep session runs
+--   NS.Sim.Refusal() -> string|nil       why a sweep may not start now (every start route asks it)
 --   NS.Sim.Source                        the fake range the sweep answers (modules/Preview.lua sets it)
 --   NS.Sim.RunVerb(rest)                 `/rm sim <verb>`: the library's own verbs, printed in chat
 --   NS.Sim.Session(), NS.Sim.Seam()      the LibKa0s-Sim instance and its seam (nil without the library)
@@ -122,9 +123,14 @@ local function prepare(_, _, _, ready)
     ready()
 end
 
---- Why a sweep may not start now, or nil. Read inside the seam's Live.
-local function refusal()
+--- Why a sweep may not start now, as the line to print, or nil (preview-mode, *The in-game simulator*:
+--- refused while test mode is on and in combat, on every surface alike). ONE refusal for every route:
+--- the descriptor's `refusal` is this function, which the library reads inside the seam's Live on its
+--- own routes (`/rm sim start sweep`, the panel's Start, `restart`), and core/RangeMaster.lua's
+--- startRefusal asks it for the mode's routes (the box, the launcher, `/rm sim [on]`).
+function Sim.Refusal()
     if InCombatLockdown() then return L["Cannot start a preview mode during combat."] end
+    if NS.IsTestMode() then return L["Cannot start Sim mode while Test mode is on."] end
     return nil
 end
 
@@ -193,7 +199,7 @@ if Lib then
         scenarios = SCENARIOS,
         prepare = prepare,
         play = play,
-        refusal = refusal,
+        refusal = function() return Sim.Refusal() end,
         stepDelay = function() return Sim.STEP_DELAY end,
         stopText = {
             finished = L["Simulation finished."],

@@ -282,7 +282,8 @@ end
 -- reaches it through that writer: the Master controls checkboxes (settings/General.lua), the launcher
 -- menu (core/LauncherSetup.lua), `/rm test` and `/rm sim` (settings/Slash.lua) and the skin picker's
 -- eye (core/SkinSetup.lua). A start is refused in combat and while the addon stands down; combat
--- and a stand-down end both. Test mode is also refused while a sim runs (the Sim major's H5). What
+-- and a stand-down end both. Each refuses beside the other: Test mode while a sim runs, and a sim
+-- while Test mode is on, with the sim's world rules asked of modules/Sim.lua (the Sim major's H5). What
 -- each mode DRAWS is modules/Preview.lua's and modules/Sim.lua's, both subscribed to MODE_CHANGED,
 -- whose payload is (mode, on, why).
 
@@ -299,6 +300,8 @@ local function startRefusal(mode)
     if mode == "test" and NS.State.simMode then
         return L["Cannot start Test mode while Sim mode runs."]
     end
+    -- The simulator's own world rules, the same function its descriptor hands the library.
+    if mode == "sim" and NS.Sim and NS.Sim.Refusal then return NS.Sim.Refusal() end
 end
 
 --- Set one mode. Answers true when the mode is now `on`, false when the start was refused. A no-op
