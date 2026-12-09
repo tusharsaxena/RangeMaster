@@ -133,6 +133,11 @@ local function timeline()
     return steps
 end
 
+-- THE ONE SCENARIO walks the distance (bands, band sounds, the chips) and ends on an unknown range.
+-- No step for a target change (one distance, no unit identity), a nameplate coming or going (plates
+-- are the client's own tokens), a talent or form change (the sweep reads the reach the client
+-- reported at the last rebuild), combat (the sweep is refused in it and ended by it) or a late unit
+-- frame (another addon's frame): the reasons in full are docs/known-limitations.md's.
 local SCENARIOS = {
     names = { "sweep" },
     defs = { sweep = { label = L["A target walking out to 50 yd and back"], timeline = timeline } },

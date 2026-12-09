@@ -193,10 +193,10 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   **Fail:** the display jumping from the melee band straight to the next band past 8 yd. Result:
 - **MODES-14. The sweep ends on unknown (test-sim re-look 2026-12-09, TS-5).** Apply Expert and
   `/rm sim`, letting it run → after the walk back to `0–1`, the step panel shows `Range unknown` and
-  every container draws its set's gray `?` (or the unknown label and color set under **Unknown range** on Band sets →
-  General), every spell chip dims to its no-answer look, and no chime plays; one step later
-  the sweep ends and the live range returns. **Fail:** a band color or a lit chip on the unknown step,
-  or a sound on it. Result:
+  every container draws its set's gray `?` (or the unknown label and color set under **Unknown
+  range** on Band sets → General), every spell chip dims to its no-answer look, and no chime plays;
+  one step later the sweep ends and the live range returns. **Fail:** a band color or a lit chip on
+  the unknown step, or a sound on it. Result:
 
 ## Combat
 
