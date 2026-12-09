@@ -1,0 +1,66 @@
+# Test and sim mode re-look, 2026-12-09: Phase 2b plan
+
+Phase 2b of `/dev-copilot:wow-test-sim-mode-data`, executing [03_FIX_LIST.md](03_FIX_LIST.md). Files 01 to 03
+are frozen from this approval on; only the ledger below moves.
+
+## Approval
+
+**Decision: approved, with the fix list's recommendations.** The run lead made this call on the owner's
+behalf, under the owner's ruling in Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/00_PLAN.md` that
+this run executes each addon's test-and-sim fix list with the run lead approving. Recorded 2026-12-09,
+before any addon code changed, on branch `feat/2026-12-09-addon-polish` (the run's branch, which takes
+precedence over a `feat/<date>-test-sim` branch). The owner reviews this bundle and the smoke rows before
+merge, and can reverse any call below.
+
+The four open decisions of 03_FIX_LIST.md, answered:
+
+| ID | Question | Answer |
+|---|---|---|
+| D1 | TS-2: conform or ratify a deviation? | **Conform.** preview-mode's refusal list is a MUST and names the instance and the group. The library document's looser wording is already a gap row (`plan-data/gaps/RangeMaster.md`); the fix does not wait on it. |
+| D2 | TS-5: a sweep step or a `/rm test unknown` state word? | **A sweep step.** The box and the launcher drive Test mode and cannot pick a state; the step needs no slash grammar. |
+| D3 | Which rows to take now? | **All six**, TS-1 to TS-6. |
+| D4 | TS-5: where does the unknown step go? | **At the end, before `end`.** The walk out and back stays unbroken, and no second out-of-range chime is added. |
+
+## Claude's calls
+
+- **One refusal, two callers.** `NS.Sim.Refusal()` (modules/Sim.lua) holds the simulator's world rules in
+  one order: combat, Test mode on, an instance, a group. The descriptor's `refusal` is that function, so the
+  library reads it inside `seam:Live` on every library route (`/rm sim start sweep`, the panel's Start,
+  `restart`). `startRefusal("sim")` in core/RangeMaster.lua asks it after its own stand-down check, so the
+  mode routes (the box, the launcher, `/rm sim`, `/rm sim on`) print the same line. Test mode's own
+  refusals are unchanged: the instance and group rules are the simulator's alone.
+- **The instance and group reads are Compat members** (`NS.Compat.IsInInstance`, `NS.Compat.IsInGroup`),
+  read at call time with the global looked up then, each answering a plain boolean, false where the
+  client lacks the API (MultiMeters' shape). The simulator's seam stays empty: nothing it plays reads them.
+- **TS-3's launcher refresh is the menu's own.** The LibKa0s launcher reads `isSimMode` each time its
+  menu opens, so `panel.onShown` refreshes the settings panel only. The row and the launcher both read
+  `NS.SimShown()`.
+- **TS-3's toggle.** `NS.ToggleSimMode` (the box's and the launcher's set) branches on what shows: a
+  running session turns Sim mode off; an idle panel alone is hidden; otherwise the bare `/rm sim` runs
+  as today and starts the sweep. `/rm sim [on|off]` keeps reading the mode, not the panel, so a typed
+  `/rm sim` over an idle panel still starts the sweep.
+- **TS-4's extra yard merges in order and dedups.** `Sim.EXTRA_YD = { 7 }` is merged into both legs, and
+  a yard the step walk already lands on is not added twice (the 1 yd walk in the dead-zone case keeps
+  its 45 steps).
+- **TS-5 resets with the distance.** The unknown flag is cleared in `prepare` and `OnStop`, beside the
+  distance, so a stopped or restarted sweep never leaves the fake range unknown.
+- **Commits.** This plan first, then one commit per fix in the order TS-1, TS-2, TS-3, TS-4, TS-5, then
+  TS-6 with the housekeeping. Every commit updates this ledger.
+- **Side finding S-1** (`docs/settings-rework/` missing from the Documentation map's frozen stores) is
+  left alone, as 03_FIX_LIST.md says, and recorded as a side-findings row in Ka0sAddonsCommonTasks
+  `docs/2026-12-09-ADDON_POLISH/plan-data/side-findings/RangeMaster.md` (this run makes no GitHub writes).
+
+## Rows left for later
+
+None. All six rows are taken.
+
+## Ledger
+
+| ID | Fix | Status | Commit |
+|---|---|---|---|
+| TS-1 | A sim is refused while Test mode is on, on every route | pending | |
+| TS-2 | A sim is refused in an instance or a group | pending | |
+| TS-3 | The Sim mode box and the launcher entry follow the idle panel | pending | |
+| TS-4 | The sweep walks a 7 yd step out and back | pending | |
+| TS-5 | The sweep ends on an unknown step | pending | |
+| TS-6 | The scenario list says why the other event-driven features have no step | pending | |
