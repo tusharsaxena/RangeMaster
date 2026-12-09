@@ -184,7 +184,11 @@ StaticPopupDialogs["RANGEMASTER_RESET_ALL"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
+    -- Opened by the Master controls button alone (a library button, refused in combat on the press).
+    -- A Yes after combat started is refused through the library too (options-ui-§2, LibKa0s
+    -- v1.130.0). `/rm resetall` calls RestoreAllDefaults directly and keeps this addon's own rule.
     OnAccept     = function()
+        if H.RefuseInCombat("reset", "all") then return end
         if NS.Helpers and NS.Helpers.RestoreAllDefaults then
             NS.Helpers.RestoreAllDefaults()
             print(L["All settings reset to defaults."])

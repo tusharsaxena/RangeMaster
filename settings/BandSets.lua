@@ -159,7 +159,10 @@ StaticPopupDialogs["RANGEMASTER_DELETE_BANDSET"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
+    -- Opened by the header's Delete alone, a settings-page act: a Yes after combat started is refused
+    -- through the library (options-ui-§2, LibKa0s v1.130.0), as the press is (`refused`, below).
     OnAccept     = function(_, data)
+        if H.RefuseInCombat("delete", "band set") then return end
         local name = data and NS.DeleteBandSet(data)
         if name then printf(L["Deleted band set '%s'."], name) end
     end,
@@ -806,9 +809,10 @@ local PICKER_W, ACT_W = 0.35, 0.16
 -- The origin line's shares by how many acts it has: its text, then each act.
 local ORIGIN_W = { { text = 0.68, act = 0.3 }, { text = 0.58, act = 0.2 } }
 
+-- The library's published refusal (Options minor 41, LibKa0s v1.130.0), where this file reached the
+-- private O.__combatRefused before it; the stub answers false.
 local function refused(kind, subject)
-    local check = H.__combatRefused
-    return check ~= nil and check(kind, subject) == true
+    return H.RefuseInCombat(kind, subject) == true
 end
 
 --- A header button for `act`, `width` of the row: pcall'd and refused in combat as a banner's is.

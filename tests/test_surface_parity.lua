@@ -153,10 +153,6 @@ test("parity: the Options stub carries every helper the degraded build can reach
     --     stub's composers are hollow (options-ui-§1, anti-pattern #73), so no degraded
     --     row is filed under that group for the literal to name either.
     "MASTER_GROUP",
-    -- New at LibKa0s v1.130.0 (Options minor 41): O.RefuseInCombat, the combat refusal a host's own
-    -- settings confirmation asks on its press and its OnAccept (options-ui-§2). Exempt under the
-    -- no-caller rule until the commit that gives it callers, which moves it into the stub.
-    "RefuseInCombat",
     -- NOT on this list: the six members new at LibKa0s v1.35.0 (Options 18.16.5.3) -- ChoiceGrid,
     -- IdInput, IdList, ResolveId, UnnamedCandidates and ID_NAME_HINT. This addon has no caller for
     -- any of them, so the no-caller rule above would exempt them, but the owner asked for them

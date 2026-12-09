@@ -17,7 +17,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..14 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the panel pinned when idle, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown |
-| COMBAT-1 | Combat | the settings panel under combat lockdown |
+| COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..5 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
@@ -203,6 +203,16 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
 - **COMBAT-1. Panel lock.** Enter combat, open the settings from the AddOns sidebar → the page is
   covered with one gray notice, the window stays open, and it draws when combat ends. `/rm config` in
   combat is refused with a gray line. Result: PASS (owner, 2026-11-24, both clients)
+- **COMBAT-2. A confirmation's Yes in combat (LibKa0s v1.130.0, `O.RefuseInCombat`; options-ui-§2).**
+  Out of combat, open each of these and leave it up: Containers → General → **Delete container…**,
+  Band sets → the header's **Delete…** (on a set of your own, with more than one), General → Master
+  controls → **Reset all settings**, and General → Presets → **Apply Simple…** (with a container on the
+  profile). Enter combat (a target dummy) and click **Yes** → nothing is deleted, reset or applied, one
+  gray line `settings are locked during combat …` shows once for the whole combat (not once per Yes),
+  and the popup closes. Leave combat and repeat each from its button → each Yes acts as before. Then
+  `/rm delete <name>` and `/rm preset simple`, each answered **Yes** in combat → they act (the slash
+  verbs keep their own rule). **Fail:** a delete, reset or apply on a Yes in combat from the settings
+  page, a second gray line in one combat, or a slash verb's Yes refused. Result:
 
 ## Diagnostics
 
@@ -1117,3 +1127,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | DIAG-5 | the LibKa0s v1.129.0 perf-hold refusal (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LIB-ABT-6), 2026-12-08 | the dispatcher's own refusal under the `perf` hold, in place of the host's per-verb wrap: the line and its `[Cmd]` console line have not been seen in a client yet |
 | PANEL-3, DRAW-7, CONT-1, CONT-2, CONT-5, CONT-7, CONT-9, CONT-11, VIS-1..3 | the settings rework (`docs/settings-rework/2026-12-09/`; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`), 2026-12-09 | Visibility and Sounds folded into Containers → General → General as subsections (the rail now General, Display; Sounds hidden for a plate unit), Enable this container alone above Name and what it tracks, Layout under Arrangement and Size and opacity with Width and Height shown for Fixed size only, Number and text on one line on Number → Reading, Show band label and the Caption block's new words, Dot under Shape and size, Style (hidden for Bar and Spell icon) and Color, and the General page's Defaults tooltip; no stored path moved. Not seen in a client yet |
 | MODES-4 (amended), MODES-10..14 | the test-sim re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-5; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`), 2026-12-09 | a sim is now refused while Test mode is on, on every start route, so MODES-4 checks each mode's combat end on its own (its steps changed, so its old pass is cleared) and MODES-10 checks the refusal on each route; a sim is refused in a group and in an instance (MODES-11); the Sim mode box and the launcher entry tick while the idle panel shows (MODES-12); the sweep walks a 7 yd step out and back and draws a 5–8 band (MODES-13); the sweep ends on an unknown step (MODES-14); not seen in a client yet |
+| COMBAT-2 | the LibKa0s v1.130.0 confirmation refusal (`O.RefuseInCombat`, Options minor 41; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-37), 2026-12-09 | a settings-page confirmation's Yes in combat refused with the library's one gray notice, while the slash verbs' Yes acts, has not been seen in a client yet |

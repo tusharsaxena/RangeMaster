@@ -882,6 +882,14 @@ Total.
 - presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them
 - presets: the picker dropdown's selected row stands off its plain rows, under every skin walked
 
+### test_settings_refuse_combat.lua (5)
+
+- refuse combat: Delete container's Yes in combat deletes nothing, and out of combat deletes
+- refuse combat: /rm delete is a slash verb and keeps its own rule, its Yes acts in combat
+- refuse combat: Delete band set's Yes in combat deletes nothing; its press in combat opens nothing
+- refuse combat: Reset all settings' Yes in combat resets nothing
+- refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
+
 ### test_skinsetup.lua (12)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
@@ -1171,6 +1179,7 @@ Total.
 | test_settings_bandsets.lua | 30 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 16 |
+| test_settings_refuse_combat.lua | 5 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 16 |
 | test_skin_picker_preview.lua | 9 |
@@ -1193,4 +1202,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **927** |
+| **Total** | **932** |

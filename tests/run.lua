@@ -316,6 +316,7 @@ Kit.run{
     "test_settings_bandsets",
     "test_settings_bandset_dialogs",
     "test_settings_presets",
+    "test_settings_refuse_combat",
     "test_skinsetup",
     "test_skin_picker",
     "test_skin_picker_preview",

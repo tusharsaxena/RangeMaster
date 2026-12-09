@@ -4,7 +4,12 @@ Settings → AddOns → **Ka0s Range Master**, built by `LibKa0s-Options-1.0` fr
 (`settings/OptionsSetup.lua`). The category registers eagerly at load; each page's body builds on its
 first show (options-ui-§5). Every page but the landing page and Profiles is a tab strip
 (options-ui-§13). Opening the panel in combat is refused with a gray line, and a page shown in combat
-by the sidebar is covered by the library's lock (options-ui-§2).
+by the sidebar is covered by the library's lock (options-ui-§2). The four confirmations a page opens
+(Delete container…, Delete… on the Band sets header, Reset all settings, a Presets tab Apply…) refuse a
+Yes given after combat started through the library's `O.RefuseInCombat` (LibKa0s v1.130.0): its gray
+notice, once per combat, and nothing written. The press that opens each one is a library button, refused
+there. The same confirmation opened by `/rm delete` or `/rm preset`, or by the first-run preset window,
+keeps this addon's own rule and acts in combat.
 
 | Page | Covers |
 |---|---|

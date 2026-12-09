@@ -56,9 +56,16 @@ StaticPopupDialogs["RANGEMASTER_APPLY_PRESET"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    -- `data` is a preset key (the tab, `/rm preset <key>`), or the picker's { run } (its Apply).
+    -- `data` is a preset key (`/rm preset <key>`), the Presets tab's { key, panel }, or the picker's
+    -- { run } (its Apply). The tab is the settings page: a Yes on its confirm after combat started is
+    -- refused through the library (options-ui-§2, LibKa0s v1.130.0). The verb and the first-run
+    -- window are not the options surface and keep this addon's own rule.
     OnAccept     = function(_, data)
         if type(data) == "table" then
+            if data.panel then
+                if H.RefuseInCombat("preset", data.key) then return end
+                return NS.ApplyPresetNow(data.key)
+            end
             if type(data.run) == "function" then data.run() end
         elseif data then
             NS.ApplyPresetNow(data)
@@ -68,8 +75,9 @@ StaticPopupDialogs["RANGEMASTER_APPLY_PRESET"] = {
 }
 
 --- Apply preset `key` behind the confirm (none while the profile has no container). Answers "shown"
---- when the confirm is up, "applied", or nil for an unknown key.
-function NS.ConfirmPreset(key)
+--- when the confirm is up, "applied", or nil for an unknown key. `fromPanel` true: the Presets tab
+--- asked (the OnAccept above).
+function NS.ConfirmPreset(key, fromPanel)
     local d = Presets.Describe(key)
     if not d then return nil end
     local count = #NS.CM.List()
@@ -78,7 +86,7 @@ function NS.ConfirmPreset(key)
         return "applied"
     end
     local popup = StaticPopup_Show("RANGEMASTER_APPLY_PRESET", d.name, count)
-    if popup then popup.data = key end
+    if popup then popup.data = fromPanel and { key = key, panel = true } or key end
     return "shown"
 end
 
@@ -109,7 +117,7 @@ local function renderCard(ctx, key)
     H.InlineButtonPair(ctx, {
         text = L["Apply %s\226\128\166"]:format(d.name),
         tooltip = L["Replace this profile's containers with this preset. Asks first; Undo last preset puts them back."],
-        onClick = function() NS.ConfirmPreset(key) end,
+        onClick = function() NS.ConfirmPreset(key, true) end,
     }, nil)
 end
 

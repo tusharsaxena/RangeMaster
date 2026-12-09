@@ -395,24 +395,33 @@ StaticPopupDialogs["RANGEMASTER_DELETE_CONTAINER"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
+    -- `data` is the id (`/rm delete`), or { id, panel } when the page's Delete opened it. A Yes on the
+    -- page's confirm after combat started is refused through the library (options-ui-§2, LibKa0s
+    -- v1.130.0): the popup sits above the page's cover. The verb keeps this addon's own rule.
     OnAccept     = function(_, data)
-        local name = data and NS.DeleteContainer(data)
+        local id = data
+        if type(data) == "table" then
+            if data.panel and H.RefuseInCombat("delete", "container") then return end
+            id = data.id
+        end
+        local name = id and NS.DeleteContainer(id)
         if name then printf(L["Deleted container '%s'."], name) end
     end,
 }
 
 --- Ask before deleting container `id`: the panel's Delete and `/rm delete` (settings/Slash.lua) share
---- this one confirmation, whose OnAccept deletes and prints the line.
-function NS.ConfirmDeleteContainer(id)
+--- this one confirmation, whose OnAccept deletes and prints the line. `fromPanel` true: the settings
+--- page asked, so the Yes is refused in combat (the press is the library button's, refused there).
+function NS.ConfirmDeleteContainer(id, fromPanel)
     local c = id and NS.CM.Get(id)
     if not c then return end
     local popup = StaticPopup_Show("RANGEMASTER_DELETE_CONTAINER", tostring(c.name))
-    if popup then popup.data = id end
+    if popup then popup.data = fromPanel and { id = id, panel = true } or id end
 end
 
 local function doDelete()
     local _, id = NS.SelectedContainer()
-    NS.ConfirmDeleteContainer(id)
+    NS.ConfirmDeleteContainer(id, true)
 end
 
 -- The copy control's choice. Page state, not a setting: it means nothing outside an open panel.
