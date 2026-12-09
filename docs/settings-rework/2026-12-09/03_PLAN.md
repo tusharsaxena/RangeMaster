@@ -90,3 +90,19 @@ Q1 to Q5 all (a), and the eight amendments of `APPROVAL.md`, all applied:
 | 7 | Docs: settings-panel, module-map, ARCHITECTURE, common-tasks, README, file headers, TOC comments, smoke-tests | done | 985c180 |
 | 8 | Gate: luacheck 0/0; lua tests/run.lua 920 passed, 0 failed, 1 skipped, under Retail and Forever; seeds pytest green | done | 985c180 |
 | 9 | Side findings and gaps: S-1 as a side-findings row; S-2, the Name-row gap and the acts-after-subsection gap already gap rows | done | this commit |
+
+## Gap triage follow-up (standard v2.129.0, LibKa0s v1.130.0)
+
+The run lead's triage (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/GAPS.md`) ruled on the gaps
+this rework sent up. Each consumer note, closed against the released rule:
+
+| Gap | Ruling | Outcome here |
+|---|---|---|
+| G-09, the Name-row gap (Q4) | options-ui-§7 widens the unheaded leading row to an instance's Name and its master switch; a Name heading shared with a subject stays compliant | Nothing owed. Containers > General keeps *Enable this container* unheaded, then *Name and what it tracks*; Band sets > General keeps *Name and matching*. The optional move of Name above the switch is not taken |
+| G-10, the acts-after-subsection gap | options-ui-§7: a tab-wide act goes after the last subsection through `afterGroup`, and its label names its whole object | Nothing owed. *Duplicate container* and *Delete container…* are `afterGroup` on General (`settings/Containers.lua:469-478`) with whole-object labels; *Pick on screen* closes *Frame* through `afterSubgroup`. The *Copy settings from* heading `renderCopy` draws is the section name options-ui-§21 *Copy-from* requires, not a heading over a lone act. The Sounds note's `gapBelow` is that note row's own spacing; the separation comes from placement and wording |
+| G-44, S-2 (*Never* missing from per-container *Show*) | options-ui-§21 *Shared family names*: an instance with its own enable switch drops *Never* and offers the other three | Nothing owed. *Show* offers Always, Only in combat, Only out of combat, in that order (`settings/Containers.lua:170-171`), under *Enable this container*. No deviation row was ever written, so none is deleted |
+| G-36, the Band sets header bridge | `O.PageHeader{layout}` hands the builder a library-managed container (OptionsHeader 2) | Done at the v1.130.0 re-vendor, B3 (`f64924b`) |
+| G-11, Test mode row default | OptionsComposeMaster 2 declares `default = false` | Arrived with the v1.130.0 re-vendor; its case is B2 (`754550e`) |
+
+The standards reference was re-vendored to v2.129.0 in the same pass: both vendored quirks blocks are
+restamped (their content is unchanged since v2.127.0), and the sweep found nothing else to change.

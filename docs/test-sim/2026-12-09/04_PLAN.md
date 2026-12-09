@@ -69,3 +69,17 @@ MODES-4 (amended, Result cleared) and MODES-10 to MODES-14, every Result blank.
 | TS-4 | The sweep walks a 7 yd step out and back | done: the dead-zone case was red before the fix (DEAD never drawn); `test_sim_sweeps_bands` moved to 24 steps and the band-rule sequence gained band 2 twice; MODES-13 added, MODES-6 keeps its text and sign-off | 1fff2f9 |
 | TS-5 | The sweep ends on an unknown step | done: the unknown case was red before the fix (no such step); `test_sim_sweeps_bands` moved to 25 steps with a trailing `unknown` band and its sound count held at 8, the band-rule sequence gained a trailing `unknown`; MODES-14 added | 9e7bca3 |
 | TS-6 | The scenario list says why the other event-driven features have no step | done: doc and comment only (no case owed); `docs/known-limitations.md` names the five features and their reasons, `modules/Sim.lua`'s scenario comment points there; `docs/test-sim/` registered in the Documentation map | c05701c |
+
+## Gap triage follow-up (standard v2.129.0, LibKa0s v1.130.0)
+
+The run lead's triage (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/GAPS.md`) named this addon in
+these clusters. Each consumer note, closed against the released rule:
+
+| Gap | Consumer note | Outcome here |
+|---|---|---|
+| G-02 | Re-check the refusal covers combat, an instance and a group | Nothing owed. `Sim.Refusal` refuses all three on every route (`modules/Sim.lua:171-174`), since TS-2. No doc here copies the stale Sim API text (slash-only, the title marker, per-host world rules, a library-absent copy of the rows) |
+| G-03 | A host whose engine reads no group or instance state MAY waive those refusals | Not taken. The condition looks met (the range engine reads target, focus, pet, mouseover and nameplate units, no party, raid, group-type or instance state, and the simulator sends nothing), but the waiver is a host's option, and TS-2's refusals were approved in this run. Dropping them is the owner's call, recorded as a side finding |
+| G-21 | `close = false`; re-check at re-vendor | Done at the v1.130.0 re-vendor, B4 (`cc6c4f3`): `close = "session"` |
+| G-22 | Optional: drop hand-threaded Kit and secret members | Done at the v1.130.0 re-vendor, B5 (`b7e8ff4`) |
+| G-23 | Name both stores in the Documentation map | Done at the v1.130.0 re-vendor, B6 (`4c56a54`) |
+| G-48 (late row) | The unlock-is-preview Exception and a simulator's test-mode refusal | Nothing owed. Test mode here is its own mode, independent of the lock, so the Exception does not apply |
