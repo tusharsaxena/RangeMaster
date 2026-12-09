@@ -46,16 +46,15 @@ test("compat: every wired member is the library's on a full load", function()
 end)
 
 test("compat: the guards follow the client's issecretvalue", function()
-  local restore = T.installSecretValue and T.installSecretValue() or nil
-  local secret = T.secret and T.secret(5) or nil
-  if secret ~= nil then
-    assertTrue(NS.Compat.IsSecret(secret), "a secret is secret")
-    assertFalse(NS.Compat.IsSafeKey(secret), "and is never a table key")
-  end
+  -- The simulator is the kit's (Kit.expose, revision 73), so the secret half always runs.
+  local restore = T.installSecretValue()
+  local secret = T.secret(5)
+  assertTrue(NS.Compat.IsSecret(secret), "a secret is secret")
+  assertFalse(NS.Compat.IsSafeKey(secret), "and is never a table key")
   assertFalse(NS.Compat.IsSecret(300), "a plain number is not")
   assertTrue(NS.Compat.IsSafeKey(300), "and is a key")
   assertFalse(NS.Compat.IsSafeKey(nil), "nil is never a key")
-  if restore then restore() end
+  restore()
 end)
 
 test("compat: the degraded load answers Retail and keeps the guards' one-rung bodies", function()
@@ -188,8 +187,13 @@ end)
 
 test("compat: ShapeshiftFormID answers the form, nil for none, a secret, a raise or no API", function()
   -- red under: a shim that hands a secret or a 0 (no form) on to the anchor resolver's key lookup.
+  -- `type` is shadowed on the mock env (kit revision 73's installSecretType), so a secret answers
+  -- "number" there as the client's does; without it the simulator answers "table", core/Compat.lua's
+  -- `type(v) ~= "number"` test alone refused the secret, and its IsSecret guard could not be shown
+  -- to matter.
   local real = M.GetShapeshiftFormID
   local restore = T.installSecretValue()
+  local restoreType = T.installSecretType(M)
   local ok, err = pcall(function()
     M.GetShapeshiftFormID = function() return 5 end
     assertEqual(NS.Compat.ShapeshiftFormID(), 5, "Bear Form")
@@ -205,6 +209,7 @@ test("compat: ShapeshiftFormID answers the form, nil for none, a secret, a raise
     assertNil(NS.Compat.ShapeshiftFormID(), "no API")
   end)
   M.GetShapeshiftFormID = real
+  restoreType()
   restore()
   if not ok then error(err, 0) end
 end)
