@@ -465,7 +465,7 @@ test("modes: test_strip_on_a_plate — a display on a nameplate wears its docked
   off()
 end)
 
-test("modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed", function()
+test("modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed while it runs", function()
   -- red under: a redraw with no strip, or a panel left with its default close mark.
   off()
   withEnv(function()
@@ -483,16 +483,26 @@ test("modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, 
     for _, n in ipairs(M.UISpecialFrames) do assertFalse(n == name, "and Escape does not close it") end
     NS.SetSimMode(false, "test")
     assertFalse(strip:IsShown(), "the strip goes with the mode")
-    -- The pin is the descriptor's (`panel.close = false`, LibKa0s Sim 7), fixed for the instance:
-    -- the idle panel stays pinned too, so the stop puts no close mark back and lists nothing.
-    -- red under: the composed pin (pinPanel(false) at the stop re-shows the mark and re-lists it).
+    -- The pin is the descriptor's `panel.close = "session"` (LibKa0s Sim 8, G-21): pinned only while
+    -- a session runs, so the idle panel a bare `/rm sim panel` opens has its close mark and closes on
+    -- Escape. red under `close = false` (Sim 7): the idle panel stayed pinned.
+    local function listed()
+      local n = 0
+      for _, f in ipairs(M.UISpecialFrames) do if f == name then n = n + 1 end end
+      return n
+    end
     local session = NS.Sim.Session()
     session:ShowPanel()
     assertTrue(frame:IsShown(), "the idle panel shows")
-    assertFalse(closeShown(), "and carries no close mark after the session ended")
-    for _, n in ipairs(M.UISpecialFrames) do assertFalse(n == name, "and is never on UISpecialFrames") end
+    assertTrue(closeShown(), "with its close mark once the session ended")
+    assertEqual(listed(), 1, "and on UISpecialFrames once, so Escape closes it")
     session:HidePanel()
     assertFalse(frame:IsShown(), "HidePanel still closes it")
+    -- A new session pins it again.
+    assertTrue(NS.SetSimMode(true, "test"))
+    assertTrue(frame:IsShown() and not closeShown(), "a new session pins the panel again")
+    assertEqual(listed(), 0, "and takes it off UISpecialFrames")
+    NS.SetSimMode(false, "test")
   end)
   off()
 end)

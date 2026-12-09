@@ -706,7 +706,7 @@ Total.
 - modes: test_test_strip_on_late_instances — a container or plate that appears during Test mode wears the strip
 - modes: test_strip_clears_drag_handle — a strip built while locked docks beyond the handle an unlock shows
 - modes: test_strip_on_a_plate — a display on a nameplate wears its docked strip, and nothing raises
-- modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed
+- modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed while it runs
 - modes: Test mode keeps the ticker reading the placeholder while it is on
 - modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through every band, with sounds
 - modes: test_sim_shows_unknown — the sweep's last step draws the set's unknown label and color, and every chip reads no answer

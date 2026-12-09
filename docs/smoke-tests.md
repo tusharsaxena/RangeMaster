@@ -16,7 +16,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..4 | Panel | the landing page, General's three tabs, Defaults, tooltips |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..14 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the panel pinned when idle, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown |
+| MODES-1..14 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..5 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture |
 | DEGRADED-1 | Degraded | the library-absent install |
@@ -160,11 +160,13 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   running, and it carries no close mark (Escape leaves it up). Mid-run, `/rm sim restart` → the
   panel is still up and the sweep starts over. **Fail:** a sweep running with no step panel, or a
   close mark on it while it runs. Result:
-- **MODES-9. The step panel is pinned when idle too (RNG-3, LibKa0s v1.129.0, Sim minor 7's
-  `panel.close = false`).** Let a sweep end, then `/rm sim panel` → the idle `Range Master - SIM` step
-  panel opens with no close mark, the settings mark alone in its corner; Escape leaves it up;
-  `/rm sim panel` again (or the panel's own Start, then `/rm sim stop`) closes it. **Fail:** a close
-  mark on the idle panel, Escape closing it, or a panel that cannot be closed at all. Result:
+- **MODES-9. The step panel is pinned only while a session runs (LibKa0s v1.130.0, Sim minor 8's
+  `panel.close = "session"`; until v1.129.0 it was pinned idle too).** Let a sweep end, then
+  `/rm sim panel` → the idle `Range Master - SIM` step panel opens with its close mark; Escape closes
+  it, and the Master controls **Sim mode** box unticks. `/rm sim panel` again, then click the close
+  mark → it closes too. `/rm sim panel`, then its own **Start** → the sweep runs and the close mark is
+  gone; Escape leaves the panel up until `/rm sim stop`. **Fail:** no close mark on the idle panel,
+  Escape leaving the idle panel up, or a close mark (or an Escape close) while the sweep runs. Result:
 - **MODES-10. A sim is refused while Test mode is on (test-sim re-look 2026-12-09, TS-1;
   preview-mode, *The in-game simulator*).** Tick **Test mode**, then try each start in turn: `/rm sim`,
   the Master controls **Sim mode** box, the launcher's right-click **Sim mode** entry, and
@@ -1129,3 +1131,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | MODES-4 (amended), MODES-10..14 | the test-sim re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-5; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`), 2026-12-09 | a sim is now refused while Test mode is on, on every start route, so MODES-4 checks each mode's combat end on its own (its steps changed, so its old pass is cleared) and MODES-10 checks the refusal on each route; a sim is refused in a group and in an instance (MODES-11); the Sim mode box and the launcher entry tick while the idle panel shows (MODES-12); the sweep walks a 7 yd step out and back and draws a 5–8 band (MODES-13); the sweep ends on an unknown step (MODES-14); not seen in a client yet |
 | COMBAT-2 | the LibKa0s v1.130.0 confirmation refusal (`O.RefuseInCombat`, Options minor 41; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-37), 2026-12-09 | a settings-page confirmation's Yes in combat refused with the library's one gray notice, while the slash verbs' Yes acts, has not been seen in a client yet |
 | BANDS-18 (amended) | the LibKa0s v1.130.0 header group (OptionsHeader minor 2, `layout = "Flow"`; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-36), 2026-12-09 | the Band sets header now drawn in the library's own Flow group, released one render late, in place of this addon's bridge: the picker and four acts on the first open and after each act (New, Duplicate, Copy bands from, Delete) re-renders the page have not been seen in a client yet |
+| MODES-9 (rewritten) | the LibKa0s v1.130.0 session pin (`panel.close = "session"`, Sim minor 8; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-21), 2026-12-09 | the idle step panel's close mark and Escape close, and the pin coming back at the next start, have not been seen in a client yet; the row's earlier pass was of the v1.129.0 idle pin it replaces |

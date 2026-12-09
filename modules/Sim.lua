@@ -30,12 +30,12 @@ local addonName, NS = ...
 -- back. A session a typed `/rm sim start sweep` began turns the mode on. The step panel shows for the
 -- whole session (preview-mode: it is the session's mark) and every container carries the cyan strip.
 --
--- THE PANEL IS PINNED: no window strip marks this addon's session, so the panel may not be closed by
--- a click (preview-mode, *The in-game simulator*: `close = false`). The descriptor says so
--- (`panel.close = false`, LibKa0s-Sim-1.0 minor 7): no close mark, and the frame is never put on
--- UISpecialFrames, so Escape leaves it. The pin is fixed for the instance, so the idle panel a bare
--- `/rm sim` opens is pinned too and closes through the toggle or HidePanel. Its Stop row,
--- `/rm sim stop`, combat and Sim mode off still end the session.
+-- THE PANEL IS PINNED WHILE A SESSION RUNS: no window strip marks this addon's session, so the panel
+-- may not be closed by a click while it runs (preview-mode, *The in-game simulator*). The descriptor
+-- says so (`panel.close = "session"`, LibKa0s-Sim-1.0 minor 8): while a session runs no close mark and
+-- off UISpecialFrames, so Escape leaves it; idle (the panel a bare `/rm sim` opens) its close mark and
+-- Escape close it, the library re-pinning it at the next start. Until v1.130.0 it was `close = false`,
+-- pinned idle too. Its Stop row, `/rm sim stop`, combat and Sim mode off still end the session.
 --
 -- LINES. The library's lines go to the debug console (tag `Sim`), so a running sweep does not print
 -- a line a step into chat; a typed `/rm sim <verb>` prints its answer in chat.
@@ -252,8 +252,8 @@ if Lib then
         panel = {
             title = function() return L["Range Master - SIM"] end,
             check = NS.Icon("confirm"),
-            -- Pinned: no close mark, not on UISpecialFrames (Sim 7, LibKa0s v1.129.0).
-            close = false,
+            -- Pinned while a session runs, closable idle (Sim 8, LibKa0s v1.130.0).
+            close = "session",
             -- The Master controls Sim mode box reads the window's shown state (NS.SimShown), so every
             -- show and hide redraws an open settings panel (Sim 7's onShown). The launcher's menu reads
             -- it each time it opens.

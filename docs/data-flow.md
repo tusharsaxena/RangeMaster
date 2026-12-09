@@ -422,10 +422,10 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   and color and every chip its no-answer look through the live renderer; the unknown band carries no
   sound, and the stop clears the flag with the distance. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
   distance is inside the spell's own range. The step panel shows for the whole session and is pinned
-  by its descriptor: no window strip marks this addon's session, so `panel.close = false`
-  (LibKa0s-Sim-1.0 minor 7) draws no close mark and keeps it off `UISpecialFrames`. The pin is fixed
-  for the instance, so the idle panel (`/rm sim panel`) is pinned too and closes through its toggle
-  or the stop's hide. Sim mode on
+  while it runs by its descriptor: no window strip marks this addon's session, so `panel.close =
+  "session"` (LibKa0s-Sim-1.0 minor 8) draws no close mark and keeps it off `UISpecialFrames` while a
+  session runs. The idle panel (`/rm sim panel`) has its close mark and closes on Escape as well as
+  through its toggle or the stop's hide; the library pins it again at the next start. Sim mode on
   starts and runs the session; the session ending (its last step, `/rm sim stop`, the panel, combat,
   a stand-down, Sim mode off) turns the mode off and the live range back on; a typed `/rm sim start
   sweep` turns the mode on. The two modes are never on together: Test mode is refused while a sweep
