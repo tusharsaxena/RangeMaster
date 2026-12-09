@@ -67,8 +67,9 @@ grayed. `/rm lock` locks them again, and `/rm resetposition` moves every free-on
 near the middle. Test mode (`/rm test`, or the box on General → Master controls) fills every display
 with a sample range so you can place and style it without a target. Sim mode (`/rm sim`) walks a
 pretend target in and out of your bands so you can see every color and hear every sound, and ends on
-a moment where the range is unknown, so you see the gray `?` too. While either is on, each handle's
-name ends in TEST or SIM. Neither can start in combat, and combat ends both.
+a moment where the range is unknown, so you see the gray `?` too. While either is on, an unlocked
+display's handle name ends in TEST or SIM, and a locked display carries an amber TEST or SIM strip.
+Neither can start in combat, and combat ends both.
 
 `/rm skin` opens the skin picker, which sets how Range Master's windows, settings pages and displays
 look. While it is open your displays show sample ranges, and its eye button turns them off and on.
@@ -127,7 +128,7 @@ Everything else is on the addon's page under Settings → AddOns, which `/rm` on
 | I only see sample ranges | Test mode is on. Type `/rm test off`, or untick **Test mode** under General → Master controls. |
 | Test mode or Sim mode won't start | Neither can start during combat. Only one can be on at a time: type `/rm sim off` before turning Test mode on, and `/rm test off` before starting Sim mode. Sim mode also won't start in an instance or in a group, so try it solo in the open world. |
 | Every control on the Band sets page is grayed out | You're looking at a shipped set, which is read-only. Press **Use this preset…** to make your own copy, or pick one of your sets from the picker. |
-| My band sound doesn't play | Check **Play band sounds** on Containers → General, and that the band has a **Sound on enter** on Band sets → Bands. Displays on nameplates play no sounds. |
+| My band sound doesn't play | Check **Play band sounds** on Containers → General, and that the band has a **Sound on enter** on Band sets → Bands. A display that covers every nameplate plays no sounds. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
 ## Reporting a bug
@@ -155,5 +156,5 @@ Please file reports there rather than in comments, so nothing gets lost.
 The marks on each display's handle (the **?**, the gear and the **X**), the drag handles in the
 element order list, the debug console's close, copy and clear buttons, and the skin picker's preview
 and settings buttons are drawn from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury
-(MIT). Only the icons the addon draws are shipped, inside the LibKa0s payload, with their license
-text beside them.
+(MIT). Only the icons the addon draws are shipped, with their license text beside
+them.
