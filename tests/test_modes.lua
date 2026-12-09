@@ -124,6 +124,30 @@ test("modes: the Master controls carry Test mode, then Sim mode, as session rows
   off()
 end)
 
+test("modes: Reset all settings ends test mode, and a reset with test mode off says nothing of it", function()
+  -- options-ui-§15: test mode is ended by Reset all settings because its row declares default =
+  -- false (LibKa0s v1.130.0, OptionsComposeMaster minor 2). Red under OptionsComposeMaster 1, whose row
+  -- carried no default, so the reset never reached NS.SetTestMode.
+  local E = dofile("tests/settings_env.lua")
+  off()
+  E.with(function()
+    local row
+    for _, r in ipairs(NS.Schema) do if r.path == "state.testMode" then row = r end end
+    assertEqual(row and row.default, false, "the composed row declares default = false")
+    assertTrue(NS.SetTestMode(true, "test"), "test mode on")
+    local got = heard(function() E.capture(function() NS.Helpers.RestoreAllDefaults() end) end)
+    assertFalse(NS.IsTestMode(), "Reset all settings ended it")
+    assertEqual(table.concat(got, ","), "test=false", "through the one writer, announced once")
+    local lines
+    got = heard(function() lines = E.capture(function() NS.Helpers.RestoreAllDefaults() end) end)
+    assertEqual(#got, 0, "with test mode off the reset changes no mode")
+    for _, line in ipairs(lines) do
+      assertTrue(line:lower():find("test mode", 1, true) == nil, "and prints nothing about it: " .. line)
+    end
+  end)
+  off()
+end)
+
 local function launcherObject()
   if not M.LibStub("LibDataBroker-1.1", true) then
     local ldb = M.LibStub:NewLibrary("LibDataBroker-1.1", 4)

@@ -39,7 +39,7 @@ Composed by `H.MasterControls` from one declaration; the words and the order are
 | Lock frame | `locked` | locked displays cannot be dragged; unlocked, every screen container shows its drag strip (`NS.Anchors.RefreshLock`) and, out of combat, every container shows, an absent unit on the placeholder range, each wears the drag strip (name, then the help, settings and close marks; the library places it over the display and flips it under the display at the screen's top), and a cursor or own-plate container waits at its screen point (`NS.Container.RefreshLock`) |
 | Debug console | `state.debugConsole` | session-only; shows or hides the console window |
 | Minimap button | `global.minimap.shown` | stored in the global store under LibDBIcon's `hide`, inverted; survives every reset (launcher-§3) |
-| Test mode | `state.testMode` | session-only; placeholders on every display; refused in combat and ended by it (`NS.SetTestMode`) |
+| Test mode | `state.testMode` | session-only; placeholders on every display; refused in combat and ended by it, and ended by Reset all settings and General's Defaults (the row's `default = false`, LibKa0s v1.130.0) (`NS.SetTestMode`) |
 | Sim mode | `state.sim` | session-only; the launcher's pair, `NS.SimShown` / `NS.ToggleSimMode`: ticked while a sweep runs or the sim window shows, idle or not (options-ui-§15); unticking stops the sweep or hides the idle window, and ticking with nothing shown starts the sweep, as `/rm sim` does |
 | Reset position (button) | — | `NS.ResetPositions`, the same handler as `/rm resetposition`: every screen container back at its new-container point |
 | Reset all settings (button) | — | confirms, then `NS.Helpers.RestoreAllDefaults`, the same as `/rm resetall` |

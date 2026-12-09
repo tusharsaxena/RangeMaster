@@ -691,7 +691,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (29)
+### test_modes.lua (30)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -699,6 +699,7 @@ Total.
 - modes: neither mode is ever written to SavedVariables
 - modes: /rm test and /rm sim toggle, take on and off, and refuse another word
 - modes: the Master controls carry Test mode, then Sim mode, as session rows on the one writer
+- modes: Reset all settings ends test mode, and a reset with test mode off says nothing of it
 - modes: test_launcher_and_slash_same_handler — the launcher menu is Enabled, Locked, Test mode, Sim mode, each the verb's handler
 - modes: test_test_mode_placeholders_all_containers — every enabled container shows a placeholder
 - modes: test_unlock_shows_all — unlocked shows every container out of combat, the absent ones on the placeholder
@@ -1170,7 +1171,7 @@ Total.
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 29 |
+| test_modes.lua | 30 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
@@ -1202,4 +1203,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **932** |
+| **Total** | **933** |
