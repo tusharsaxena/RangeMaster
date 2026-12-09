@@ -3,24 +3,32 @@ local _, NS = ...
 --
 --     band   [Container v picker ]                [ New container ]     <- above the rail and the strip
 --     rail   | General    |  [ General ][ Position ]                     <- the selected entry's tabs
---            | Display    |  [Name]               [Enable this container]
---            | Visibility |  -- What it tracks --
---            | Sounds     |  [Unit]               [Band set]
---                            [Friendly band set]
+--            | Display    |  [Enable this container]                    <- leads alone, unheaded
+--                            -- Name and what it tracks --
+--                            [Name]               [Unit]
+--                            [Band set]           [Friendly band set]
+--                            -- Visibility --
+--                            [Show]               [Reaction]
+--                            [Hide with no unit]  [Out of combat opacity]
+--                            -- Sounds --                               <- not for a nameplates container
+--                            [Play band sounds]   [Sound channel]
+--                            Each band's own sound is chosen on Band sets > Bands.
 --                            [Duplicate container] [Delete container…]
 --                            -- Copy settings from --  [Source v] [Copy onto this container]
 --
--- ONE PAGE, A RAIL OF FOUR ENTRIES (options-ui-§13, §14; design spec 5.6). The band carries the page's
+-- ONE PAGE, A RAIL OF TWO ENTRIES (options-ui-§13, §14; design spec 5.6). The band carries the page's
 -- only picker and its create act (O.PageBanner with `action`); the rail chooses which part of the
 -- selected container is shown, never which container. Each rail entry is a page key of its own
--- (`containers`, `containers_display`, ...) whose rows carry it, so the header's Defaults restores
--- the entry on screen, every tab of it (options-ui-§13). This file holds the General entry's rows and
--- acts and draws the page; settings/Containers_<Entry>.lua holds each other entry's rows and
--- registers it through NS.RegisterContainerSection.
+-- (`containers`, `containers_display`) whose rows carry it, so the header's Defaults restores the
+-- entry on screen, every tab of it (options-ui-§13). This file holds the General entry's rows and
+-- acts and draws the page; settings/Containers_Display.lua holds the Display entry's rows and
+-- registers it through NS.RegisterContainerSection. Visibility and Sounds were rail entries of their
+-- own until the 2026-12-09 settings rework, which folded them into the General tab as subsections
+-- (options-ui-§21, *Shared family names*). No schema path moved.
 --
--- THE SOUNDS ENTRY IS NOT OFFERED FOR A `nameplates` CONTAINER (design spec 5.5): twenty plates
--- would chain-fire, so the per-plate instances never play one (modules/Sounds.lua) and the rail does
--- not list a section that does nothing. The rail heals to General when the selection moves to one.
+-- THE SOUNDS SUBSECTION IS NOT DRAWN FOR A `nameplates` CONTAINER (design spec 5.5): twenty plates
+-- would chain-fire, so the per-plate instances never play one (modules/Sounds.lua), and its rows are
+-- `shownWhen` the unit is a single one (options-ui-§22), the selector Attach to uses.
 --
 -- EVERY ROW IS SELECTION-RELATIVE: `container.<field>`, stamped by NS.StampSelectionRows
 -- (settings/Schema.lua), so `/rm get|set container.unit` reads and writes the container the banner
@@ -135,22 +143,18 @@ local sections, sectionOrder = {}, {}
 --- Register one rail entry of the Containers page.
 --- @param key string    the entry's page key: the `page` its rows carry
 --- @param label string  the entry's label
---- @param spec table    { tooltip, hiddenFor = function(container) -> boolean, afterGroup,
----                      afterSubgroup, tabs = { host tab, ... } }
+--- @param spec table    { tooltip, afterGroup, afterSubgroup, tabs = { host tab, ... } }
 function NS.RegisterContainerSection(key, label, spec)
     spec = spec or {}
     if not sections[key] then sectionOrder[#sectionOrder + 1] = key end
     sections[key] = { key = key, label = label, spec = spec }
 end
 
---- The entries the rail lists for container `c`, in registration order.
-local function railSections(c)
+--- The entries the rail lists, in registration order. Every entry is offered for every container:
+--- a row that means nothing for one unit is hidden by its own `shownWhen` (options-ui-§22).
+local function railSections()
     local out = {}
-    for _, key in ipairs(sectionOrder) do
-        local s = sections[key]
-        local hidden = c and type(s.spec.hiddenFor) == "function" and s.spec.hiddenFor(c)
-        if not hidden then out[#out + 1] = s end
-    end
+    for _, key in ipairs(sectionOrder) do out[#out + 1] = sections[key] end
     return out
 end
 NS.__containerRail = railSections
@@ -159,7 +163,19 @@ NS.__containerRail = railSections
 -- The General entry's rows
 -- ---------------------------------------------------------------------------
 
-local S_TRACKS = L["What it tracks"]
+local S_TRACKS = L["Name and what it tracks"]
+local S_VISIBILITY = L["Visibility"]
+local S_SOUNDS = L["Sounds"]
+
+local COMBAT = { any = L["Always"], ["in"] = L["Only in combat"], out = L["Only out of combat"] }
+local COMBAT_SORT = { "any", "in", "out" }
+local REACTION = { any = L["Any unit"], hostile = L["Hostile only"], friendly = L["Friendly only"] }
+local REACTION_SORT = { "any", "hostile", "friendly" }
+local CHANNELS = { Master = L["Master"], SFX = L["Effects"], Dialog = L["Dialog"], Music = L["Music"],
+    Ambience = L["Ambience"] }
+local CHANNELS_SORT = { "Master", "SFX", "Dialog", "Music", "Ambience" }
+-- The Sounds rows are drawn for a single-unit container only (design spec 5.5, above).
+local SINGLE_UNIT = { path = "container.unit", equals = V.SINGLE_UNITS }
 
 --- The set a selected container with no pick uses on this character, or nil without a store.
 local function characterFallback()
@@ -170,14 +186,15 @@ local function characterFallback()
 end
 
 local ROWS = {
-    { path = "container.name", page = PAGE, group = GENERAL, order = 10, type = "string",
+    -- The tab's one unheaded row (options-ui-§7): the container's master switch, alone on its line.
+    { path = "container.enabled", page = PAGE, group = GENERAL, order = 10, type = "bool", solo = true,
+      label = L["Enable this container"],
+      desc = L["Draw this container. A disabled container keeps its settings."] },
+    { path = "container.name", page = PAGE, group = GENERAL, subgroup = S_TRACKS, order = 25, type = "string",
       dialogControl = "EditBox", maxLetters = 40, label = L["Name"],
       desc = L["What this container is called in the picker and in /rm containers. Press Enter to apply."],
       validate = function(v) return type(v) == "string" and v:match("%S") ~= nil end,
       onChange = function() NS.RequestPanelRefresh() end },
-    { path = "container.enabled", page = PAGE, group = GENERAL, order = 20, type = "bool",
-      label = L["Enable this container"],
-      desc = L["Draw this container. A disabled container keeps its settings."] },
     { path = "container.unit", page = PAGE, group = GENERAL, subgroup = S_TRACKS, order = 30,
       type = "string", values = V.UNITS, sorting = V.UNITS_SORT, label = L["Unit"],
       desc = L["Whose range this container shows. All nameplates draws one copy on every hostile nameplate; All nameplates except target skips the target's, so it never overlaps a container on the target's own plate."],
@@ -190,6 +207,29 @@ local ROWS = {
       type = "number", min = 0, max = 1000000, nilAs = 0, default = 0,
       values = bandSetValues(L["Same as Band set"]), sorting = bandSetSort, label = L["Friendly band set"],
       desc = L["The bands used while the unit is friendly, for healing ranges. Same as Band set uses one set for every unit."] },
+    -- ── Visibility: when the selected container shows (modules/Visibility.lua evaluates these on
+    -- every unit, combat and reaction change), inside General visibility, which wraps every container.
+    { path = "container.visibility.combat", page = PAGE, group = GENERAL, subgroup = S_VISIBILITY, order = 60,
+      type = "string", values = COMBAT, sorting = COMBAT_SORT, label = L["Show"],
+      desc = L["When this container shows. Inside General visibility (the General page > Master controls)."] },
+    { path = "container.visibility.reaction", page = PAGE, group = GENERAL, subgroup = S_VISIBILITY, order = 70,
+      type = "string", values = REACTION, sorting = REACTION_SORT, label = L["Reaction"],
+      desc = L["Show this container only for a hostile unit, only for a friendly one, or for any."] },
+    { path = "container.visibility.hideNoUnit", page = PAGE, group = GENERAL, subgroup = S_VISIBILITY, order = 80,
+      type = "bool", label = L["Hide with no unit"],
+      desc = L["Hide this container while its unit does not exist, instead of showing the unknown label."] },
+    { path = "container.visibility.oocAlpha", page = PAGE, group = GENERAL, subgroup = S_VISIBILITY, order = 90,
+      type = "number", min = 0, max = 1, step = 0.05, isPercent = true, label = L["Out of combat opacity"],
+      desc = L["How opaque this container is out of combat."] .. " "
+          .. L["Multiplied by Master opacity on the General page > Master controls."] },
+    -- ── Sounds: whether the selected container plays its bands' sounds, and on which channel
+    -- (modules/Sounds.lua).
+    { path = "container.sounds.enabled", page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 100,
+      type = "bool", shownWhen = SINGLE_UNIT, label = L["Play band sounds"],
+      desc = L["Play a band's sound when the unit enters it, after it has held for 0.2 seconds, at most once a second, and never on the first band after the unit changes."] },
+    { path = "container.sounds.channel", page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 110,
+      type = "string", shownWhen = SINGLE_UNIT, values = CHANNELS, sorting = CHANNELS_SORT,
+      label = L["Sound channel"], desc = L["The game's volume channel the sounds play on."] },
 }
 
 -- ── the Position tab ────────────────────────────────────────────────────────────────────────
@@ -355,24 +395,33 @@ StaticPopupDialogs["RANGEMASTER_DELETE_CONTAINER"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
+    -- `data` is the id (`/rm delete`), or { id, panel } when the page's Delete opened it. A Yes on the
+    -- page's confirm after combat started is refused through the library (options-ui-§2, LibKa0s
+    -- v1.130.0): the popup sits above the page's cover. The verb keeps this addon's own rule.
     OnAccept     = function(_, data)
-        local name = data and NS.DeleteContainer(data)
+        local id = data
+        if type(data) == "table" then
+            if data.panel and H.RefuseInCombat("delete", "container") then return end
+            id = data.id
+        end
+        local name = id and NS.DeleteContainer(id)
         if name then printf(L["Deleted container '%s'."], name) end
     end,
 }
 
 --- Ask before deleting container `id`: the panel's Delete and `/rm delete` (settings/Slash.lua) share
---- this one confirmation, whose OnAccept deletes and prints the line.
-function NS.ConfirmDeleteContainer(id)
+--- this one confirmation, whose OnAccept deletes and prints the line. `fromPanel` true: the settings
+--- page asked, so the Yes is refused in combat (the press is the library button's, refused there).
+function NS.ConfirmDeleteContainer(id, fromPanel)
     local c = id and NS.CM.Get(id)
     if not c then return end
     local popup = StaticPopup_Show("RANGEMASTER_DELETE_CONTAINER", tostring(c.name))
-    if popup then popup.data = id end
+    if popup then popup.data = fromPanel and { id = id, panel = true } or id end
 end
 
 local function doDelete()
     local _, id = NS.SelectedContainer()
-    NS.ConfirmDeleteContainer(id)
+    NS.ConfirmDeleteContainer(id, true)
 end
 
 -- The copy control's choice. Page state, not a setting: it means nothing outside an open panel.
@@ -412,7 +461,7 @@ local function renderCopy(ctx)
     H.RenderGrid(ctx, { { make = sourceCell } })
     H.InlineButtonPair(ctx, {
         text = L["Copy onto this container"],
-        tooltip = L["Replace how the selected container looks and behaves with the source's: its band sets, layout, frame, label, elements, visibility and sounds. Its name, label text, unit and position are never copied."],
+        tooltip = L["Replace how the selected container looks and behaves with the source's: its band sets, layout, frame, caption, elements, visibility and sounds. Its name, caption text, unit and position are never copied."],
         onClick = doCopy,
     }, nil)
 end
@@ -452,10 +501,16 @@ local function afterFrameRows(ctx)
     }, nil)
 end
 
+--- The Sounds subsection's foot: where each band's own sound is chosen.
+local function soundsNote(ctx)
+    H.TextRow(ctx, L["Each band's own sound is chosen on Band sets > Bands."],
+        { fontObject = "GameFontDisableSmall", gapBelow = true })   -- over the acts (LibKa0s#127)
+end
+
 NS.RegisterContainerSection(PAGE, GENERAL, {
-    tooltip = L["Name this container, choose its unit and band sets, and where it sits."],
+    tooltip = L["Name this container, choose its unit and band sets, when it shows, its sounds, and where it sits."],
     afterGroup = { [GENERAL] = afterGeneral },
-    afterSubgroup = { [S_FRAME] = afterFrameRows },
+    afterSubgroup = { [S_FRAME] = afterFrameRows, [S_SOUNDS] = soundsNote },
 })
 
 -- ---------------------------------------------------------------------------
@@ -568,7 +623,7 @@ function render(ctx)
     H.ClearScroll(ctx)
     local scroll = H.EnsureScroll(ctx)
     local c, id = NS.SelectedContainer()
-    local list = railSections(c)
+    local list = railSections()
     local section = settleSection(ctx, list)
     ctx.activeSection = section.key
     ctx.activeTab = ctx.sectionTabs[section.key]

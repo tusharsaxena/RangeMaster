@@ -282,7 +282,8 @@ end
 -- reaches it through that writer: the Master controls checkboxes (settings/General.lua), the launcher
 -- menu (core/LauncherSetup.lua), `/rm test` and `/rm sim` (settings/Slash.lua) and the skin picker's
 -- eye (core/SkinSetup.lua). A start is refused in combat and while the addon stands down; combat
--- and a stand-down end both. Test mode is also refused while a sim runs (the Sim major's H5). What
+-- and a stand-down end both. Each refuses beside the other: Test mode while a sim runs, and a sim
+-- while Test mode is on, with the sim's world rules asked of modules/Sim.lua (the Sim major's H5). What
 -- each mode DRAWS is modules/Preview.lua's and modules/Sim.lua's, both subscribed to MODE_CHANGED,
 -- whose payload is (mode, on, why).
 
@@ -299,6 +300,8 @@ local function startRefusal(mode)
     if mode == "test" and NS.State.simMode then
         return L["Cannot start Test mode while Sim mode runs."]
     end
+    -- The simulator's own world rules, the same function its descriptor hands the library.
+    if mode == "sim" and NS.Sim and NS.Sim.Refusal then return NS.Sim.Refusal() end
 end
 
 --- Set one mode. Answers true when the mode is now `on`, false when the start was refused. A no-op
@@ -330,10 +333,27 @@ function NS.SetSimMode(on, why) return setMode("sim", on, why) end
 function NS.IsTestMode() return NS.State.testMode == true end
 function NS.IsSimMode() return NS.State.simMode == true end
 
+--- What the Master controls Sim mode box and the launcher's Sim mode entry show: ticked while a
+--- sweep runs or the sim window is shown, idle or not (options-ui-§15, *Sim mode belongs here*).
+--- NS.IsSimMode stays the mode's own state, which the refusals and MODE_CHANGED read.
+function NS.SimShown()
+    if NS.IsSimMode() then return true end
+    local session = NS.Sim and NS.Sim.Session and NS.Sim.Session()
+    return session ~= nil and session:IsPanelShown() == true
+end
+
 --- The launcher's and the Master controls box's toggles: the slash verbs' own handlers, so the menu,
---- the box and the verb confirm and refuse alike (launcher-§2). Resolved at call time.
+--- the box and the verb confirm and refuse alike (launcher-§2). Resolved at call time. The Sim mode
+--- toggle reads what NS.SimShown reads: a running sweep is turned off (which hides its panel), an
+--- idle panel alone is hidden, and with nothing shown the bare `/rm sim` starts the sweep.
 function NS.ToggleTestMode() NS.Slash.ToggleTestMode() end
-function NS.ToggleSimMode() NS.Slash.ToggleSimMode() end
+function NS.ToggleSimMode()
+    if not NS.IsSimMode() then
+        local session = NS.Sim and NS.Sim.Session and NS.Sim.Session()
+        if session and session:IsPanelShown() then return session:HidePanel() end
+    end
+    NS.Slash.ToggleSimMode()
+end
 
 --- End both modes (combat, a stand-down). Answers how many were on.
 function NS.EndModes(why)

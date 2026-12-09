@@ -48,8 +48,9 @@ local masterRows, masterTail = H.MasterControls({
     -- writer, stamped below.
     testModePath     = TEST_MODE_PATH,
     -- Sim mode, BESIDE Test mode (options-ui-§15, OptionsCompose minor 19): the launcher descriptor's
-    -- own pair, so ticking is `/rm sim on` and unticking is `/rm sim off`. Nothing is stored.
-    isSimMode        = function() return NS.IsSimMode() end,
+    -- own pair. Ticked while a sweep runs or the sim window shows (NS.SimShown); unticking stops the
+    -- sweep or hides the idle window, ticking with nothing shown starts the sweep. Nothing is stored.
+    isSimMode        = function() return NS.SimShown() end,
     toggleSim        = function() NS.ToggleSimMode() end,
     simPath          = SIM_PATH,
     notes            = {
@@ -183,7 +184,11 @@ StaticPopupDialogs["RANGEMASTER_RESET_ALL"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
+    -- Opened by the Master controls button alone (a library button, refused in combat on the press).
+    -- A Yes after combat started is refused through the library too (options-ui-§2, LibKa0s
+    -- v1.130.0). `/rm resetall` calls RestoreAllDefaults directly and keeps this addon's own rule.
     OnAccept     = function()
+        if H.RefuseInCombat("reset", "all") then return end
         if NS.Helpers and NS.Helpers.RestoreAllDefaults then
             NS.Helpers.RestoreAllDefaults()
             print(L["All settings reset to defaults."])
@@ -201,9 +206,9 @@ local function build(mainCategory)
     local ctx = H.CreatePanel("RangeMasterGeneralPanel", "General", {
         pageKey         = "general",
         defaultsButton  = true,
-        defaultsTooltip = H.ResetAllTooltip and H.ResetAllTooltip(
-            L["Restore every General setting on this profile to its addon default."])
-            or L["Restore every General setting on this profile to its addon default."],
+        -- A page reset, not the global one (options-ui-§12: ResetAllTooltip is for a Defaults that
+        -- IS the global reset); Reset all settings on Master controls is that act.
+        defaultsTooltip = L["Restore every Master controls and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."],
     })
     -- Parked, not wired: the Defaults button is built on first OnShow (EnsureDefaultsButton).
     ctx.panel.defaultsOnClick = function()

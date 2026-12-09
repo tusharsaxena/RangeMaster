@@ -16,8 +16,8 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..4 | Panel | the landing page, General's three tabs, Defaults, tooltips |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..9 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the panel pinned when idle |
-| COMBAT-1 | Combat | the settings panel under combat lockdown |
+| MODES-1..14 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown |
+| COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..5 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
@@ -100,8 +100,10 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   and **Skin** the third; Master controls' rows read Enable Range Master, General visibility, Master
   scale, Master opacity, Lock frame, Debug console, Minimap button, Test mode, Sim mode, then Reset
   position and Reset all settings. Result: PASS (owner, 2026-11-24, both clients)
-- **PANEL-3. Defaults.** Change Master scale, untick Minimap button, press **Defaults** → scale is back
-  to 1.00x and the minimap button stays hidden. Result: PASS (owner, 2026-11-24, both clients)
+- **PANEL-3. Defaults.** Hover the header **Defaults** → its tooltip says it restores every Master
+  controls and Skin setting on this profile and keeps the minimap button, the containers, the band sets
+  and the other profiles (not the Reset all settings wording). Change Master scale, untick Minimap
+  button, press **Defaults** → scale is back to 1.00x and the minimap button stays hidden. Result:
 - **PANEL-4. Tooltips.** Hover a row, a tab and the Defaults button near each screen edge → each
   tooltip sits beside the panel (rows) or above its control (chrome), never on the cursor. Result: PASS (owner, 2026-11-24, both clients)
 
@@ -135,8 +137,10 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   ends it. Result: PASS (owner, 2026-11-24, both clients)
 - **MODES-3. Refused in combat.** Enter combat (attack a training dummy), then `/rm test` → one gray
   line `Cannot start a preview mode during combat.`; nothing turns on. Result: PASS (owner, 2026-11-24, both clients)
-- **MODES-4. Combat ends both.** Start Test mode, then Sim mode, then enter combat → both turn off at
-  the pull (the boxes untick on an open panel), and the displays read the live range again. Result: PASS (owner, 2026-11-24, both clients)
+- **MODES-4. Combat ends both.** Start Test mode and enter combat → it turns off at the pull (its box
+  unticks on an open panel) and the displays read the live range again. Leave combat, start Sim mode
+  and enter combat → the sweep stops at the pull, its box unticks and the live range is back. The two
+  cannot both be on (MODES-7, MODES-10), so each is checked on its own. Result:
 - **MODES-5. Placeholders everywhere.** With no target, apply the Expert preset and tick **Test
   mode** → every container shows `20–25` with an amber `TEST` strip on its top edge: the four free
   on screen, the own-plate one and the all-nameplates one (no plate on screen) at their screen points,
@@ -156,17 +160,61 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   running, and it carries no close mark (Escape leaves it up). Mid-run, `/rm sim restart` → the
   panel is still up and the sweep starts over. **Fail:** a sweep running with no step panel, or a
   close mark on it while it runs. Result:
-- **MODES-9. The step panel is pinned when idle too (RNG-3, LibKa0s v1.129.0, Sim minor 7's
-  `panel.close = false`).** Let a sweep end, then `/rm sim panel` → the idle `Range Master - SIM` step
-  panel opens with no close mark, the settings mark alone in its corner; Escape leaves it up;
-  `/rm sim panel` again (or the panel's own Start, then `/rm sim stop`) closes it. **Fail:** a close
-  mark on the idle panel, Escape closing it, or a panel that cannot be closed at all. Result:
+- **MODES-9. The step panel is pinned only while a session runs (LibKa0s v1.130.0, Sim minor 8's
+  `panel.close = "session"`; until v1.129.0 it was pinned idle too).** Let a sweep end, then
+  `/rm sim panel` → the idle `Range Master - SIM` step panel opens with its close mark; Escape closes
+  it, and the Master controls **Sim mode** box unticks. `/rm sim panel` again, then click the close
+  mark → it closes too. `/rm sim panel`, then its own **Start** → the sweep runs and the close mark is
+  gone; Escape leaves the panel up until `/rm sim stop`. **Fail:** no close mark on the idle panel,
+  Escape leaving the idle panel up, or a close mark (or an Escape close) while the sweep runs. Result:
+- **MODES-10. A sim is refused while Test mode is on (test-sim re-look 2026-12-09, TS-1;
+  preview-mode, *The in-game simulator*).** Tick **Test mode**, then try each start in turn: `/rm sim`,
+  the Master controls **Sim mode** box, the launcher's right-click **Sim mode** entry, and
+  `/rm sim start sweep` → each prints one gray line `Cannot start Sim mode while Test mode is on.`,
+  no step panel opens, the **Sim mode** box stays unticked, and every display keeps `20–25` with its
+  amber `TEST` strip. Untick **Test mode** and `/rm sim` → the sweep starts. **Fail:** a sweep running
+  over Test mode, or a refusal with no line. Result:
+- **MODES-11. A sim is refused in a group and in an instance (test-sim re-look 2026-12-09, TS-2;
+  preview-mode, *The in-game simulator*).** In a party (invite anyone), `/rm sim`, the **Sim mode**
+  box and `/rm sim start sweep` → each prints one gray line `Cannot start Sim mode in a group.` and
+  nothing starts; `/rm test` still turns Test mode on. Leave the party, step inside a dungeon entrance
+  alone, and `/rm sim` → one gray line `Cannot start Sim mode in an instance.` Back in the open world,
+  solo, `/rm sim` starts the sweep. **Fail:** a sweep running in a group or an instance, or Test mode
+  refused there. Result:
+- **MODES-12. The Sim mode box follows the idle panel (test-sim re-look 2026-12-09, TS-3;
+  options-ui-§15, *Sim mode belongs here*).** Open the settings on General → Master controls, then
+  `/rm sim panel` → the idle `Range Master - SIM` step panel opens, no sweep runs, and the **Sim mode**
+  box ticks at once; the launcher's right-click menu shows **Sim mode** checked. Untick the box → the
+  panel closes and nothing starts. Tick it with nothing shown → the sweep starts with its panel; untick
+  → the sweep stops and the panel closes. **Fail:** the box unticked while the idle panel shows, or
+  unticking it leaving the panel up. Result:
+- **MODES-13. The sweep shows the 5–8 band (test-sim re-look 2026-12-09, TS-4).** On WoW Forever, as a
+  Hunter on the Hunter preset, `/rm sim` → the step panel lists `Target at 7 yd` after 5 yd on the way
+  out and again before 5 yd on the way back, and at both the target display draws DEAD in its color.
+  On either client, as a Warrior on its class set, `/rm sim` → CLOSE is drawn at the 7 yd steps.
+  **Fail:** the display jumping from the melee band straight to the next band past 8 yd. Result:
+- **MODES-14. The sweep ends on unknown (test-sim re-look 2026-12-09, TS-5).** Apply Expert and
+  `/rm sim`, letting it run → after the walk back to `0–1`, the step panel shows `Range unknown` and
+  every container draws its set's gray `?` (or the unknown label and color set under **Unknown
+  range** on Band sets → General), every spell chip dims to its no-answer look, and no chime plays;
+  one step later the sweep ends and the live range returns. **Fail:** a band color or a lit chip on
+  the unknown step, or a sound on it. Result:
 
 ## Combat
 
 - **COMBAT-1. Panel lock.** Enter combat, open the settings from the AddOns sidebar → the page is
   covered with one gray notice, the window stays open, and it draws when combat ends. `/rm config` in
   combat is refused with a gray line. Result: PASS (owner, 2026-11-24, both clients)
+- **COMBAT-2. A confirmation's Yes in combat (LibKa0s v1.130.0, `O.RefuseInCombat`; options-ui-§2).**
+  Out of combat, open each of these and leave it up: Containers → General → **Delete container…**,
+  Band sets → the header's **Delete…** (on a set of your own, with more than one), General → Master
+  controls → **Reset all settings**, and General → Presets → **Apply Simple…** (with a container on the
+  profile). Enter combat (a target dummy) and click **Yes** → nothing is deleted, reset or applied, one
+  gray line `settings are locked during combat …` shows once for the whole combat (not once per Yes),
+  and the popup closes. Leave combat and repeat each from its button → each Yes acts as before. Then
+  `/rm delete <name>` and `/rm preset simple`, each answered **Yes** in combat → they act (the slash
+  verbs keep their own rule). **Fail:** a delete, reset or apply on a Yes in combat from the settings
+  page, a second gray line in one combat, or a slash verb's Yes refused. Result:
 
 ## Diagnostics
 
@@ -355,7 +403,7 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   border at once, with no reload. Under Glass → a soft shine lies over the filled part only, and it
   grows and shrinks with the fill. The fill keeps the band's color under every skin (LibKa0s v1.108.0,
   SD-RV-RM). Result: PASS (owner, 2026-11-24, both clients)
-- **DRAW-7. Fixed colors follow the skin.** Show the caption (Display → Text → Label → Show label): under
+- **DRAW-7. Fixed colors follow the skin.** Show the caption (Display → Text → Caption → Show caption): under
   Ka0s Default it reads the skin's gold label color, not white. Set the Number's Color from to Fixed
   color → it draws the skin's HUD text color whatever the swatch says; untick Use the skin's color →
   the swatch draws. Do the same for the Text element, the Dot, the border and the background (the
@@ -398,40 +446,46 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
 
 - **CONT-1. New container.** Containers → **New container** → a Target container is made, the banner
   picker shows it, and it draws on screen; the picker lists every container and switching it moves
-  every tab to that container. General shows Name, Enable, What it tracks and the acts, and no
-  Preview section: the band preview blocks are gone from the settings (plan 2026-11-19 M8; `/rm bands`
-  keeps its chat ribbon). Result: PASS (owner, 2026-11-24, both clients)
-- **CONT-2. The rail.** The rail reads General, Display, Visibility, Sounds. Set Unit to
-  All nameplates → Sounds leaves the rail (and the page heals to General if Sounds was shown); set
-  it back → Sounds returns. Result: PASS (owner, 2026-11-24, both clients)
+  every tab to that container. General shows Enable this container alone on the first line, then the
+  **Name and what it tracks**, **Visibility** and **Sounds** headings with their rows, then the acts,
+  and no Preview section: the band preview blocks are gone from the settings (plan 2026-11-19 M8;
+  `/rm bands` keeps its chat ribbon). Result:
+- **CONT-2. The rail.** The rail reads General, Display, and nothing else. On General → General, the
+  Sounds subsection shows Play band sounds and Sound channel, then the line *Each band's own sound is
+  chosen on Band sets > Bands.* with a gap above Duplicate container. Set Unit to All nameplates → the
+  Sounds heading, its rows and its line go, Visibility stays; set it back → Sounds returns. Result:
 - **CONT-3. Position follows Attach to.** General → Position: each Attach to value (Free on screen,
   Unit frame, Nameplate, Cursor) shows only its own rows; Unit frame with Custom frame (by name)
   adds Frame name and **Pick on screen**. All nameplates shows no Attach to, only the nameplate rows
   and Friendly nameplates too. Result: PASS (owner, 2026-11-24, both clients)
 - **CONT-4. Duplicate, Delete, Copy settings from.** **Duplicate container** makes `<name> copy`
   next to it, offset on screen; **Delete container…** asks first and deletes the one it named; Copy
-  settings from copies the look and rules onto the selected container but keeps its name, its label
+  settings from copies the look and rules onto the selected container but keeps its name, its caption
   text, unit and placement. Result: PASS (owner, 2026-11-24, both clients)
-- **CONT-5. Defaults.** Change a row on Display and one on Visibility, press **Defaults** on the
-  Display entry → only Display's tabs reset, only for the container in the banner. Result: PASS (owner, 2026-11-24, both clients)
+- **CONT-5. Defaults.** Change a row on Display and one under General → General → Visibility, press
+  **Defaults** on the Display entry → only Display's tabs reset, only for the container in the banner.
+  Select the General entry and press **Defaults** → the Visibility row resets too, only for that
+  container. Result:
 - **CONT-6. Color from.** Set Frame's Color from to Class color and target a player of another class →
   the border takes that player's class color; a target with no class keeps the swatch. Result: PASS (owner, 2026-11-24, both clients)
-- **CONT-7. The Dot tab.** Display's tabs read Layout, Frame, Number, Text, Label, Dot, Spell chips. Dot
-  shows Show dot, Shape, Size (px), Dot color and Color from, then **Style**: six tiles (Plain, Matte,
-  Glossy, Glowing, Neon, Gem), each the stored shape in that style tinted as the dot draws, the stored
-  one edged in gold (Matte on a new container). Click Gem → the on-screen dot turns gem and the tile
-  is edged. Change Shape to Star → the tiles redraw as stars at once; to Bar or Spell icon → the
-  tiles gray, a line says Bar and Spell icon take no style, and a click does nothing; back to Hexagon
-  → the tiles light again. Change Dot color (fixed) → the tiles take the new tint. Plain, Matte,
+- **CONT-7. The Dot tab.** Display's tabs read Layout, Frame, Number, Text, Dot, Spell chips. Dot
+  shows Show dot alone, then **Shape and size** (Shape, Size (px)), then **Style**: six tiles (Plain,
+  Matte, Glossy, Glowing, Neon, Gem), each the stored shape in that style tinted as the dot draws, the
+  stored one edged in gold (Matte on a new container), then **Color** (Dot color, Color from, Use the
+  skin's color). Click Gem → the on-screen dot turns gem and the tile is edged. Change Shape to Star →
+  the tiles redraw as stars at once; to Bar or Spell icon → the Style heading and its tiles go, and
+  Color follows Shape and size; back to Hexagon → Style and its tiles return. Untick Show dot → Style
+  still shows for an art shape. Change Dot color (fixed) → the tiles take the new tint. Plain, Matte,
   Glossy and Gem fill the tile as the v0.1.0 dot did; Glowing and Neon draw a smaller core with the
-  halo around it, nothing clipped at the tile's edge. No preview box shows on the tab. Result: PASS (owner, 2026-11-24, both clients)
+  halo around it, nothing clipped at the tile's edge. No preview box shows on the tab. Result:
 - **CONT-8. Border opacity.** On a new container, Frame → Border shows **Border opacity** at 25%, the
   border drawn faint over a background; drag it to 100% → the border is solid, in every Color from
   mode. Result: PASS (owner, 2026-11-24, both clients)
-- **CONT-9. The caption's text and positions.** Display → Label: the tab shows Show label, Label
-  text, Position, Align, Gap (px), then the Font block; a new container has Show label off and draws
-  no caption. Tick **Show label** → a caption reading the container's name shows above its elements,
-  inside its border; rename the container on General → the caption follows. Type a Label text and
+- **CONT-9. The caption's text and positions.** Display → Text: Show band label leads alone, then
+  the band label's **Font** block ending with Uppercase, then **Caption**: Show caption, Caption text,
+  Position, Align, Gap (px), then the **Caption font** block; a new container has Show caption off and
+  draws no caption. Tick **Show caption** → a caption reading the container's name shows above its
+  elements, inside its border; rename the container on General → the caption follows. Type a Caption text and
   press Enter → the caption reads it; clear it → the name again. Position Bottom, Left, Right → the
   caption moves to that side and the container grows to hold it, the elements and the caption
   centered on each other; Align shows only for Top and Bottom, where Left / Center / Right moves the
@@ -442,23 +496,25 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   Outside top / bottom / left / right → the caption sits beyond the border, Gap (px) off the edge, and
   the container shrinks to its elements; Align moves an outside top or bottom caption along the edge.
   `/rm unlock` with Outside top → the drag strip sits above the caption, not over it; `/rm test` while
-  locked → the TEST strip sits above it too. Untick Show label → the caption goes and the
-  container shrinks back. Result: PASS (owner, 2026-11-24, both clients)
+  locked → the TEST strip sits above it too. Untick Show caption → the caption goes and the
+  container shrinks back. Result:
 - **CONT-10. The caption's styling.** With the caption on: change the Font block's face, size,
   outline and Font shadow → the caption takes each at once and the container resizes to the new
   width; leave the face on Skin and switch the skin → the caption's face follows. Color from Fixed
   with Use the skin's color unticked and a swatch → that color; Band → the caption takes the band's text color as the target moves
   between bands; Class with a player targeted → that player's class color, the swatch when the target
   has no class. Copy settings from a container with a styled caption → the style and position come
-  over and the destination keeps its own Label text. Result:
+  over and the destination keeps its own Caption text. Result:
 - **CONT-11. One line, Align, Band span.** A container with Number and Text on (any preset that
   shows both, or an existing one: the load pass turns Number and text on one line on) reads as one
-  line, "28+ OOR", the label in its band color, with no gap between them; Display → Layout → Number
-  and text on one line off → two elements again. Align Left / Center / Right with Size → Fixed size
-  at 200 px → the line sits left, centered, right. Number → Format → Band span: a Forever hunter with
-  Hawk Eye reads 8–41 in AUTO, 0–5 in MELEE, 41+ in OOR, instead of the 5 yd steps. Result: PASS (owner, 2026-11-24, both clients)
+  line, "28+ OOR", the label in its band color, with no gap between them; Display → Number → Reading →
+  Number and text on one line off → two elements again; its tooltip ends *Needs Show number and Show
+  band label (Containers > Display > Text).* Layout → Arrangement → Align Left / Center / Right with
+  Layout → Size and opacity → Size → Fixed size at 200 px (Width and Height show only for Fixed size) →
+  the line sits left, centered, right. Number → Reading → Format → Band span: a Forever hunter with
+  Hawk Eye reads 8–41 in AUTO, 0–5 in MELEE, 41+ in OOR, instead of the 5 yd steps. Result:
 - **CONT-12. The skin companion rows.** Display → Number (and Text, both its Font block and its
-  Label font block): after the color pair and Font flags, the block ends with Use the skin's color and Use the skin's shadow, both ticked; Font
+  Caption font block): after the color pair and Font flags, the block ends with Use the skin's color and Use the skin's shadow, both ticked; Font
   flags leads with From skin, picked; the Font picker has no companion (its Skin's font value is the
   skin's). Frame → Border ends with Use the skin's border and Use the skin's color, then Border
   opacity; Frame → Background and Dot each end their color pair with Use the skin's color. Hover each
@@ -836,8 +892,10 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
 - **PRESET-6. No note sits flush on the control under it (LibKa0s#127, v1.129.0's `TextRow{gapBelow}`).**
   General > **Presets** → each card's last item line has the same 8 px gap above its **Apply …** button
   that a settings row has above the next one. Containers > Display > **Layout** → the element order's
-  note has that gap above the drag list; on the **Dot** tab with Shape **Bar**, the no-style note has it
-  above the tiles. **Fail:** a line of text touching the button, the list or the tiles. Result:
+  note has that gap above the drag list; on Containers > General > **General** for a single-unit
+  container, the Sounds note has it above Duplicate container (the Dot tab's no-style note is gone: the
+  2026-12-09 settings rework hides the Style subsection for Bar and Spell icon). **Fail:** a line of
+  text touching the button, the list or the acts. Result:
 
 ## Anchors
 
@@ -1008,15 +1066,16 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
 
 ## Visibility
 
-Set the rules on Containers → Visibility.
+Set the rules on Containers → General → General → **Visibility** (a rail entry of its own until the
+2026-12-09 settings rework).
 
 - **VIS-1. Combat.** Show = Only in combat → the container is hidden out of combat and shows on the
-  pull; Only out of combat the reverse; no `ADDON_ACTION_BLOCKED` on either edge. Result: PASS (owner, 2026-11-24, both clients)
+  pull; Only out of combat the reverse; no `ADDON_ACTION_BLOCKED` on either edge. Result:
 - **VIS-2. Reaction.** Reaction = Hostile only → shows on an enemy, hides on a friendly player; a duel
-  starting (the player turning hostile) shows it without a retarget. Result: PASS (owner, 2026-11-24, both clients)
+  starting (the player turning hostile) shows it without a retarget. Result:
 - **VIS-3. Opacity and the master rows.** Out of combat opacity 40% → faint out of combat, full in it.
   General visibility `Never` hides every container at once, `In combat` only shows them in combat;
-  Master opacity and Master scale apply to every container. Result: PASS (owner, 2026-11-24, both clients)
+  Master opacity and Master scale apply to every container. Result:
 
 ## Sounds
 
@@ -1064,7 +1123,12 @@ Set the rules on Containers → Visibility.
 | BANDS-1, BANDS-2, BANDS-11 (amended) | the band set manager (RangeMaster#21), 2026-11-25 | wherever these name **New band set**, **Duplicate band set** or **Delete band set…** on the General tab, or Remove band among a band's controls, BANDS-18, BANDS-19 and BANDS-21 supersede them: the acts are in the header as New…, Duplicate and Delete…, and Remove band sits beside Add band under the rail |
 | CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |
 | ANCHOR-14..16 | the LibKa0s v1.124.0 place spec adoption (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, PS-RM; LibKa0s#120), 2026-12-01 | the drag strip placed and sized by the library on an extent over the display and its outside caption or preview plate, its flip with the TestStrip under the display at the screen's top, and the TestStrip docked `dock = "anchor"` (2 px off the display where the HUD dock sat flush, and as wide as the display or the drag strip's bare marks, about 116 px, whichever is wider, where it was exactly the display's width) have not been seen in a client yet |
-| CONT-7, CONT-9 (amended) | the caption folded into the Text tab (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-11; options-ui-§13, six tabs on a rail page), 2026-12-08 | wherever these name a Label tab, Display's tabs now read Layout, Frame, Number, Text, Dot, Spell chips, and the caption's rows (Show label, Label text, Position, Align, Gap (px)) sit on the Text tab under a **Label** heading after the text element's own Font block, with its Font block under **Label font**; no stored path moved. The six-tab strip and the merged Text tab have not been seen in a client yet |
+| CONT-7, CONT-9 (amended) | the caption folded into the Text tab (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-11; options-ui-§13, six tabs on a rail page), 2026-12-08 | wherever these name a Label tab, Display's tabs now read Layout, Frame, Number, Text, Dot, Spell chips, and the caption's rows (Show label, Label text, Position, Align, Gap (px)) sit on the Text tab under a **Label** heading after the text element's own Font block, with its Font block under **Label font**; no stored path moved. The six-tab strip and the merged Text tab have not been seen in a client yet. The 2026-12-09 settings rework renamed these Caption, Show caption, Caption text and Caption font (its row, below) |
 | MODES-9 | the LibKa0s v1.129.0 Sim pin (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RNG-3; LIB-RNG-3), 2026-12-08 | the step panel pinned by its descriptor (`panel.close = false`) rather than composed on the frame: no close mark and off `UISpecialFrames` while idle as well as while a sweep runs, closed through `/rm sim panel` or the stop; not seen in a client yet |
 | PRESET-6 | the LibKa0s v1.129.0 note gap (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LibKa0s#127), 2026-12-08 | the 8 px gap under the preset cards' last item line, the element order note and the Dot tab's no-style note has not been seen in a client yet |
 | DIAG-5 | the LibKa0s v1.129.0 perf-hold refusal (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, RV-RangeMaster; LIB-ABT-6), 2026-12-08 | the dispatcher's own refusal under the `perf` hold, in place of the host's per-verb wrap: the line and its `[Cmd]` console line have not been seen in a client yet |
+| PANEL-3, DRAW-7, CONT-1, CONT-2, CONT-5, CONT-7, CONT-9, CONT-11, VIS-1..3 | the settings rework (`docs/settings-rework/2026-12-09/`; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`), 2026-12-09 | Visibility and Sounds folded into Containers → General → General as subsections (the rail now General, Display; Sounds hidden for a plate unit), Enable this container alone above Name and what it tracks, Layout under Arrangement and Size and opacity with Width and Height shown for Fixed size only, Number and text on one line on Number → Reading, Show band label and the Caption block's new words, Dot under Shape and size, Style (hidden for Bar and Spell icon) and Color, and the General page's Defaults tooltip; no stored path moved. Not seen in a client yet |
+| MODES-4 (amended), MODES-10..14 | the test-sim re-look (`docs/test-sim/2026-12-09/`, TS-1 to TS-5; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`), 2026-12-09 | a sim is now refused while Test mode is on, on every start route, so MODES-4 checks each mode's combat end on its own (its steps changed, so its old pass is cleared) and MODES-10 checks the refusal on each route; a sim is refused in a group and in an instance (MODES-11); the Sim mode box and the launcher entry tick while the idle panel shows (MODES-12); the sweep walks a 7 yd step out and back and draws a 5–8 band (MODES-13); the sweep ends on an unknown step (MODES-14); not seen in a client yet |
+| COMBAT-2 | the LibKa0s v1.130.0 confirmation refusal (`O.RefuseInCombat`, Options minor 41; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-37), 2026-12-09 | a settings-page confirmation's Yes in combat refused with the library's one gray notice, while the slash verbs' Yes acts, has not been seen in a client yet |
+| BANDS-18 (amended) | the LibKa0s v1.130.0 header group (OptionsHeader minor 2, `layout = "Flow"`; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-36), 2026-12-09 | the Band sets header now drawn in the library's own Flow group, released one render late, in place of this addon's bridge: the picker and four acts on the first open and after each act (New, Duplicate, Copy bands from, Delete) re-renders the page have not been seen in a client yet |
+| MODES-9 (rewritten) | the LibKa0s v1.130.0 session pin (`panel.close = "session"`, Sim minor 8; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-21), 2026-12-09 | the idle step panel's close mark and Escape close, and the pin coming back at the next start, have not been seen in a client yet; the row's earlier pass was of the v1.129.0 idle pin it replaces |

@@ -206,6 +206,82 @@ test("slash verbs: the stub's split agrees with the live dispatcher's over a cor
   end
 end)
 
+test("slash verbs: the stub dispatcher's refusals — disabled first, then the perf hold, live verbs never", function()
+  -- Characterization of the stub's OnSlash (its refusal order and its fall-throughs), pinned before
+  -- the release-gate split that took its CCN from 18 to 15 or under.
+  -- red under: a held line that wins over the disabled one, a refusal of a live verb or of an
+  -- unknown one, the bare command not opening the panel, or the alias not folded.
+  local NS2, mocks2 = degraded()
+  local cf = mocks2.DEFAULT_CHAT_FRAME
+  local realGet, realIsHeld = NS2.GetSetting, NS2.lifecycle.IsHeld
+  local enabled, perfHeld = true, false
+  NS2.GetSetting = function(path)
+    if path == "enabled" then return enabled end
+    return realGet(path)
+  end
+  NS2.lifecycle.IsHeld = function(self, key)
+    if key == NS2.HOLD_PERF then return perfHeld end
+    return realIsHeld(self, key)
+  end
+  local function run(line)
+    local saved, ran, gotRest, out = {}, nil, nil, {}
+    for i, entry in ipairs(NS2.COMMANDS) do
+      saved[i] = entry[3]
+      entry[3] = function(rest) ran, gotRest = entry[1], rest end
+    end
+    local old = rawget(cf, "AddMessage")
+    cf.AddMessage = function(_, text) out[#out + 1] = tostring(text) end
+    local ok, err = pcall(function() NS2.Slash:OnSlash(line) end)
+    cf.AddMessage = old
+    for i, entry in ipairs(NS2.COMMANDS) do entry[3] = saved[i] end
+    if not ok then error(err) end
+    return ran, gotRest, table.concat(out, " | ")
+  end
+  local ok, err = pcall(function()
+    local disabledLine, heldLine = NS2.Slash:DisabledLine(), NS2.Slash.__cli:PerfHeldLine()
+    local said, _
+    local ran, rest = run("")
+    assertEqual(ran, "config", "the bare command opens the panel")
+    assertEqual(rest, "")
+    ran = run("OPTIONS")
+    assertEqual(ran, "config", "the alias folds to config")
+    ran, rest = run("unlock now")
+    assertEqual(ran, "unlock", "a feature verb runs while enabled")
+    assertEqual(rest, "now")
+    ran, _, said = run("nosuchverb")
+    assertNil(ran)
+    assertTrue(said:find("Unknown command 'nosuchverb'", 1, true) ~= nil, "unknown verb: " .. said)
+
+    enabled = false
+    ran, _, said = run("unlock")
+    assertNil(ran, "a feature verb is refused while disabled")
+    assertTrue(said:find(disabledLine, 1, true) ~= nil, "the disabled line: " .. said)
+    ran = run("version")
+    assertEqual(ran, "version", "a live verb answers while disabled")
+    ran = run("")
+    assertEqual(ran, "config", "the bare command opens the panel while disabled")
+    ran, _, said = run("nosuchverb")
+    assertNil(ran)
+    assertTrue(said:find("Unknown command", 1, true) ~= nil, "an unknown verb is unknown, not refused: " .. said)
+
+    perfHeld = true
+    ran, _, said = run("unlock")
+    assertNil(ran)
+    assertTrue(said:find(disabledLine, 1, true) ~= nil, "with both holds the disabled line wins: " .. said)
+    assertNil(said:find(heldLine, 1, true), "and the held line is not printed")
+
+    enabled = true
+    ran, _, said = run("unlock")
+    assertNil(ran, "a feature verb is refused under the perf hold alone")
+    assertTrue(said:find(heldLine, 1, true) ~= nil, "the held line: " .. said)
+    assertNil(said:find(disabledLine, 1, true), "never the disabled line")
+    ran = run("perf finish")
+    assertEqual(ran, "perf", "a live verb answers under the perf hold")
+  end)
+  NS2.GetSetting, NS2.lifecycle.IsHeld = realGet, realIsHeld
+  if not ok then error(err, 0) end
+end)
+
 
 -- -- the container and band-set verbs (the v0.1.0 plan, Task 8; design spec 5.7) -----------------
 

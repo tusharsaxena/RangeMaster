@@ -38,10 +38,10 @@ test("modes: each writer sets its mode, announces once on a change, and a repeat
   local got = heard(function()
     assertTrue(NS.SetTestMode(true, "test"), "the start was accepted")
     assertTrue(NS.SetTestMode(true, "test"), "a repeat answers true")
-    assertTrue(NS.SetSimMode(true, "test"), "Sim mode too")
     NS.SetTestMode(false, "test")
+    assertTrue(NS.SetSimMode(true, "test"), "Sim mode too")
   end)
-  assertEqual(table.concat(got, ","), "test=true,sim=true,test=false", "one message per change")
+  assertEqual(table.concat(got, ","), "test=true,test=false,sim=true", "one message per change")
   assertTrue(NS.IsSimMode(), "Sim mode is still on")
   off()
 end)
@@ -62,10 +62,13 @@ end)
 
 test("modes: test_combat_ends_modes — entering combat ends both modes", function()
   off()
+  -- The two are never on together (each refuses beside the other), so each is ended on its own.
   NS.SetTestMode(true, "test")
-  NS.SetSimMode(true, "test")
   NS.addon:OnCombatChanged("PLAYER_REGEN_DISABLED")
   assertFalse(NS.IsTestMode(), "combat ended Test mode")
+  NS.addon:OnCombatChanged("PLAYER_REGEN_ENABLED")
+  assertTrue(NS.SetSimMode(true, "test"))
+  NS.addon:OnCombatChanged("PLAYER_REGEN_DISABLED")
   assertFalse(NS.IsSimMode(), "combat ended Sim mode")
   NS.SetTestMode(true, "test")
   NS.addon:OnCombatChanged("PLAYER_REGEN_ENABLED")
@@ -77,7 +80,8 @@ test("modes: neither mode is ever written to SavedVariables", function()
   off()
   M.__resetSvWrites()
   NS.SetTestMode(true, "test")
-  NS.SetSimMode(true, "test")
+  NS.SetTestMode(false, "test")
+  assertTrue(NS.SetSimMode(true, "test"))
   off()
   assertEqual(#M.__svWrites(), 0, "a preview mode wrote SavedVariables")
 end)
@@ -114,8 +118,33 @@ test("modes: the Master controls carry Test mode, then Sim mode, as session rows
   NS.SetByPath("state.testMode", true)
   assertTrue(NS.IsTestMode(), "the checkbox reaches NS.SetTestMode")
   assertTrue(NS.GetSetting("state.testMode"), "and reads the mode back")
+  NS.SetByPath("state.testMode", false)
   NS.SetByPath("state.sim", true)
   assertTrue(NS.IsSimMode(), "the Sim mode box reaches the sim toggle")
+  off()
+end)
+
+test("modes: Reset all settings ends test mode, and a reset with test mode off says nothing of it", function()
+  -- options-ui-§15: test mode is ended by Reset all settings because its row declares default =
+  -- false (LibKa0s v1.130.0, OptionsComposeMaster minor 2). Red under OptionsComposeMaster 1, whose row
+  -- carried no default, so the reset never reached NS.SetTestMode.
+  local E = dofile("tests/settings_env.lua")
+  off()
+  E.with(function()
+    local row
+    for _, r in ipairs(NS.Schema) do if r.path == "state.testMode" then row = r end end
+    assertEqual(row and row.default, false, "the composed row declares default = false")
+    assertTrue(NS.SetTestMode(true, "test"), "test mode on")
+    local got = heard(function() E.capture(function() NS.Helpers.RestoreAllDefaults() end) end)
+    assertFalse(NS.IsTestMode(), "Reset all settings ended it")
+    assertEqual(table.concat(got, ","), "test=false", "through the one writer, announced once")
+    local lines
+    got = heard(function() lines = E.capture(function() NS.Helpers.RestoreAllDefaults() end) end)
+    assertEqual(#got, 0, "with test mode off the reset changes no mode")
+    for _, line in ipairs(lines) do
+      assertTrue(line:lower():find("test mode", 1, true) == nil, "and prints nothing about it: " .. line)
+    end
+  end)
   off()
 end)
 
@@ -156,6 +185,8 @@ test("modes: test_launcher_and_slash_same_handler — the launcher menu is Enabl
     assertTrue(NS.IsTestMode(), "and the mode is on")
     object.OnClick(object, "RightButton")
     assertTrue(Menu.last:Checked("Test mode"), "the entry reads the mode on the next open")
+    Menu.last:Click("Test mode")
+    object.OnClick(object, "RightButton")
     Menu.last:Click("Sim mode")
     assertTrue(NS.IsSimMode(), "the Sim mode entry starts the sim")
   end)
@@ -434,7 +465,7 @@ test("modes: test_strip_on_a_plate — a display on a nameplate wears its docked
   off()
 end)
 
-test("modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed", function()
+test("modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed while it runs", function()
   -- red under: a redraw with no strip, or a panel left with its default close mark.
   off()
   withEnv(function()
@@ -452,16 +483,26 @@ test("modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, 
     for _, n in ipairs(M.UISpecialFrames) do assertFalse(n == name, "and Escape does not close it") end
     NS.SetSimMode(false, "test")
     assertFalse(strip:IsShown(), "the strip goes with the mode")
-    -- The pin is the descriptor's (`panel.close = false`, LibKa0s Sim 7), fixed for the instance:
-    -- the idle panel stays pinned too, so the stop puts no close mark back and lists nothing.
-    -- red under: the composed pin (pinPanel(false) at the stop re-shows the mark and re-lists it).
+    -- The pin is the descriptor's `panel.close = "session"` (LibKa0s Sim 8, G-21): pinned only while
+    -- a session runs, so the idle panel a bare `/rm sim panel` opens has its close mark and closes on
+    -- Escape. red under `close = false` (Sim 7): the idle panel stayed pinned.
+    local function listed()
+      local n = 0
+      for _, f in ipairs(M.UISpecialFrames) do if f == name then n = n + 1 end end
+      return n
+    end
     local session = NS.Sim.Session()
     session:ShowPanel()
     assertTrue(frame:IsShown(), "the idle panel shows")
-    assertFalse(closeShown(), "and carries no close mark after the session ended")
-    for _, n in ipairs(M.UISpecialFrames) do assertFalse(n == name, "and is never on UISpecialFrames") end
+    assertTrue(closeShown(), "with its close mark once the session ended")
+    assertEqual(listed(), 1, "and on UISpecialFrames once, so Escape closes it")
     session:HidePanel()
     assertFalse(frame:IsShown(), "HidePanel still closes it")
+    -- A new session pins it again.
+    assertTrue(NS.SetSimMode(true, "test"))
+    assertTrue(frame:IsShown() and not closeShown(), "a new session pins the panel again")
+    assertEqual(listed(), 0, "and takes it off UISpecialFrames")
+    NS.SetSimMode(false, "test")
   end)
   off()
 end)
@@ -514,22 +555,63 @@ test("modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through ev
       assertEqual(NS.Preview.Kind(), "sim")
       local steps = NS.Sim.Session():Steps()
       assertEqual(steps[1].yd, 0)
-      assertEqual(steps[11].yd, 50, "out to 50 yd")
-      assertEqual(steps[21].yd, 0, "and back to 0")
-      assertEqual(#steps, 22, "21 distances and the end")
+      assertEqual(steps[3].yd, 7, "the 7 yd step between 5 and 10 (Sim.EXTRA_YD)")
+      assertEqual(steps[12].yd, 50, "out to 50 yd")
+      assertEqual(steps[21].yd, 7, "7 yd on the way back too")
+      assertEqual(steps[23].yd, 0, "and back to 0")
+      assertEqual(steps[24].kind, "unknown", "then the unknown step")
+      assertEqual(#steps, 25, "23 distances, the unknown step and the end")
       assertEqual(inst.bandIndex, 1, "the first step is in melee")
       M.__now = M.__now + 0.5
       NS.Ticker.Refresh()                -- the ticker's steady read settles melee, silently
       assertEqual(played, 0, "the first band is silent")
       local bands = sweep(inst)
-      assertEqual(table.concat(bands, ","), "1,2,3,4,5,4,3,2,1", "every band, out and back")
-      assertEqual(played, 8, "a sound on each band entered after the first")
+      assertEqual(table.concat(bands, ","), "1,2,3,4,5,4,3,2,1,unknown", "every band, out and back, then unknown")
+      assertEqual(played, 8, "a sound on each band entered after the first, none on unknown")
       assertFalse(NS.IsSimMode(), "the sweep ends the mode")
       assertFalse(NS.Range.HasSource())
       assertEqual(inst.elements.number.fs:GetText(), "20" .. EN .. "25", "the live range is drawn again")
     end)
     M.PlaySoundFile, M.__now = savedPlay, savedNow
     if not ok then error(err, 0) end
+  end)
+  off()
+end)
+
+test("modes: test_sim_shows_unknown — the sweep's last step draws the set's unknown label and color, and every chip reads no answer", function()
+  -- red under: a sweep with no unknown step (the fake range always answers known, so the gray ? and
+  -- a chip's no-answer look are reachable only live).
+  off()
+  withEnv(function()
+    local setId = NS.BandSets.Create("Unknown look", "melee_ranged")
+    local _, inst = H.container("target", { bandSet = setId })
+    assertTrue(NS.SetSimMode(true, "test"))
+    local session = NS.Sim.Session()
+    local steps = session:Steps()
+    assertEqual(steps[#steps].kind, "end", "the end step is last")
+    assertEqual(steps[#steps - 1].kind, "unknown", "the unknown step comes just before it")
+    assertEqual(steps[#steps - 1].label, "Range unknown")
+    assertEqual(steps[#steps - 2].yd, 0, "after the walk back to 0 yd")
+    for _ = 1, 60 do
+      if session:Status().pos >= #steps - 1 or not session:IsActive() then break end
+      session:Step()
+    end
+    assertTrue(session:IsActive(), "the session still runs on the unknown step")
+    assertEqual(session:Status().pos, #steps - 1)
+    NS.Ticker.Refresh()
+    assertEqual(inst.bandIndex, "unknown", "every element draws the set's unknown band")
+    local set = NS.BandSets.Get(setId)
+    assertEqual(inst.elements.number.fs:GetText(), set.unknown.label, "the number reads the set's unknown label")
+    local gray = set.unknown.color
+    local r, g, b = inst.elements.number.fs:GetTextColor()
+    local gr, gg, gb = gray.r or gray[1], gray.g or gray[2], gray.b or gray[3]
+    assertTrue(math.abs(r - gr) < 1e-6 and math.abs(g - gg) < 1e-6 and math.abs(b - gb) < 1e-6,
+      "in the set's unknown color")
+    assertEqual(NS.Range.InSpellRange(1, "target"), nil, "a spell chip reads no answer")
+    assertEqual(NS.Range.RoleInRange("ranged", "target"), nil, "a band rule reads no answer")
+    session:Step()
+    assertFalse(NS.IsSimMode(), "the end step ends the mode")
+    assertEqual(inst.elements.number.fs:GetText(), "20" .. EN .. "25", "and the live range is drawn again")
   end)
   off()
 end)
@@ -549,15 +631,13 @@ test("modes: the sweep's run plays on its own timers, and Sim mode off stops it"
   off()
 end)
 
-test("modes: Sim mode wins over Test mode, and Test mode is refused while a sim runs", function()
+test("modes: Test mode is refused while a sim runs", function()
   off()
   withEnv(function()
     local _, inst = H.container("target")
-    NS.SetTestMode(true, "test")
     NS.SetSimMode(true, "test")
     assertEqual(NS.Preview.Kind(), "sim")
-    assertEqual(inst.elements.number.fs:GetText(), "0" .. EN .. "1", "the sweep, not the placeholder")
-    NS.SetTestMode(false, "test")
+    assertEqual(inst.elements.number.fs:GetText(), "0" .. EN .. "1", "the sweep draws")
     M.__resetPrinted()
     assertFalse(NS.SetTestMode(true, "test"), "Test mode refused while the sim runs")
     assertEqual(#M.__printed(), 1, "with one line")
@@ -565,6 +645,133 @@ test("modes: Sim mode wins over Test mode, and Test mode is refused while a sim 
     assertTrue(NS.SetTestMode(true, "test"), "accepted once it ends")
   end)
   off()
+end)
+
+test("modes: test_sim_refused_in_test_mode — every start route refuses a sim while Test mode is on, with one line", function()
+  -- red under: a sim refusal that reads combat alone (preview-mode, *The in-game simulator*; the Sim
+  -- major's H5): the sim starts over Test mode and Preview.Kind answers "sim".
+  off()
+  withEnv(function()
+    local _, inst = H.container("target")
+    assertTrue(NS.SetTestMode(true, "test"))
+    local routes = {
+      { "the writer", function() return NS.SetSimMode(true, "test") end },
+      { "/rm sim", function() NS.Slash:OnSlash("sim") end },
+      { "/rm sim on", function() NS.Slash:OnSlash("sim on") end },
+      { "the toggle (box, launcher)", function() NS.ToggleSimMode() end },
+      { "/rm sim start sweep", function() NS.Slash:OnSlash("sim start sweep") end },
+    }
+    for _, r in ipairs(routes) do
+      M.__resetPrinted()
+      local answer = r[2]()
+      if r[1] == "the writer" then assertFalse(answer, "the writer answers false") end
+      assertFalse(NS.Sim.IsRunning(), r[1] .. ": no session runs")
+      assertFalse(NS.IsSimMode(), r[1] .. ": Sim mode stays off")
+      assertEqual(NS.Preview.Kind(), "test", r[1] .. ": Test mode still draws")
+      local printed = M.__printed()
+      assertEqual(#printed, 1, r[1] .. ": one line: " .. table.concat(printed, " / "))
+      assertTrue(printed[1]:find("Cannot start Sim mode while Test mode is on.", 1, true) ~= nil,
+        r[1] .. ": the refusal names Test mode: " .. printed[1])
+    end
+    assertEqual(inst.elements.number.fs:GetText(), "20" .. EN .. "25", "the placeholder is still drawn")
+    NS.SetTestMode(false, "test")
+    assertTrue(NS.SetSimMode(true, "test"), "accepted once Test mode is off")
+  end)
+  off()
+end)
+
+test("modes: test_sim_refused_in_instance_or_group — a sim start in an instance or a group is refused on every route, Test mode still starts", function()
+  -- red under: a sim refusal with no instance or group rule (preview-mode, *The in-game simulator*:
+  -- refused "in combat, in an instance, or in a group"): the sweep starts.
+  off()
+  local ctx = M.__context
+  local saved = { ctx.inInstance, ctx.instanceType, ctx.inGroup }
+  local ok, err = pcall(withEnv, function()
+    H.container("target")
+    local cases = {
+      { "an instance", function() ctx.inInstance, ctx.instanceType = true, "party" end,
+        "Cannot start Sim mode in an instance." },
+      { "a group", function() ctx.inGroup = true end, "Cannot start Sim mode in a group." },
+    }
+    for _, c in ipairs(cases) do
+      ctx.inInstance, ctx.instanceType, ctx.inGroup = false, "none", false
+      c[2]()
+      for _, route in ipairs({ "writer", "sim", "sim start sweep" }) do
+        M.__resetPrinted()
+        if route == "writer" then
+          assertFalse(NS.SetSimMode(true, "test"), c[1] .. ": the writer answers false")
+        else
+          NS.Slash:OnSlash(route)
+        end
+        assertFalse(NS.Sim.IsRunning(), c[1] .. ", " .. route .. ": no session runs")
+        assertFalse(NS.IsSimMode(), c[1] .. ", " .. route .. ": Sim mode stays off")
+        local printed = M.__printed()
+        assertEqual(#printed, 1, c[1] .. ", " .. route .. ": one line: " .. table.concat(printed, " / "))
+        assertTrue(printed[1]:find(c[3], 1, true) ~= nil, c[1] .. ", " .. route .. ": " .. printed[1])
+      end
+      assertTrue(NS.SetTestMode(true, "test"), c[1] .. ": Test mode is not refused there")
+      NS.SetTestMode(false, "test")
+    end
+    ctx.inInstance, ctx.instanceType, ctx.inGroup = false, "none", false
+    assertTrue(NS.SetSimMode(true, "test"), "accepted solo in the open world")
+  end)
+  ctx.inInstance, ctx.instanceType, ctx.inGroup = saved[1], saved[2], saved[3]
+  off()
+  if not ok then error(err, 0) end
+end)
+
+test("modes: NS.Compat.IsInInstance and IsInGroup read the client at call time, plain booleans", function()
+  -- red under: no such members, or a member that caches its first answer.
+  local ctx = M.__context
+  local saved = { ctx.inInstance, ctx.instanceType, ctx.inGroup }
+  ctx.inInstance, ctx.instanceType, ctx.inGroup = false, "none", false
+  assertEqual(NS.Compat.IsInInstance(), false)
+  assertEqual(NS.Compat.IsInGroup(), false)
+  ctx.inInstance, ctx.instanceType, ctx.inGroup = true, "raid", 1
+  assertEqual(NS.Compat.IsInInstance(), true, "read again, not cached")
+  assertEqual(NS.Compat.IsInGroup(), true, "a truthy answer is a plain true")
+  ctx.inInstance, ctx.instanceType, ctx.inGroup = saved[1], saved[2], saved[3]
+end)
+
+test("modes: test_sim_box_ticks_for_idle_panel — /rm sim panel ticks the Sim mode box and the launcher entry, and unticking hides the panel", function()
+  -- red under: a box and a launcher entry that read the session alone (options-ui-§15, *Sim mode
+  -- belongs here*: ticked while the sim window is shown or a session runs), or no panel.onShown.
+  off()
+  local object = launcherObject()
+  local realRefresh, refreshed = NS.RefreshOptionsPanel, 0
+  NS.RefreshOptionsPanel = function(...) refreshed = refreshed + 1; return realRefresh(...) end
+  local ok, err = pcall(withEnv, function()
+    H.container("target")
+    local session = NS.Sim.Session()
+    assertFalse(session:IsPanelShown(), "the panel starts hidden")
+    assertFalse(NS.GetSetting("state.sim"), "the box starts unticked")
+    NS.Sim.RunVerb("panel")
+    assertTrue(session:IsPanelShown(), "/rm sim panel shows the idle panel")
+    assertFalse(NS.Sim.IsRunning(), "and starts no session")
+    assertTrue(refreshed >= 1, "the show refreshed the settings panel (panel.onShown)")
+    assertTrue(NS.GetSetting("state.sim"), "the Sim mode box reads ticked")
+    local Menu = dofile("tests/mock_menu.lua")(M)
+    Menu.install()
+    local okMenu, errMenu = pcall(function()
+      object.OnClick(object, "RightButton")
+      assertTrue(Menu.last:Checked("Sim mode"), "the launcher entry reads ticked")
+    end)
+    Menu.remove()
+    if not okMenu then error(errMenu, 0) end
+    NS.SetByPath("state.sim", false)
+    assertFalse(session:IsPanelShown(), "unticking the box hides the idle panel")
+    assertFalse(NS.Sim.IsRunning(), "and starts nothing")
+    assertFalse(NS.GetSetting("state.sim"), "the box reads unticked again")
+    -- With nothing shown, ticking starts the sweep as before.
+    NS.SetByPath("state.sim", true)
+    assertTrue(NS.Sim.IsRunning(), "ticking with nothing shown starts the sweep")
+    NS.SetByPath("state.sim", false)
+    assertFalse(NS.Sim.IsRunning(), "and unticking stops it")
+    assertFalse(session:IsPanelShown(), "taking the panel with it")
+  end)
+  NS.RefreshOptionsPanel = realRefresh
+  off()
+  if not ok then error(err, 0) end
 end)
 
 test("modes: entering combat stops the sim session and puts the live range back", function()
@@ -645,8 +852,8 @@ test("modes: Sim mode answers band rules from its distance and the anchors' repo
         if not session:IsActive() then break end
         bands[#bands + 1] = inst.bandIndex
       end
-      assertEqual(table.concat(bands, ","), "1,1,3,3,3,3,3,3,3,4,4,4,3,3,3,3,3,3,3,1,1",
-        "melee to 5 yd, Auto Shot to 41 yd, then beyond, out and back")
+      assertEqual(table.concat(bands, ","), "1,1,2,3,3,3,3,3,3,3,4,4,4,3,3,3,3,3,3,3,2,1,1,unknown",
+        "melee to 5 yd, the dead zone at 7, Auto Shot to 41 yd, then beyond, out and back, then unknown")
     end)
   end)
   off()
@@ -678,6 +885,30 @@ test("modes: Sim reads a melee anchor reported at 0 yd as melee reach, and walks
   NS.Range.Anchor, NS.Sim.STEP_YD = realAnchor, realStep
   off()
   if not ok then error(err, 0) end
+end)
+
+test("modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band after a melee rule (the Forever Hunter's DEAD, the Warrior's CLOSE)", function()
+  -- red under: a sweep stepping 5 yd alone (5 yd reads the melee rule, 10 yd the next band, so a
+  -- 5-8 band is never drawn).
+  off()
+  withEnv(function()
+    withHunterAnchors(function()
+      local setId = NS.BandSets.Create("Sim dead zone", RULE_BANDS)
+      local _, inst = H.container("target", { bandSet = setId })
+      assertTrue(NS.SetSimMode(true, "test"))
+      local session = NS.Sim.Session()
+      local seen = {}
+      for _ = 1, 40 do
+        local st = session:Status()
+        local step = session:Steps()[st.pos]
+        if step and step.kind == "distance" and inst.bandIndex == 2 then seen[#seen + 1] = step.yd end
+        session:Step()
+        if not session:IsActive() then break end
+      end
+      assertEqual(table.concat(seen, ","), "7,7", "DEAD drawn at 7 yd on the way out and on the way back")
+    end)
+  end)
+  off()
 end)
 
 test("modes: Test mode draws its placeholder band on a set of band rules", function()

@@ -75,6 +75,16 @@ test("first OnShow builds the General Defaults button, with the collection's res
   assertTrue(panel.defaultsBtn.callbacks.OnClick ~= nil, "the parked click handler got wired")
 end)
 
+test("the General page's Defaults tooltip says what the page reset restores and keeps (options-ui-§12, §13)", function()
+  -- red under: the global reset's tooltip (H.ResetAllTooltip, "the same thing Profiles > Reset
+  -- Profile does") on a button that restores this page's rows only (the 2026-12-09 rework, D-7).
+  local ctx = T.NS.Helpers.__panelFor("general")
+  assertTrue(ctx ~= nil, "the General page is registered")
+  local tip = tostring(ctx.panel.defaultsTooltip)
+  assertEqual(tip, T.NS.L["Restore every Master controls and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."])
+  assertTrue(tip:find("Reset Profile", 1, true) == nil, "it does not claim to be the global reset")
+end)
+
 test("the General page draws Master controls first, then Presets, and the Skin tab last", function()
   -- options-ui-§13/§15, skinning-§3: the page a player opens first leads with Master controls, and
   -- with no Keybindings tab the library's Skin tab closes the strip. The Presets host tab

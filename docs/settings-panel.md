@@ -4,13 +4,18 @@ Settings → AddOns → **Ka0s Range Master**, built by `LibKa0s-Options-1.0` fr
 (`settings/OptionsSetup.lua`). The category registers eagerly at load; each page's body builds on its
 first show (options-ui-§5). Every page but the landing page and Profiles is a tab strip
 (options-ui-§13). Opening the panel in combat is refused with a gray line, and a page shown in combat
-by the sidebar is covered by the library's lock (options-ui-§2).
+by the sidebar is covered by the library's lock (options-ui-§2). The four confirmations a page opens
+(Delete container…, Delete… on the Band sets header, Reset all settings, a Presets tab Apply…) refuse a
+Yes given after combat started through the library's `O.RefuseInCombat` (LibKa0s v1.130.0): its gray
+notice, once per combat, and nothing written. The press that opens each one is a library button, refused
+there. The same confirmation opened by `/rm delete` or `/rm preset`, or by the first-run preset window,
+keeps this addon's own rule and acts in combat.
 
 | Page | Covers |
 |---|---|
 | Ka0s Range Master (landing) | The logo, the TOC Notes line and the slash command list (`settings/About.lua`) |
 | General | Master controls, the presets and the skin (`settings/General.lua`, `settings/Presets.lua`) |
-| Containers | One range container at a time: a banner picker with New container, and a nav rail of four entries: General, Display, Visibility, Sounds (`settings/Containers*.lua`) |
+| Containers | One range container at a time: a banner picker with New container, and a nav rail of two entries: General, Display (`settings/Containers.lua`, `settings/Containers_Display.lua`) |
 | Band sets | One band set at a time, or a shipped preset viewed read-only: a header with the grouped picker, New…, Duplicate, Copy bands from… and Delete…, the origin line under it, the General tab and the Bands editor (`settings/BandSets.lua`); the New, Copy bands from and Restore dialogs (`settings/BandSetDialogs.lua`) |
 | Profiles | AceDB profiles: switch, copy, delete, reset (`settings/Profiles.lua`) |
 
@@ -34,12 +39,12 @@ Composed by `H.MasterControls` from one declaration; the words and the order are
 | Lock frame | `locked` | locked displays cannot be dragged; unlocked, every screen container shows its drag strip (`NS.Anchors.RefreshLock`) and, out of combat, every container shows, an absent unit on the placeholder range, each wears the drag strip (name, then the help, settings and close marks; the library places it over the display and flips it under the display at the screen's top), and a cursor or own-plate container waits at its screen point (`NS.Container.RefreshLock`) |
 | Debug console | `state.debugConsole` | session-only; shows or hides the console window |
 | Minimap button | `global.minimap.shown` | stored in the global store under LibDBIcon's `hide`, inverted; survives every reset (launcher-§3) |
-| Test mode | `state.testMode` | session-only; placeholders on every display; refused in combat and ended by it (`NS.SetTestMode`) |
-| Sim mode | `state.sim` | session-only; the launcher's pair, `NS.IsSimMode` / `NS.ToggleSimMode`, same as `/rm sim` |
+| Test mode | `state.testMode` | session-only; placeholders on every display; refused in combat and ended by it, and ended by Reset all settings and General's Defaults (the row's `default = false`, LibKa0s v1.130.0) (`NS.SetTestMode`) |
+| Sim mode | `state.sim` | session-only; the launcher's pair, `NS.SimShown` / `NS.ToggleSimMode`: ticked while a sweep runs or the sim window shows, idle or not (options-ui-§15); unticking stops the sweep or hides the idle window, and ticking with nothing shown starts the sweep, as `/rm sim` does |
 | Reset position (button) | — | `NS.ResetPositions`, the same handler as `/rm resetposition`: every screen container back at its new-container point |
 | Reset all settings (button) | — | confirms, then `NS.Helpers.RestoreAllDefaults`, the same as `/rm resetall` |
 
-The header **Defaults** button restores every General row on this profile except the minimap row.
+The header **Defaults** button is a page reset, not the global one: it restores every Master controls and Skin row on this profile except the minimap row, and keeps the containers, the band sets and the other profiles. Its tooltip says so (options-ui-§12, §13); **Reset all settings** above is the global reset.
 
 ### Presets
 
@@ -57,7 +62,7 @@ demand from a bare `/rm preset`. Title **Choose a preset** with the settings and
 owner line, a LibKa0s dropdown of the six presets (`Simple - 4 containers`, ..., `Expert - 6 containers`, `Ka0s - 5 containers`), a one-line
 blurb, *The skin picker opens next.* while that one is due, two toggles (**Containers:
 locked/unlocked**, **Test mode: on/off**), **Apply** and **Not now**, and the footer *Change it later
-on General > Presets.* Opening records the lock, unlocks and turns test mode on. A pick previews the
+on the General page > Presets.* Opening records the lock, unlocks and turns test mode on. A pick previews the
 preset on the real screen (`NS.Presets.BeginPreview`: the player's set snapshotted once, at the first
 pick). **Apply** keeps it, behind the confirm when the player has containers of their own (the Undo
 slot is then the set from before the picker), locks and turns test mode off; with nothing picked it
@@ -79,17 +84,18 @@ A pick lands through `NS.WriteSkinChoice` and the write seam.
 The band carries the page's only picker and **New container** (`O.PageBanner` with `action`). The nav
 rail picks which part of the selected container is shown; each entry is its own page key, so the
 header **Defaults** restores every tab of the entry on screen, for the container in the band. The
-**Sounds** entry is not listed for a `nameplates` or `nameplatesExceptTarget` container, and the rail heals to General when the
-selection moves to one. No page draws a band preview: General's Preview section and the Band sets
+General entry's **Sounds** subsection is not drawn for a `nameplates` or `nameplatesExceptTarget`
+container (`shownWhen` the unit is a single one, options-ui-§22). Visibility and Sounds were rail
+entries of their own until the 2026-12-09 settings rework (`docs/settings-rework/2026-12-09/`), which
+folded them into the General tab (options-ui-§21, *Shared family names*); no schema path moved, and a
+page held on a retired entry heals to General. No page draws a band preview: General's Preview section and the Band sets
 page's band ribbon were removed (plan 2026-11-19 M8); `/rm bands` keeps its chat ribbon
 (`NS.BandRibbon`, which only that verb calls now).
 
 | Entry (page key) | Tabs | Rows |
 |---|---|---|
-| General (`containers`) | General, Position | Name, Enable this container; What it tracks: Unit, Band set, Friendly band set (both are this character's pick, `modules/BandSetChoice.lua`: Band set's first entry, **Default band set (<name>)**, is no pick and names the set this character then uses: its assignment on this profile, chosen with **Use for this character** on the Band sets page (R4-RM-01); only while none is written, its class set when the profile has one, else the container's own set unless that is another class's, else the first set that is no class's), then Duplicate container, Delete container… (confirmed) and Copy settings from. Position: Attach to, Frame strata and Frame level (every mode; Frame level 0 is Auto, 1 the lowest in the strata, up to 100), then the rows of the chosen placement only (`shownWhen`, options-ui-§22), read as AuraMaster's Position tab: what it attaches to's anchor point and This container anchor point side by side, then X and Y side by side. On the unit frame: Unit frames from, Frame name for a custom frame, **Pick on screen**, Unit frame anchor point, This container anchor point, X offset, Y offset. On screen: Screen anchor point, This container anchor point, X position, Y position. At the cursor: This container anchor point, X offset, Y offset. On the nameplate: Attach to part (Nameplate; Cast bar: EllesmereUI's cast bar, else the game's own, else the plate; or Cast bar while casting, else nameplate, which moves between the two as the unit's casts start and stop), Nameplate anchor point, This container anchor point, X offset, Y offset (and Friendly nameplates too for All nameplates and All nameplates except target); while unlocked a preview nameplate shows where the container sits on one |
-| Display (`containers_display`) | Layout, Frame, Number, Text, Dot, Spell chips | Direction, Spacing, Padding, Container scale, then Number and text on one line (`container.layout.joinText`, on by default: the number writes the band's label too, "28+ OOR", and the Text element takes no cell), Align (`container.layout.align`: Left, Center, Right) and Container opacity, Size (`container.layout.sizing`: Fit its content, or Fixed size) with Width and Height (grayed while it fits its content), then **Element order**: a LibKa0s-Widgets `ReorderList` shaped as MultiMeters' Columns list, one row per element (the `segment` handle, an on/off tick that writes the element's own `enabled` row, its tooltip saying what a click will do, the name at the right); the elements turned on come first and only they drag (the list's `boundary`), the ones turned off sit dimmed below with no handle; a drop or a tick writes `container.elements.order` as the list shows it (options-ui-§18; on the CLI the row takes names, `number,text` putting those first); the composed border block with **Border opacity** (`container.frame.border.alpha`, 25% on a new container) as its extra, and the background pair (on for a new container); Show number and Format with the composed Font block; Show text label and Uppercase with the composed Font block, then on the same Text tab, under a **Label** heading, the caption naming the container (`container.label.*`, off by default; its own tab until RNG-11 held the entry to options-ui-§13's six tabs, no path moving): Show label, Label text (an EditBox that applies on Enter; empty shows the container's name), Position (Inside top, Outside top, Inside bottom, Outside bottom, Inside left, Outside left, Inside right, Outside right: inside sits beside the elements within the border and grows the container; outside sits beyond the border, `gap` px off its edge, and the container keeps the elements' size; `top`/`bottom`/`left`/`right` stored are the inside ones), Align (Left, Center, Right; shown for the tops and bottoms only), Gap (px), then the composed Font block under **Label font** (its face `Skin` = `""` stored, with the caption's color and Color from); Show dot, Shape, Size (px) and the composed Dot color pair, then **Style**: a tile per style (Plain, Matte, Glossy, Glowing, Neon, Gem), each the stored shape's art in that style, a click writing `container.elements.indicator.style` (a skipRender dropdown row on the CLI; grayed, and the tiles inert, while the shape is Bar or Spell icon); Show spell chips, Style, Size |
-| Visibility (`containers_visibility`) | Visibility | Show (always, in combat, out of combat), Reaction, Hide with no unit, Out of combat opacity |
-| Sounds (`containers_sounds`) | Sounds | Play band sounds, Sound channel |
+| General (`containers`) | General, Position | Enable this container, alone and unheaded (options-ui-§7); Name and what it tracks: Name, Unit, Band set, Friendly band set (both are this character's pick, `modules/BandSetChoice.lua`: Band set's first entry, **Default band set (<name>)**, is no pick and names the set this character then uses: its assignment on this profile, chosen with **Use for this character** on the Band sets page (R4-RM-01); only while none is written, its class set when the profile has one, else the container's own set unless that is another class's, else the first set that is no class's); Visibility: Show (always, in combat, out of combat), Reaction, Hide with no unit, Out of combat opacity; Sounds (a single-unit container only): Play band sounds, Sound channel, then the note *Each band's own sound is chosen on Band sets > Bands.*; then Duplicate container, Delete container… (confirmed) and Copy settings from. Position: Attach to, Frame strata and Frame level (every mode; Frame level 0 is Auto, 1 the lowest in the strata, up to 100), then the rows of the chosen placement only (`shownWhen`, options-ui-§22), read as AuraMaster's Position tab: what it attaches to's anchor point and This container anchor point side by side, then X and Y side by side. On the unit frame: Unit frames from, Frame name for a custom frame, **Pick on screen**, Unit frame anchor point, This container anchor point, X offset, Y offset. On screen: Screen anchor point, This container anchor point, X position, Y position. At the cursor: This container anchor point, X offset, Y offset. On the nameplate: Attach to part (Nameplate; Cast bar: EllesmereUI's cast bar, else the game's own, else the plate; or Cast bar while casting, else nameplate, which moves between the two as the unit's casts start and stop), Nameplate anchor point, This container anchor point, X offset, Y offset (and Friendly nameplates too for All nameplates and All nameplates except target); while unlocked a preview nameplate shows where the container sits on one |
+| Display (`containers_display`) | Layout, Frame, Number, Text, Dot, Spell chips | Layout: **Arrangement** (Direction, Align `container.layout.align`: Left, Center, Right, Spacing, Padding), **Size and opacity** (Container scale, Container opacity, Size `container.layout.sizing`: Fit its content, or Fixed size, with Width and Height drawn for Fixed size only, options-ui-§22), then **Element order**: a LibKa0s-Widgets `ReorderList` shaped as MultiMeters' Columns list, one row per element (the `segment` handle, an on/off tick that writes the element's own `enabled` row, its tooltip saying what a click will do, the name at the right); the elements turned on come first and only they drag (the list's `boundary`), the ones turned off sit dimmed below with no handle; a drop or a tick writes `container.elements.order` as the list shows it (options-ui-§18; on the CLI the row takes names, `number,text` putting those first); the composed border block with **Border opacity** (`container.frame.border.alpha`, 25% on a new container) as its extra, and the background pair (on for a new container), Band tint opacity last; Number: Show number, then **Reading** (Format, and Number and text on one line, `container.layout.joinText`, on by default: the number writes the band's label too, "28+ OOR", and the Text element takes no cell; its tooltip ends *Needs Show number and Show band label (Containers > Display > Text).*), then the composed Font block; Text: Show band label, then the composed Font block with Uppercase as its last row, then on the same Text tab, under a **Caption** heading, the caption naming the container (`container.label.*`, off by default; its own tab until RNG-11 held the entry to options-ui-§13's six tabs, no path moving; *Label* until the 2026-12-09 rework, which gave the caption and the band's word separate names): Show caption, Caption text (an EditBox that applies on Enter; empty shows the container's name), Position (Inside top, Outside top, Inside bottom, Outside bottom, Inside left, Outside left, Inside right, Outside right: inside sits beside the elements within the border and grows the container; outside sits beyond the border, `gap` px off its edge, and the container keeps the elements' size; `top`/`bottom`/`left`/`right` stored are the inside ones), Align (Left, Center, Right; shown for the tops and bottoms only), Gap (px), then the composed Font block under **Caption font** (its face `Skin` = `""` stored, with the caption's color and Color from); Dot: Show dot, then **Shape and size** (Shape, Size (px)), then **Style**: a tile per style (Plain, Matte, Glossy, Glowing, Neon, Gem), each the stored shape's art in that style, a click writing `container.elements.indicator.style` (a skipRender dropdown row on the CLI; the subsection, its heading and its tiles are not drawn while the shape is Bar or Spell icon, options-ui-§22), then **Color** (the composed Dot color pair); Show spell chips, Style, Size |
 
 Every color swatch's companion is the container's three-value **Color from** (band, fixed, class;
 options-ui-§17), declared `classColorSource = "unit"`: a range container describes its unit.
@@ -176,8 +182,9 @@ written, so a set made, edited or deleted since is left as it is. One level, per
 refused when that set has been deleted since. The addon and LibKa0s have no chat-link pattern, so the
 Undo is the verb the line names, as `/rm preset undo` is after a preset.
 
-**General**: Name, Match band by, and the Unknown range subsection (Unknown label, Unknown color, a
-palette swatch with no class companion), then the containers using the set.
+**General**: the Name and matching subsection (Name, Match band by), the containers using the set
+under it, then the Unknown range subsection (Unknown label, Unknown color, a palette swatch with no
+class companion).
 **Bands** (a host editor, with no band ribbon above it) is a side-tab group (`O.SideTabs`, the nav
 rail's look drawn inside the content, 170 px wide): a rail on the left with one entry per band,
 `1 MELEE · 0–5 yd` (place, label, span) led by a chip of the band's frame color and with the band's
@@ -213,6 +220,6 @@ refused while a preset is viewed.
 
 One LibDataBroker launcher object registered with LibDBIcon (`core/LauncherSetup.lua`), labeled
 `Ka0s Range Master`, with the 128 logo. Left-click opens the settings; right-click opens the menu:
-**Enabled**, **Locked**, **Test mode**, **Sim mode**, each the matching slash verb's own handler, and
+**Enabled**, **Locked**, **Test mode**, **Sim mode** (ticked while a sweep runs or the sim window shows, the box's own pair), each the matching slash verb's own handler, and
 the library's *Open skin selector*. While disabled, every entry but Enabled is grayed. There is no
 Show window entry and no key binding: the addon has no primary window.

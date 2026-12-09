@@ -13,7 +13,6 @@ local CM = NS.CM
 
 local CONTAINER_PAGES = {
   containers = "General", containers_display = "Display",
-  containers_visibility = "Visibility", containers_sounds = "Sounds",
 }
 
 local function slash(line) return E.capture(function() NS.Slash:OnSlash(line) end) end
@@ -81,13 +80,14 @@ local function drawnLabels(ctx)
   local seen = {}
   local variants = {
     { unit = "target", mode = "screen" }, { unit = "target", mode = "frame", provider = "custom" },
-    { unit = "target", mode = "cursor" }, { unit = "target", mode = "nameplate" },
+    { unit = "target", mode = "cursor" }, { unit = "target", mode = "nameplate", sizing = "fixed" },
     { unit = "nameplates", mode = "nameplate" },
   }
   for _, v in ipairs(variants) do
     local id = CM.Create(v.unit)
     CM.SetField(id, "anchor.mode", v.mode)
     if v.provider then CM.SetField(id, "anchor.frame.provider", v.provider) end
+    if v.sizing then CM.SetField(id, "layout.sizing", v.sizing) end
     NS.SelectContainer(id)
     for key in pairs(CONTAINER_PAGES) do
       for _, row in ipairs(NS.SchemaForPage(key)) do
@@ -191,22 +191,52 @@ test("settings: deleting the selected container selects its neighbor, not the fi
   end)
 end)
 
-test("settings: test_sounds_section_hidden_for_nameplates — the rail lists no Sounds for a nameplates container", function()
+test("settings: test_sounds_section_hidden_for_nameplates — the General tab draws no Sounds subsection for a nameplates container", function()
+  -- red under: Sounds rows with no shownWhen (a plate container offered sounds its instances never
+  -- play), or the Sounds note still drawn after the rows it explains are hidden.
+  local L = NS.L
   E.with(function()
     local ctx = E.page("containers", "Containers")
     local target, plates = CM.Create("target"), CM.Create("nameplates")
     NS.SelectContainer(target)
-    ctx.activeSection = "containers_sounds"
+    ctx.activeSection, ctx.sectionTabs = "containers", { containers = L["General"] }
     NS.__renderContainersPage(ctx)
-    local rail = table.concat(E.railLabels(ctx), ",")
-    assertEqual(rail, "General,Display,Visibility,Sounds", "a target container lists all four")
-    assertEqual(ctx.activeSection, "containers_sounds", "and the page is on Sounds")
+    assertEqual(table.concat(E.railLabels(ctx), ","), "General,Display", "the rail is two entries")
+    local labels = E.labels(ctx)
+    assertTrue(labels[L["Visibility"]] and labels[L["Show"]], "a target container draws Visibility")
+    assertTrue(labels[L["Sounds"]] and labels[L["Play band sounds"]] and labels[L["Sound channel"]],
+      "and Sounds")
+    assertTrue(labels[L["Each band's own sound is chosen on Band sets > Bands."]], "with its note")
     NS.SelectContainer(plates)
     NS.__renderContainersPage(ctx)
-    rail = table.concat(E.railLabels(ctx), ",")
-    assertEqual(rail, "General,Display,Visibility", "a nameplates container lists no Sounds")
-    assertEqual(ctx.activeSection, "containers", "the page heals to General")
+    assertEqual(table.concat(E.railLabels(ctx), ","), "General,Display", "the same rail for a nameplates container")
+    labels = E.labels(ctx)
+    assertTrue(labels[L["Visibility"]] and labels[L["Show"]], "it still draws Visibility")
+    assertNil(labels[L["Sounds"]], "but no Sounds heading")
+    assertNil(labels[L["Play band sounds"]], "no Sounds rows")
+    assertNil(labels[L["Each band's own sound is chosen on Band sets > Bands."]], "and no note")
   end)
+end)
+
+test("settings: test_general_tab_order — Enable leads alone, then Name and what it tracks, Visibility, Sounds", function()
+  -- red under: Name beside Enable above the first heading (options-ui-§7: one unheaded master
+  -- switch), or Visibility and Sounds back on rail entries of their own (options-ui-§21).
+  local L = NS.L
+  local got, subs = {}, {}
+  for _, row in ipairs(NS.SchemaForPage("containers")) do
+    if row.group == L["General"] then
+      got[#got + 1] = row.path:match("^container%.(.+)$")
+      if row.subgroup and subs[#subs] ~= row.subgroup then subs[#subs + 1] = row.subgroup end
+    end
+  end
+  assertEqual(table.concat(got, ","), "enabled,name,unit,bandSet,bandSetFriendly,visibility.combat,"
+    .. "visibility.reaction,visibility.hideNoUnit,visibility.oocAlpha,sounds.enabled,sounds.channel",
+    "the General tab's rows, in strip order")
+  assertEqual(table.concat(subs, ","), table.concat({ L["Name and what it tracks"], L["Visibility"],
+    L["Sounds"] }, ","), "three headings, each once")
+  local enabled = NS.FindSchemaRow("container.enabled")
+  assertNil(enabled.subgroup, "Enable this container is unheaded")
+  assertTrue(enabled.solo, "and alone on its line")
 end)
 
 test("settings: the Containers page draws the banner with New container, and New selects what it made", function()
@@ -269,10 +299,17 @@ test("settings: the Containers Defaults button restores the entry on screen, for
     ctx.panel.defaultsOnClick()
     assertEqual(CM.Get(a).layout.spacing, NS.CONTAINER_TEMPLATE.layout.spacing, "the Display entry reset")
     assertEqual(CM.Get(a).label.gap, NS.CONTAINER_TEMPLATE.label.gap,
-      "the caption, on the Text tab's Label block since RNG-11, reset with the entry")
+      "the caption, on the Text tab's Caption block since RNG-11, reset with the entry")
     assertEqual(CM.Get(a).visibility.combat, "in", "another entry is not reached")
     assertEqual(CM.Get(b).layout.spacing, 30, "nor another container")
     assertEqual(CM.Get(a).name, "Target", "a container keeps its name")
+    -- The General entry's Defaults reaches its Visibility rows, folded onto it (2026-12-09 rework).
+    CM.SetField(b, "visibility.combat", "in")
+    ctx.activeSection = "containers"
+    ctx.panel.defaultsOnClick()
+    assertEqual(CM.Get(a).visibility.combat, NS.CONTAINER_TEMPLATE.visibility.combat,
+      "the General entry resets the Visibility subsection")
+    assertEqual(CM.Get(b).visibility.combat, "in", "on the selected container only")
   end)
 end)
 
@@ -515,17 +552,17 @@ test("settings: test_display_tabs — Display carries Layout, Frame, Number, Tex
   for _, row in ipairs(NS.SchemaForPage("containers_display")) do
     if row.group == L["Dot"] then dot[#dot + 1] = row.path:match("indicator%.(%a+)$") end
   end
-  assertEqual(table.concat(dot, ","), "enabled,shape,size,color,colorMode,colorFromSkin,style",
-    "Show dot, Shape, Size, the color pair, then the Style tiles")
+  assertEqual(table.concat(dot, ","), "enabled,shape,size,style,color,colorMode,colorFromSkin",
+    "Show dot, Shape, Size, the Style tiles, then the color pair")
   E.with(function()
     NS.SelectContainer(CM.Create("target"))
     local ctx = E.page("containers", "Containers")
     NS.__renderContainersPage(ctx)
-    assertEqual(table.concat(E.railLabels(ctx), ","), "General,Display,Visibility,Sounds")
+    assertEqual(table.concat(E.railLabels(ctx), ","), "General,Display")
   end)
 end)
 
-test("settings: test_label_tab — the Text tab's Label block, in order: show, text, position, align, gap, the Label font block", function()
+test("settings: test_label_tab — the Text tab's Caption block, in order: show, text, position, align, gap, the Caption font block", function()
   -- red under: no container.label rows (the caption reachable only by a raw store); or the caption
   -- back on a Label tab of its own (RNG-11), or its rows ahead of the text element's.
   local L = NS.L
@@ -542,12 +579,23 @@ test("settings: test_label_tab — the Text tab's Label block, in order: show, t
     end
   end
   assertEqual(#textRows, 10, "the text element's own rows (show, uppercase, its Font block) come first")
-  assertTrue(subs[L["Label"]] and subs[L["Label font"]], "under a Label heading and a Label font heading")
+  assertTrue(subs[L["Caption"]] and subs[L["Caption font"]], "under a Caption heading and a Caption font heading")
+  -- Red under the old words: Show text label and Show label, two "label" switches on one tab (D-1).
+  assertEqual(displayRows()["container.elements.text.enabled"].label, L["Show band label"], "the band's word")
+  assertEqual(displayRows()["container.label.enabled"].label, L["Show caption"], "the caption's switch")
+  assertEqual(displayRows()["container.label.text"].label, L["Caption text"])
   -- LibKa0s v1.108.0 (SD-SK-RM.2, .3): the Font block ends with its two skin companions, and the
   -- face takes none (its "Skin's font" value is the skin's own).
   assertEqual(table.concat(got, ","),
     "enabled,text,position,align,gap,font,size,color,colorMode,outline,shadow,colorFromSkin,shadowFromSkin",
-    "every Label block row is a container.label field, the Font block's color pair and companions included")
+    "every Caption block row is a container.label field, the Font block's color pair and companions included")
+end)
+
+test("settings: test_label_tab_rows — the Caption rows' controls, Align's shownWhen and the /rm set round trip", function()
+  -- red under: a Caption text that is not typed, a Position or Align list that moved, an Align shown
+  -- for the sides, or a caption /rm set and /rm reset cannot reach. (Split out of test_label_tab for
+  -- the release gate's CCN 15 line; the assertions are the ones it carried.)
+  local L = NS.L
   local rows = displayRows()
   local text = rows["container.label.text"]
   assertEqual(text.dialogControl, "EditBox", "the text is typed, and applies on Enter")
@@ -594,7 +642,7 @@ test("settings: test_element_order_dot — the element order list calls the indi
   end)
 end)
 
-test("settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, disabled for Bar and Spell icon", function()
+test("settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, hidden for Bar and Spell icon", function()
   -- red under: no container.elements.indicator.style row (the style only reachable by a raw store).
   E.with(function()
     local id = CM.Create("target")
@@ -608,9 +656,13 @@ test("settings: test_dot_style_row — the Style row is a dropdown in the schema
     assertEqual(CM.Get(id).elements.indicator.style, "gem", "/rm set reaches it")
     slash("set container.elements.indicator.style chrome")
     assertEqual(CM.Get(id).elements.indicator.style, "gem", "a style that is none is refused")
+    -- options-ui-§22: a section no selector value uses is hidden, not dimmed.
+    assertNil(row.disabledIf, "never dimmed")
+    assertEqual(row.shownWhen.path, "container.elements.indicator.shape", "Shape chooses it")
+    local shown = {}
+    for _, v in ipairs(row.shownWhen.equals) do shown[v] = true end
     for shape, off in pairs({ dot = false, ring = false, star = false, hexagon = false, bar = true, icon = true }) do
-      CM.SetField(id, "elements.indicator.shape", shape)
-      assertEqual(row.disabledIf(row), off, shape .. (off and " takes no style" or " takes a style"))
+      assertEqual(shown[shape] == nil, off, shape .. (off and " takes no style" or " takes a style"))
     end
   end)
 end)
@@ -648,20 +700,22 @@ test("settings: test_dot_style_tiles — the Dot tab draws a tile per style in t
   end)
 end)
 
-test("settings: test_dot_style_tiles_off — for Bar and Spell icon the tiles gray and take no click", function()
-  -- red under: tiles that still write a style the bar and the spell icon never draw.
+test("settings: test_dot_style_tiles_off — for Bar and Spell icon the Style subsection is not drawn", function()
+  -- red under: tiles drawn (grayed) for a shape that takes no style (options-ui-§22: hidden, not
+  -- dimmed), or the Color subsection lost with them.
+  local L = NS.L
   E.with(function()
     local id = CM.Create("target")
     NS.SelectContainer(id)
-    CM.SetField(id, "elements.indicator.shape", "bar")
-    local ctx = dotTab()
-    assertTrue(E.labels(ctx)[NS.L["Bar and Spell icon take no style. Pick a shape to choose its finish."]],
-      "the tab says why")
-    local tiles = ctx.rmStyleTiles or {}
-    assertEqual(#tiles, 6)
-    assertTrue(tiles[1].rmOff and tiles[6].rmOff, "grayed")
-    tiles[3]:__fire("OnClick")
-    assertEqual(CM.Get(id).elements.indicator.style, "matte", "a click stores nothing")
+    for _, shape in ipairs({ "bar", "icon" }) do
+      CM.SetField(id, "elements.indicator.shape", shape)
+      local ctx = dotTab()
+      local labels = E.labels(ctx)
+      assertNil(labels[L["Style"]], shape .. ": no Style heading")
+      assertEqual(#(ctx.rmStyleTiles or {}), 0, shape .. ": no tiles")
+      assertTrue(labels[L["Shape and size"]] and labels[L["Color"]], shape .. ": the other subsections stay")
+      assertEqual(CM.Get(id).elements.indicator.style, "matte", "the stored style is kept")
+    end
   end)
 end)
 
@@ -802,12 +856,12 @@ test("settings: test_dot_style_tiles_refresh — a Shape or color write repaints
       assertEqual(tints(ctx)[3], "0.5,0.25,1", "the new tint")
       NS.SetByPath("container.elements.indicator.shape", "bar")
       refresh(ctx)
-      assertTrue(asked > 0, "Bar asks for a redraw (the note comes, the tiles gray)")
+      assertTrue(asked > 0, "Bar asks for a redraw (the Style subsection goes)")
     end)
     NS.RequestPanelRefresh = savedRefresh
     if not ok then error(err, 0) end
     ctx = dotTab()
-    assertTrue(ctx.rmStyleTiles[1].rmOff, "and the redraw grays them")
+    assertEqual(#(ctx.rmStyleTiles or {}), 0, "and the redraw draws no tiles")
   end)
 end)
 
@@ -988,6 +1042,127 @@ end)
 -- LibKa0s#127 (OptionsWidgets minor 47, `O.TextRow{gapBelow}`): a note this page draws itself with
 -- TextRow gets no row gap, so one standing over a control the host draws (the drag list, the tile
 -- holder) sat flush on it. Kit.flushNotes reads the scroll's children; an empty answer is a clean page.
+--- Every label and text drawn in `ctx`'s scroll, in draw order.
+local function drawnOrder(ctx)
+  local out = {}
+  local function walk(w)
+    for _, child in ipairs(w.children or {}) do
+      if child.labelText then out[#out + 1] = child.labelText end
+      if child.text then out[#out + 1] = child.text end
+      walk(child)
+    end
+  end
+  walk(ctx.scroll)
+  return out
+end
+
+--- The rows of `group` on the Display entry in schema order: their fields (after `container.`),
+--- and the subgroup runs as they come.
+local function displayTab(group)
+  local fields, runs = {}, {}
+  for _, row in ipairs(NS.SchemaForPage("containers_display")) do
+    if row.group == group then
+      fields[#fields + 1] = row.path:match("^container%.(.+)$")
+      local sub = row.subgroup or "-"
+      if runs[#runs] ~= sub then runs[#runs + 1] = sub end
+    end
+  end
+  return fields, runs
+end
+
+test("settings: test_layout_tab_order — Arrangement, then Size and opacity, then the element order; Width and Height only for Fixed size", function()
+  -- red under: ten unheaded Layout rows (options-ui-§7, D-4), Number and text on one line still on
+  -- Layout (D-2), or Width and Height dimmed under Fit its content instead of hidden (options-ui-§22).
+  local L = NS.L
+  local fields, runs = displayTab(L["Layout"])
+  assertEqual(table.concat(fields, ","), "layout.direction,layout.align,layout.spacing,layout.padding,"
+    .. "layout.scale,layout.alpha,layout.sizing,layout.width,layout.height,elements.order", "the strip order")
+  assertEqual(table.concat(runs, ","), table.concat({ L["Arrangement"], L["Size and opacity"], "-" }, ","),
+    "two headings, each once, then the drag list's row")
+  for _, path in ipairs({ "container.layout.width", "container.layout.height" }) do
+    local row = NS.FindSchemaRow(path)
+    assertNil(row.disabledIf, path .. " is never dimmed")
+    assertEqual(row.shownWhen.path, "container.layout.sizing", path .. " follows Size")
+    assertEqual(row.shownWhen.equals, "fixed", path .. " is drawn for Fixed size")
+  end
+  E.with(function()
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    local labels = E.labels(layoutTab())
+    assertTrue(labels[L["Arrangement"]] and labels[L["Size and opacity"]], "both headings are drawn")
+    assertNil(labels[L["Width (px)"]], "Fit its content draws no Width")
+    assertNil(labels[L["Number and text on one line"]], "the join is not on Layout")
+    CM.SetField(id, "layout.sizing", "fixed")
+    labels = E.labels(layoutTab())
+    assertTrue(labels[L["Width (px)"]] and labels[L["Height (px)"]], "Fixed size draws Width and Height")
+  end)
+end)
+
+test("settings: test_number_text_tab_order — Show number leads, Reading holds the join; Uppercase closes the band label's Font run", function()
+  -- red under: Format beside Show number above the first heading (options-ui-§7, D-3); the join two
+  -- tabs away from the element it changes (D-2); Uppercase unheaded, or a second Font heading.
+  local L = NS.L
+  local fields, runs = displayTab(L["Number"])
+  assertEqual(table.concat(fields, ",", 1, 3), "elements.number.enabled,elements.number.format,layout.joinText",
+    "Show number, then Format and the join")
+  assertEqual(table.concat(runs, ","), table.concat({ "-", L["Reading"], L["Font"] }, ","),
+    "the master switch, then Reading, then Font")
+  assertTrue(NS.FindSchemaRow("container.elements.number.enabled").solo, "Show number is alone on its line")
+  local join = NS.FindSchemaRow("container.layout.joinText")
+  local tail = "Needs Show number and Show band label (Containers > Display > Text)."
+  local desc = tostring(join.desc)
+  assertEqual(desc:sub(-#tail), tail, "the join's tooltip ends with the dependent tail (options-ui-§21)")
+  assertNil(desc:find("Needs both", 1, true), "and not the old sentence")
+  fields, runs = displayTab(L["Text"])
+  assertEqual(fields[1], "elements.text.enabled", "Show band label leads")
+  assertEqual(table.concat(runs, ","), table.concat({ "-", L["Font"], L["Caption"], L["Caption font"] }, ","),
+    "each heading once")
+  local lastFont
+  for i, f in ipairs(fields) do
+    if f:match("^elements%.text%.") then lastFont = i end
+  end
+  assertEqual(fields[lastFont], "elements.text.upper", "Uppercase is the Font run's last row")
+  E.with(function()
+    NS.SelectContainer(CM.Create("target"))
+    local ctx = E.page("containers", "Containers")
+    ctx.activeSection, ctx.sectionTabs = "containers_display", { containers_display = L["Number"] }
+    NS.__renderContainersPage(ctx)
+    assertTrue(E.labels(ctx)[L["Number and text on one line"]], "the join is drawn on Number")
+  end)
+end)
+
+test("settings: test_display_order_unique — no two rows of a Display tab share an order (S-3)", function()
+  -- red under: Band tint opacity at order 130 beside the composed Use the skin's color, also 130:
+  -- table.sort is not stable, so the two could swap between loads.
+  local seen = {}
+  for _, row in ipairs(NS.SchemaForPage("containers_display")) do
+    local key = row.group .. "/" .. tostring(row.order)
+    assertNil(seen[key], row.path .. " shares order " .. tostring(row.order) .. " with " .. tostring(seen[key]))
+    seen[key] = row.path
+  end
+  local bg = {}
+  for _, row in ipairs(NS.SchemaForPage("containers_display")) do
+    if row.subgroup == NS.L["Background"] then bg[#bg + 1] = row.path end
+  end
+  assertEqual(bg[#bg], "container.frame.background.bandAlpha", "Band tint opacity closes Background")
+end)
+
+test("settings: test_dot_tab_order — Show dot leads, then Shape and size, Style, Color", function()
+  -- red under: Shape, Size and the color pair unheaded under Show dot (options-ui-§7, D-3).
+  local L = NS.L
+  local _, runs = displayTab(L["Dot"])
+  assertEqual(table.concat(runs, ","), table.concat({ "-", L["Shape and size"], L["Style"], L["Color"] }, ","),
+    "the headings, each once")
+  E.with(function()
+    NS.SelectContainer(CM.Create("target"))
+    local order = drawnOrder(dotTab())
+    local at = {}
+    for i, text in ipairs(order) do at[text] = at[text] or i end
+    assertTrue(at[L["Shape and size"]] < at[L["Style"]] and at[L["Style"]] < at[L["Color"]],
+      "drawn in that order: " .. table.concat(order, " | "))
+  end)
+end)
+
 local function flushOf(ctx)
   local out = {}
   for _, f in ipairs(T.flushNotes(ctx.scroll)) do out[#out + 1] = tostring(f.text) .. " -> " .. tostring(f.next) end
@@ -1006,14 +1181,13 @@ test("settings: the Layout tab has no flush note (the element order's note over 
   end)
 end)
 
-test("settings: the Dot tab has no flush note (Bar's no-style note over the tile holder)", function()
-  -- red under: the no-style note's TextRow without gapBelow (renderStyleTiles).
+test("settings: the General tab has no flush note (the Sounds note over the acts)", function()
+  -- red under: the Sounds note's TextRow flush on Duplicate container below it.
   E.with(function()
-    local id = CM.Create("target")
-    NS.SelectContainer(id)
-    CM.SetField(id, "elements.indicator.shape", "bar")
-    local ctx = dotTab()
-    assertTrue(#(ctx.rmStyleTiles or {}) == 6, "precondition: the tiles are drawn")
+    NS.SelectContainer(CM.Create("target"))
+    local ctx = E.page("containers", "Containers")
+    ctx.activeSection, ctx.sectionTabs = "containers", { containers = NS.L["General"] }
+    NS.__renderContainersPage(ctx)
     local flush = flushOf(ctx)
     assertEqual(#flush, 0, "a note sits flush on the control below it: " .. table.concat(flush, "; "))
   end)

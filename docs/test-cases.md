@@ -584,7 +584,7 @@ Total.
 - /rm debug on writes an [Init] summary naming our version, schema and profile
 - the console checkbox label the library renders is prose, not its own STRINGS key
 
-### test_slash.lua (18)
+### test_slash.lua (19)
 
 - NS.Print survives AceConsole's embed and stays the [RM]-prefixed printer
 - bare /rm opens the settings panel through the config verb, not the help index
@@ -597,6 +597,7 @@ Total.
 - OpenOptionsPanel logs [Cfg] refused in combat
 - the schema CLI's list header the library renders is prose, not its own STRINGS key
 - slash verbs: the stub's split agrees with the live dispatcher's over a corpus
+- slash verbs: the stub dispatcher's refusals — disabled first, then the perf hold, live verbs never
 - slash: test_new_unit_arg — /rm new takes a unit, defaults to target, and refuses one it does not watch
 - slash: test_select_by_name — /rm select takes a number or a name in any case
 - slash: /rm delete takes a number or a name, asks first, and selects the neighbor
@@ -691,7 +692,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (23)
+### test_modes.lua (30)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -699,22 +700,29 @@ Total.
 - modes: neither mode is ever written to SavedVariables
 - modes: /rm test and /rm sim toggle, take on and off, and refuse another word
 - modes: the Master controls carry Test mode, then Sim mode, as session rows on the one writer
+- modes: Reset all settings ends test mode, and a reset with test mode off says nothing of it
 - modes: test_launcher_and_slash_same_handler — the launcher menu is Enabled, Locked, Test mode, Sim mode, each the verb's handler
 - modes: test_test_mode_placeholders_all_containers — every enabled container shows a placeholder
 - modes: test_unlock_shows_all — unlocked shows every container out of combat, the absent ones on the placeholder
 - modes: test_test_strip_on_late_instances — a container or plate that appears during Test mode wears the strip
 - modes: test_strip_clears_drag_handle — a strip built while locked docks beyond the handle an unlock shows
 - modes: test_strip_on_a_plate — a display on a nameplate wears its docked strip, and nothing raises
-- modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed
+- modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed while it runs
 - modes: Test mode keeps the ticker reading the placeholder while it is on
 - modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through every band, with sounds
+- modes: test_sim_shows_unknown — the sweep's last step draws the set's unknown label and color, and every chip reads no answer
 - modes: the sweep's run plays on its own timers, and Sim mode off stops it
-- modes: Sim mode wins over Test mode, and Test mode is refused while a sim runs
+- modes: Test mode is refused while a sim runs
+- modes: test_sim_refused_in_test_mode — every start route refuses a sim while Test mode is on, with one line
+- modes: test_sim_refused_in_instance_or_group — a sim start in an instance or a group is refused on every route, Test mode still starts
+- modes: NS.Compat.IsInInstance and IsInGroup read the client at call time, plain booleans
+- modes: test_sim_box_ticks_for_idle_panel — /rm sim panel ticks the Sim mode box and the launcher entry, and unticking hides the panel
 - modes: entering combat stops the sim session and puts the live range back
 - modes: /rm sim passes any other word to the simulator's own verbs
 - modes: the simulator's seam leaves no Compat member unwrapped
 - modes: Sim mode answers band rules from its distance and the anchors' reported ranges
 - modes: Sim reads a melee anchor reported at 0 yd as melee reach, and walks through the dead zone (review D6)
+- modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band after a melee rule (the Forever Hunter's DEAD, the Warrior's CLOSE)
 - modes: Test mode draws its placeholder band on a set of band rules
 
 ### test_sim_start_panel.lua (7)
@@ -751,17 +759,18 @@ Total.
 - and the Options descriptor takes that name from the first vararg, not a literal
 - the id-list help mark ships: v1.85.0 owes info on every consumer's line
 
-### test_realpages.lua (7)
+### test_realpages.lua (8)
 
 - the Profiles page self-skips when AceDBOptions is unavailable
 - the main page's About content renders on its first OnShow
 - re-rendering the About page replaces its body rather than stacking a second copy
 - the General page registered a real Blizzard subcategory at build time
 - first OnShow builds the General Defaults button, with the collection's reset tooltip
+- the General page's Defaults tooltip says what the page reset restores and keeps (options-ui-§12, §13)
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (37)
+### test_settings_containers.lua (43)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -770,7 +779,8 @@ Total.
 - settings: with no container, a container. write is refused with how to make one
 - settings: no selection reads the first container, and the selection never outlives its container
 - settings: deleting the selected container selects its neighbor, not the first
-- settings: test_sounds_section_hidden_for_nameplates — the rail lists no Sounds for a nameplates container
+- settings: test_sounds_section_hidden_for_nameplates — the General tab draws no Sounds subsection for a nameplates container
+- settings: test_general_tab_order — Enable leads alone, then Name and what it tracks, Visibility, Sounds
 - settings: the Containers page draws the banner with New container, and New selects what it made
 - settings: Delete container… confirms first, and the confirm deletes the one it named
 - settings: the Containers Defaults button restores the entry on screen, for the selected container only
@@ -783,11 +793,12 @@ Total.
 - settings: test_position_rows — each attach mode reads as AuraMaster's: its anchor point, this container's, then X and Y
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
 - settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
-- settings: test_label_tab — the Text tab's Label block, in order: show, text, position, align, gap, the Label font block
+- settings: test_label_tab — the Text tab's Caption block, in order: show, text, position, align, gap, the Caption font block
+- settings: test_label_tab_rows — the Caption rows' controls, Align's shownWhen and the /rm set round trip
 - settings: test_element_order_dot — the element order list calls the indicator Dot
-- settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, disabled for Bar and Spell icon
+- settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, hidden for Bar and Spell icon
 - settings: test_dot_style_tiles — the Dot tab draws a tile per style in the stored shape, and a click writes the style
-- settings: test_dot_style_tiles_off — for Bar and Spell icon the tiles gray and take no click
+- settings: test_dot_style_tiles_off — for Bar and Spell icon the Style subsection is not drawn
 - settings: test_dot_style_tiles_scope — stock while Ignore settings panel is on, the skin's with it cleared, live
 - settings: the style tiles are handed back before the next render clears the scroll
 - settings: test_dot_style_tiles_paint — the stored style is the picked tile, tinted as the dot draws, the dot's art for Bar and Spell icon
@@ -798,10 +809,14 @@ Total.
 - settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
 - settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
 - settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
+- settings: test_layout_tab_order — Arrangement, then Size and opacity, then the element order; Width and Height only for Fixed size
+- settings: test_number_text_tab_order — Show number leads, Reading holds the join; Uppercase closes the band label's Font run
+- settings: test_display_order_unique — no two rows of a Display tab share an order (S-3)
+- settings: test_dot_tab_order — Show dot leads, then Shape and size, Style, Color
 - settings: the Layout tab has no flush note (the element order's note over its drag list)
-- settings: the Dot tab has no flush note (Bar's no-style note over the tile holder)
+- settings: the General tab has no flush note (the Sounds note over the acts)
 
-### test_settings_bandsets.lua (29)
+### test_settings_bandsets.lua (31)
 
 - bandsets: test_bandset_paths_get_set — /rm set bandSet.matchBy changes the selected band set
 - bandsets: SetBand moves an edge and the next band follows; an edge that would leave no width is refused
@@ -820,6 +835,7 @@ Total.
 - bandsets: an edge change keeps the selected band, and a band the set lost is clamped
 - bandsets: switching band set resets the band selection to band 1
 - bandsets: the header holds the picker and New, Duplicate, Copy bands from and Delete; General has none
+- bandsets: the header is O.PageHeader's own Flow group, shown, and released one render late
 - bandsets: the header's acts reach Duplicate, Delete and the dialogs' call sites
 - bandsets: the picker lists your sets, then the class presets, then the general ones, under group rows
 - bandsets: a group row picks nothing, a preset is viewed, and one of your sets ends the view
@@ -827,6 +843,7 @@ Total.
 - bandsets: a viewed preset draws read-only: every control disabled, New alone enabled
 - bandsets: Use this preset and Copy into a set of mine open their dialogs with the preset
 - bandsets: /rm set bandSet.*, /rm reset bandSet.* and Defaults refuse while a preset is viewed; /rm bands ends the view
+- bandsets: test_general_tab_order — Name and matching, the Used by readout under it, then Unknown range
 - bandsets: the Defaults tooltip points to Restore for the bands
 - bandsets: the picker's group rows draw larger and flush left, with no band behind them
 - bandsets: a group row that fails to undress still goes back to AceGUI's pool
@@ -868,6 +885,14 @@ Total.
 - presets: the Presets tab has no flush note (each card's last item line over its Apply button)
 - presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them
 - presets: the picker dropdown's selected row stands off its plain rows, under every skin walked
+
+### test_settings_refuse_combat.lua (5)
+
+- refuse combat: Delete container's Yes in combat deletes nothing, and out of combat deletes
+- refuse combat: /rm delete is a slash verb and keeps its own rule, its Yes acts in combat
+- refuse combat: Delete band set's Yes in combat deletes nothing; its press in combat opens nothing
+- refuse combat: Reset all settings' Yes in combat resets nothing
+- refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
 
 ### test_skinsetup.lua (12)
 
@@ -937,7 +962,7 @@ Total.
 - docs/midnight-quirks.md carries the vendored client-quirks block, then its own section
 - docs/forever-quirks.md carries the vendored forever-quirks block, then its own section
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -953,6 +978,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_surface_parity.lua (15)
@@ -1141,29 +1167,30 @@ Total.
 | test_coresetup.lua | 8 |
 | test_mediasetup.lua | 10 |
 | test_debuglog.lua | 14 |
-| test_slash.lua | 18 |
+| test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
 | test_perf.lua | 17 |
 | test_bus.lua | 8 |
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 23 |
+| test_modes.lua | 30 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
-| test_realpages.lua | 7 |
-| test_settings_containers.lua | 37 |
-| test_settings_bandsets.lua | 29 |
+| test_realpages.lua | 8 |
+| test_settings_containers.lua | 43 |
+| test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 16 |
+| test_settings_refuse_combat.lua | 5 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 16 |
 | test_skin_picker_preview.lua | 9 |
 | test_glyphs.lua | 1 |
 | test_locale.lua | 4 |
 | test_docs.lua | 8 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_surface_parity.lua | 15 |
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
@@ -1179,4 +1206,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **913** |
+| **Total** | **936** |

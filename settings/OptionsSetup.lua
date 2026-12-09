@@ -170,6 +170,9 @@ if not lib then
         return { Ask = function() return nil, "unavailable" end, Cancel = function() end,
                  Pending = function() return false end }
     end
+    -- LibKa0s v1.130.0 (Options minor 41): the combat refusal a settings confirmation asks on its
+    -- accept. No panel here, so nothing a page opened can be accepted: never refused.
+    Helpers.RefuseInCombat     = function() return false end
     Helpers.PositionBlock      = function() return {}, function() end end
     Helpers.LabelFont          = function() end
     Helpers.__panels   = function() return {} end

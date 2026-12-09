@@ -1,0 +1,20 @@
+# Execution plan
+
+One commit per adopted candidate, after the re-vendor commit, each with its characterization test written first.
+Gate before every commit, in the foreground: `ka0s-bounded luacheck .` 0/0, `ka0s-bounded lua tests/run.lua` green
+under the Retail profile and `KA0S_KIT_CLIENT=forever` (the repo's CLAUDE.md names both), `pytest tools/seeds`,
+every authored file under the 1500-line cap, `docs/test-cases.md` and the README badge regenerated when the count
+moves, and the working-tree line endings `git check-attr eol` declares (CRLF here).
+
+| # | Files | Test written first, and the assertion that proves it | Commit boundary |
+|---|---|---|---|
+| B1 (`eb38b9d`) | `settings/OptionsSetup.lua` (stub `RefuseInCombat`, inert false); `settings/BandSets.lua` (`refused` reads `H.RefuseInCombat`; Delete band set's `OnAccept`; its press already refused through `refused`); `settings/Containers.lua` (the page's Delete container confirm marks itself; the `OnAccept` refuses a page-opened confirm); `settings/General.lua` (Reset all settings' `OnAccept`); `settings/Presets.lua` (the Presets tab's Apply marks its confirm as the page's; the `OnAccept` refuses a page-opened confirm); `tests/test_surface_parity.lua` (the exemption leaves); docs and a smoke row | New suite `tests/test_settings_refuse_combat.lua`: the Band sets header's Delete press in combat opens no popup (the other three presses are library buttons, refused by the library and tested there); with a popup opened out of combat, its `OnAccept` in combat writes nothing (the container, the band set and the profile survive; the preset is not applied); the gray notice prints once per combat; out of combat each act still runs. `/rm delete`, `/rm preset` and the first-run window's confirm keep their own rules. Red before: the popups open and the accepts write | one commit |
+| B2 (`754550e`) | `tests/test_modes.lua` | Test mode on, `NS.Helpers.RestoreAllDefaults()` → `NS.IsTestMode()` false and one `MODE_CHANGED`; test mode off, the same reset → no `MODE_CHANGED` and no chat line. The proving leg: red under OptionsComposeMaster 1 (no `default` on the row); checked by clearing the composed row's `default` on a scratch run | one commit |
+| B6 (`4c56a54`) | `docs/ARCHITECTURE.md` (the frozen-store sentence), `tests/prose_waivers.lua` (the `DIFF.md` entry) | The kit's prose gate stays green with the waiver gone (it skips `docs/seed-research/` itself); `tests/test_docs.lua` and the kit's documentation checks stay green | one commit |
+| B5 (`b7e8ff4`) | `tests/run.lua` (drop `secret` and `installSecretValue`), `tests/test_compat.lua` (the guard case unconditional; `installSecretType(M)` in the form case) | The proving leg: with `core/Compat.lua:175`'s `Compat.IsSecret(v) or` removed on a scratch run, the form case goes red under `installSecretType` and stays green without it | one commit |
+| B3 (`f64924b`) | `settings/BandSets.lua` (`buildHeader` takes the band's group; `fitHeader` and the hand release go) | `tests/test_settings_bandsets.lua`: the header's group is the one `PageHeader` handed in, shown, its children the picker and then the four acts in order; a re-render hides the previous group and releases the previous group one render late, never the one just built. Red before: the host's own group is not `ctx.__headerGroup` | one commit |
+| B4 (`cc6c4f3`) | `modules/Sim.lua` (`close = "session"`, the header comment), `tests/test_modes.lua` (the pinned-panel case), `tests/test_sim_start_panel.lua` (unchanged asserts hold), smoke MODES-9 rewritten and its amendment row | `tests/test_modes.lua`: while the sweep runs the panel has no close mark and is off `UISpecialFrames`; after the session ends the idle panel (`ShowPanel`) has its close mark and is on `UISpecialFrames` exactly once; a second session pins again. Red under `close = false` (the idle panel stays pinned) | one commit |
+
+Fences held on every candidate: `libs/` and `tests/_kit/` untouched after the re-vendor commit; no icon name added
+(B4's idle close mark is `close`, already declared); no behavior change inside a mechanical diff; no smoke
+`Result:` filled; no version bump.

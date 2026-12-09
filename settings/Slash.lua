@@ -394,6 +394,14 @@ if not SlashLib then
         end
         -- LibKa0s v1.129.0 (Slash minor 24): the perf hold's refusal line, the collection's wording.
         stub.PerfHeldLine = function() return L["Not available during a performance capture."] end
+        -- The refusal a known, non-live verb answers, or nil to run it: the disabled line first (with
+        -- both holds it wins), then the perf hold's line. Unknown and live verbs are never refused.
+        local function refusal(cmd, e)
+            if not e or live[cmd] then return nil end
+            if type(d.isEnabled) == "function" and not d.isEnabled() then return stub.DisabledLine() end
+            if type(d.isPerfHeld) == "function" and d.isPerfHeld() then return stub.PerfHeldLine() end
+            return nil
+        end
         stub.OnSlash = function(_, msg)
             local raw = (msg or ""):match("^%s*(.-)%s*$") or ""
             -- The bare command opens the panel in EITHER state: it is where the addon is switched
@@ -407,10 +415,8 @@ if not SlashLib then
             cmd = (cmd or ""):lower()
             cmd = (d.aliases or {})[cmd] or cmd
             local e = verb(cmd)
-            local down = type(d.isEnabled) == "function" and not d.isEnabled()
-            if down and e and not live[cmd] then return print(stub.DisabledLine()) end
-            local held = type(d.isPerfHeld) == "function" and d.isPerfHeld()
-            if held and e and not live[cmd] then return print(stub.PerfHeldLine()) end
+            local refused = refusal(cmd, e)
+            if refused then return print(refused) end
             if e then return e[3](rest or "") end
             printf(L["Unknown command '%s'"], cmd)
             stub.PrintHelp()

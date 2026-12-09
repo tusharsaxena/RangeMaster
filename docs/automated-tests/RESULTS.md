@@ -32,6 +32,8 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-221051`](20261209-221051/) | `9c7ad5d` | clean | 0.1.0 | 0/0 | 122 | 936/1/937 | pass | 28547 | 4218 | 6.4 | 2.2 | 15 | 0 | **green** |
+| [`20261209-194649`](20261209-194649/) | `82e206f` | clean | 0.1.0 | 0/0 | 122 | 934/1/935 | pass | 28472 | 4208 | 6.4 | 2.2 | 18 | 2 | **green** |
 | [`20261208-110215`](20261208-110215/) | `1fc6f10` | clean | 0.1.0 | 0/0 | 120 | 905/1/906 | pass | 27697 | 4093 | 6.3 | 2.2 | 15 | 0 | **green** |
 | [`20261118-100423`](20261118-100423/) | `856a672` | clean | 0.1.0 → 0.1.0 | 0/0 | 111 | 619/1/620 | pass | 16813 | 2601 | 5.9 | 2.1 | 15 | 0 | **green** |
 | [`20261118-091529`](20261118-091529/) | `87a5620` | clean | 0.1.0 → 0.1.0 | 0/0 | 111 | 610/1/611 | pass | 16612 | 2568 | 5.9 | 2.1 | 15 | 0 | **green** |
@@ -40,18 +42,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**906 cases** — 905 passed, 0 failed, 1 skipped. The generated inventory
-[`20261208-110215/test-cases.md`](20261208-110215/test-cases.md) is the authority on which cases existed at this run;
+**937 cases** — 936 passed, 0 failed, 1 skipped. The generated inventory
+[`20261209-221051/test-cases.md`](20261209-221051/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **620 → 906** since the previous run.
+Moved **935 → 937** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 120 files** (`luacheck .`).
+**0 warnings / 0 errors over 122 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 7 path(s) from it — `libs/`, `tests/_kit/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `docs/automated-tests/`, `_dev/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -61,33 +63,33 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **15 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261208-110215/perf.json`](20261208-110215/perf.json).
+[`20261209-221051/perf.json`](20261209-221051/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `total-ms` | `bytes/iter` |
 |---|---|---|---|---|
-| `combatEdge` | 1000 | 0.00185 | 1.855 | 0.2 |
-| `settingsRead` | 10000 | 0.00048 | 4.795 | 0.0 |
-| `range.get` | 10000 | 0.00075 | 7.529 | 0.0 |
-| `range.get.hit` | 10000 | 0.00007 | 0.679 | 0.0 |
-| `ticker.tick` | 1000 | 0.02707 | 27.066 | 16.9 |
-| `ticker.tick.moving` | 1000 | 0.03051 | 30.509 | 16.4 |
-| `render.quiet` | 1000 | 0.06639 | 66.387 | 34.4 |
-| `container.render` | 1000 | 0.13851 | 138.511 | 959.8 |
-| `render.plates.quiet` | 1000 | 0.13193 | 131.934 | 2.6 |
-| `render.plates` | 1000 | 0.34500 | 345.000 | 1918.8 |
-| `render.plates.rules.quiet` | 1000 | 0.31962 | 319.619 | 0.6 |
-| `render.plates.rules` | 1000 | 0.66281 | 662.808 | 7673.0 |
-| `cursor.follow` | 10000 | 0.00219 | 21.862 | 0.0 |
-| `probeOverheadOff` | 1000 | 0.00239 | 2.387 | 0.0 |
-| `probeOverheadOn` | 1000 | 0.00200 | 2.003 | 0.0 |
+| `combatEdge` | 1000 | 0.00204 | 2.042 | 0.2 |
+| `settingsRead` | 10000 | 0.00075 | 7.475 | 0.0 |
+| `range.get` | 10000 | 0.00086 | 8.596 | 0.0 |
+| `range.get.hit` | 10000 | 0.00013 | 1.271 | 0.0 |
+| `ticker.tick` | 1000 | 0.02950 | 29.502 | 16.9 |
+| `ticker.tick.moving` | 1000 | 0.03505 | 35.048 | 16.4 |
+| `render.quiet` | 1000 | 0.05550 | 55.499 | 34.4 |
+| `container.render` | 1000 | 0.11425 | 114.252 | 959.8 |
+| `render.plates.quiet` | 1000 | 0.12510 | 125.104 | 2.6 |
+| `render.plates` | 1000 | 0.24653 | 246.526 | 1918.8 |
+| `render.plates.rules.quiet` | 1000 | 0.25306 | 253.059 | 0.6 |
+| `render.plates.rules` | 1000 | 0.56110 | 561.103 | 7673.0 |
+| `cursor.follow` | 10000 | 0.00203 | 20.276 | 0.0 |
+| `probeOverheadOff` | 1000 | 0.00161 | 1.609 | 0.0 |
+| `probeOverheadOn` | 1000 | 0.00181 | 1.814 | 0.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261208-110215`](20261208-110215/) — **this run's measurement, not its diff.** Max CCN **15** across 4093
-functions, **0** of them warned on; 4 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-221051`](20261209-221051/) — **this run's measurement, not its diff.** Max CCN **15** across 4218
+functions, **0** of them warned on; 3 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -106,10 +108,9 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `modules/Container.lua` | 1130 | accepted — the renderer in one file, grown by RNG-2's named helpers; split the layout block out before 1500 |
-| 1000–1500 (on notice) | `settings/BandSets.lua` | 1000 | accepted — at the band's floor, the Band sets page in one file |
-| 1000–1500 (on notice) | `tests/test_container_render.lua` | 1495 | peel next — five lines under the cap; new layout cases go to `tests/test_container_layout.lua` |
+| 1000–1500 (on notice) | `modules/Container.lua` | 1132 | accepted — the renderer in one file, grown by RNG-2's named helpers; split the layout block out before 1500 |
 | 1000–1500 (on notice) | `tests/test_range.lua` | 1343 | accepted — case count, not tangle |
+| 1000–1500 (on notice) | `tests/test_settings_containers.lua` | 1194 | accepted — newly entered the band with the 2026-12-09 settings rework's cases; case count, not tangle; new Containers-page cases go to a sibling suite file before 1500 |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN

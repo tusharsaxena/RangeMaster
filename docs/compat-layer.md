@@ -1,10 +1,10 @@
 # Compat layer — Ka0s Range Master
 
-`core/Compat.lua` is the whole compat family (compat) and publishes **23** shims on `NS.Compat`,
+`core/Compat.lua` is the whole compat family (compat) and publishes **25** shims on `NS.Compat`,
 counted with the command documentation-§3 fixes:
 
 ```sh
-cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'    # 23
+cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'    # 25
 ```
 
 Four of them (`IsForever`, `IsRetail`, `ClientKey`, `ForClient`) only route `LibKa0s-Compat-1.0`'s
@@ -12,7 +12,7 @@ answer to "which client is this" (clients-§3), each with a library-absent stand
 Retail. The secret guards (`IsSecret`, `CanAccess`, `IsSafeKey`) and the spell-info reader
 (`GetSpellInfo`) are the library's members handed over by reference, with the one-rung bodies the
 library's degradation rule asks for; they are LibKa0s's and are not documented again here. The
-nineteen below are this addon's own.
+twenty-one below are this addon's own.
 
 ## The range reads and the ladder
 
@@ -85,6 +85,18 @@ clients), else `UnitFrame.CastBar`. Verified identical in the installed Retail (
 a forbidden frame answers nil. With Casts In Front of Nameplates on, EllesmereUI reparents that same
 `cast` frame to a `UIParent` frame at `HIGH` (`EllesmereUINameplates_CastOverlay.lua`), so the
 anchor holds either way.
+
+## The world reads the simulator makes
+
+Sim mode is refused in an instance and in a group (preview-mode, *The in-game simulator*;
+`modules/Sim.lua`'s `Refusal`). Shims 21 and 22 joined for that refusal in the test-sim re-look
+(2026-12-09); shim 20's number stays retired. Both APIs exist on Retail and WoW Forever. Each global
+is looked up at call time, under `pcall`, and answered as a plain boolean.
+
+| # | Shim | Wraps | Absent or refused | Why it exists | Called from |
+|---|---|---|---|---|---|
+| 21 | `IsInInstance()` | `IsInInstance()`'s first answer (pcall) | `false`: the sweep may start where the client cannot say | A sweep is refused inside a dungeon, raid, battleground, arena or scenario | `modules/Sim.lua` (`Refusal`) |
+| 22 | `IsInGroup()` | `IsInGroup()` with no category (pcall) | `false` | A sweep is refused in any group, home or instance | `modules/Sim.lua` (`Refusal`) |
 
 ## `RangeLadder()`: what each client gets
 

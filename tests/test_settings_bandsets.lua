@@ -473,6 +473,28 @@ test("bandsets: the header holds the picker and New, Duplicate, Copy bands from 
   end)
 end)
 
+test("bandsets: the header is O.PageHeader's own Flow group, shown, and released one render late", function()
+  -- LibKa0s v1.130.0, OptionsHeader minor 2 (G-36): the band's SimpleGroup is the library's, not a
+  -- hand-built bridge. Red under the bridge: its block is not ctx.__headerGroup and the page released
+  -- the last render's block at once.
+  E.with(function()
+    local ctx, _, hdr = drawPage()
+    local first = hdr.block
+    assertTrue(first ~= nil and first == rawget(ctx, "__headerGroup"), "the header is the library's group")
+    assertTrue(first.frame:IsShown(), "shown")
+    assertEqual(first.children[1], hdr.picker, "holding the picker first")
+    for i = 1, 4 do assertEqual(first.children[i + 1], hdr.acts[i], "then act " .. i) end
+    NS.__renderBandSetsPage(ctx)
+    local second = NS.__bandSetHeader(ctx).block
+    assertTrue(second ~= first, "a render draws a new group")
+    assertFalse(first.__released == true, "the last render's group is not released yet")
+    assertFalse(first.frame:IsShown(), "but hidden")
+    NS.__renderBandSetsPage(ctx)
+    assertTrue(first.__released == true, "the render after that releases it")
+    assertFalse(second.__released == true, "and holds the one before")
+  end)
+end)
+
 test("bandsets: the header's acts reach Duplicate, Delete and the dialogs' call sites", function()
   E.with(function()
     local _, id = NS.SelectedBandSet()
@@ -639,6 +661,34 @@ test("bandsets: /rm set bandSet.*, /rm reset bandSet.* and Defaults refuse while
     assertNil(NS.ViewedPreset(), "/rm bands <n> selects a set and ends the view")
     slash("set bandSet.matchBy min")
     assertEqual(B.Get(B.List()[1]).matchBy, "min", "and writes reach the set again")
+  end)
+end)
+
+test("bandsets: test_general_tab_order — Name and matching, the Used by readout under it, then Unknown range", function()
+  -- red under: Name and Match band by unheaded above the first heading (options-ui-§7, D-3), or the
+  -- Used by line drawn after Unknown range, where it reads as part of it (D-6).
+  local L = NS.L
+  E.with(function()
+    NS.SelectContainer(NS.CM.Create("target"))
+    local ctx = drawPage()
+    local order, at = {}, {}
+    local function walk(w)
+      for _, child in ipairs(w.children or {}) do
+        local text = child.labelText or child.text
+        if text then order[#order + 1] = text; at[text] = at[text] or #order end
+        walk(child)
+      end
+    end
+    walk(ctx.scroll)
+    local used
+    for text, i in pairs(at) do
+      if tostring(text):find("^Used by") then used = i end
+    end
+    assertTrue(at[L["Name and matching"]] ~= nil, "the first heading is drawn: " .. table.concat(order, " | "))
+    assertTrue(used ~= nil, "the readout is drawn")
+    assertTrue(at[L["Name and matching"]] < at[L["Name"]] and at[L["Match band by"]] < used,
+      "the readout follows the Name and matching rows")
+    assertTrue(used < at[L["Unknown range"]], "and comes before Unknown range")
   end)
 end)
 

@@ -28,6 +28,7 @@ read_globals = {
   "GetShapeshiftFormID",                     -- core/Compat.lua's ShapeshiftFormID (a druid's melee anchor)
   "UnitExists",                              -- modules/Range.lua: "none" is a unit that does not exist
   "UnitIsFriend",                            -- core/Compat.lua's IsFriend (modules/BandSets.lua's friendly override)
+  "IsInInstance", "IsInGroup",               -- core/Compat.lua's world reads (modules/Sim.lua's refusal)
   "C_Timer",                                 -- modules/Ticker.lua's ticker, modules/Range.lua's rebuild debounce
   "BackdropTemplateMixin", "Mixin",           -- modules/Style.lua's media border, on a plain frame
   -- core/Compat.lua's plate and mouse-focus reads, and the anchors' cursor (design spec 5.4)

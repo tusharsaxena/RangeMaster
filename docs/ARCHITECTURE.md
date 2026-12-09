@@ -46,7 +46,7 @@ How each one works, its seams and its edge cases: `docs/data-flow.md`, *Componen
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.129.0 (whole, its icons and sounds pruned to
+LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.130.0 (whole, its icons and sounds pruned to
 `CLAUDE.md`'s declarations) and LibRangeCheck-3.0 MINOR 39 (commit and source in root
 `DEPENDENCIES.md`). Which LibKa0s modules are wired, one setup file each: `docs/module-map.md`.
 
@@ -59,7 +59,7 @@ the AceDB defaults, the templates and the data tables; `modules/` the band sets,
 and its ticker, the container registry and presets, the renderer with its style and element files,
 and the diagnostics sections; `settings/` the schema runtime, the slash
 descriptor, the options descriptor and the pages (General with its Presets tab, Containers with
-its rail entries General, Display, Visibility and Sounds, Band sets, Profiles).
+its rail entries General and Display, Band sets, Profiles).
 
 ### Per-client features
 
@@ -222,7 +222,9 @@ band set is assigned once, by class.
 Every `.md` under `docs/` appears in exactly one table below (documentation-§3). Frozen and
 generated directories are named once and never enumerated: `docs/audits/`, `docs/reviews/`,
 `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`,
-`docs/superpowers/`.
+`docs/test-sim/<date>/` (the test and sim mode re-looks), `docs/settings-rework/<date>/` (the settings
+reworks), `docs/superpowers/`. The kit's US-English gate skips the test-sim, settings-rework and
+seed-research stores itself (kit revision 73).
 
 ### Required (documentation-§3, Tier 1)
 
@@ -244,7 +246,7 @@ generated directories are named once and never enumerated: `docs/audits/`, `docs
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3): the vendored `client-quirks` catalog block, then the addon's own section |
 | `forever-quirks.md` | Present | Clients includes Forever (documentation-§3, forever-quirks-§1): the vendored `forever-quirks` catalog block, then the addon's own WoW Forever section |
 | `forever-probes.md` | Present | Clients includes Forever and three WoW Forever probes are unanswered (documentation-§3, v2.127.0): which item yards answer, which events a talent point fires, and whether `NAME_PLATE_UNIT_ADDED` fires before the plate is populated |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes the range reads, the two band-set unit reads, the anchors' four frame reads, the band rules' anchor reads (with `OverrideSpell` and the spec read `PlayerSpecID`) and the per-client ladder, 23 shims by documentation-§3's count as measured on 2026-11-20, nineteen of them addon-specific beyond what LibKa0s supplies, over the three-or-more threshold |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes the range reads, the two band-set unit reads, the anchors' four frame reads, the band rules' anchor reads (with `OverrideSpell` and the spec read `PlayerSpecID`), the simulator's two world reads and the per-client ladder, 25 shims by documentation-§3's count as measured on 2026-12-09, twenty-one of them addon-specific beyond what LibKa0s supplies, over the three-or-more threshold |
 | `message-bus.md` | Not applicable | 5 messages in `NS.MSG` as measured on 2026-11-19 (`RANGE_UPDATED`, `CONTAINERS_CHANGED`, `BANDSETS_CHANGED`, `ANCHORS_CHANGED`, `MODE_CHANGED`); the trigger is more than ten. The table lives in `## Message Bus` above |
 | `profiles.md` | Present | AceDB profiles are user-visible: the Profiles sub-page is a profile control in the options UI |
 | `known-limitations.md` | Present | `## Known Limitations` ran over ~60 lines (106 as measured on 2026-12-08), so it spilled; the hub keeps a summary and the link |

@@ -414,17 +414,28 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   `NS.Anchors.Screen.Tagged`), and the TestStrip returns when the drag strip hides. The ticker, the memo, `RANGE_UPDATED` and the render are the live
   ones.
 - **Sim mode** (`modules/Sim.lua`): a LibKa0s-Sim-1.0 session on an empty seam (it simulates no
-  client read), one scenario `sweep`: 0, 5, … 50, … 0 yd, one step a second, then the step that ends
-  it. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
+  client read), one scenario `sweep`: 0, 5, 7, 10, … 50, … 10, 7, 5, 0 yd, one step a second, then
+  the step that ends it. The 7 yd step (`Sim.EXTRA_YD`) draws a 5–8 band the 5 yd steps jump (the
+  Forever Hunter's DEAD, the Warrior's CLOSE); it is fixed, so the sweep is the same on every run,
+  client and character. The step before the end, *Range unknown*, makes the fake range answer
+  `unknown` and every chip and band rule no answer, so each container draws its set's unknown label
+  and color and every chip its no-answer look through the live renderer; the unknown band carries no
+  sound, and the stop clears the flag with the distance. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
   distance is inside the spell's own range. The step panel shows for the whole session and is pinned
-  by its descriptor: no window strip marks this addon's session, so `panel.close = false`
-  (LibKa0s-Sim-1.0 minor 7) draws no close mark and keeps it off `UISpecialFrames`. The pin is fixed
-  for the instance, so the idle panel (`/rm sim panel`) is pinned too and closes through its toggle
-  or the stop's hide. Sim mode on
+  while it runs by its descriptor: no window strip marks this addon's session, so `panel.close =
+  "session"` (LibKa0s-Sim-1.0 minor 8) draws no close mark and keeps it off `UISpecialFrames` while a
+  session runs. The idle panel (`/rm sim panel`) has its close mark and closes on Escape as well as
+  through its toggle or the stop's hide; the library pins it again at the next start. Sim mode on
   starts and runs the session; the session ending (its last step, `/rm sim stop`, the panel, combat,
   a stand-down, Sim mode off) turns the mode off and the live range back on; a typed `/rm sim start
-  sweep` turns the mode on. A running sweep wins over Test mode, and Test mode is refused while one
-  runs. The library's lines go to the debug console; a typed `/rm sim <verb>` answers in chat.
+  sweep` turns the mode on. The two modes are never on together: Test mode is refused while a sweep
+  runs, and a sweep is refused while Test mode is on, on every start route (the box, the launcher,
+  `/rm sim [on]`, `/rm sim start sweep`, the panel's Start), through one `NS.Sim.Refusal()` that
+  `startRefusal("sim")` asks and the descriptor hands the library as its `refusal`. The Master
+  controls **Sim mode** box and the launcher's entry read `NS.SimShown()`, ticked while a sweep runs
+  or the sim window shows (an idle `/rm sim panel` included; options-ui-§15), and the descriptor's
+  `panel.onShown` (LibKa0s-Sim-1.0 minor 7) redraws an open settings panel on every show and hide.
+  Their toggle stops a running sweep, hides an idle window, or starts the sweep when nothing shows. The library's lines go to the debug console; a typed `/rm sim <verb>` answers in chat.
 - **Both modes** keep one writer each (`NS.SetTestMode`, `NS.SetSimMode`, `core/RangeMaster.lua`; the
   plan's `NS.Preview.SetTestMode` and `NS.Sim.SetSimMode` call them), are refused in combat and while
   stood down, and end on `PLAYER_REGEN_DISABLED` and at the stand-down (the sweep stops with reason

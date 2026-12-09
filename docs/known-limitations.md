@@ -43,7 +43,19 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
   screen in test mode, Apply / Not now) has no style switch and no Empty preset, which this addon's
   presets do not have; a disabled addon that is enabled later is not offered it on first run.
 - Sim mode's sweep moves every container through one simulated distance; it does not simulate a
-  unit's reaction, class or existence.
+  unit's reaction, class or existence. Its one scenario walks the distance (every band, its sound and
+  the chips lighting and dimming) and ends on an unknown range. The other event-driven features have
+  no step, each for a reason (preview-mode, *Kept current at every release*, Coverage):
+  - **A target change** (the re-read and the band sound's state forgotten): the sweep has one
+    distance for every container and no unit identity, so a step could only fake the read.
+  - **A nameplate appearing or going**: per-plate instances are keyed by the client's own
+    `nameplateN` tokens, and faking one would mean a frame the client does not own. Test mode's
+    stand-in plate shows the look.
+  - **A talent, rank or form change moving a spell band's reach**: the reach is the client's at the
+    last rebuild, and the sweep already reads it, so a change made before a sweep shows in it.
+  - **Entering combat**: the sweep is refused in combat and ended by it.
+  - **A late unit frame re-anchoring**: it waits on another addon's frame. Test mode draws a
+    container whose frame is missing at its screen point.
 - A container on a nameplate is anchored to the plate (or, with Attach to part on Cast bar, to the
   plate's cast bar) but stays a child of `UIParent`: it does not take the plate's scale or fade, and
   it draws in its own strata, outside the plate. A nameplate composites as one unit (EllesmereUI's

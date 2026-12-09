@@ -4,8 +4,9 @@ local _, NS = ...
 --     header [Band set v picker      ] [New…] [Duplicate] [Copy bands from…] [Delete…]
 --            From the Paladin preset · modified (band 2 label)     [Restore Paladin preset…]
 --     strip  [ General ][ Bands ]
---     General  [Name] [Match band by] / -- Unknown range -- [Unknown label] [Unknown color]
---              Used by: Target, Pet
+--     General  -- Name and matching -- [Name] [Match band by]
+--              Used by: Target, Pet                  (the readout, under the set's name)
+--              -- Unknown range -- [Unknown label] [Unknown color]
 --     Bands    +------------------+  -- Band 1: 0–5 yd MELEE (Spell: Melee) --
 --              | # 1 MELEE · 0–5 yd |  [Defined by] [Role] / [Spell IDs] [Fallback (yards)] /
 --              | # 2 DEAD · 5–8 yd  |  Now: Raptor Strike (2973), melee range   (a spell band only)
@@ -21,9 +22,9 @@ local _, NS = ...
 -- THE HEADER is O.PageHeader's block, not O.PageBanner: the banner holds the picker and four acts
 -- (OptionsTabs minor 18), but not the origin line under them or a grouped picker. Its acts
 -- apply to the set whole, so they sit above the strip (options-ui-§14) and none is under General.
--- Delete is disabled on the last set. The block is one AceGUI SimpleGroup with a Flow layout,
--- parented to the header's frame by hand (QuickComms' band, settings/Groups.lua: the shape known to
--- draw), and the last render's block is released only after this render's is built.
+-- Delete is disabled on the last set. The block is the library's own Flow group (O.PageHeader's
+-- `layout`, OptionsHeader minor 2, LibKa0s v1.130.0), which parents, shows, sizes and re-flows it
+-- and releases it one render late; until v1.130.0 this file built that bridge by hand.
 --
 -- THE PICKER IS GROUPED: "Your band sets" (the default first, "(default)"; a set that differs from
 -- its preset, "modified"), "Shipped presets · Classes" (every class preset this client has, in its
@@ -89,17 +90,18 @@ local printf = NS.Printf
 
 local PAGE = "bandsets"
 local GENERAL, BANDS = L["General"], L["Bands"]
+local S_NAME = L["Name and matching"]
 
 local MATCH = { max = L["Upper bound (farthest range)"], min = L["Lower bound (nearest range)"] }
 local MATCH_SORT = { "max", "min" }
 
 NS.RegisterSchemaRows(NS.StampSelectionRows({
-    { path = "bandSet.name", page = PAGE, group = GENERAL, order = 10, type = "string",
+    { path = "bandSet.name", page = PAGE, group = GENERAL, subgroup = S_NAME, order = 10, type = "string",
       dialogControl = "EditBox", maxLetters = 40, label = L["Name"],
       desc = L["What this band set is called in the pickers. Press Enter to apply."],
       validate = function(v) return type(v) == "string" and v:match("%S") ~= nil end,
       onChange = function() NS.RequestPanelRefresh() end },
-    { path = "bandSet.matchBy", page = PAGE, group = GENERAL, order = 20, type = "string",
+    { path = "bandSet.matchBy", page = PAGE, group = GENERAL, subgroup = S_NAME, order = 20, type = "string",
       values = MATCH, sorting = MATCH_SORT, label = L["Match band by"],
       desc = L["Which end of a range reading picks the band: the farthest the unit may be, or the nearest."] },
     { path = "bandSet.unknown.label", page = PAGE, group = GENERAL, subgroup = L["Unknown range"], order = 30,
@@ -157,7 +159,10 @@ StaticPopupDialogs["RANGEMASTER_DELETE_BANDSET"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
+    -- Opened by the header's Delete alone, a settings-page act: a Yes after combat started is refused
+    -- through the library (options-ui-§2, LibKa0s v1.130.0), as the press is (`refused`, below).
     OnAccept     = function(_, data)
+        if H.RefuseInCombat("delete", "band set") then return end
         local name = data and NS.DeleteBandSet(data)
         if name then printf(L["Deleted band set '%s'."], name) end
     end,
@@ -177,7 +182,8 @@ local function doDuplicate()
     if newId then NS.ShowBandSet(newId) end
 end
 
-local function afterGeneral(ctx)
+--- The Name and matching subsection's foot: the containers that use the set.
+local function afterName(ctx)
     local _, id = NS.SelectedBandSet()
     if not id then return end
     local names = usedBy(id)
@@ -803,9 +809,10 @@ local PICKER_W, ACT_W = 0.35, 0.16
 -- The origin line's shares by how many acts it has: its text, then each act.
 local ORIGIN_W = { { text = 0.68, act = 0.3 }, { text = 0.58, act = 0.2 } }
 
+-- The library's published refusal (Options minor 41, LibKa0s v1.130.0), where this file reached the
+-- private O.__combatRefused before it; the stub answers false.
 local function refused(kind, subject)
-    local check = H.__combatRefused
-    return check ~= nil and check(kind, subject) == true
+    return H.RefuseInCombat(kind, subject) == true
 end
 
 --- A header button for `act`, `width` of the row: pcall'd and refused in combat as a banner's is.
@@ -861,33 +868,11 @@ local function addOrigin(band, block, line)
     end
 end
 
--- The Flow layout reads the block's content width, which only SetWidth changes, so the header's
--- width is passed on at the build and again from the frame's OnSizeChanged (the first page opened is
--- drawn before the canvas has laid itself out).
-local function fitHeader(ctx, block, frame)
-    local function fit(width)
-        if type(width) ~= "number" or width <= 0 or block.rmLaidOutAt == width then return end
-        block.rmLaidOutAt = width
-        block:SetWidth(width)
-        block:DoLayout()
-    end
-    fit(frame.GetWidth and frame:GetWidth())
-    if frame.SetScript then
-        frame:SetScript("OnSizeChanged", function(_, width)
-            if ctx.rmHeader and ctx.rmHeader.block == block then fit(width) end
-        end)
-    end
-end
-
-local function buildHeader(ctx, frame, value, line)
-    local block = NS.AceGUI:Create("SimpleGroup")
-    if not (block and block.frame) then return end
-    block:SetLayout("Flow")
-    block.frame:SetParent(frame)
-    block.frame:ClearAllPoints()
-    block.frame:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-    block.frame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
-    block.frame:Show()
+--- The header's widgets into `block`, O.PageHeader's own Flow group (OptionsHeader minor 2, LibKa0s
+--- v1.130.0): the library parents it to the band, shows it, sizes and re-flows it, and releases it
+--- one render late, so an act whose own click started this render is never pooled under itself.
+local function buildHeader(ctx, block, value, line)
+    if not block then return end
     local band = { block = block, picker = headerPicker(value), acts = {} }
     block:AddChild(band.picker)
     for i, act in ipairs(headerActs()) do
@@ -896,18 +881,14 @@ local function buildHeader(ctx, frame, value, line)
     end
     if line then addOrigin(band, block, line) end
     ctx.rmHeader = band
-    fitHeader(ctx, block, frame)
 end
 
---- Draw the header (O.PageHeader), then release the last render's block: released first, AceGUI's
---- pool could hand its widgets straight back to this render while one is still on the stack.
+--- Draw the header (O.PageHeader, layout "Flow").
 local function drawHeader(ctx, value)
-    local old, line = ctx.rmHeader, originLine()
+    local line = originLine()
     ctx.rmHeader = nil
-    H.PageHeader(ctx, { height = line and (HEADER_H + ORIGIN_H) or HEADER_H, build = function(_, frame)
-        buildHeader(ctx, frame, value, line)
-    end })
-    if old and old.block and NS.AceGUI then NS.AceGUI:Release(old.block) end
+    H.PageHeader(ctx, { height = line and (HEADER_H + ORIGIN_H) or HEADER_H, layout = "Flow",
+        build = function(_, _, group) buildHeader(ctx, group, value, line) end })
 end
 
 -- ---------------------------------------------------------------------------
@@ -939,7 +920,8 @@ local render
 local BANDS_TAB = { key = BANDS, label = BANDS, tooltip = L["Each band's rule, edge, label, colors and sound."],
                     render = function(ctx) renderBands(ctx) end }
 
-local OPTS = { tabs = { BANDS_TAB }, rerender = function(ctx) render(ctx) end }
+local OPTS = { tabs = { BANDS_TAB }, afterSubgroup = { [S_NAME] = afterName },
+               rerender = function(ctx) render(ctx) end }
 
 -- A viewed preset: both tabs are host-drawn from the preset, and the page is drawn disabled.
 local VIEW_OPTS = {
@@ -959,7 +941,7 @@ function render(ctx)
     if viewId then
         H.RenderTabbedSchema(ctx, PAGE, nil, nil, VIEW_OPTS)
     else
-        H.RenderTabbedSchema(ctx, PAGE, { [GENERAL] = afterGeneral }, nil, OPTS)
+        H.RenderTabbedSchema(ctx, PAGE, nil, nil, OPTS)
     end
     if scroll and scroll.DoLayout then scroll:DoLayout() end
 end
