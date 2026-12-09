@@ -35,7 +35,7 @@ Composed by `H.MasterControls` from one declaration; the words and the order are
 | Debug console | `state.debugConsole` | session-only; shows or hides the console window |
 | Minimap button | `global.minimap.shown` | stored in the global store under LibDBIcon's `hide`, inverted; survives every reset (launcher-§3) |
 | Test mode | `state.testMode` | session-only; placeholders on every display; refused in combat and ended by it (`NS.SetTestMode`) |
-| Sim mode | `state.sim` | session-only; the launcher's pair, `NS.IsSimMode` / `NS.ToggleSimMode`, same as `/rm sim` |
+| Sim mode | `state.sim` | session-only; the launcher's pair, `NS.SimShown` / `NS.ToggleSimMode`: ticked while a sweep runs or the sim window shows, idle or not (options-ui-§15); unticking stops the sweep or hides the idle window, and ticking with nothing shown starts the sweep, as `/rm sim` does |
 | Reset position (button) | — | `NS.ResetPositions`, the same handler as `/rm resetposition`: every screen container back at its new-container point |
 | Reset all settings (button) | — | confirms, then `NS.Helpers.RestoreAllDefaults`, the same as `/rm resetall` |
 
@@ -215,6 +215,6 @@ refused while a preset is viewed.
 
 One LibDataBroker launcher object registered with LibDBIcon (`core/LauncherSetup.lua`), labeled
 `Ka0s Range Master`, with the 128 logo. Left-click opens the settings; right-click opens the menu:
-**Enabled**, **Locked**, **Test mode**, **Sim mode**, each the matching slash verb's own handler, and
+**Enabled**, **Locked**, **Test mode**, **Sim mode** (ticked while a sweep runs or the sim window shows, the box's own pair), each the matching slash verb's own handler, and
 the library's *Open skin selector*. While disabled, every entry but Enabled is grayed. There is no
 Show window entry and no key binding: the addon has no primary window.

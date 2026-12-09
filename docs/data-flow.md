@@ -426,7 +426,11 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   sweep` turns the mode on. The two modes are never on together: Test mode is refused while a sweep
   runs, and a sweep is refused while Test mode is on, on every start route (the box, the launcher,
   `/rm sim [on]`, `/rm sim start sweep`, the panel's Start), through one `NS.Sim.Refusal()` that
-  `startRefusal("sim")` asks and the descriptor hands the library as its `refusal`. The library's lines go to the debug console; a typed `/rm sim <verb>` answers in chat.
+  `startRefusal("sim")` asks and the descriptor hands the library as its `refusal`. The Master
+  controls **Sim mode** box and the launcher's entry read `NS.SimShown()`, ticked while a sweep runs
+  or the sim window shows (an idle `/rm sim panel` included; options-ui-§15), and the descriptor's
+  `panel.onShown` (LibKa0s-Sim-1.0 minor 7) redraws an open settings panel on every show and hide.
+  Their toggle stops a running sweep, hides an idle window, or starts the sweep when nothing shows. The library's lines go to the debug console; a typed `/rm sim <verb>` answers in chat.
 - **Both modes** keep one writer each (`NS.SetTestMode`, `NS.SetSimMode`, `core/RangeMaster.lua`; the
   plan's `NS.Preview.SetTestMode` and `NS.Sim.SetSimMode` call them), are refused in combat and while
   stood down, and end on `PLAYER_REGEN_DISABLED` and at the stand-down (the sweep stops with reason

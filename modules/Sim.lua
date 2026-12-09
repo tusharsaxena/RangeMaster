@@ -216,6 +216,10 @@ if Lib then
             check = NS.Icon("confirm"),
             -- Pinned: no close mark, not on UISpecialFrames (Sim 7, LibKa0s v1.129.0).
             close = false,
+            -- The Master controls Sim mode box reads the window's shown state (NS.SimShown), so every
+            -- show and hide redraws an open settings panel (Sim 7's onShown). The launcher's menu reads
+            -- it each time it opens.
+            onShown = function() if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end end,
         },
     })
     -- A session a typed verb began is Sim mode too (the mode's writer refuses what the session would).

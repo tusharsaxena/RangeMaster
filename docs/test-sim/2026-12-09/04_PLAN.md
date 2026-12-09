@@ -60,7 +60,7 @@ None. All six rows are taken.
 |---|---|---|---|
 | TS-1 | A sim is refused while Test mode is on, on every route | done: the route case was red before the fix (the sim started over Test mode); `test_modes` and `test_disabled` cases that turned both modes on now start each alone; MODES-10 added, MODES-4 amended with its Result cleared | this commit |
 | TS-2 | A sim is refused in an instance or a group | done: the refusal case and the Compat members case were red before the fix (the sweep started; no such members); shims 21 and 22 in `docs/compat-layer.md`; MODES-11 added | this commit |
-| TS-3 | The Sim mode box and the launcher entry follow the idle panel | pending | |
+| TS-3 | The Sim mode box and the launcher entry follow the idle panel | done: the idle-panel case was red before the fix (no refresh on the show, the box read unticked); `NS.SimShown` read by the row and the launcher, `panel.onShown` passed; MODES-12 added, MODES-9 unchanged | this commit |
 | TS-4 | The sweep walks a 7 yd step out and back | pending | |
 | TS-5 | The sweep ends on an unknown step | pending | |
 | TS-6 | The scenario list says why the other event-driven features have no step | pending | |

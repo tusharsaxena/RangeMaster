@@ -48,8 +48,9 @@ local masterRows, masterTail = H.MasterControls({
     -- writer, stamped below.
     testModePath     = TEST_MODE_PATH,
     -- Sim mode, BESIDE Test mode (options-ui-§15, OptionsCompose minor 19): the launcher descriptor's
-    -- own pair, so ticking is `/rm sim on` and unticking is `/rm sim off`. Nothing is stored.
-    isSimMode        = function() return NS.IsSimMode() end,
+    -- own pair. Ticked while a sweep runs or the sim window shows (NS.SimShown); unticking stops the
+    -- sweep or hides the idle window, ticking with nothing shown starts the sweep. Nothing is stored.
+    isSimMode        = function() return NS.SimShown() end,
     toggleSim        = function() NS.ToggleSimMode() end,
     simPath          = SIM_PATH,
     notes            = {

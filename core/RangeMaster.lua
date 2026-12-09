@@ -333,10 +333,27 @@ function NS.SetSimMode(on, why) return setMode("sim", on, why) end
 function NS.IsTestMode() return NS.State.testMode == true end
 function NS.IsSimMode() return NS.State.simMode == true end
 
+--- What the Master controls Sim mode box and the launcher's Sim mode entry show: ticked while a
+--- sweep runs or the sim window is shown, idle or not (options-ui-§15, *Sim mode belongs here*).
+--- NS.IsSimMode stays the mode's own state, which the refusals and MODE_CHANGED read.
+function NS.SimShown()
+    if NS.IsSimMode() then return true end
+    local session = NS.Sim and NS.Sim.Session and NS.Sim.Session()
+    return session ~= nil and session:IsPanelShown() == true
+end
+
 --- The launcher's and the Master controls box's toggles: the slash verbs' own handlers, so the menu,
---- the box and the verb confirm and refuse alike (launcher-§2). Resolved at call time.
+--- the box and the verb confirm and refuse alike (launcher-§2). Resolved at call time. The Sim mode
+--- toggle reads what NS.SimShown reads: a running sweep is turned off (which hides its panel), an
+--- idle panel alone is hidden, and with nothing shown the bare `/rm sim` starts the sweep.
 function NS.ToggleTestMode() NS.Slash.ToggleTestMode() end
-function NS.ToggleSimMode() NS.Slash.ToggleSimMode() end
+function NS.ToggleSimMode()
+    if not NS.IsSimMode() then
+        local session = NS.Sim and NS.Sim.Session and NS.Sim.Session()
+        if session and session:IsPanelShown() then return session:HidePanel() end
+    end
+    NS.Slash.ToggleSimMode()
+end
 
 --- End both modes (combat, a stand-down). Answers how many were on.
 function NS.EndModes(why)

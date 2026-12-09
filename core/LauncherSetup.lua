@@ -66,7 +66,7 @@ end
 
 -- THE MODE PAIRS, ONE FOR EVERY READER. The launcher's Test mode and Sim mode entries below, the
 -- Master controls boxes (settings/General.lua) and `/rm test` / `/rm sim` all reach core/RangeMaster.lua's
--- NS.IsTestMode / NS.ToggleTestMode and NS.IsSimMode / NS.ToggleSimMode, so the menu, the box and
+-- NS.IsTestMode / NS.ToggleTestMode and NS.SimShown / NS.ToggleSimMode, so the menu, the box and
 -- the verb are one act. Resolved at call time: core/RangeMaster.lua loads after this file.
 
 local lib = LibStub and LibStub("LibKa0s-Launcher-1.0", true)
@@ -155,7 +155,9 @@ NS.Launcher = lib:New({
     -- Test mode and Sim mode: session state, written only by NS.SetTestMode / NS.SetSimMode.
     isTestMode     = function() return NS.IsTestMode() end,
     toggleTestMode = function() NS.ToggleTestMode() end,
-    isSimMode      = function() return NS.IsSimMode() end,
+    -- Sim mode reads ticked while a sweep runs or the sim window shows (NS.SimShown, options-ui-§15);
+    -- the menu reads it each time it opens.
+    isSimMode      = function() return NS.SimShown() end,
     toggleSim      = function() NS.ToggleSimMode() end,
     version = function() return NS.Meta("Version") end,
 

@@ -658,6 +658,47 @@ test("modes: NS.Compat.IsInInstance and IsInGroup read the client at call time, 
   ctx.inInstance, ctx.instanceType, ctx.inGroup = saved[1], saved[2], saved[3]
 end)
 
+test("modes: test_sim_box_ticks_for_idle_panel — /rm sim panel ticks the Sim mode box and the launcher entry, and unticking hides the panel", function()
+  -- red under: a box and a launcher entry that read the session alone (options-ui-§15, *Sim mode
+  -- belongs here*: ticked while the sim window is shown or a session runs), or no panel.onShown.
+  off()
+  local object = launcherObject()
+  local realRefresh, refreshed = NS.RefreshOptionsPanel, 0
+  NS.RefreshOptionsPanel = function(...) refreshed = refreshed + 1; return realRefresh(...) end
+  local ok, err = pcall(withEnv, function()
+    H.container("target")
+    local session = NS.Sim.Session()
+    assertFalse(session:IsPanelShown(), "the panel starts hidden")
+    assertFalse(NS.GetSetting("state.sim"), "the box starts unticked")
+    NS.Sim.RunVerb("panel")
+    assertTrue(session:IsPanelShown(), "/rm sim panel shows the idle panel")
+    assertFalse(NS.Sim.IsRunning(), "and starts no session")
+    assertTrue(refreshed >= 1, "the show refreshed the settings panel (panel.onShown)")
+    assertTrue(NS.GetSetting("state.sim"), "the Sim mode box reads ticked")
+    local Menu = dofile("tests/mock_menu.lua")(M)
+    Menu.install()
+    local okMenu, errMenu = pcall(function()
+      object.OnClick(object, "RightButton")
+      assertTrue(Menu.last:Checked("Sim mode"), "the launcher entry reads ticked")
+    end)
+    Menu.remove()
+    if not okMenu then error(errMenu, 0) end
+    NS.SetByPath("state.sim", false)
+    assertFalse(session:IsPanelShown(), "unticking the box hides the idle panel")
+    assertFalse(NS.Sim.IsRunning(), "and starts nothing")
+    assertFalse(NS.GetSetting("state.sim"), "the box reads unticked again")
+    -- With nothing shown, ticking starts the sweep as before.
+    NS.SetByPath("state.sim", true)
+    assertTrue(NS.Sim.IsRunning(), "ticking with nothing shown starts the sweep")
+    NS.SetByPath("state.sim", false)
+    assertFalse(NS.Sim.IsRunning(), "and unticking stops it")
+    assertFalse(session:IsPanelShown(), "taking the panel with it")
+  end)
+  NS.RefreshOptionsPanel = realRefresh
+  off()
+  if not ok then error(err, 0) end
+end)
+
 test("modes: entering combat stops the sim session and puts the live range back", function()
   off()
   withEnv(function()

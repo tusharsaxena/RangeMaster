@@ -691,7 +691,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (26)
+### test_modes.lua (27)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -713,6 +713,7 @@ Total.
 - modes: test_sim_refused_in_test_mode — every start route refuses a sim while Test mode is on, with one line
 - modes: test_sim_refused_in_instance_or_group — a sim start in an instance or a group is refused on every route, Test mode still starts
 - modes: NS.Compat.IsInInstance and IsInGroup read the client at call time, plain booleans
+- modes: test_sim_box_ticks_for_idle_panel — /rm sim panel ticks the Sim mode box and the launcher entry, and unticking hides the panel
 - modes: entering combat stops the sim session and puts the live range back
 - modes: /rm sim passes any other word to the simulator's own verbs
 - modes: the simulator's seam leaves no Compat member unwrapped
@@ -1158,7 +1159,7 @@ Total.
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 26 |
+| test_modes.lua | 27 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
@@ -1189,4 +1190,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **923** |
+| **Total** | **924** |
