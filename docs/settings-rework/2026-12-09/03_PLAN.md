@@ -68,7 +68,10 @@ Q1 to Q5 all (a), and the eight amendments of `APPROVAL.md`, all applied:
 ## Side findings left alone
 
 - **S-1** (`skin.pickerSeen` reset by the General Defaults): owed as a `state:untriaged` GitHub issue.
-  This run's fences allow no GitHub writes, so it goes to the run lead to file.
+  This run's fences allow no GitHub writes, so it is recorded, with evidence, as a side-findings row
+  for the run lead (Ka0sAddonsCommonTasks
+  `docs/2026-12-09-ADDON_POLISH/plan-data/side-findings/RangeMaster.md`), which the run lead's ruling
+  counts as filed.
 - **S-2** (*Never* missing from per-container *Show*), **the Name-row gap** (Q4) and **the
   acts-after-subsection gap**: standards gap candidates, sent to the run lead
   (Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/plan-data/gaps/RangeMaster.md`). Not rows in
@@ -86,3 +89,4 @@ Q1 to Q5 all (a), and the eight amendments of `APPROVAL.md`, all applied:
 | 6 | Tests: layout cases updated; strip-order cases for General, Layout, Number and Text, Dot, Band sets General, the order tie and the General Defaults tooltip; inventory and badge (920) | done | 985c180 |
 | 7 | Docs: settings-panel, module-map, ARCHITECTURE, common-tasks, README, file headers, TOC comments, smoke-tests | done | 985c180 |
 | 8 | Gate: luacheck 0/0; lua tests/run.lua 920 passed, 0 failed, 1 skipped, under Retail and Forever; seeds pytest green | done | 985c180 |
+| 9 | Side findings and gaps: S-1 as a side-findings row; S-2, the Name-row gap and the acts-after-subsection gap already gap rows | done | this commit |
