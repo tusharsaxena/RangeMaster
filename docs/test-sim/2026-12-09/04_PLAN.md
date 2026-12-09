@@ -62,5 +62,5 @@ None. All six rows are taken.
 | TS-2 | A sim is refused in an instance or a group | done: the refusal case and the Compat members case were red before the fix (the sweep started; no such members); shims 21 and 22 in `docs/compat-layer.md`; MODES-11 added | this commit |
 | TS-3 | The Sim mode box and the launcher entry follow the idle panel | done: the idle-panel case was red before the fix (no refresh on the show, the box read unticked); `NS.SimShown` read by the row and the launcher, `panel.onShown` passed; MODES-12 added, MODES-9 unchanged | this commit |
 | TS-4 | The sweep walks a 7 yd step out and back | done: the dead-zone case was red before the fix (DEAD never drawn); `test_sim_sweeps_bands` moved to 24 steps and the band-rule sequence gained band 2 twice; MODES-13 added, MODES-6 keeps its text and sign-off | this commit |
-| TS-5 | The sweep ends on an unknown step | pending | |
+| TS-5 | The sweep ends on an unknown step | done: the unknown case was red before the fix (no such step); `test_sim_sweeps_bands` moved to 25 steps with a trailing `unknown` band and its sound count held at 8, the band-rule sequence gained a trailing `unknown`; MODES-14 added | this commit |
 | TS-6 | The scenario list says why the other event-driven features have no step | pending | |

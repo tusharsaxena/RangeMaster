@@ -525,20 +525,59 @@ test("modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through ev
       assertEqual(steps[12].yd, 50, "out to 50 yd")
       assertEqual(steps[21].yd, 7, "7 yd on the way back too")
       assertEqual(steps[23].yd, 0, "and back to 0")
-      assertEqual(#steps, 24, "23 distances and the end")
+      assertEqual(steps[24].kind, "unknown", "then the unknown step")
+      assertEqual(#steps, 25, "23 distances, the unknown step and the end")
       assertEqual(inst.bandIndex, 1, "the first step is in melee")
       M.__now = M.__now + 0.5
       NS.Ticker.Refresh()                -- the ticker's steady read settles melee, silently
       assertEqual(played, 0, "the first band is silent")
       local bands = sweep(inst)
-      assertEqual(table.concat(bands, ","), "1,2,3,4,5,4,3,2,1", "every band, out and back")
-      assertEqual(played, 8, "a sound on each band entered after the first")
+      assertEqual(table.concat(bands, ","), "1,2,3,4,5,4,3,2,1,unknown", "every band, out and back, then unknown")
+      assertEqual(played, 8, "a sound on each band entered after the first, none on unknown")
       assertFalse(NS.IsSimMode(), "the sweep ends the mode")
       assertFalse(NS.Range.HasSource())
       assertEqual(inst.elements.number.fs:GetText(), "20" .. EN .. "25", "the live range is drawn again")
     end)
     M.PlaySoundFile, M.__now = savedPlay, savedNow
     if not ok then error(err, 0) end
+  end)
+  off()
+end)
+
+test("modes: test_sim_shows_unknown — the sweep's last step draws the set's unknown label and color, and every chip reads no answer", function()
+  -- red under: a sweep with no unknown step (the fake range always answers known, so the gray ? and
+  -- a chip's no-answer look are reachable only live).
+  off()
+  withEnv(function()
+    local setId = NS.BandSets.Create("Unknown look", "melee_ranged")
+    local _, inst = H.container("target", { bandSet = setId })
+    assertTrue(NS.SetSimMode(true, "test"))
+    local session = NS.Sim.Session()
+    local steps = session:Steps()
+    assertEqual(steps[#steps].kind, "end", "the end step is last")
+    assertEqual(steps[#steps - 1].kind, "unknown", "the unknown step comes just before it")
+    assertEqual(steps[#steps - 1].label, "Range unknown")
+    assertEqual(steps[#steps - 2].yd, 0, "after the walk back to 0 yd")
+    for _ = 1, 60 do
+      if session:Status().pos >= #steps - 1 or not session:IsActive() then break end
+      session:Step()
+    end
+    assertTrue(session:IsActive(), "the session still runs on the unknown step")
+    assertEqual(session:Status().pos, #steps - 1)
+    NS.Ticker.Refresh()
+    assertEqual(inst.bandIndex, "unknown", "every element draws the set's unknown band")
+    local set = NS.BandSets.Get(setId)
+    assertEqual(inst.elements.number.fs:GetText(), set.unknown.label, "the number reads the set's unknown label")
+    local gray = set.unknown.color
+    local r, g, b = inst.elements.number.fs:GetTextColor()
+    local gr, gg, gb = gray.r or gray[1], gray.g or gray[2], gray.b or gray[3]
+    assertTrue(math.abs(r - gr) < 1e-6 and math.abs(g - gg) < 1e-6 and math.abs(b - gb) < 1e-6,
+      "in the set's unknown color")
+    assertEqual(NS.Range.InSpellRange(1, "target"), nil, "a spell chip reads no answer")
+    assertEqual(NS.Range.RoleInRange("ranged", "target"), nil, "a band rule reads no answer")
+    session:Step()
+    assertFalse(NS.IsSimMode(), "the end step ends the mode")
+    assertEqual(inst.elements.number.fs:GetText(), "20" .. EN .. "25", "and the live range is drawn again")
   end)
   off()
 end)
@@ -779,8 +818,8 @@ test("modes: Sim mode answers band rules from its distance and the anchors' repo
         if not session:IsActive() then break end
         bands[#bands + 1] = inst.bandIndex
       end
-      assertEqual(table.concat(bands, ","), "1,1,2,3,3,3,3,3,3,3,4,4,4,3,3,3,3,3,3,3,2,1,1",
-        "melee to 5 yd, the dead zone at 7, Auto Shot to 41 yd, then beyond, out and back")
+      assertEqual(table.concat(bands, ","), "1,1,2,3,3,3,3,3,3,3,4,4,4,3,3,3,3,3,3,3,2,1,1,unknown",
+        "melee to 5 yd, the dead zone at 7, Auto Shot to 41 yd, then beyond, out and back, then unknown")
     end)
   end)
   off()

@@ -12,10 +12,11 @@ local addonName, NS = ...
 --   NS.Sim.TOP, STEP_YD, STEP_DELAY      50 yd, 5 yd a step, 1 s a step
 --   NS.Sim.EXTRA_YD                      { 7 }: yards walked besides the 5 yd steps, out and back
 --
--- THE WORLD is one number, the simulated distance. Each timeline step sets it and asks the ticker for
--- a pass (NS.Ticker.Refresh), so every container hears RANGE_UPDATED and renders through the live
--- path: band changes repaint, and band sounds settle and play (modules/Sounds.lua). The range is the
--- bracket one yard either side of the distance, `50+` at the far end, and a spell chip reads in range
+-- THE WORLD is one number, the simulated distance, and one flag, `unknown`, which the sweep's last step
+-- before its end raises: the range then answers "unknown" and every chip and rule no answer. Each
+-- timeline step sets them and asks the ticker for a pass (NS.Ticker.Refresh), so every container
+-- hears RANGE_UPDATED and renders through the live path: band changes repaint, and band sounds
+-- settle and play (modules/Sounds.lua). The range is the bracket one yard either side of the distance, `50+` at the far end, and a spell chip reads in range
 -- while the distance is inside the spell's own range (NS.Compat.GetSpellInfo). A band rule reads in
 -- range while the distance is inside its anchor's range as the client reported it at the last
 -- rebuild (NS.Range.Anchor: Hawk Eye's 41 yd, not the 35 stored); an anchor with no reported max
@@ -53,6 +54,9 @@ Sim.EXTRA_YD = { 7 }
 local Lib = LibStub and LibStub("LibKa0s-Sim-1.0", true)
 local session, seam
 local distance = 0
+-- The sweep's last step before its end: the fake range answers "unknown" and every rule and chip no
+-- answer, so each container draws its set's unknown look through the live path (test-sim TS-5).
+local unknown = false
 local chatty = false
 -- The reach a melee anchor stands for in the fake world (the client's 5 yd combat range).
 local MELEE_REACH_YD = 5
@@ -62,11 +66,13 @@ local MELEE_REACH_YD = 5
 -- ---------------------------------------------------------------------------
 
 local function bracket()
+    if unknown then return "unknown", nil, nil end
     if distance >= Sim.TOP then return "known", Sim.TOP, nil end
     return "known", math.max(0, distance - 1), distance + 1
 end
 
 local function inSpell(id)
+    if unknown then return nil end
     local C = NS.Compat
     local name, _, _, minRange, maxRange = C.GetSpellInfo(id)
     if not name or C.IsSecret(minRange) or C.IsSecret(maxRange) or type(maxRange) ~= "number" then return nil end
@@ -77,6 +83,7 @@ end
 --- reported max of 0 or less is a melee spell's (the client gives no number for melee reach), read as
 --- MELEE_REACH_YD.
 local function inRole(anchor)
+    if unknown then return nil end
     local maxRange = anchor and anchor.maxRange
     if type(maxRange) ~= "number" then return nil end
     if maxRange <= 0 then maxRange = MELEE_REACH_YD end
@@ -113,12 +120,15 @@ local function legYards()
     return yards
 end
 
---- 0, 5, 7, 10, ... 50, 45, ... 10, 7, 5, 0 yd, then the step that ends the session. Fresh tables
---- each call: the library previews the timeline while idle.
+--- 0, 5, 7, 10, ... 50, 45, ... 10, 7, 5, 0 yd, then one step where the range is unknown, then the
+--- step that ends the session. The unknown step sits at the end so the walk out and back is unbroken
+--- and no second out-of-range chime plays (the unknown band carries no sound). Fresh tables each
+--- call: the library previews the timeline while idle.
 local function timeline()
     local steps, yards = {}, legYards()
     for i = 1, #yards do steps[#steps + 1] = distanceStep(yards[i]) end
     for i = #yards - 1, 1, -1 do steps[#steps + 1] = distanceStep(yards[i]) end
+    steps[#steps + 1] = { kind = "unknown", label = L["Range unknown"] }
     steps[#steps + 1] = { kind = "end", label = L["Sweep complete"] }
     return steps
 end
@@ -133,13 +143,14 @@ local function play(step)
         session:Stop("finished")
         return step.label
     end
-    distance = step.yd
+    unknown = step.kind == "unknown"
+    if not unknown then distance = step.yd end
     NS.Ticker.Refresh()
     return step.label
 end
 
 local function prepare(_, _, _, ready)
-    distance = 0
+    distance, unknown = 0, false
     NS.Preview.Refresh()
     session:ShowPanel()
     ready()
@@ -250,7 +261,7 @@ if Lib then
     end)
     -- However it ended: the live range back, the panel away, the mode off.
     session:OnStop(function(_, reason)
-        distance = 0
+        distance, unknown = 0, false
         NS.Preview.Refresh()
         session:HidePanel()
         NS.SetSimMode(false, "sim " .. tostring(reason))

@@ -691,7 +691,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (28)
+### test_modes.lua (29)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -708,6 +708,7 @@ Total.
 - modes: test_sim_strip_and_pinned_panel — Sim mode wears the cyan strip, and its step panel cannot be closed
 - modes: Test mode keeps the ticker reading the placeholder while it is on
 - modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through every band, with sounds
+- modes: test_sim_shows_unknown — the sweep's last step draws the set's unknown label and color, and every chip reads no answer
 - modes: the sweep's run plays on its own timers, and Sim mode off stops it
 - modes: Test mode is refused while a sim runs
 - modes: test_sim_refused_in_test_mode — every start route refuses a sim while Test mode is on, with one line
@@ -1160,7 +1161,7 @@ Total.
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 28 |
+| test_modes.lua | 29 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
@@ -1191,4 +1192,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **925** |
+| **Total** | **926** |

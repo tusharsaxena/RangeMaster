@@ -3,7 +3,7 @@
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-925%2F925_passing-green)
+![Tests](https://img.shields.io/badge/Tests-926%2F926_passing-green)
 
 Supports Retail and WoW Forever. Range Master lets you build your own range displays for your
 target, your focus, your pet, whatever is under your mouse, and every enemy nameplate on screen.
@@ -70,7 +70,8 @@ picks that spot. A display on a unit frame stays on its frame; `/rm lock` locks 
 Visibility on Containers → General, a display can show only in combat or only out of it, only for enemies or only for
 friends, and hide when it has no unit. To place and style displays without a target, turn on Test
 mode, which fills each one with a sample range. Sim mode walks a pretend target in and out of your
-bands so you can see every color and hear every sound. Both stop when combat starts and can't be
+bands so you can see every color and hear every sound, and ends with a moment where the range is
+unknown, so you can see the gray `?` too. Both stop when combat starts and can't be
 turned on during it. The minimap button opens the settings, and right-clicking it gives a quick menu
 for turning the addon on or off, locking, and the two modes.
 

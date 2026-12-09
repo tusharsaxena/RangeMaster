@@ -417,7 +417,10 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   client read), one scenario `sweep`: 0, 5, 7, 10, … 50, … 10, 7, 5, 0 yd, one step a second, then
   the step that ends it. The 7 yd step (`Sim.EXTRA_YD`) draws a 5–8 band the 5 yd steps jump (the
   Forever Hunter's DEAD, the Warrior's CLOSE); it is fixed, so the sweep is the same on every run,
-  client and character. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
+  client and character. The step before the end, *Range unknown*, makes the fake range answer
+  `unknown` and every chip and band rule no answer, so each container draws its set's unknown label
+  and color and every chip its no-answer look through the live renderer; the unknown band carries no
+  sound, and the stop clears the flag with the distance. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
   distance is inside the spell's own range. The step panel shows for the whole session and is pinned
   by its descriptor: no window strip marks this addon's session, so `panel.close = false`
   (LibKa0s-Sim-1.0 minor 7) draws no close mark and keeps it off `UISpecialFrames`. The pin is fixed
