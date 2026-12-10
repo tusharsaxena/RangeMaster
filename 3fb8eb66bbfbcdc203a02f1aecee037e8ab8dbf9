@@ -1,0 +1,7 @@
+Independent review of feat/2026-12-10-perf-findings (PF-RM-01, PF-RM-02, PF-PR-RM, PF-DOC-RM).
+Verdict: PASS. No blocker or major defect. Reviewer gate: 943 passed, 0 failed, 1 skipped (944 total); luacheck 0 warnings / 0 errors in 122 files.
+PF-RM-01: container.poll bracketed within ticker.tick and noted every steady poll; container.render no longer double-counted; unmoved-tick test pins it.
+PF-RM-02: read-only diagnostics counters correct and tested.
+PF-PR-RM: close() writes Simple only on a first-run showing over an empty profile; combat deferral guarded (stand-down, profile change, same empty profile); /rm preset refused in combat; tests cover close, Escape, preview-without-apply, Not now, /rm preset, profile with containers, combat.
+PF-DOC-RM: not-done claim holds (proof command printed nothing); needs an exceptions.tsv row in CommonTasks.
+Finding 1 (minor, settings/Presets.lua:387, PF-PR-RM): Not now (dismiss) and the settings-mark route then closing the panel can still leave a new profile empty. Resolution: NOT CHANGED in this branch. The owner ruling covers closing the window; Not now is an explicit skip button and the settings route hands the choice to the panel, so treating them as a close would override a deliberate choice. Flagged for owner ruling before finalize; if the owner wants Not now to keep Simple, route dismiss through close() on first-run showings and flip the 'Not now is the deliberate skip' assertion plus docs and the INSTALL-6 smoke row. Re-gate after review: 943 passed, 0 failed, 1 skipped; luacheck 0/0.
