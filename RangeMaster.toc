@@ -1,4 +1,4 @@
-## Interface: 120105, 16001
+## Interface: 120107, 16001
 ## Title: Ka0s Range Master
 ## Notes: Build your own range displays for target, focus, pet, mouseover and nameplates.
 ## Author: add1kted2ka0s

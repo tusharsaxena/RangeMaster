@@ -9,14 +9,14 @@ marked as such rather than listed as a requirement.
 
 | Group | Who needs it | Short answer |
 |---|---|---|
-| Runtime (in-game) | Players | World of Warcraft, Retail (patch 12.1.5) or WoW Forever. Nothing else. |
+| Runtime (in-game) | Players | World of Warcraft, Retail (patch 12.1.7) or WoW Forever. Nothing else. |
 | Development | Contributors | Lua **5.1** (+ `luac`), `luacheck`, `lizard`, `git`, `bash`, `~/.claude/dev-copilot/bin/ka0s-bounded` (the dev-copilot plugin), `python3` with `pytest` (the seed tool's suite), and a POSIX shell with `ls` and `grep`. |
 | Release / assets | Whoever regenerates the logo or the indicator art | Pillow, by hand, only when the logo or indicator art changes (`tools/indicator_art.py` imports `PIL`). Not needed to build, run or test. |
 
 ## Runtime (in-game) — what a player needs
 
 - **World of Warcraft, Retail or WoW Forever.** `RangeMaster.toc` declares one interface line for
-  both clients, `## Interface: 120105, 16001`, Retail's number first (toc-file-§3). The client is
+  both clients, `## Interface: 120107, 16001`, Retail's number first (toc-file-§3). The client is
   asked only through `NS.Compat` (`core/Compat.lua`, clients-§3).
 - **Nothing else.** The TOC declares no `## Dependencies`. Every library it loads — LibStub,
   CallbackHandler-1.0, the Ace3 modules, LibDataBroker-1.1, LibDBIcon-1.0, LibKa0s,
