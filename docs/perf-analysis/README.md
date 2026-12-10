@@ -62,9 +62,18 @@ capture with `/dev-copilot:wow-perf-analysis`, which writes the bundle and this 
 
 ## Capture index
 
-No capture has been taken yet. Nobody has played v0.1.0 in a client, and a capture assembled from
-the offline scenarios or the source would be a fabrication; the first real capture is
-a later, separate run of `/dev-copilot:wow-perf-analysis` on a client paste.
-
 | Stamp | Addon version | Label | What it measured | Bundle |
 |---|---|---|---|---|
+| `20261210-121945` | 0.1.0 | `2026-12-10 12:17` | First in-game capture, on **WoW Forever** (interface 16001). Solo level-48 hunter, Desolace, one `Target` container, 37.2 s active arm: **6.35 to 7.82 ms/s** of accounted addon cost (a range, because `range.get` and `container.render` ran both inside the tick and at top level), almost all of it the 20 Hz `ticker.tick` (0.332 ms per tick). At least 181 ms of the tick's 236 ms is outside any child bucket (the unbracketed steady band-rule poll). Delta −2.96 ms/frame is **backwards**, the environment moving. `cursor.follow` never fired. | [20261210-121945](20261210-121945/ANALYSIS.md) |
+
+## Field notes
+
+- **`fps.deltaMsPerFrame` has a resolution floor** of roughly ±0.3 ms/frame, calibrated on 60–80 s
+  arms (performance-§8). Treat a delta below about 0.5 ms/frame as unresolved, a backwards one (the
+  suspended arm slower) as the environment moving, and one far larger than the bucket total as not
+  attributable to the addon. WoW Forever arms here run 30–40 s, so the floor on them is wider by an
+  unmeasured amount. The buckets are the addon's cost.
+- **`observedMixed` means a bucket ran both inside its declared parent and at top level.** In this
+  addon `range.get` and `container.render` do: a tick reads and renders inside `ticker.tick`, and an
+  event's forced refresh does the same at top level. Their totals cannot simply be folded into the
+  parent, so the accounted cost is a range between the roots alone and the roots plus both children.
