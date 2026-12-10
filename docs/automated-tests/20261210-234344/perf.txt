@@ -1,0 +1,27 @@
+Ka0s Range Master — offline perf  (v0.1.0, label 'offline')
+
+scenario                        iters      ms/iter     total-ms   bytes/iter
+combatEdge                       1000      0.01823       18.230        159.3
+settingsRead                    10000      0.00091        9.105          0.0
+range.get                       10000      0.00120       12.038          0.0
+range.get.hit                   10000      0.00012        1.220          0.0
+ticker.tick                      1000      0.08587       85.870         17.5
+ticker.tick.moving               1000      0.13490      134.901         17.0
+render.quiet                     1000      0.13294      132.942         34.4
+container.render                 1000      0.23883      238.834        959.8
+render.plates.quiet              1000      0.22033      220.332          2.6
+render.plates                    1000      0.42341      423.407       1918.8
+render.plates.rules.quiet        1000      0.40481      404.808          0.6
+render.plates.rules              1000      0.95493      954.931       9207.5
+cursor.follow                   10000      0.00327       32.743          0.0
+probeOverheadOff                 1000      0.01736       17.357          0.0
+probeOverheadOn                  1000      0.01875       18.750          0.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+
+4 assertions FAILED:
+  - combatEdge allocates 159.3 bytes/edge; an edge with nothing to end must be near-free
+  - the ticker did not stop when the last watch went
+  - the ticker did not stop when the last container went
+  - a tick over 20 rule-band plates made 44 range calls; the memo allows one per anchor per plate
+wrote docs/automated-tests/20261210-234344/perf.json
