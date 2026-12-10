@@ -1,11 +1,12 @@
-# Ka0s Range Master
+# Range Master (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
+![CurseForge Version](https://img.shields.io/curseforge/v/1864883)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-936%2F936_passing-green)
 
-Supports Retail and WoW Forever. Range Master lets you build your own range displays. Each one is a
+Range Master lets you build your own range displays. Each one is a
 container that watches one unit: your target, your focus, your pet, whatever is under your mouse, or
 every enemy nameplate on screen. You pick what it shows: the distance as a number, a word such as
 "Melee" or "Out of range", a colored dot or shape, and a row of your own spells that light up when
@@ -13,12 +14,14 @@ each one would reach.
 
 The distance is split into bands, and each band has its own colors and, if you want one, a sound, so
 a glance tells you whether you can hit the thing in front of you. A band can follow one of your
-spells instead of a fixed number of yards, so a talent such as Hawk Eye, or gear that adds range,
-moves it with nothing to change. Every class starts with a band set built around its own abilities.
+spells instead of a fixed number of yards, so a range talent or gear that adds range moves it
+with nothing to change. Every class starts with a band set built around its own abilities.
 Band sets are shared, so one change to your caster bands updates every display that uses them.
 
 A display can sit anywhere on screen, hang off a unit frame (Blizzard's, EllesmereUI's or any frame
 you name), ride on a nameplate or its cast bar, or follow your cursor.
+
+Supports Retail and WoW Forever.
 
 ## Screenshots
 
@@ -27,33 +30,40 @@ Screenshots arrive with the first release.
 ## Usage
 
 The first time you log in, a small window called **Choose a preset** opens. Its dropdown holds six
-starting sets: Simple (four displays free on screen, each a colored dot), Intermediate (Range Text)
-with the band's name instead, Intermediate (Range Numbers) with the range number, Advanced (dot,
-number and band name), Expert (Advanced plus spell chips, your target's nameplate and every other
-plate, and a warning sound when the target goes out of range) and Ka0s, the author's own (the number
-over the band name, no frame, and the number on your target's nameplate). Pick one and it shows on
-your real screen with sample ranges. **Apply** keeps it; **Not now**, Escape or the close button puts
-your own displays back. The skin picker comes up next. `/rm preset` opens the window again,
-`/rm preset simple` applies one by name (`text`, `numbers`, `advanced`, `expert` and `ka0s` work
-too), and General → Presets has a card for each. If you already have displays, applying a preset asks
-first, and **Undo last preset** (or `/rm preset undo`) brings them back.
+starting sets. Each one puts displays for your target, focus, pet and mouseover free on screen:
+
+- Simple shows a colored dot.
+- Intermediate (Range Text) shows the band's name.
+- Intermediate (Range Numbers) shows the range number.
+- Advanced shows the dot, the number and the band name together.
+- Expert is Advanced plus spell chips, a display on your target's nameplate and one on every other plate, and a warning sound when your target goes out of range.
+- Ka0s is the author's own setup: the number over the band name with no frame, and the number on your target's nameplate.
+
+Pick one and it shows on your real screen with sample ranges. **Apply** keeps it, while **Not now**,
+Escape or the close button put your own displays back. The skin picker comes up next. `/rm preset`
+opens the window again and `/rm preset simple` applies one by name (`text`, `numbers`, `advanced`,
+`expert` and `ka0s` work too). There's also a card for each on General → Presets. If you already have
+displays, applying a preset asks first, and **Undo last preset** (or `/rm preset undo`) brings them
+back.
 
 To build a display yourself, type `/rm` to open the settings, go to the **Containers** page and press
-**New container**, or type `/rm new focus` in chat. The list down the left side has two entries:
+**New container**, or type `/rm new focus` in chat. The list down the left side has two entries,
+General and Display, each with its own tabs:
 
-- General is where you name it and pick its unit, its band set and a Friendly band set for when the unit is friendly. The same tab decides when it shows (always, in combat or out of it, for enemies or for friends, hidden when the unit isn't there, and how faded it is out of combat) and whether it plays band sounds. Duplicate, delete and copy settings from another display sit at the bottom.
+- General's General tab is where you name the display and pick its unit, its band set and a Friendly band set for when the unit is friendly. It also decides when the display shows (always, in combat or out of it, for enemies or for friends, hidden when the unit isn't there, and how faded it is out of combat) and whether it plays band sounds. Duplicate, delete and copy settings from another display sit at the bottom.
 - General's Position tab places it: on the screen, on a unit frame, on a nameplate, or at your cursor. For a unit frame choose Blizzard, EllesmereUI or a frame by name, or press **Pick on screen** and point at the one you want (`/rm pick` does the same; Enter picks, Escape cancels). On a nameplate it can sit on the plate, on its cast bar, or on the cast bar only while the unit casts.
-- Display decides how it looks. Layout sets the direction, spacing, size and the order of the four elements, which you drag. Number picks how the distance reads ("20–25", "25", "~22", "25 yd" and more). Text holds the band's name and, under **Caption**, an optional caption naming the display, inside its border or outside it, on any side. Dot picks a shape (a dot, ring, square, diamond, triangle, hexagon or star, a bar that fills, or a spell icon) and, for the drawn shapes, one of six styles from plain to gem. Spell chips shows your class's spells, lit while each would reach.
+- Display decides how it looks. Layout sets the direction, spacing, size and the order of the four elements, which you drag. Frame sets the border and the background. Number picks how the distance reads ("20–25", "25", "~22", "25 yd" and more). Text holds the band's name and, under **Caption**, an optional caption naming the display, inside its border or outside it, on any side. Dot picks a shape (a dot, ring, square, diamond, triangle, hexagon or star, a bar that fills, or a spell icon) and, for the drawn shapes, one of six styles from plain to gem. Spell chips shows your class's spells, lit while each would reach.
 
-The **Band sets** page holds the bands every display colors by. Each band is decided by a distance,
-by one of your spells, by the hunter's dead zone or by "past every spell", and has a name, three
-colors and an optional sound. Every class ships a set with a band at each range its abilities really
-have: a paladin's 10 yard Hammer of Justice band, a warrior's Charge band, a WoW Forever mage's Fire
-Blast, Frostbolt and Fireball bands. The picker at the top lists your own sets first, then every
-class's shipped set and the general ones (Melee / Ranged, Caster 40, Healer), so you can look at
-another class's bands without making anything. A shipped set is read-only: **Use this preset…** makes
-your own copy. Beside the picker, **New…** starts a set from a shipped one, from one of yours or
-blank, **Duplicate** copies the one shown, **Copy bands from…** swaps in another set's bands, and
+The **Band sets** page holds the bands every display colors by. Each band has a name, three colors
+and an optional sound, and is decided by a distance, by one of your spells, by "past every spell" or,
+for a WoW Forever hunter, by the dead zone between melee and Auto Shot. Every class ships a set with a
+band at each range its abilities really have: a paladin's 10 yard Hammer of Justice band, a warrior's
+Charge band, a WoW Forever mage's Fire Blast, Frostbolt and Fireball bands.
+
+The picker at the top lists your own sets first, then every class's shipped set and the general ones
+(Melee / Ranged, Caster 40, Healer), so you can look at another class's bands without making
+anything. A shipped set is read-only, and **Use this preset…** makes your own copy. Beside the
+picker, **New…** starts a set from a shipped one, from one of yours or blank, **Duplicate** copies the one shown, **Copy bands from…** swaps in another set's bands, and
 **Delete…** removes it. A set made from a shipped one marks itself modified once you change it, and
 its Restore button (**Restore Paladin preset…** on a paladin's set) puts it back after showing what
 changes. `/rm bands undo` takes back the last copy or restore.
@@ -64,19 +74,23 @@ opens its settings and an **X** that turns it off. Drag a display that sits free
 handle. One that follows the cursor or rides a nameplate waits at a fixed spot while unlocked, and
 dragging it moves that spot. One on a unit frame stays with its frame, and its handle's name is
 grayed. `/rm lock` locks them again, and `/rm resetposition` moves every free-on-screen display back
-near the middle. Test mode (`/rm test`, or the box on General → Master controls) fills every display
-with a sample range so you can place and style it without a target. Sim mode (`/rm sim`) walks a
+near the middle.
+
+Test mode (`/rm test`, or the box on General → Master controls) fills every display with a
+sample range so you can place and style it without a target. Sim mode (`/rm sim`) walks a
 pretend target in and out of your bands so you can see every color and hear every sound, and ends on
 a moment where the range is unknown, so you see the gray `?` too. While either is on, an unlocked
-display's handle name ends in TEST or SIM, and a locked display carries an amber TEST or SIM strip.
+display's handle name ends in TEST or SIM, and a locked display carries an amber TEST strip or a cyan SIM strip.
 Neither can start in combat, and combat ends both.
 
 `/rm skin` opens the skin picker, which sets how Range Master's windows, settings pages and displays
-look. While it is open your displays show sample ranges, and its eye button turns them off and on.
-**Apply** keeps your choice; closing the picker without it puts the old look back. The minimap button
-opens the settings, and right-clicking it gives a menu for turning the addon on or off, locking, the
-two modes and the skin picker. `/rm disable` turns Range Master off and `/rm enable` turns it back on.
-Everything else is on the addon's page under Settings → AddOns, which `/rm` on its own opens, and
+look. While it's open your displays show sample ranges, and its eye button turns them off and on.
+**Apply** keeps your choice, and closing the picker without it puts the old look back. Clicking the
+minimap button opens the settings. Right-click it for a menu that turns the addon on or off, locks
+the displays, starts Test or Sim mode and opens the skin picker. `/rm disable` turns Range Master off
+and `/rm enable` turns it back on.
+
+Everything else is on the addon's page under Settings → AddOns (`/rm` on its own opens it), and
 `/rm help` (or `/rangemaster help`) lists every command.
 
 ## How the range reading works
@@ -107,7 +121,7 @@ Everything else is on the addon's page under Settings → AddOns, which `/rm` on
 | Can I have a different band set for friends? | Yes. Each display has a Friendly band set, used whenever its unit is friendly. The Expert and Ka0s presets set it to your Healer set when you have one (make one from **Shipped presets · General → Healer** → **Use this preset…**); a preset never makes it for you. |
 | My characters share a profile. Does each one keep its own band set? | Yes. Each character is given its own class's band set the first time it loads a profile, so a hunter and a paladin on one profile see the Hunter and Paladin sets. It stays that character's until you change it: Band sets → pick a set → **Use for this character**. A Band set or Friendly band set you pick for one display also belongs to the character you are on. |
 | Why does a new profile list only one band set? | A new profile starts with its creator's class set. Each character that loads it adds its own, and any set you make joins the list. Every shipped set is still under **Shipped presets** in the picker. |
-| Does it follow range talents such as Hawk Eye? | Yes, on bands defined by a spell. The shipped band sets use them, so a hunter with Hawk Eye sees Auto Shot's band reach past 35 yards without changing anything. A band you set to yards stays at its yards. |
+| Does it follow range talents such as Hawk Eye? | Yes, on bands defined by a spell. The shipped band sets use them, so a WoW Forever hunter with Hawk Eye sees Auto Shot's band reach past 35 yards without changing anything. A band you set to yards stays at its yards. |
 | I changed my class's band set. Can I get the original back? | Yes. Band sets → pick the set, then its Restore button under the picker (**Restore Paladin preset…** on a paladin's set). It lists what changes first, and can keep the sounds you added. `/rm bands undo` takes the restore back. |
 | Can I show nameplates of friends too? | Yes. On a display set to all nameplates, tick **Friendly nameplates too** on Containers → General → Position. |
 | My nameplate display doesn't fade with the plate, or draws over its cast bar | A nameplate display is pinned to the plate but drawn on its own, so it keeps its own size and opacity. To keep it off the cast bar, set **Attach to part** on Containers → General → Position to the cast bar, or to the cast bar only while the unit casts. |
@@ -149,12 +163,11 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---------|------|------------|
-| 0.1.0 | Unreleased | - Range displays for your target, focus, pet, mouseover and every enemy nameplate, each showing a range bracket as a number, a band name, a colored shape and your own spells<br>- Shared band sets with their own colors and sounds, and a separate set for friendly units<br>- Bands that follow your own spells, so range talents, gear and forms move them; saved band sets are converted on first login<br>- Displays free on screen, on Blizzard or EllesmereUI unit frames or any frame you point at, on nameplates (every nameplate, or every one but your target's, on the plate or on its cast bar while the unit casts), or at the cursor<br>- Six presets (Simple, two Intermediates for range text or range numbers, Advanced, Expert and Ka0s, the author's own), offered on first run, with Undo<br>- Dot shapes in six styles (plain, matte, glossy, glowing, neon, gem)<br>- An optional caption naming each display, on any side, inside or outside its border, in its own font and color<br>- Visibility by combat, reaction and missing unit<br>- Test mode and Sim mode for placing and checking your displays<br>- A band set for every class on Retail and WoW Forever, with a band at each range its abilities have (a paladin's 10 yard band, a warrior's Charge band)<br>- A band set manager: every shipped band set listed read-only beside your own, new sets from any of them, Copy bands from, Restore preset with a list of what changes, and Undo<br>- Works on Retail and WoW Forever |
+| 0.1.0 | Unreleased | - Range displays for your target, focus, pet, mouseover and every enemy nameplate, each showing a range bracket as a number, a band name, a colored shape and your own spells<br>- Shared band sets with their own colors and sounds, and a separate set for friendly units<br>- Bands that follow your own spells, so range talents, gear and forms move them<br>- Displays free on screen, on Blizzard or EllesmereUI unit frames or any frame you point at, on nameplates (every nameplate, or every one but your target's, on the plate or on its cast bar while the unit casts), or at the cursor<br>- Six presets (Simple, two Intermediates for range text or range numbers, Advanced, Expert and Ka0s, the author's own), offered on first run, with Undo<br>- Dot shapes in six styles (plain, matte, glossy, glowing, neon, gem)<br>- An optional caption naming each display, on any side, inside or outside its border, in its own font and color<br>- Visibility by combat, reaction and missing unit<br>- Test mode and Sim mode for placing and checking your displays<br>- A band set for every class on Retail and WoW Forever, with a band at each range its abilities have (a paladin's 10 yard band, a warrior's Charge band)<br>- A band set manager: every shipped band set listed read-only beside your own, new sets from any of them, Copy bands from, Restore preset with a list of what changes, and Undo<br>- Works on Retail and WoW Forever |
 
 ## Credits
 
-The marks on each display's handle (the **?**, the gear and the **X**), the drag handles in the
-element order list, the debug console's close, copy and clear buttons, and the skin picker's preview
-and settings buttons are drawn from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury
-(MIT). Only the icons the addon draws are shipped, with their license text beside
-them.
+The addon's icons, such as the **?**, gear and **X** on each display's handle, the debug console's
+buttons and the skin picker's preview and settings buttons, are drawn from
+[Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT). Only the icons the addon draws
+are shipped, with their license text beside them.
