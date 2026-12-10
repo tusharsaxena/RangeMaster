@@ -915,7 +915,7 @@ Total.
 - Skin seam: a profile switch applies the new profile's skin, and back
 - Skin seam: a profile switch applies the new profile's Font outline, and back
 
-### test_skin_picker.lua (16)
+### test_skin_picker.lua (17)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -926,6 +926,7 @@ Total.
 - Skin picker: a new profile and a reset profile show it again
 - Skin picker: the title is Choose a skin, the name line names this addon, and the eye shows
 - Skin picker: the player's close marks it seen; this addon's own hide does not
+- Skin picker: a new profile's picker closed with no choice leaves the client's default skin
 - Skin picker: a profile that has seen it takes a shown picker down, unmarked
 - Skin picker: the stand-down takes the picker down, unseen
 - Skin verb: the row sits right after config, with the library's help words
@@ -1192,7 +1193,7 @@ Total.
 | test_settings_presets.lua | 20 |
 | test_settings_refuse_combat.lua | 5 |
 | test_skinsetup.lua | 12 |
-| test_skin_picker.lua | 16 |
+| test_skin_picker.lua | 17 |
 | test_skin_picker_preview.lua | 9 |
 | test_glyphs.lua | 1 |
 | test_locale.lua | 4 |
@@ -1213,4 +1214,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **943** |
+| **Total** | **944** |

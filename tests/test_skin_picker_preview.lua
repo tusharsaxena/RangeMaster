@@ -120,8 +120,17 @@ test("Skin preview: the eye in combat starts nothing, and the close undoes nothi
   M.InCombatLockdown = function() return true end
   quietly(function() f.preview:__fire("OnClick") end)
   assertFalse(testMode(), "the eye started Test mode in combat")
+  local skinBefore = NS.GetSetting("skin.skin")
   quietly(function() f.close:__fire("OnClick") end)
   M.InCombatLockdown = function() return false end
   assertFalse(testMode(), "the close started Test mode")
+  -- Since LibKa0s v1.131.0 (OptionsSkinPickerQueue minor 3) a close in combat parks the client-default
+  -- settle on the library's end-of-combat frame. Combat ends here as it does in the client, so the
+  -- park runs and lets go of PLAYER_REGEN_ENABLED, and the settle finds this profile's stored skin
+  -- and writes nothing over it.
+  local Options = M.LibStub("LibKa0s-Options-1.0")
+  local park = Options and Options.__parkFrame
+  if park then quietly(function() M.__fireUnconditional(park, "PLAYER_REGEN_ENABLED") end) end
+  assertEqual(NS.GetSetting("skin.skin"), skinBefore, "the end-of-combat settle overwrote a stored skin")
   reset()
 end)
