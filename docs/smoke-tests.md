@@ -18,7 +18,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..14 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
-| DIAG-1..5 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture |
+| DIAG-1..6 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
@@ -236,6 +236,13 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   unlocks, and the console gains `[Cmd] refused unlock: perf`. Cancel the capture, `/rm unlock` → it
   unlocks. **Fail:** the frames unlocking under the capture, the disabled line (`... enable it with
   /rm enable`), or two chat lines. Result:
+- **DIAG-6. The ticker section (PF-RM-02; Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`).**
+  With one Target container shown and a target selected, `/rm diagnostics` → a `ticker` section after
+  lifecycle: `running=true interval=0.1` (0.05 in combat), `watched units (1): target x1`, and a
+  `since login:` line with ticks, forced refreshes and forced unit reads. Retarget a few times and run it
+  again → the forced refreshes rose by about one per retarget, the ticks by about ten a second.
+  **Fail:** no `[Ticker]` lines, a `section ticker failed` line, or a watch list missing the target.
+  Result:
 
 ## Degraded
 
@@ -1132,3 +1139,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | COMBAT-2 | the LibKa0s v1.130.0 confirmation refusal (`O.RefuseInCombat`, Options minor 41; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-37), 2026-12-09 | a settings-page confirmation's Yes in combat refused with the library's one gray notice, while the slash verbs' Yes acts, has not been seen in a client yet. Passed, the owner (owner-marked), 2026-12-10. |
 | BANDS-18 (amended) | the LibKa0s v1.130.0 header group (OptionsHeader minor 2, `layout = "Flow"`; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-36), 2026-12-09 | the Band sets header now drawn in the library's own Flow group, released one render late, in place of this addon's bridge: the picker and four acts on the first open and after each act (New, Duplicate, Copy bands from, Delete) re-renders the page have not been seen in a client yet. Passed, the owner (owner-marked), 2026-12-10. |
 | MODES-9 (rewritten) | the LibKa0s v1.130.0 session pin (`panel.close = "session"`, Sim minor 8; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-21), 2026-12-09 | the idle step panel's close mark and Escape close, and the pin coming back at the next start, have not been seen in a client yet; the row's earlier pass was of the v1.129.0 idle pin it replaces. Passed, the owner (owner-marked), 2026-12-10. |
+| DIAG-6 | the 2026-12-10 perf findings (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-RM-02), 2026-12-10 | the `/rm diagnostics` ticker section (watched units, ticks, forced refreshes) has not been seen in a client yet |

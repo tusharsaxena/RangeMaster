@@ -55,13 +55,15 @@ Two forms and no third: `/rm diagnostics` and `/rm debug diagnostics`; the conso
 |---|---|
 | `state` | schema stamp stored and in code; profile; client key; enabled and stood down; Test mode and Sim mode |
 | `lifecycle` | the latch's holds; whether a perf capture is running; whether the bus is live |
+| `ticker` | whether the range ticker runs and at what interval; the watched units with their consumer counts; since login, its ticks, its forced refreshes (reads outside the cadence: an event, a retarget, a new watcher, the stand-up) and the unit reads those made. A perf capture's `range.get` calls per tick are the watched units plus these refreshes |
 | `settings` | every row whose value differs from its default, as `path = value (default)`, and always `enabled`, `visibility`, `alpha`, `scale`, `locked` and `global.minimap.shown` |
 | `events` | the events the addon object holds, or that it is stood down |
 | `rejected` | the event names this client refused this session |
 | `ui` | whether the settings panel is open; the launcher's registration and shown state; any library that did not load |
 
 - **What it does not read or call.** It reads state only: no event, timer, hold, stand-up or write,
-  no settings panel open and no Clear. It reads no range, no unit and no other addon's data.
+  no settings panel open and no Clear. It asks the client for no range and no unit (the `ticker`
+section prints the watch list and counts the ticker already holds), and reads no other addon's data.
 - **Library absent.** Both forms print `/rm diagnostics is unavailable: the LibKa0s library did not
   load.` and write nothing.
 

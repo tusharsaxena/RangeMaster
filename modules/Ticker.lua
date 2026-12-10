@@ -12,6 +12,8 @@ local _, NS = ...
 --                              chips there: a spell's edge can fall inside one bracket)
 --   NS.Ticker.Removed(unit)    the unit is gone now: send "none" without asking the client, which
 --                              still resolves a plate's token while NAME_PLATE_UNIT_REMOVED dispatches
+--   NS.Ticker.WatchList()      the watched units with their consumer counts, sorted (diagnostics)
+--   NS.Ticker.Counts()         the session's ticks, forced refreshes and the unit reads those made
 --
 -- Each tick starts a new Range memo and reads every watched unit once, however many consumers
 -- watch it, so the cost scales with units and never with containers. RANGE_UPDATED goes out with
@@ -42,6 +44,11 @@ local pass = {}       -- the units of the pass in flight, reused: a RANGE_UPDATE
 local steady = {}     -- the OnSteady listeners, in registration order
 local handle, interval
 local inCombat = false
+-- The session's counts, read by `/rm diagnostics` (modules/Diagnostics.lua): cadence passes, forced
+-- refreshes (every read outside the cadence: an event, a retarget, a new watcher, the stand-up) and
+-- the unit reads those refreshes made. They let a capture tell several watched units from a stream
+-- of top-level refreshes (docs/perf-analysis/20261210-121945, Action 2). Never reset: since login.
+local counts = { ticks = 0, forced = 0, forcedReads = 0 }
 
 -- ---------------------------------------------------------------------------
 -- One unit, one pass
@@ -70,17 +77,23 @@ local function evaluate(unit)
 end
 
 --- Read every watched unit once, over a snapshot of the watch list.
+--- Answers how many units it read.
 local function evaluateAll()
     local n = 0
     for unit in pairs(watched) do
         n = n + 1
         pass[n] = unit
     end
+    local read = 0
     for i = 1, n do
         local unit = pass[i]
         pass[i] = nil
-        if watched[unit] then evaluate(unit) end
+        if watched[unit] then
+            evaluate(unit)
+            read = read + 1
+        end
     end
+    return read
 end
 
 local function anyLive()
@@ -105,6 +118,7 @@ local reconcile
 --- The tick: a fresh memo, every watched unit once, then start-or-stop.
 local function tick()
     local t0 = Perf.on and debugprofilestop()
+    counts.ticks = counts.ticks + 1
     NS.Range.BeginTick()
     NS.Range.SetPerfParent("ticker.tick")
     evaluateAll()
@@ -139,7 +153,13 @@ end
 function Ticker.Refresh(unit)
     if unit ~= nil and not watched[unit] then return end
     NS.Range.BeginTick()
-    if unit ~= nil then evaluate(unit) else evaluateAll() end
+    counts.forced = counts.forced + 1
+    if unit ~= nil then
+        evaluate(unit)
+        counts.forcedReads = counts.forcedReads + 1
+    else
+        counts.forcedReads = counts.forcedReads + evaluateAll()
+    end
     reconcile()
 end
 
@@ -193,6 +213,19 @@ function Ticker.Unwatch(unit)
 end
 
 function Ticker.IsWatched(unit) return watched[unit] ~= nil end
+
+--- The watched units as "unit xN" (N its consumers), sorted, in a new table.
+function Ticker.WatchList()
+    local out = {}
+    for unit, n in pairs(watched) do out[#out + 1] = ("%s x%d"):format(unit, n) end
+    table.sort(out)
+    return out
+end
+
+--- The session's counts, as a new table: { ticks, forced, forcedReads }.
+function Ticker.Counts()
+    return { ticks = counts.ticks, forced = counts.forced, forcedReads = counts.forcedReads }
+end
 
 --- Whether the ticker is armed, and at what interval (nil when stopped).
 function Ticker.IsRunning() return handle ~= nil end

@@ -59,6 +59,9 @@ local ONCE = {
   "[Life] holds:",
   "[Life] perf: capturing=",
   "[Life] bus: ",
+  "[Ticker] running=",
+  "[Ticker] watched units (",
+  "[Ticker] since login: ticks=",
   "[Events] AceEvent registered:",
   "[Events] rejected events:",
   "[UI] settings panel open=",
@@ -118,6 +121,37 @@ test("diagnostics: the sections change nothing, and the run only turns logging o
   assertEqual(opened, 0, "the settings panel was not opened")
   assertEqual(cleared, 0, "the console was not cleared")
   NS.DebugLog:SetEnabled(false)
+end)
+
+test("diagnostics: the ticker section names the watched units and counts forced refreshes", function()
+  -- docs/perf-analysis/20261210-121945, Action 2: a capture's ~4 range.get calls per tick could be
+  -- four watched units or a stream of top-level refreshes, and the report could not tell which.
+  -- red under: a ticker section that omits the watch list, or a Refresh that is not counted.
+  local LRC = M.LibStub("LibRangeCheck-3.0", true)
+  local realGet, hadFocus = LRC.GetRange, M.__unitExists.focus
+  LRC.GetRange = function() return 20, 25 end
+  M.__unitExists.focus = true
+  local ok, err = pcall(function()
+    NS.Ticker.Watch("focus")
+    NS.Ticker.Watch("focus")
+    local before = NS.Ticker.Counts()
+    NS.Ticker.Refresh("focus")
+    NS.Ticker.Refresh()
+    local after = NS.Ticker.Counts()
+    assertEqual(after.forced - before.forced, 2, "both refreshes counted")
+    assertTrue(after.forcedReads - before.forcedReads >= 2, "and the unit reads they made")
+    assertEqual(after.ticks, before.ticks, "a refresh is not a tick")
+    local lines = report()
+    local watchedLine = find(lines, "[Ticker] watched units (")
+    assertTrue(watchedLine ~= nil and watchedLine:find("focus x2", 1, true) ~= nil,
+      "the watch list names focus with its two consumers:\n  " .. joined(lines))
+    local countLine = find(lines, "[Ticker] since login:")
+    assertTrue(countLine ~= nil and countLine:find("forced refreshes=" .. after.forced, 1, true) ~= nil,
+      "the count line carries the forced refreshes:\n  " .. joined(lines))
+  end)
+  while NS.Ticker.IsWatched("focus") do NS.Ticker.Unwatch("focus") end
+  LRC.GetRange, M.__unitExists.focus = realGet, hadFocus
+  if not ok then error(err, 0) end
 end)
 
 test("diagnostics: the session's rejected events are folded into the report", function()

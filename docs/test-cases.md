@@ -1044,12 +1044,13 @@ Total.
 - disabled 10: a disabled hold taken in combat and released after it stands up out of combat
 - disabled 10: a perf hold taken in combat and released after it stands up out of combat
 
-### test_diagnostics.lua (8)
+### test_diagnostics.lua (9)
 
 - diagnostics: the report carries every section's facts, and no section fails
 - diagnostics: stood down, the events section says so rather than listing nothing
 - diagnostics: the row sits straight after debug and its text is routed through NS.L
 - diagnostics: the sections change nothing, and the run only turns logging on
+- diagnostics: the ticker section names the watched units and counts forced refreshes
 - diagnostics: the session's rejected events are folded into the report
 - diagnostics: an over-cap report ends in the truncated line, then the end marker
 - diagnostics: the chat line is ours to localize and names the line count
@@ -1198,7 +1199,7 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_events.lua | 3 |
 | test_disabled.lua | 21 |
-| test_diagnostics.lua | 8 |
+| test_diagnostics.lua | 9 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
@@ -1208,4 +1209,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **938** |
+| **Total** | **939** |
