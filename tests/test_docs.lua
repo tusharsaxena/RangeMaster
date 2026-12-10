@@ -209,10 +209,11 @@ end)
 
 -- ── README: the brand H1 ───────────────────────────────────────────────────────────────────
 
-test("README.md's H1 is `# Ka0s <Name>`, the brand", function()
-  -- red under: an H1 without the Ka0s prefix (the template's `# Ka0s <Name>`, documentation-§1).
+test("README.md's H1 is `# <Name> (<Clients>)`, the brand without Ka0s and its clients", function()
+  -- red under: the retired `# Ka0s <Name>` H1, or a clients suffix the roster does not give
+  -- (documentation-§1 item 1, standard v2.130.0).
   local first = readFile("README.md"):match("^([^\r\n]*)")
-  assertEqual(first, "# " .. T.NS.Constants.BRAND, "README.md's first line")
+  assertEqual(first, "# " .. T.NS.Constants.BRAND:gsub("^Ka0s ", "") .. " (Retail and Forever)", "README.md's first line")
 end)
 
 

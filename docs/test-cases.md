@@ -958,7 +958,7 @@ Total.
 - README.md carries no numbered list
 - every Tier 2 documentation-map row agrees with docs/
 - docs/smoke-tests.md carries a non-English-client section
-- README.md's H1 is `# Ka0s <Name>`, the brand
+- README.md's H1 is `# <Name> (<Clients>)`, the brand without Ka0s and its clients
 - docs/midnight-quirks.md carries the vendored client-quirks block, then its own section
 - docs/forever-quirks.md carries the vendored forever-quirks block, then its own section
 
