@@ -1,0 +1,31 @@
+I found no real defects in the branch. I reviewed feat/2026-12-10-rm-seed-simple at 78e2cc9 against master, read-only.
+
+**Gate, rerun at this head:**
+- Retail: 952 passed, 0 failed, 1 skipped (953 total).
+- `KA0S_KIT_CLIENT=forever`: 952 passed, 0 failed, 1 skipped.
+- `ka0s-bounded luacheck .`: 0 warnings, 0 errors in 123 files.
+- The tree is clean.
+
+**What I checked, by requirement:**
+1. **Seed once, before the picker.** `Database.SeedStarters` runs at the end of `RunMigrations` on the active profile, after `PrepareProfile` and `BandSetChoice.Prepare`. `InitDB` and every profile event in `adoptProfile` (changed, copied, reset) reach `RunMigrations`, and it always runs before `showFirstRunPickers`.
+   - The `starterSeeded` flag is set whether or not anything was written. So a profile the player empties is never reseeded, and a second load writes nothing.
+   - A copy: AceDB's `CopyProfile` resets the target silently, then deep-copies the source, so the target takes the source's `starterSeeded`, `seeded` and containers. It is not seeded over.
+   - A reset wipes the profile, so it is seeded again and its picker shows again. This matches Aura Master. Delete is unaffected.
+2. **Picker behaviour.**
+   - The seed does not set `seeded`, and the picker still marks itself seen as it shows.
+   - Not now, the close mark and Escape all call `dismiss()`, which restores the preview's origin snapshot. On a new profile that snapshot is the seed, so the four containers stay.
+   - Apply skips the confirm only when `state.firstRun and SeedUntouched()` (or there are 0 containers). `SeedUntouched` compares the player's own set (`preview.origin` while a preview is up) against `seedPrint`.
+   - Undo: `keep` leaves the seed snapshot as the Undo slot, so Undo brings the seed back.
+   - `/rm preset` on demand still confirms.
+3. **PF-PR-RM.** The only first-run showing left over zero containers is on a profile the player emptied (for example while the showing waited out combat), and leaving it empty there is their choice. So removing `close()`, `DEFAULT_KEY`, the owed-default bus target and its combat path is correct.
+4. **Band sets.** `Seed` calls the same `build('simple')` as Apply, through `NS.CM.Create`. Combat is safe: `CM.FlushPending` holds the announce until combat ends. The band-set test logs in through a real character scope, and a paladin on the same shared profile reads its own set with no second seed.
+5. **Upgrades.** I agree with the implementer's decision:
+   - `seeded=true` with no containers stays empty (the player's choice).
+   - `seeded=false` (or nil, which `PrepareProfile` sets to false) with no containers was never offered a preset, so it is effectively new and is seeded.
+   - A profile with containers is never touched.
+
+**Fingerprint drift.** Containers are not in the AceDB defaults, so the save never strips their fields. Numbers are fingerprinted to three decimals, and no runtime code writes into containers unless the player edits or drags one. A /reload during the first-run showing goes through `OnDatabaseShutdown`, which drops `seedPrint`; with the showing already marked seen, that is harmless. The worst a drift could do is show a confirm that was not needed. The approach matches Aura Master's `seedPrint` and `SeedUntouched`.
+
+**Tests.** `tests/test_seed.lua` uses the real `RunMigrations`, the picker controls, the popup spy, a real character scope for band sets, and the profile callbacks. The one weakness is the delete case listed in the findings: it passes whether or not the fingerprint notices a deletion.
+
+Nit fixed by the lead in the review-fix commit: the deleted-container case now runs on its own fresh seed and asserts SeedUntouched() flips.
