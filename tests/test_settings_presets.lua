@@ -179,8 +179,10 @@ test("presets: test_picker_lists_six — the picker's dropdown offers the six pr
   end)
 end)
 
-test("presets: test_picker_previews_on_empty_profile — a new profile's picker puts Simple on screen as it opens", function()
-  -- red under: a picker that previews nothing until a pick (an empty screen under the window).
+test("presets: test_picker_previews_on_empty_profile — a picker over an empty profile puts Simple on screen as it opens", function()
+  -- red under: a picker that previews nothing until a pick (an empty screen under the window). A new
+  -- profile is seeded with Simple (tests/test_seed.lua); this one, built without the seed, stands for
+  -- a profile the player emptied.
   withPicker(function(_, C)
     NS.MaybeShowPresetPicker()
     assertEqual(units(), "target,focus,pet,mouseover", "Simple, the selection, is on screen")
@@ -238,8 +240,8 @@ test("presets: Escape is the player's close; the settings mark closes it and ope
       end)
     end)
     assertEqual(asks, 1, "Escape (UISpecialFrames) offers the skin picker next")
-    assertEqual(units(), "target,focus,pet,mouseover", "Escape on a new profile's first-run picker keeps Simple")
-    assertTrue(E.said(out, "Simple preset applied"), "and says so")
+    assertEqual(#CM.List(), 0, "Escape restores the player's own set, as Not now does")
+    assertFalse(E.said(out, "preset applied"), "and applies nothing")
 
     local opened
     local saved = NS.OpenOptionsPanel
@@ -250,7 +252,7 @@ test("presets: Escape is the player's close; the settings mark closes it and ope
       assertEqual(countSkinAsks(function() E.capture(function() C.settings() end) end), 0,
         "no skin picker over the panel")
       assertFalse(shownNow())
-      assertEqual(#CM.List(), 4, "the preview is restored to the player's own (the default Escape kept)")
+      assertEqual(#CM.List(), 0, "the preview is restored to the player's own")
       assertFalse(Presets.IsPreviewing())
       assertEqual(opened, "general", "the General page")
       local ctx = E.page("general", "General")
@@ -262,45 +264,22 @@ test("presets: Escape is the player's close; the settings mark closes it and ope
   end)
 end)
 
-test("presets: closing a new profile's first-run picker without a pick keeps the default preset, Simple", function()
-  -- The owner, 2026-12-10: Range Master's first load on Retail showed nothing, because the close mark
-  -- restored the empty profile. red under: a close mark that restores (as Not now) on the first run.
-  withPicker(function(_, C)
+test("presets: the close mark closes as Not now does, even on a first run over an empty profile", function()
+  -- PF-PR-RM retired (spec 2026-12-10-seed-simple-design.md, section 5): a new profile is seeded with
+  -- Simple, so a first run over no containers is a profile the player emptied, and the close mark
+  -- keeps that choice. red under: a close mark that still applies a default preset.
+  withPicker(function(p, C)
     NS.SetByPath("locked", true)
     NS.MaybeShowPresetPicker()
     local out
     local asks = countSkinAsks(function() out = E.capture(function() C.close() end) end)
     assertFalse(shownNow(), "the close mark closes it")
-    assertEqual(units(), "target,focus,pet,mouseover", "the default preset is kept")
-    assertFalse(Presets.IsPreviewing(), "kept, not left as a preview")
-    assertTrue(E.said(out, "Simple preset applied"), "and says so")
-    assertTrue(Presets.CanUndo(), "Undo puts back the empty profile")
+    assertEqual(#CM.List(), 0, "the preview is restored: no default preset")
+    assertFalse(E.said(out, "preset applied"))
+    assertFalse(Presets.CanUndo(), "nothing was applied")
     assertFalse(NS.IsTestMode(), "test mode goes off")
-    assertTrue(NS.GetSetting("locked"), "locked, as an Apply leaves it")
+    assertTrue(NS.GetSetting("locked"), "the lock the window found goes back")
     assertEqual(asks, 1, "the skin picker is offered next")
-  end)
-end)
-
-test("presets: a first-run close after previewing another preset keeps Simple, not the preview", function()
-  withPicker(function(_, C)
-    NS.MaybeShowPresetPicker()
-    C.pick("expert")
-    E.capture(function() countSkinAsks(function() C.close() end) end)
-    assertEqual(units(), "target,focus,pet,mouseover", "a preview is not a choice: the default is kept")
-    assertEqual(#CM.List(), 4)
-  end)
-end)
-
-test("presets: no default where the player chose: Not now, /rm preset, and a profile with containers", function()
-  withPicker(function(p, C)
-    NS.MaybeShowPresetPicker()
-    E.capture(function() countSkinAsks(function() C.dismiss() end) end)
-    assertEqual(#CM.List(), 0, "Not now is the deliberate skip: the profile stays empty")
-
-    assertEqual(p.seeded, true)
-    NS.ShowPresetPicker()
-    E.capture(function() countSkinAsks(function() C.close() end) end)
-    assertEqual(#CM.List(), 0, "/rm preset on demand never applies a default")
 
     p.seeded = false
     CM.Create("pet")
@@ -308,33 +287,6 @@ test("presets: no default where the player chose: Not now, /rm preset, and a pro
     C.pick("simple")
     E.capture(function() countSkinAsks(function() C.close() end) end)
     assertEqual(units(), "pet", "a first run over the player's own containers restores them")
-  end)
-end)
-
-test("presets: a first-run close in combat owes the default to combat's end, on the same empty profile only", function()
-  withPicker(function(p, C)
-    NS.MaybeShowPresetPicker()
-    M.InCombatLockdown = function() return true end
-    E.capture(function() countSkinAsks(function() C.close() end) end)
-    assertFalse(shownNow())
-    assertEqual(#CM.List(), 0, "nothing is built in combat")
-    M.InCombatLockdown = function() return false end
-    local out = E.capture(function() M.__fireEvent("PLAYER_REGEN_ENABLED") end)
-    assertEqual(units(), "target,focus,pet,mouseover", "combat ending keeps the default")
-    assertTrue(E.said(out, "Simple preset applied"))
-    E.capture(function() M.__fireEvent("PLAYER_REGEN_ENABLED") end)
-    assertEqual(#CM.List(), 4, "owed once")
-
-    CM.Clear()
-    CM.FlushPending()
-    p.seeded = false
-    NS.MaybeShowPresetPicker()
-    M.InCombatLockdown = function() return true end
-    E.capture(function() countSkinAsks(function() C.close() end) end)
-    M.InCombatLockdown = function() return false end
-    CM.Create("focus")
-    E.capture(function() M.__fireEvent("PLAYER_REGEN_ENABLED") end)
-    assertEqual(units(), "focus", "a container made since: the default is not written over it")
   end)
 end)
 

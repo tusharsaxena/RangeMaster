@@ -215,6 +215,20 @@ Total.
 - presets: test_ka0s_shape — the owner's Ka0s profile: five containers, number + text, any unit
 - presets: test_ka0s_class_set — Ka0s finds the class's own set by name, whichever set is the default
 
+### test_seed.lua (11)
+
+- seed: a new profile loads with the Simple preset's four containers, once
+- seed: the seeded containers are the ones an Apply of Simple writes
+- seed: the real InitDB seeded the harness's brand-new boot profile
+- seed: a seeded profile the player emptied is never reseeded
+- seed: an upgrade seeds only a profile still owed its picker with nothing in it
+- seed: Not now, the close mark and Escape on the first-run picker all keep the seed
+- seed: Apply over the untouched seed replaces it with no confirm, and Undo puts the seed back
+- seed: Apply over a seed the player edited asks first
+- seed: only the first-run showing skips the confirm; /rm preset over the seed asks
+- seed: the seeded containers use the character's band set exactly as an Apply of Simple does
+- seed: a new profile and a reset are seeded; a copy is not
+
 ### test_number_format.lua (6)
 
 - number: the six formats on the bracket (20, 25)
@@ -869,7 +883,7 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
-### test_settings_presets.lua (20)
+### test_settings_presets.lua (17)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
@@ -877,14 +891,11 @@ Total.
 - presets: the picker opens unlocked in test mode, a pick previews, and Not now restores
 - presets: the picker's Apply asks over the player's containers, keeps the pick and locks
 - presets: test_picker_lists_six — the picker's dropdown offers the six presets, each pick previewed with its blurb
-- presets: test_picker_previews_on_empty_profile — a new profile's picker puts Simple on screen as it opens
+- presets: test_picker_previews_on_empty_profile — a picker over an empty profile puts Simple on screen as it opens
 - presets: Apply over an empty profile keeps the pick at once; with no pick it keeps what is there
 - presets: taking the picker down offers no skin picker and restores; a replaced profile is not restored
 - presets: Escape is the player's close; the settings mark closes it and opens General > Presets
-- presets: closing a new profile's first-run picker without a pick keeps the default preset, Simple
-- presets: a first-run close after previewing another preset keeps Simple, not the preview
-- presets: no default where the player chose: Not now, /rm preset, and a profile with containers
-- presets: a first-run close in combat owes the default to combat's end, on the same empty profile only
+- presets: the close mark closes as Not now does, even on a first run over an empty profile
 - presets: combat starting restores a preview, and a pick in combat is refused
 - presets: a profile change while the picker is up shows only the new profile's preset picker
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
@@ -1156,6 +1167,7 @@ Total.
 | test_bandset_choice.lua | 28 |
 | test_container_manager.lua | 17 |
 | test_presets.lua | 17 |
+| test_seed.lua | 11 |
 | test_number_format.lua | 6 |
 | test_container_render.lua | 43 |
 | test_container_art.lua | 2 |
@@ -1190,7 +1202,7 @@ Total.
 | test_settings_containers.lua | 43 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
-| test_settings_presets.lua | 20 |
+| test_settings_presets.lua | 17 |
 | test_settings_refuse_combat.lua | 5 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 17 |
@@ -1214,4 +1226,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **944** |
+| **Total** | **952** |

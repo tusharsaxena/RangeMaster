@@ -441,6 +441,9 @@ test("disabled 7: every reserved verb answers, and only a feature verb refuses",
   passOneFrame()
   assertNoTimers("after every verb was dispatched")
   enable()
+  -- `resetall` reset the shared profile, which the load pass seeded with Simple
+  -- (core/Database.lua's SeedStarters): it goes, so later suites start empty.
+  T.clearSeed()
 end)
 
 test("disabled 7: a refused feature verb reaches no write seam", function()

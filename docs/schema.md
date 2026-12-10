@@ -40,10 +40,22 @@ addresses them, and an AceDB default with no row is a setting nobody can reach (
 | `bandSets` | one set: the creating character's class (or spec) preset (R4-RM-02), Melee / Ranged for an unreadable class or one this client has no preset for, Caster 40 for a Devourer (spec 1480). Other sets join as characters are assigned or pick them (The character store, below); a profile seeded before R4-RM-02 keeps the five the older seed gave | `modules/BandSets.lua` | `[id] = NS.BANDSET_TEMPLATE` shape: `name`, `matchBy` (`"max"`/`"min"`), `unknown = { label = "?", color }`, `bands = { { from, to, label, frameColor, textColor, indicatorColor, sound, rule }, ... }` (`rule`: below), and `origin` (schema v4: below) |
 | `bandSetOrder` | `{ 1 }` | `modules/BandSets.lua` | the first id is the **default set**; the seed puts the class default (or the spec's override) first |
 | `nextBandSetId` | `6` (`5` in the four-set cases) | `modules/BandSets.lua` | the id counter, bumped past the highest stored id on load |
-| `containers` | `{}` | `modules/ContainerManager.lua` (`NS.CM`) | `[id] = NS.CONTAINER_TEMPLATE` shape (design spec 5.2) |
-| `containerOrder` | `{}` | likewise | rebuilt on load to hold exactly the stored ids |
-| `nextContainerId` | `1` | likewise | |
+| `containers` | the Simple preset's four (target, focus, pet, mouseover), seeded once (below) | `modules/ContainerManager.lua` (`NS.CM`) | `[id] = NS.CONTAINER_TEMPLATE` shape (design spec 5.2) |
+| `containerOrder` | `{ 1, 2, 3, 4 }` | likewise | rebuilt on load to hold exactly the stored ids |
+| `nextContainerId` | `5` | likewise | |
 | `seeded` | `false` | `NS.CM.MarkSeeded` (reached through `NS.Presets.MarkPickerSeen`) | whether the first-run preset picker has shown on this profile (set as it shows, and by any preset applied) |
+| `starterSeeded` | `true` (set by the first load pass) | `core/Database.lua` (`Database.SeedStarters`) | the starter seed was decided on this profile: never seeded again, so a profile the player empties stays empty |
+| `seedPrint` | a number while the first-run picker is owed | `modules/Presets.lua` (`Seed` records it, `ForgetSeed` drops it as the first-run showing closes) | the untouched seed's fingerprint: the first-run picker's Apply replaces an untouched seed without a confirm (`NS.Presets.SeedUntouched`) |
+
+**The starter seed (spec `docs/superpowers/specs/2026-12-10-seed-simple-design.md`; the owner,
+2026-12-10).** `NS:RunMigrations` ends with `Database.SeedStarters` on the active profile, after
+`PrepareProfile` and `NS.BandSetChoice.Prepare`. It writes the Simple preset once (`NS.Presets.Seed`,
+the same walk an Apply of Simple takes, so each container's `bandSet` is the default set and its
+hostile set resolves through the character's pick and assignment) when `starterSeeded` is not true,
+`seeded` is not true and the profile holds no container, then sets `starterSeeded`. A new profile and a
+reset are seeded; a copy carries its source's keys. On a profile stored before the seed: `seeded`
+true and empty stays empty (the player's choice); `seeded` false and empty is effectively new and is
+seeded; any profile with containers keeps them.
 
 **A set's origin (schema v4, RangeMaster#21).** `set.origin` is the key of the preset the set was made
 from (`"paladin"`, `"melee_ranged"`, any `NS.BandSets.PresetKeys()` key), or nil. The seed and
@@ -134,7 +146,9 @@ its template. A delete re-selects the deleted item's neighbor (`NS.NeighborAfter
 `InitDB` and the three AceDB profile callbacks): it re-keys and backfills every member from its
 template, rebuilds each order array, bumps each counter past the highest stored id, normalizes every
 band set, seeds the creating character's own class (or spec) preset band set alone on a profile with none (R4-RM-02), points a container at the default
-set when its `bandSet` names none, and sets `seeded` to `false` when absent.
+set when its `bandSet` names none, and sets `seeded` to `false` when absent. After it (and after
+this character's band set pass), `Database.SeedStarters` writes a brand-new profile's starter
+containers, the Simple preset, through `NS.CM.Create` (The starter seed, above).
 
 - **Band set picks and assignments** (`db.char`, not the profile): `bandSetChoice[<profile>][<container id>]`
   and `bandSetAssigned[<profile>]`. Runtime writer `modules/BandSetChoice.lua` (`Set`, `Assign`,
@@ -177,6 +191,8 @@ set when its `bandSet` names none, and sets `seeded` to `false` when absent.
   `SetPosition` for a drag's point and offsets and `ResetPosition` for Reset position, both of which
   write each `anchor.*` field through `SetField`, and `MarkSeeded` for `seeded`, which
   `NS.Presets.MarkPickerSeen` calls), whose apply a profile switch, copy or reset also requests.
+  The starter seed's two keys: `starterSeeded`, written by the load pass (`Database.SeedStarters`),
+  and `seedPrint`, written by `modules/Presets.lua` alone (`Seed`, `ForgetSeed`).
 
 The member shapes are `NS.CONTAINER_TEMPLATE`, `NS.BANDSET_TEMPLATE` and `NS.BAND_TEMPLATE`
 (`defaults/Profile.lua`); the keys are bookkeeping with no schema row, so none is an AceDB default.

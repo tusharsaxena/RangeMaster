@@ -56,7 +56,8 @@ end
 -- first-run sentinel profile.seeded (the container preset picker; runtime writer NS.CM.MarkSeeded,
 -- which modules/Presets.lua's MarkPickerSeen calls). PrepareProfile is their
 -- load pass: reached only from RunMigrations (InitDB and the AceDB profile callbacks), it repairs and
--- seeds and never applies a player's choice.
+-- seeds and never applies a player's choice. A brand-new profile's starter containers are seeded after
+-- it, by SeedStarters (below), through the container registry's own writer.
 
 --- `t[k]` as a table, replacing anything else.
 local function tableAt(t, k)
@@ -155,6 +156,30 @@ function Database.PrepareProfile(p)
     for _, c in pairs(p.containers) do repairElementOrder(c) end
     if p.seeded == nil then p.seeded = false end
     prepareBandSets(p)
+end
+
+--- The starter seed (spec docs/superpowers/specs/2026-12-10-seed-simple-design.md; the owner,
+--- 2026-12-10: "yes, seed Simple up front like Aura Master"): a brand-new profile gets the Simple
+--- preset's containers once, before the first-run picker shows. `starterSeeded` records that the
+--- decision was made, so a profile the player empties later is never reseeded. The seed writes only
+--- while the picker is still owed (`seeded` not true) and the profile holds no container: a profile
+--- stored before this build whose picker was shown and left empty stays empty (the player's choice),
+--- and one still owed its picker with nothing in it is effectively new and is seeded. A copy carries
+--- the source's decision; a reset empties the profile, so it is seeded again.
+---
+--- NOT IN PrepareProfile: the write is modules/Presets.lua's Seed, the same walk an Apply of Simple
+--- takes through the container registry's writer, which writes the ACTIVE profile; RunMigrations
+--- calls this on the active profile alone, after the band sets and this character's assignment exist.
+--- @return number  containers seeded
+function Database.SeedStarters(p)
+    if type(p) ~= "table" or p.starterSeeded == true then return 0 end
+    local n = 0
+    local empty = type(p.containers) ~= "table" or next(p.containers) == nil
+    if p.seeded ~= true and empty and NS.Presets and NS.Presets.Seed and NS.db and NS.db.profile == p then
+        n = NS.Presets.Seed()
+    end
+    p.starterSeeded = true
+    return n
 end
 
 function NS:InitDB()
@@ -417,8 +442,9 @@ local function climbLadder(g)
     return true
 end
 
---- Run the ladder, then backfill the active profile from the defaults and run the registries' load
---- pass (PrepareProfile), before anything reads it.
+--- Run the ladder, then backfill the active profile from the defaults, run the registries' load
+--- pass (PrepareProfile) and this character's band set pass, and seed a brand-new profile
+--- (SeedStarters), before anything reads it.
 function NS:RunMigrations()
     local g = NS.db and NS.db.global
     if not g then return end
@@ -428,5 +454,6 @@ function NS:RunMigrations()
         Database.Backfill(NS.db.profile, NS.defaults.profile)
         Database.PrepareProfile(NS.db.profile)
         if NS.BandSetChoice then NS.BandSetChoice.Prepare() end
+        Database.SeedStarters(NS.db.profile)
     end
 end

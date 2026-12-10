@@ -63,6 +63,8 @@ local function withAccount(body, svOverride)
   M.__context.classToken = savedClass
   M.UnitIsFriend = savedFriend
   if NS.BandSetChoice and NS.BandSetChoice.Invalidate then NS.BandSetChoice.Invalidate() end
+  -- A new profile's load pass seeds Simple (SeedStarters): its renderer instances go too.
+  NS.Container.__reset()
   NS.CM.__reset()
   if not ok then error(err, 0) end
 end

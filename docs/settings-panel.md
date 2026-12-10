@@ -66,13 +66,14 @@ on the General page > Presets.* Opening records the lock, unlocks and turns test
 preset on the real screen (`NS.Presets.BeginPreview`: the player's set snapshotted once, at the first
 pick). **Apply** keeps it, behind the confirm when the player has containers of their own (the Undo
 slot is then the set from before the picker), locks and turns test mode off; with nothing picked it
-keeps what is there. **Not now** (the deliberate skip), the close mark and Escape restore the player's
-set and the lock the window found; each offers the skin picker next. The one exception is the
-first-run showing over a profile with no containers of its own: there the close mark and Escape keep
-the default preset, **Simple** (four containers, one dot each: the simplest that still shows
-something), as Apply would, so a new profile never loads to an empty screen; closed in combat, it is
-kept once combat ends if that profile is still empty. Not now still leaves it empty, and `/rm preset`
-on demand applies no default. The settings mark closes it the same way as Not now and
+keeps what is there. A new profile already holds **Simple**, seeded by the load pass
+(`core/Database.lua`'s `SeedStarters`; spec `docs/superpowers/specs/2026-12-10-seed-simple-design.md`),
+so the window opens over it and previews nothing until a pick; on the first-run showing, Apply over
+that untouched seed (`NS.Presets.SeedUntouched`) replaces it with no confirm, while a seed the player
+has edited is confirmed as any other set. **Not now**, the close mark and Escape restore the player's
+set (on a new profile, the seed) and the lock the window found; each offers the skin picker next. A
+profile with no containers of its own (one the player emptied) previews Simple as the window opens
+and is left empty by every close. The settings mark closes it the same way as Not now and
 opens this tab instead, the skin picker left due. Combat starting restores a preview; a pick in
 combat is refused. AceDB's `OnProfileShutdown` and `OnDatabaseShutdown` take it down with its
 preview restored into the profile it was taken on, before a switch or a SavedVariables write; a

@@ -11,7 +11,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 
 | ID range | Theme | What it covers |
 |---|---|---|
-| INSTALL-1..6 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset |
+| INSTALL-1..9 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
 | PANEL-1..4 | Panel | the landing page, General's three tabs, Defaults, tooltips |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
@@ -70,7 +70,32 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   Target, Focus, Pet and Mouseover show their dots once those units exist; the skin picker opens next.
   Repeat on another new profile pressing **Not now** → nothing is applied. **Fail:** an empty screen
   after the close mark or Escape, a preset written on a profile that already had containers, or Not
-  now applying one. Result:
+  now applying one. Result: retired, never run: superseded by INSTALL-7 and INSTALL-8 (RM-SEED-01,
+  2026-12-10), where a new profile is seeded with Simple before the picker shows, so Not now keeps it
+  too and the close mark no longer applies anything.
+- **INSTALL-7. A new profile starts on Simple (RM-SEED-01; spec
+  `docs/superpowers/specs/2026-12-10-seed-simple-design.md`; the owner, 2026-12-10).** On Retail, then
+  on WoW Forever, make a new profile (Profiles → New) → Target, Focus, Pet and Mouseover each show a
+  dot (in Test mode under the picker) before anything is picked, and the **Choose a preset** window
+  shows once. Press **Not now** → the four stay. Make another new profile and close the window with
+  its close mark, then a third with Escape → the four stay each time, and no `preset applied` line is
+  printed. `/reload` on each → the picker does not show again and the four are still there. Delete all
+  four on one profile, `/reload` → it stays empty. Profiles → Reset profile → the four come back and
+  the picker shows again. Copy that emptied profile into a new one → the copy stays empty. **Fail:** a
+  new profile with no displays, a second seed after the player emptied a profile, or a seed written
+  over a copy. Result:
+- **INSTALL-8. Apply over the untouched seed asks nothing (RM-SEED-01).** On a new profile, in the
+  first-run window, pick **Advanced** and press **Apply** → it applies at once with no "Apply the
+  Advanced preset? It replaces this profile's 4 range display(s)" confirm; **Undo last preset**
+  (General → Presets) brings back the four dots. On another new profile, close the window, change one
+  seeded display (for example tick Show band label on Target), then `/rm preset`, pick Advanced and
+  Apply → the confirm shows, naming 4. **Fail:** a confirm over the untouched seed, or none over an
+  edited one. Result:
+- **INSTALL-9. The seed uses each character's band set (RM-SEED-01).** On a shared profile, make it new
+  on a hunter → the four seeded displays read the Hunter band set (Containers → General, Band set
+  `(default)` names it). Log a paladin onto the same profile → no second set of displays is added, and
+  the same four read the Paladin set. **Fail:** a second seed, or a seeded display reading another
+  class's set. Result:
 
 ## Slash
 
@@ -1149,3 +1174,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | MODES-9 (rewritten) | the LibKa0s v1.130.0 session pin (`panel.close = "session"`, Sim minor 8; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-21), 2026-12-09 | the idle step panel's close mark and Escape close, and the pin coming back at the next start, have not been seen in a client yet; the row's earlier pass was of the v1.129.0 idle pin it replaces. Passed, the owner (owner-marked), 2026-12-10. |
 | DIAG-6 | the 2026-12-10 perf findings (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-RM-02), 2026-12-10 | the `/rm diagnostics` ticker section (watched units, ticks, forced refreshes) has not been seen in a client yet |
 | INSTALL-6 | the first-run default preset (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-PR-RM; the owner, 2026-12-10), 2026-12-10 | closing a new profile's preset picker without a pick now keeps Simple; not yet seen in a client |
+| INSTALL-6 (retired), INSTALL-7..9, PRESET-1 (amended) | the starter seed (branch feat/2026-12-10-rm-seed-simple, RM-SEED-01; spec `docs/superpowers/specs/2026-12-10-seed-simple-design.md`; the owner, 2026-12-10: "yes, seed Simple up front like Aura Master"), 2026-12-10 | a new profile seeded with Simple before the picker, Not now / close / Escape keeping it, Apply over the untouched seed with no confirm, no reseed of an emptied profile, reset reseeding and a copy not, and the seed on each character's band set have not been seen in a client yet; INSTALL-6's close-mark default is retired. PRESET-1 now opens over the seeded Simple with no preview status line until a pick, and its Apply of Intermediate (Range Text) on a new profile skips the confirm because the seed is untouched, not because the profile is empty; its earlier pass was of the empty new profile |

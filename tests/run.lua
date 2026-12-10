@@ -39,10 +39,23 @@ Loader.loadAll(ADDON_FILES, NS, mocks)
 -- launcher), then OnEnable at PLAYER_LOGIN (the latch, the events, the settings panel).
 NS.addon:OnInitialize()
 NS.addon:OnEnable()
--- The boot profile is fresh, so OnEnable shows the first-run preset picker, which previews Simple on
--- an empty profile (settings/Presets.lua). Close it unanswered, as a player's Escape would: no suite
--- starts with a preview's containers on screen (their units would stay watched on the ticker).
-if NS.HidePresetPicker then NS.HidePresetPicker() end
+-- The boot profile is brand new, so the load pass seeded it with the Simple preset (core/Database.lua's
+-- SeedStarters) and OnEnable showed the first-run preset picker over it (settings/Presets.lua). Close
+-- it unanswered, as a player's Escape would. The suites start from an empty registry, as they did
+-- before the seed: the seeded containers go, and the renderer's instances with them (their units
+-- would stay watched on the ticker). tests/test_seed.lua checks the count this boot seeded.
+--
+-- A real profile reset (AceDB's ResetProfile, Reset all settings) seeds the shared profile again; a
+-- case that makes one calls the same clearSeed after it (RM_TEST.clearSeed).
+local function clearSeed()
+  if NS.HidePresetPicker then NS.HidePresetPicker() end
+  local n = #NS.CM.List()
+  NS.CM.Clear()
+  NS.CM.FlushPending()
+  NS.Container.__reset()
+  return n
+end
+local bootSeeded = clearSeed()
 
 -- The live halves the degradation stubs are compared against: INSTANCES where the host mirrors an
 -- instance, library tables where it wires members one by one.
@@ -63,6 +76,10 @@ _G.RM_TEST = Kit.expose{
   loadedAddonFiles = ADDON_FILES,
   loadedLibFiles   = LIB_FILES,
   loadedRangeCheckFiles = RANGECHECK_FILES,
+  -- How many containers the real InitDB seeded into the boot profile (tests/test_seed.lua).
+  bootSeeded = bootSeeded,
+  -- Take a seeded shared profile back to empty (above); answers how many containers went.
+  clearSeed = clearSeed,
   -- A raw profile write that bypasses the seam, for a case that sets up stored state.
   rawSet = function(path, value) NS.SetPath(NS.db.profile, path, value) end,
   -- The kit's secret-value simulator (tests/_kit/secrets.lua) is Kit.expose's own from kit revision
@@ -280,6 +297,7 @@ Kit.run{
     "test_bandset_choice",
     "test_container_manager",
     "test_presets",
+    "test_seed",
     "test_number_format",
     "test_container_render",
     "test_container_art",

@@ -16,6 +16,11 @@ local _, NS = ...
 --   NS.Presets.DropPreview()                 forget a preview the profile no longer holds
 --   NS.Presets.IsPreviewing(), Previewed()   whether one is up, and its key
 --   NS.Presets.OwnContainerCount()           the player's own container count, under a preview too
+--   NS.Presets.Seed() -> n                   a new profile's starter set: Simple (SEED_KEY), written
+--                                            once by core/Database.lua's SeedStarters (spec 2026-12-10)
+--   NS.Presets.SeedUntouched() -> boolean    the profile still holds exactly what the seed wrote
+--   NS.Presets.ForgetSeed()                  drop that record (the first-run showing closed)
+--   NS.Presets.Fingerprint(containers, order) -> number   a registry's 32-bit fingerprint
 --
 -- APPLYING REPLACES THE PROFILE'S CONTAINERS, and only through the registry's writer (NS.CM): every
 -- container goes, the preset's are created, and the coalesced apply announces once on the next frame.
@@ -361,6 +366,92 @@ end
 --- Record that the picker was shown (or a preset applied) on the active profile.
 function Presets.MarkPickerSeen()
     NS.CM.MarkSeeded()
+end
+
+-- ---------------------------------------------------------------------------
+-- The starter seed (spec docs/superpowers/specs/2026-12-10-seed-simple-design.md)
+-- ---------------------------------------------------------------------------
+--
+-- A NEW PROFILE STARTS ON SIMPLE (the owner, 2026-12-10: "yes, seed Simple up front like Aura
+-- Master"), so every close of the first-run picker, Not now included, leaves something on screen.
+-- core/Database.lua's SeedStarters decides when (once per profile, at the end of the load pass); the
+-- write is the same walk an Apply of Simple takes (build, through NS.CM.Create), so each seeded
+-- container is exactly what that Apply writes, its band set included. No snapshot and no Undo slot:
+-- the seed is no preset the player applied.
+--
+-- THE UNTOUCHED SEED. The first-run picker skips its Replace confirm only while nothing of the
+-- player's would be lost: the profile still holds exactly what the seed wrote. Seed records a
+-- fingerprint of the registry it wrote (`profile.seedPrint`, a number; this file is its one writer);
+-- SeedUntouched compares the player's own containers against it. A container made, deleted, edited or
+-- reordered since moves the fingerprint, and the picker asks. The record lives in the profile, so a
+-- /reload before a held first-run showing keeps it; that showing's close drops it (ForgetSeed), as
+-- nothing else reads it.
+
+Presets.SEED_KEY = "simple"
+
+local KEY_RANK = { boolean = 1, number = 2, string = 3 }
+
+local function keyBefore(a, b)
+    local ta, tb = type(a), type(b)
+    if ta ~= tb then return (KEY_RANK[ta] or 9) < (KEY_RANK[tb] or 9) end
+    if ta == "number" or ta == "string" then return a < b end
+    return tostring(a) < tostring(b)
+end
+
+--- Append `v` to `out` as text, keys sorted. Numbers to three places, so a value read back from the
+--- saved file reads the same.
+local function serialize(v, out, depth)
+    local t = type(v)
+    if t == "number" then out[#out + 1] = string.format("%.3f", v); return end
+    if t ~= "table" then out[#out + 1] = t:sub(1, 1) .. tostring(v); return end
+    if depth > 16 then out[#out + 1] = "{?}"; return end
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = k end
+    table.sort(keys, keyBefore)
+    out[#out + 1] = "{"
+    for _, k in ipairs(keys) do
+        serialize(k, out, depth + 1)
+        out[#out + 1] = "="
+        serialize(v[k], out, depth + 1)
+        out[#out + 1] = ";"
+    end
+    out[#out + 1] = "}"
+end
+
+--- A 32-bit fingerprint of a registry's containers and their order (Aura Master's, modules/Presets.lua).
+function Presets.Fingerprint(containers, order)
+    local out = {}
+    serialize({ containers or {}, order or {} }, out, 0)
+    local s, h = table.concat(out), 5381
+    for i = 1, #s do h = (h * 33 + s:byte(i)) % 4294967296 end
+    return h
+end
+
+--- Write SEED_KEY's containers into the active profile and record the untouched seed. Answers how
+--- many were written. core/Database.lua's SeedStarters calls it on an empty profile only.
+function Presets.Seed()
+    local p = NS.db and NS.db.profile
+    if type(p) ~= "table" or not NS.CM.Get then return 0 end
+    build(Presets.SEED_KEY)
+    p.seedPrint = Presets.Fingerprint(p.containers, p.containerOrder)
+    local n = #NS.CM.List()
+    NS.Debug("Presets", "seeded a new profile with %s: %d container(s)", Presets.SEED_KEY, n)
+    return n
+end
+
+--- Whether the player's own containers (the snapshot's while a preview is up) are still exactly what
+--- the seed wrote.
+function Presets.SeedUntouched()
+    local p = NS.db and NS.db.profile
+    if type(p) ~= "table" or type(p.seedPrint) ~= "number" then return false end
+    local own = preview and preview.origin or p
+    return Presets.Fingerprint(own.containers, own.containerOrder) == p.seedPrint
+end
+
+--- Drop the untouched-seed record: the first-run showing that reads it has closed.
+function Presets.ForgetSeed()
+    local p = NS.db and NS.db.profile
+    if type(p) == "table" then p.seedPrint = nil end
 end
 
 -- Suite seam (tests/test_presets.lua).
