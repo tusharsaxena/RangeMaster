@@ -39,7 +39,8 @@ label, a `context` block (character, class, spec, level, zone, group), a `bucket
 parent — and an `fps` block with the active arm, the suspended arm and their per-frame delta.
 
 This addon's buckets (`core/PerfSetup.lua`, in report order) are `combatEdge`, `ticker.tick`,
-`range.get` (within `ticker.tick`), `container.render` (within `ticker.tick`) and `cursor.follow`;
+`range.get` (within `ticker.tick`), `container.render` (within `ticker.tick`), `container.poll`
+(within `ticker.tick`, from 2026-12-10; captures before then have no such bucket) and `cursor.follow`;
 `docs/performance.md` says what each brackets. Never sum a parent and its children; a bucket that
 never fired is absent, not zero.
 

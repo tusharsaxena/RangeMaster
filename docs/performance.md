@@ -17,7 +17,8 @@ off.
 | `combatEdge` | `addon:OnCombatChanged` (`core/RangeMaster.lua`) | ends the preview modes at the pull and re-arms the range ticker at the edge's rate |
 | `ticker.tick` | the ticker's callback (`modules/Ticker.lua`) | a fresh memo and one read of every watched unit, 10 or 20 times a second while a watched unit exists: the addon's steady cost, bounded by units, never by containers |
 | `range.get` | `NS.Range.Get` on a memo miss (`modules/Range.lua`) | LibRangeCheck's `GetRange` behind the guards, and on Forever the ladder walk |
-| `container.render` | the renderer's `RANGE_UPDATED` fan-out (`modules/Container.lua`) | every instance on the unit that moved: its spell answers, then only what changed is painted; also an instance whose spell chip's answer moved on an unmoved read (`NS.Ticker.OnSteady`) |
+| `container.render` | the renderer's `RANGE_UPDATED` fan-out (`modules/Container.lua`) | every instance on the unit that moved: its spell answers, then only what changed is painted |
+| `container.poll` | the renderer's steady poll (`NS.Ticker.OnSteady`, `modules/Container.lua`) | on every read whose triple did not move, each instance on the unit re-asks its spell chips and its band rules (the band set's resolve), rendering only when an answer moved. Noted on every poll, rendered or not: until 2026-12-10 it was noted (as `container.render`) only when it rendered, and the Forever capture `20261210-121945` found 77% of `ticker.tick` in no bucket |
 | `cursor.follow` | the cursor follow's one OnUpdate (`modules/Anchors_Cursor.lua`) | every shown cursor container placed at the cursor, once a frame; armed only while one is shown. Its own top-level pass |
 
 `range.get` is declared `within = "ticker.tick"`: every tick runs it there. An event's forced refresh
@@ -26,7 +27,7 @@ runs it at top level, so each call passes the parent it observed to `Perf.Note` 
 record reports the mix rather than a reader summing two totals that overlap. `container.render` is
 declared the same way and records the parent it observed through `NS.Range.PerfParent()`: the ticker
 sends `RANGE_UPDATED` from inside its pass, so a tick's renders nest in `ticker.tick`, and a forced
-refresh's run at top level.
+refresh's run at top level. `container.poll` is declared and observed the same way.
 
 ## Taking a capture
 

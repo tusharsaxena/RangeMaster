@@ -616,7 +616,7 @@ Total.
 - a refused `update` publishes nothing on the bus
 - /rm profile <name> switches while the addon is disabled
 
-### test_perf.lua (17)
+### test_perf.lua (19)
 
 - debug: the flag still flips and acks with LibKa0s absent
 - debug: /rm debug names the missing library instead of erroring
@@ -628,6 +628,8 @@ Total.
 - perf: the addon holds a real LibKa0s-Perf instance, on this addon's latch
 - perf: range.get declares its nesting within ticker.tick (performance-§3)
 - perf: container.render declares its nesting within ticker.tick (performance-§3)
+- perf: container.poll declares its nesting within ticker.tick (performance-§3)
+- perf: a steady tick that renders nothing is still recorded, in container.poll inside ticker.tick
 - perf: records identify this addon and land in its own global
 - perf: the ring is reachable through its own global and nowhere in AceDB
 - perf: brackets record nothing while capture is off
@@ -1169,7 +1171,7 @@ Total.
 | test_debuglog.lua | 14 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
-| test_perf.lua | 17 |
+| test_perf.lua | 19 |
 | test_bus.lua | 8 |
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
@@ -1206,4 +1208,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **936** |
+| **Total** | **938** |
