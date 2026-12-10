@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261211-001128`](20261211-001128/) | `291a591` | clean | 0.1.0 → 2.0.0 | 0/0 | 123 | 953/1/954 | pass | 29053 | 4306 | 6.3 | 2.2 | 15 | 0 | **green** |
 | [`20261210-234344`](20261210-234344/) | `94dec99` | clean | 0.1.0 → 2.0.0 | 0/0 | 123 | 953/1/954 | fail | 29050 | 4306 | 6.3 | 2.2 | 15 | 0 | **amber** |
 | [`20261209-221051`](20261209-221051/) | `9c7ad5d` | clean | 0.1.0 | 0/0 | 122 | 936/1/937 | pass | 28547 | 4218 | 6.4 | 2.2 | 15 | 0 | **green** |
 | [`20261209-194649`](20261209-194649/) | `82e206f` | clean | 0.1.0 | 0/0 | 122 | 934/1/935 | pass | 28472 | 4208 | 6.4 | 2.2 | 18 | 2 | **green** |
@@ -44,10 +45,10 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 ## Test suite
 
 **954 cases** — 953 passed, 0 failed, 1 skipped. The generated inventory
-[`20261210-234344/test-cases.md`](20261210-234344/test-cases.md) is the authority on which cases existed at this run;
+[`20261211-001128/test-cases.md`](20261211-001128/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **937 → 954** since the previous run.
+Unchanged from the previous run at 954 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -64,32 +65,32 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **15 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261210-234344/perf.json`](20261210-234344/perf.json).
+[`20261211-001128/perf.json`](20261211-001128/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `total-ms` | `bytes/iter` |
 |---|---|---|---|---|
-| `combatEdge` | 1000 | 0.01823 | 18.230 | 159.3 |
-| `settingsRead` | 10000 | 0.00091 | 9.105 | 0.0 |
-| `range.get` | 10000 | 0.00120 | 12.038 | 0.0 |
-| `range.get.hit` | 10000 | 0.00012 | 1.220 | 0.0 |
-| `ticker.tick` | 1000 | 0.08587 | 85.870 | 17.5 |
-| `ticker.tick.moving` | 1000 | 0.13490 | 134.901 | 17.0 |
-| `render.quiet` | 1000 | 0.13294 | 132.942 | 34.4 |
-| `container.render` | 1000 | 0.23883 | 238.834 | 959.8 |
-| `render.plates.quiet` | 1000 | 0.22033 | 220.332 | 2.6 |
-| `render.plates` | 1000 | 0.42341 | 423.407 | 1918.8 |
-| `render.plates.rules.quiet` | 1000 | 0.40481 | 404.808 | 0.6 |
-| `render.plates.rules` | 1000 | 0.95493 | 954.931 | 9207.5 |
-| `cursor.follow` | 10000 | 0.00327 | 32.743 | 0.0 |
-| `probeOverheadOff` | 1000 | 0.01736 | 17.357 | 0.0 |
-| `probeOverheadOn` | 1000 | 0.01875 | 18.750 | 0.0 |
+| `combatEdge` | 1000 | 0.00176 | 1.759 | 0.0 |
+| `settingsRead` | 10000 | 0.00052 | 5.214 | 0.0 |
+| `range.get` | 10000 | 0.00084 | 8.418 | 0.0 |
+| `range.get.hit` | 10000 | 0.00007 | 0.656 | 0.0 |
+| `ticker.tick` | 1000 | 0.02730 | 27.305 | 16.8 |
+| `ticker.tick.moving` | 1000 | 0.03101 | 31.014 | 16.4 |
+| `render.quiet` | 1000 | 0.05071 | 50.713 | 34.4 |
+| `container.render` | 1000 | 0.12072 | 120.720 | 959.8 |
+| `render.plates.quiet` | 1000 | 0.13094 | 130.943 | 2.6 |
+| `render.plates` | 1000 | 0.27336 | 273.356 | 1918.8 |
+| `render.plates.rules.quiet` | 1000 | 0.23844 | 238.437 | 0.6 |
+| `render.plates.rules` | 1000 | 0.54042 | 540.422 | 7673.0 |
+| `cursor.follow` | 10000 | 0.00221 | 22.063 | 0.0 |
+| `probeOverheadOff` | 1000 | 0.00214 | 2.142 | 0.0 |
+| `probeOverheadOn` | 1000 | 0.00193 | 1.929 | 0.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261210-234344`](20261210-234344/) — **this run's measurement, not its diff.** Max CCN **15** across 4306
+Current as of [`20261211-001128`](20261211-001128/) — **this run's measurement, not its diff.** Max CCN **15** across 4306
 functions, **0** of them warned on; 3 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 

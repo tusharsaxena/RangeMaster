@@ -1,0 +1,21 @@
+Ka0s Range Master — offline perf  (v0.1.0, label 'offline')
+
+scenario                        iters      ms/iter     total-ms   bytes/iter
+combatEdge                       1000      0.00176        1.759          0.0
+settingsRead                    10000      0.00052        5.214          0.0
+range.get                       10000      0.00084        8.418          0.0
+range.get.hit                   10000      0.00007        0.656          0.0
+ticker.tick                      1000      0.02730       27.305         16.8
+ticker.tick.moving               1000      0.03101       31.014         16.4
+render.quiet                     1000      0.05071       50.713         34.4
+container.render                 1000      0.12072      120.720        959.8
+render.plates.quiet              1000      0.13094      130.943          2.6
+render.plates                    1000      0.27336      273.356       1918.8
+render.plates.rules.quiet        1000      0.23844      238.437          0.6
+render.plates.rules              1000      0.54042      540.422       7673.0
+cursor.follow                   10000      0.00221       22.063          0.0
+probeOverheadOff                 1000      0.00214        2.142          0.0
+probeOverheadOn                  1000      0.00193        1.929          0.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261211-001128/perf.json
