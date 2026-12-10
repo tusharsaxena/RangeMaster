@@ -869,7 +869,7 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
-### test_settings_presets.lua (16)
+### test_settings_presets.lua (20)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
@@ -881,6 +881,10 @@ Total.
 - presets: Apply over an empty profile keeps the pick at once; with no pick it keeps what is there
 - presets: taking the picker down offers no skin picker and restores; a replaced profile is not restored
 - presets: Escape is the player's close; the settings mark closes it and opens General > Presets
+- presets: closing a new profile's first-run picker without a pick keeps the default preset, Simple
+- presets: a first-run close after previewing another preset keeps Simple, not the preview
+- presets: no default where the player chose: Not now, /rm preset, and a profile with containers
+- presets: a first-run close in combat owes the default to combat's end, on the same empty profile only
 - presets: combat starting restores a preview, and a pick in combat is refused
 - presets: a profile change while the picker is up shows only the new profile's preset picker
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
@@ -1185,7 +1189,7 @@ Total.
 | test_settings_containers.lua | 43 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
-| test_settings_presets.lua | 16 |
+| test_settings_presets.lua | 20 |
 | test_settings_refuse_combat.lua | 5 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 16 |
@@ -1209,4 +1213,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **939** |
+| **Total** | **943** |

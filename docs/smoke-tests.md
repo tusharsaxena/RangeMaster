@@ -11,7 +11,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 
 | ID range | Theme | What it covers |
 |---|---|---|
-| INSTALL-1..5 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin |
+| INSTALL-1..6 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
 | PANEL-1..4 | Panel | the landing page, General's three tabs, Defaults, tooltips |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
@@ -63,6 +63,14 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   skin's shadow unticked. Untick Use the skin's color on the first container's caption, `/reload` →
   it stays unticked (the move ran once). A second profile moves the same way the first time it is
   loaded. Result:
+- **INSTALL-6. Closing the first-run picker keeps Simple (PF-PR-RM; Ka0sAddonsCommonTasks
+  `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`).** On Retail, then on WoW Forever, make a new profile
+  (or log in a fresh character) → the preset picker shows. Press its close mark (or Escape) without
+  pressing Apply → the window closes, chat says `Simple preset applied: 4 range display(s)`, and
+  Target, Focus, Pet and Mouseover show their dots once those units exist; the skin picker opens next.
+  Repeat on another new profile pressing **Not now** → nothing is applied. **Fail:** an empty screen
+  after the close mark or Escape, a preset written on a profile that already had containers, or Not
+  now applying one. Result:
 
 ## Slash
 
@@ -1140,3 +1148,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | BANDS-18 (amended) | the LibKa0s v1.130.0 header group (OptionsHeader minor 2, `layout = "Flow"`; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-36), 2026-12-09 | the Band sets header now drawn in the library's own Flow group, released one render late, in place of this addon's bridge: the picker and four acts on the first open and after each act (New, Duplicate, Copy bands from, Delete) re-renders the page have not been seen in a client yet. Passed, the owner (owner-marked), 2026-12-10. |
 | MODES-9 (rewritten) | the LibKa0s v1.130.0 session pin (`panel.close = "session"`, Sim minor 8; Ka0sAddonsCommonTasks `docs/2026-12-09-ADDON_POLISH/`, G-21), 2026-12-09 | the idle step panel's close mark and Escape close, and the pin coming back at the next start, have not been seen in a client yet; the row's earlier pass was of the v1.129.0 idle pin it replaces. Passed, the owner (owner-marked), 2026-12-10. |
 | DIAG-6 | the 2026-12-10 perf findings (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-RM-02), 2026-12-10 | the `/rm diagnostics` ticker section (watched units, ticks, forced refreshes) has not been seen in a client yet |
+| INSTALL-6 | the first-run default preset (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-PR-RM; the owner, 2026-12-10), 2026-12-10 | closing a new profile's preset picker without a pick now keeps Simple; not yet seen in a client |

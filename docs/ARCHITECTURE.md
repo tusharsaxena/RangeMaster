@@ -159,7 +159,7 @@ The ticker itself is a `C_Timer.NewTicker`, not an event; the stand-down cancels
 rebuild, which stays owed: a `Rebuild` asked while stood down arms nothing, and the stand-up runs an
 owed rebuild at once (`NS.Range.RunOwedRebuild`). The skin picker holds one `PLAYER_REGEN_ENABLED`
 target of its own while a first-run show waits out combat, the one-time skin notice holds another
-while it is owed through combat (`core/SkinSetup.lua`), and the first-run preset picker a third while its show waits out combat (`settings/Presets.lua`, `NS.MaybeShowPresetPicker`); each is a tracked `NS.NewBusTarget()`, so the stand-down drops all three.
+while it is owed through combat (`core/SkinSetup.lua`), and the first-run preset picker a third while its show waits out combat (`settings/Presets.lua`, `NS.MaybeShowPresetPicker`), and a fourth while the default preset a first-run close in combat owes waits for combat's end (`settings/Presets.lua`, `oweDefault`); each is a tracked `NS.NewBusTarget()`, so the stand-down drops all four.
 
 ## Taint Notes
 
