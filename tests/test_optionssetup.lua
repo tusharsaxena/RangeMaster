@@ -89,6 +89,8 @@ test("the live and degraded builds veto exactly the same rows from Reset All", f
   assertEqual(degraded, shared(live),
     "the degraded reset vetoes a different row set than the live one")
   T.mocks.__fireTimers()
+  -- The live reset seeded the shared profile with Simple (core/Database.lua's SeedStarters).
+  T.clearSeed()
 end)
 
 -- Run one build's Reset All against a probe sessionOnly row -- the one kind of row both walks
@@ -127,6 +129,8 @@ test("Reset All resets a sessionOnly row and fires its onChange once, on both bu
     assertEqual(changes[1], true, label .. ": and it receives the default")
   end
   T.mocks.__fireTimers()
+  -- The live reset seeded the shared profile with Simple (core/Database.lua's SeedStarters).
+  T.clearSeed()
 end)
 
 

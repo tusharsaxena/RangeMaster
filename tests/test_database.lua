@@ -106,9 +106,10 @@ test("database: a profile reset re-reads the latch and traces once", function()
   assertTrue(NS.IsStoodDown(), "precondition: down")
   db:ResetProfile()
   assertFalse(NS.IsStoodDown(), "the reset profile is enabled, and the addon came back up")
-  -- The reset profile is fresh, so the first-run picker came up and previews Simple on it; close it
-  -- unanswered, so the shared profile carries no preview into the suites after this one.
-  NS.HidePresetPicker()
+  -- The reset profile is fresh, so the load pass seeded Simple and the first-run picker came up over
+  -- it; close it unanswered and clear the seed, so the shared profile carries no containers into the
+  -- suites after this one.
+  assertEqual(T.clearSeed(), 4, "the reset profile starts on Simple again")
 end)
 
 -- ---------------------------------------------------------------------------
@@ -262,6 +263,10 @@ local function migrate(db, body)
     NS:RunMigrations()
     if body then body(db) end
   end)
+  -- A fresh profile here is seeded (SeedStarters): its renderer instances go, so no later suite finds
+  -- their units still watched.
+  NS.Container.__reset()
+  NS.CM.__reset()
   NS.db = savedDb
   if not ok then error(err, 0) end
 end
@@ -307,9 +312,14 @@ test("database: step 1 runs once, and a container made after it takes the new de
   assertEqual(p.containers[1].frame.border.alpha, 1, "migrated")
   assertEqual(p.containers[2].frame.border.alpha, 0.25, "a container stored after the stamp gets the default")
   assertEqual(p.containers[2].elements.indicator.style, "matte", "and the matte dot")
+  -- A fresh install climbs the ladder against a profile with no container; the starter seed is
+  -- written after it (core/Database.lua's SeedStarters), so the seed takes the template's looks.
   local fresh = {}
   migrate({ profile = fresh })
-  assertNil(fresh.containers and next(fresh.containers), "a fresh profile has no container to migrate")
+  assertEqual(#fresh.containerOrder, 4, "the fresh profile is seeded after the ladder")
+  for _, c in pairs(fresh.containers) do
+    assertEqual(c.elements.indicator.style, "matte", "a seeded container was never migrated as a v0 one")
+  end
 end)
 
 test("database: step 1 through the real InitDB, against a stored v0 RangeMasterDB with two profiles", function()

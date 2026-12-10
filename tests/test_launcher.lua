@@ -592,6 +592,9 @@ test("launcher: Reset all settings cannot un-hide the button", function()
   assertFalse(NS.GetSetting(NS.Constants.MINIMAP_PATH), "and the row still reads unchecked")
 
   NS.SetByPath(NS.Constants.MINIMAP_PATH, true)
+  -- The reset profile was seeded with Simple (core/Database.lua's SeedStarters) and its first-run
+  -- picker shown: both go (tests/run.lua's clearSeed), so later suites start empty.
+  T.clearSeed()
 end)
 
 test("launcher: the General page's Defaults button cannot un-hide the button either", function()

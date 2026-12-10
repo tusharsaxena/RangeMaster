@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1864883)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-944%2F944_passing-green)
+![Tests](https://img.shields.io/badge/Tests-953%2F953_passing-green)
 
 Range Master lets you build your own range displays. Each one is a
 container that watches one unit: your target, your focus, your pet, whatever is under your mouse, or
@@ -29,8 +29,9 @@ Screenshots arrive with the first release.
 
 ## Usage
 
-The first time you log in, a small window called **Choose a preset** opens. Its dropdown holds six
-starting sets. Each one puts displays for your target, focus, pet and mouseover free on screen:
+A new profile starts on the Simple preset, so your target, focus, pet and mouseover each have a
+colored dot from the first login. A small window called **Choose a preset** opens over them the
+first time. Its dropdown holds six starting sets. Each one puts displays for your target, focus, pet and mouseover free on screen:
 
 - Simple shows a colored dot.
 - Intermediate (Range Text) shows the band's name.
@@ -40,9 +41,9 @@ starting sets. Each one puts displays for your target, focus, pet and mouseover 
 - Ka0s is the author's own setup: the number over the band name with no frame, and the number on your target's nameplate.
 
 Pick one and it shows on your real screen with sample ranges. **Apply** keeps it, while **Not now**,
-Escape or the close button put your own displays back. On a brand-new profile with no displays yet,
-Escape and the close button keep Simple instead, so you never start with an empty screen; **Not now**
-still starts you with none. The skin picker comes up next. `/rm preset`
+Escape or the close button put your own displays back (Simple, on a new profile). Applying another
+preset over that untouched Simple doesn't ask first, since you'd lose nothing. The skin picker comes
+up next. `/rm preset`
 opens the window again and `/rm preset simple` applies one by name (`text`, `numbers`, `advanced`,
 `expert` and `ka0s` work too). There's also a card for each on General → Presets. If you already have
 displays, applying a preset asks first, and **Undo last preset** (or `/rm preset undo`) brings them
