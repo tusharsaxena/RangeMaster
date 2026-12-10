@@ -616,7 +616,7 @@ Total.
 - a refused `update` publishes nothing on the bus
 - /rm profile <name> switches while the addon is disabled
 
-### test_perf.lua (17)
+### test_perf.lua (19)
 
 - debug: the flag still flips and acks with LibKa0s absent
 - debug: /rm debug names the missing library instead of erroring
@@ -628,6 +628,8 @@ Total.
 - perf: the addon holds a real LibKa0s-Perf instance, on this addon's latch
 - perf: range.get declares its nesting within ticker.tick (performance-§3)
 - perf: container.render declares its nesting within ticker.tick (performance-§3)
+- perf: container.poll declares its nesting within ticker.tick (performance-§3)
+- perf: a steady tick that renders nothing is still recorded, in container.poll inside ticker.tick
 - perf: records identify this addon and land in its own global
 - perf: the ring is reachable through its own global and nowhere in AceDB
 - perf: brackets record nothing while capture is off
@@ -867,7 +869,7 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
-### test_settings_presets.lua (16)
+### test_settings_presets.lua (20)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
@@ -879,6 +881,10 @@ Total.
 - presets: Apply over an empty profile keeps the pick at once; with no pick it keeps what is there
 - presets: taking the picker down offers no skin picker and restores; a replaced profile is not restored
 - presets: Escape is the player's close; the settings mark closes it and opens General > Presets
+- presets: closing a new profile's first-run picker without a pick keeps the default preset, Simple
+- presets: a first-run close after previewing another preset keeps Simple, not the preview
+- presets: no default where the player chose: Not now, /rm preset, and a profile with containers
+- presets: a first-run close in combat owes the default to combat's end, on the same empty profile only
 - presets: combat starting restores a preview, and a pick in combat is refused
 - presets: a profile change while the picker is up shows only the new profile's preset picker
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
@@ -909,7 +915,7 @@ Total.
 - Skin seam: a profile switch applies the new profile's skin, and back
 - Skin seam: a profile switch applies the new profile's Font outline, and back
 
-### test_skin_picker.lua (16)
+### test_skin_picker.lua (17)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -920,6 +926,7 @@ Total.
 - Skin picker: a new profile and a reset profile show it again
 - Skin picker: the title is Choose a skin, the name line names this addon, and the eye shows
 - Skin picker: the player's close marks it seen; this addon's own hide does not
+- Skin picker: a new profile's picker closed with no choice leaves the client's default skin
 - Skin picker: a profile that has seen it takes a shown picker down, unmarked
 - Skin picker: the stand-down takes the picker down, unseen
 - Skin verb: the row sits right after config, with the library's help words
@@ -1042,12 +1049,13 @@ Total.
 - disabled 10: a disabled hold taken in combat and released after it stands up out of combat
 - disabled 10: a perf hold taken in combat and released after it stands up out of combat
 
-### test_diagnostics.lua (8)
+### test_diagnostics.lua (9)
 
 - diagnostics: the report carries every section's facts, and no section fails
 - diagnostics: stood down, the events section says so rather than listing nothing
 - diagnostics: the row sits straight after debug and its text is routed through NS.L
 - diagnostics: the sections change nothing, and the run only turns logging on
+- diagnostics: the ticker section names the watched units and counts forced refreshes
 - diagnostics: the session's rejected events are folded into the report
 - diagnostics: an over-cap report ends in the truncated line, then the end marker
 - diagnostics: the chat line is ours to localize and names the line count
@@ -1169,7 +1177,7 @@ Total.
 | test_debuglog.lua | 14 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
-| test_perf.lua | 17 |
+| test_perf.lua | 19 |
 | test_bus.lua | 8 |
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
@@ -1182,10 +1190,10 @@ Total.
 | test_settings_containers.lua | 43 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
-| test_settings_presets.lua | 16 |
+| test_settings_presets.lua | 20 |
 | test_settings_refuse_combat.lua | 5 |
 | test_skinsetup.lua | 12 |
-| test_skin_picker.lua | 16 |
+| test_skin_picker.lua | 17 |
 | test_skin_picker_preview.lua | 9 |
 | test_glyphs.lua | 1 |
 | test_locale.lua | 4 |
@@ -1196,7 +1204,7 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_events.lua | 3 |
 | test_disabled.lua | 21 |
-| test_diagnostics.lua | 8 |
+| test_diagnostics.lua | 9 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
@@ -1206,4 +1214,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **936** |
+| **Total** | **944** |

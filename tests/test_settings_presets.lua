@@ -230,13 +230,16 @@ end)
 test("presets: Escape is the player's close; the settings mark closes it and opens General > Presets", function()
   withPicker(function(_, C)
     NS.MaybeShowPresetPicker()
+    local out
     local asks = countSkinAsks(function()
-      E.capture(function()
+      out = E.capture(function()
         P.frame:Hide()
         P.frame:GetScript("OnHide")(P.frame)
       end)
     end)
     assertEqual(asks, 1, "Escape (UISpecialFrames) offers the skin picker next")
+    assertEqual(units(), "target,focus,pet,mouseover", "Escape on a new profile's first-run picker keeps Simple")
+    assertTrue(E.said(out, "Simple preset applied"), "and says so")
 
     local opened
     local saved = NS.OpenOptionsPanel
@@ -247,7 +250,8 @@ test("presets: Escape is the player's close; the settings mark closes it and ope
       assertEqual(countSkinAsks(function() E.capture(function() C.settings() end) end), 0,
         "no skin picker over the panel")
       assertFalse(shownNow())
-      assertEqual(#CM.List(), 0, "the preview is restored")
+      assertEqual(#CM.List(), 4, "the preview is restored to the player's own (the default Escape kept)")
+      assertFalse(Presets.IsPreviewing())
       assertEqual(opened, "general", "the General page")
       local ctx = E.page("general", "General")
       assertEqual(ctx.activeTab, "Presets", "on its Presets tab")
@@ -255,6 +259,82 @@ test("presets: Escape is the player's close; the settings mark closes it and ope
     NS.OpenOptionsPanel = saved
     NS.__generalTab = nil
     if not ok then error(err, 0) end
+  end)
+end)
+
+test("presets: closing a new profile's first-run picker without a pick keeps the default preset, Simple", function()
+  -- The owner, 2026-12-10: Range Master's first load on Retail showed nothing, because the close mark
+  -- restored the empty profile. red under: a close mark that restores (as Not now) on the first run.
+  withPicker(function(_, C)
+    NS.SetByPath("locked", true)
+    NS.MaybeShowPresetPicker()
+    local out
+    local asks = countSkinAsks(function() out = E.capture(function() C.close() end) end)
+    assertFalse(shownNow(), "the close mark closes it")
+    assertEqual(units(), "target,focus,pet,mouseover", "the default preset is kept")
+    assertFalse(Presets.IsPreviewing(), "kept, not left as a preview")
+    assertTrue(E.said(out, "Simple preset applied"), "and says so")
+    assertTrue(Presets.CanUndo(), "Undo puts back the empty profile")
+    assertFalse(NS.IsTestMode(), "test mode goes off")
+    assertTrue(NS.GetSetting("locked"), "locked, as an Apply leaves it")
+    assertEqual(asks, 1, "the skin picker is offered next")
+  end)
+end)
+
+test("presets: a first-run close after previewing another preset keeps Simple, not the preview", function()
+  withPicker(function(_, C)
+    NS.MaybeShowPresetPicker()
+    C.pick("expert")
+    E.capture(function() countSkinAsks(function() C.close() end) end)
+    assertEqual(units(), "target,focus,pet,mouseover", "a preview is not a choice: the default is kept")
+    assertEqual(#CM.List(), 4)
+  end)
+end)
+
+test("presets: no default where the player chose: Not now, /rm preset, and a profile with containers", function()
+  withPicker(function(p, C)
+    NS.MaybeShowPresetPicker()
+    E.capture(function() countSkinAsks(function() C.dismiss() end) end)
+    assertEqual(#CM.List(), 0, "Not now is the deliberate skip: the profile stays empty")
+
+    assertEqual(p.seeded, true)
+    NS.ShowPresetPicker()
+    E.capture(function() countSkinAsks(function() C.close() end) end)
+    assertEqual(#CM.List(), 0, "/rm preset on demand never applies a default")
+
+    p.seeded = false
+    CM.Create("pet")
+    NS.MaybeShowPresetPicker()
+    C.pick("simple")
+    E.capture(function() countSkinAsks(function() C.close() end) end)
+    assertEqual(units(), "pet", "a first run over the player's own containers restores them")
+  end)
+end)
+
+test("presets: a first-run close in combat owes the default to combat's end, on the same empty profile only", function()
+  withPicker(function(p, C)
+    NS.MaybeShowPresetPicker()
+    M.InCombatLockdown = function() return true end
+    E.capture(function() countSkinAsks(function() C.close() end) end)
+    assertFalse(shownNow())
+    assertEqual(#CM.List(), 0, "nothing is built in combat")
+    M.InCombatLockdown = function() return false end
+    local out = E.capture(function() M.__fireEvent("PLAYER_REGEN_ENABLED") end)
+    assertEqual(units(), "target,focus,pet,mouseover", "combat ending keeps the default")
+    assertTrue(E.said(out, "Simple preset applied"))
+    E.capture(function() M.__fireEvent("PLAYER_REGEN_ENABLED") end)
+    assertEqual(#CM.List(), 4, "owed once")
+
+    CM.Clear()
+    CM.FlushPending()
+    p.seeded = false
+    NS.MaybeShowPresetPicker()
+    M.InCombatLockdown = function() return true end
+    E.capture(function() countSkinAsks(function() C.close() end) end)
+    M.InCombatLockdown = function() return false end
+    CM.Create("focus")
+    E.capture(function() M.__fireEvent("PLAYER_REGEN_ENABLED") end)
+    assertEqual(units(), "focus", "a container made since: the default is not written over it")
   end)
 end)
 

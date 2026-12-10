@@ -51,6 +51,19 @@ local function lifecycleSection(out)
     out:add("Life", "bus: %s", stoodDown() and "stood down (every tracked subscription released)" or "live")
 end
 
+--- The range ticker: whether it runs, what it watches, and the reads it made since login. A tick
+--- reads each watched unit once; a forced refresh (an event, a retarget, a new watcher) reads outside
+--- the cadence, so `range.get` calls per tick in a perf capture are watched units plus refreshes.
+local function tickerSection(out)
+    local T = NS.Ticker
+    out:add("Ticker", "running=%s interval=%s", T.IsRunning(), T.Interval() or "none")
+    local list = T.WatchList()
+    out:joined("Ticker", ("watched units (%d):"):format(#list), list)
+    local c = T.Counts()
+    out:add("Ticker", "since login: ticks=%d forced refreshes=%d forced unit reads=%d",
+        c.ticks, c.forced, c.forcedReads)
+end
+
 local function settingsSection(out)
     out:nonDefaults(NS.Schema,
         function(row) return NS.GetSetting(row.path) end,
@@ -103,6 +116,7 @@ end
 local SECTIONS = {
     { "state",     stateSection },
     { "lifecycle", lifecycleSection },
+    { "ticker",    tickerSection },
     { "settings",  settingsSection },
     { "events",    eventsSection },
     { "rejected",  rejectedSection },

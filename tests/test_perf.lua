@@ -187,7 +187,7 @@ end)
 test("perf: the addon holds a real LibKa0s-Perf instance, on this addon's latch", function()
   assertTrue(type(P.Note) == "function" and type(P.BuildRecord) == "function",
     "NS.Perf is the library instance, not the degradation stub")
-  assertEqual(table.concat(P.BUCKET_ORDER, ","), "combatEdge,ticker.tick,range.get,container.render,cursor.follow",
+  assertEqual(table.concat(P.BUCKET_ORDER, ","), "combatEdge,ticker.tick,range.get,container.render,container.poll,cursor.follow",
     "the descriptor's declared buckets, in report order, and nothing undeclared")
 end)
 
@@ -197,6 +197,38 @@ end)
 
 test("perf: container.render declares its nesting within ticker.tick (performance-§3)", function()
   assertEqual(P.BUCKET_WITHIN["container.render"], "ticker.tick", "declared with `within`, not in prose")
+end)
+
+test("perf: container.poll declares its nesting within ticker.tick (performance-§3)", function()
+  assertEqual(P.BUCKET_WITHIN["container.poll"], "ticker.tick", "declared with `within`, not in prose")
+end)
+
+test("perf: a steady tick that renders nothing is still recorded, in container.poll inside ticker.tick", function()
+  -- The 2026-12-10 Forever capture (docs/perf-analysis/20261210-121945, Action 1): the band-rule poll
+  -- on every unmoved read was bracketed only when it ended in a render, so 77% of ticker.tick sat in
+  -- no bucket. red under: noting the steady poll only `if rendered`, or in container.render.
+  reset()
+  local LRC = mocks.LibStub("LibRangeCheck-3.0", true)
+  local realGet, hadTarget = LRC.GetRange, mocks.__unitExists.target
+  LRC.GetRange = function() return 20, 25 end
+  mocks.__unitExists.target = true
+  local id = NS.CM.Create("target")
+  NS.CM.FlushPending()
+  NS.Ticker.__handle().fn()   -- settle: whatever the watch left owed is read and sent
+  P.Reset()
+  P.on = true
+  mocks.__profileMs = 1
+  NS.Ticker.__handle().fn()   -- an unmoved read: OnSteady, no RANGE_UPDATED
+  P.on = false
+  local recorded = P.__buckets()
+  NS.CM.Delete(id)
+  NS.CM.FlushPending()
+  LRC.GetRange, mocks.__unitExists.target = realGet, hadTarget
+  assertTrue(recorded["container.poll"] ~= nil, "the steady poll was not bracketed")
+  assertEqual(recorded["container.poll"].calls, 1, "one poll for the one unmoved unit")
+  assertEqual(recorded["container.poll"].observedWithin, "ticker.tick", "observed inside the tick")
+  assertNil(recorded["container.render"], "nothing moved, so nothing rendered")
+  reset()
 end)
 
 test("perf: records identify this addon and land in its own global", function()
@@ -246,6 +278,8 @@ test("perf: every declared bucket is reached by a real bracket", function()
   local id = NS.CM.Create("target")
   NS.CM.FlushPending()
   far = true
+  NS.Ticker.__handle().fn()
+  -- A second tick on the same bracket: the steady poll (container.poll).
   NS.Ticker.__handle().fn()
   -- The cursor follow's one OnUpdate (modules/Anchors_Cursor.lua), armed by a shown cursor container.
   NS.CM.Get(id).anchor.mode = "cursor"

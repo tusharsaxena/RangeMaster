@@ -76,7 +76,7 @@ subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diag
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
 `test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
 `settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 74, vendored with
-LibKa0s v1.130.1 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+LibKa0s v1.131.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 ## The case inventory
 

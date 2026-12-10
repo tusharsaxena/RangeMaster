@@ -1087,23 +1087,24 @@ local function onRangeUpdated(_, unit, state, lo, hi)
 end
 
 --- A steady read (NS.Ticker.OnSteady): the instances on that unit re-ask their spell chips and their
---- band rules. One that renders is recorded in container.render like a RANGE_UPDATED render; one on a
---- set with no rule and no chips costs its set's yard pick. The unlocked placeholder (inst.stand, set
---- by Render) reports no band to the sounds here either, as on the render path.
+--- band rules (bucket container.poll, noted on every poll whether or not one rendered: the resolve is
+--- the tick's main cost even when nothing moves). One on a set with no rule and no chips costs its
+--- set's yard pick. The unlocked placeholder (inst.stand, set by Render) reports no band to the sounds
+--- here either, as on the render path.
 local function onSteady(unit)
     local set = byUnit[unit]
     if not set then return end
     local t0 = Perf.on and debugprofilestop()
-    local rendered, now = false, nil
+    local now
     for inst in pairs(set) do
-        if inst:PollSpells() then rendered = true end
+        inst:PollSpells()
         local snd = inst.shown and not inst.stand and inst.container and inst.container.sounds
         if snd and snd.enabled then
             now = now or GetTime()
             NS.Sounds.OnBand(inst, inst.bandIndex, now)
         end
     end
-    if t0 and rendered then Perf.Note("container.render", debugprofilestop() - t0, NS.Range.PerfParent()) end
+    if t0 then Perf.Note("container.poll", debugprofilestop() - t0, NS.Range.PerfParent()) end
 end
 
 local target = NS.NewBusTarget()

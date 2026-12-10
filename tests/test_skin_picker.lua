@@ -21,6 +21,9 @@ local O = NS.Helpers
 local Skin = mocks.LibStub("LibKa0s-Skin-1.0")
 local OWNER = "RangeMaster"
 local PATH = "skin.pickerSeen"
+-- The client's default skin under the active kit profile: WoW Forever on forever, Ka0s Default on
+-- retail. Pinned from the profile, never read back from the addon.
+local CLIENT_SKIN = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "ka0s"
 
 -- Every frame built from here on, by parent, so a case can reach the picker list's rows: the
 -- shared mock's frames do not list their children, and the picker builds its window, rows
@@ -250,6 +253,29 @@ test("Skin picker: the player's close marks it seen; this addon's own hide does 
     assertEqual(seen(), true, "the player's close sets pickerSeen")
     assertEqual(NS.MaybeShowSkinPicker(), nil, "and it does not show again")
   end)
+end))
+
+test("Skin picker: a new profile's picker closed with no choice leaves the client's default skin", clean(function()
+  -- The owner's ruling of 2026-12-10 (PF-LK-04, LibKa0s v1.131.0, OptionsSkinPicker minor 13): a
+  -- player who just closes a new profile's skin window still wears the client's default, WoW Forever
+  -- on Forever and Ka0s Default on Retail. This addon's get (NS.SkinChoice) answers the profile's
+  -- stored skin, which defaults/Profile.lua seeds with Skin:DefaultSkin(), so the close leaves that
+  -- skin worn and stored; the library's settle finds a skin and writes nothing over it.
+  local db = NS.db
+  local ok, err = pcall(quietly, function()
+    db:SetProfile("PickerDefaultProbe")
+    NS.PresetPicker.__controls.dismiss()   -- the first-run preset picker goes first
+    local f = NS.MaybeShowSkinPicker()
+    assertTrue(f ~= nil and f:IsShown(), "a new profile shows the library's picker")
+    f.close:__fire("OnClick")
+    assertTrue(not f:IsShown(), "the close control closes it")
+    assertEqual(seen(), true, "the player's close marks it seen")
+    assertEqual(NS.GetSetting("skin.skin"), CLIENT_SKIN, "the client's default skin is stored")
+    assertEqual(select(2, Skin:GetChoice(OWNER)), CLIENT_SKIN, "and worn")
+  end)
+  db:SetProfile("Default")
+  if db.DeleteProfile then pcall(db.DeleteProfile, db, "PickerDefaultProbe", true) end
+  if not ok then error(err, 0) end
 end))
 
 test("Skin picker: a profile that has seen it takes a shown picker down, unmarked", onWindow(function(f)

@@ -163,8 +163,10 @@ NS.PRESETS_TAB = {
 -- with no containers of its own (a new one) the window previews Simple, its selection, as it opens,
 -- so the screen is never empty under it; one with containers keeps them on screen until a pick. APPLY keeps the pick behind the confirm when the player has
 -- containers of their own (the window stays up under it), then locks and turns test mode off; with
--- nothing picked it keeps what is there. NOT NOW, the close mark and Escape restore the player's set
--- and put back the lock the window found. Every close the player makes offers the skin picker next,
+-- nothing picked it keeps what is there. NOT NOW (the deliberate skip) restores the player's set and
+-- puts back the lock the window found; so do the close mark and Escape, EXCEPT on the first-run
+-- showing over a profile with no containers of its own, where they keep the DEFAULT preset, Simple
+-- (below: a new profile must not load to an empty screen). Every close the player makes offers the skin picker next,
 -- except the settings mark's, which opens General > Presets (the skin picker is modal and would cover
 -- the panel; it stays due). This addon's own hides (NS.HidePresetPicker: the stand-down, a profile
 -- event, AceDB's shutdowns) restore too, offer nothing and leave the skin picker alone.
@@ -202,10 +204,25 @@ local BLURBS = {
 -- The window's session state: `sel` what the dropdown shows, `picked` whether the player chose
 -- anything since it opened, `lockedAtOpen` the lock it found and `lockProfile` the profile it found
 -- it in (nil while down), `open` whether this showing has not closed yet.
-local state = { sel = "simple", picked = false, lockedAtOpen = true, lockProfile = nil, open = false }
+-- `firstRun` whether this showing is the profile's first-run one (MaybeShowPresetPicker), not `/rm preset`.
+local state = { sel = "simple", picked = false, lockedAtOpen = true, lockProfile = nil, open = false,
+    firstRun = false }
 local closing = false     -- true while this file hides the window itself, so OnHide is not a close
 local toSettings = false  -- true while the settings mark closes it: no skin picker over the panel
 local holdTarget          -- the one-shot PLAYER_REGEN_ENABLED target while a showing waits out combat
+
+-- THE FIRST-RUN DEFAULT (the owner, 2026-12-10: Range Master's first load on Retail showed nothing,
+-- because closing the picker applied no preset). Closing the first-run showing with the close mark or
+-- Escape, over a profile with no containers of its own, keeps DEFAULT_KEY. Simple is the simplest
+-- preset that still shows something useful: four containers (target, focus, pet, mouseover) with one
+-- element each, the band-colored dot; Text and Numbers are as small but each shows one element too,
+-- and Simple is the window's own selection, so the screen keeps what the player was looking at.
+-- Not now stays the deliberate skip (the profile left empty), the settings mark opens the Presets tab
+-- to choose there, and `/rm preset` on demand never applies a default. Closed in combat (a preview is
+-- refused then), the default is owed to PLAYER_REGEN_ENABLED, and applied only if the same profile is
+-- still empty and the addon stands up.
+local DEFAULT_KEY = "simple"
+local defaultTarget, defaultProfile   -- the one-shot PLAYER_REGEN_ENABLED target of an owed default
 
 NS.PresetPicker = NS.PresetPicker or {}
 local Picker = NS.PresetPicker
@@ -311,7 +328,7 @@ local function finish(locked)
     closing = false
     state.picked = false
     if state.open then print(L["Type /rm unlock to move your range displays."]) end
-    state.open = false
+    state.open, state.firstRun = false, false
     if not toSettings and NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
 end
 
@@ -336,6 +353,44 @@ local function keep(key)
         #NS.CM.List())
     NS.RequestPanelRefresh()
     finish(true)
+end
+
+local function dropOwedDefault()
+    if defaultTarget then defaultTarget:UnregisterEvent("PLAYER_REGEN_ENABLED") end
+    defaultTarget, defaultProfile = nil, nil
+end
+
+--- Combat ended with the default owed: kept when the profile it was owed to is still the active one,
+--- still has no containers, and the addon stands up.
+local function payOwedDefault()
+    local owed = defaultProfile
+    dropOwedDefault()
+    if NS.IsStoodDown() or not (NS.db and NS.db.profile == owed) or #NS.CM.List() > 0 then return end
+    Presets.Apply(DEFAULT_KEY)
+    NS.Debug("Presets", "first-run close in combat: the default preset kept once combat ended")
+    printf(L["%s preset applied: %d range display(s). /rm preset undo puts back what was there."],
+        Presets.Describe(DEFAULT_KEY).name, #NS.CM.List())
+    NS.RequestPanelRefresh()
+end
+
+local function oweDefault()
+    dropOwedDefault()
+    defaultTarget = NS.NewBusTarget and NS.NewBusTarget()
+    if not defaultTarget then return end
+    defaultProfile = NS.db and NS.db.profile
+    NS.SafeRegisterEvent(defaultTarget, "PLAYER_REGEN_ENABLED", payOwedDefault, NS.State.rejectedEvents)
+end
+
+--- The close mark and Escape: the first-run showing over a profile with nothing of its own keeps
+--- the default preset (in combat, once combat ends); every other showing closes as Not now does.
+local function close()
+    if not (state.firstRun and Presets.OwnContainerCount() == 0) then return dismiss() end
+    if InCombatLockdown() then
+        dismiss()
+        return oweDefault()
+    end
+    NS.Debug("Presets", "first-run picker closed without a pick: the default preset kept")
+    keep(DEFAULT_KEY)
 end
 
 local function apply()
@@ -422,11 +477,11 @@ local function buildMarks(f)
             makeClose = function(parent, onClick)
                 return NS.MakeCloseButton(parent, onClick) or plainClose(parent, onClick)
             end,
-            close = function() dismiss() end, settings = openSettings })
+            close = function() close() end, settings = openSettings })
         f.close, f.settings = hb.close, hb.settings
         return hb.right
     end
-    f.close = NS.MakeCloseButton(f, function() dismiss() end) or plainClose(f, function() dismiss() end)
+    f.close = NS.MakeCloseButton(f, function() close() end) or plainClose(f, function() close() end)
     f.close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, -6)
     return { f.close }
 end
@@ -498,7 +553,7 @@ local function build()
     -- window still shown, and a hide this file makes itself is not the player's: neither is a close.
     f:SetScript("OnHide", function(self)
         if closing or (self.IsShown and self:IsShown()) then return end
-        dismiss()
+        close()
     end)
     NS.ApplySkin(f)
     buildChrome(f)
@@ -578,11 +633,13 @@ end
 
 --- Show the window, fresh when it was down: Simple selected, nothing picked, placed, the containers
 --- unlocked and test mode on. The skin picker goes down first, unmarked; it comes back after the close.
-local function show()
+--- `firstRun` true for the profile's first-run showing (its close keeps the default preset).
+local function show(firstRun)
     local f = Picker.frame or build()
     local fresh = not f:IsShown()
     if fresh then
         state.sel, state.picked, state.open = "simple", false, true
+        state.firstRun = firstRun == true
         place(f)
         openUnlocked()
     end
@@ -616,7 +673,7 @@ function NS.MaybeShowPresetPicker()
     end
     Presets.MarkPickerSeen()
     NS.Debug("Presets", "first-run picker shown")
-    show()
+    show(true)
     return true
 end
 
@@ -636,13 +693,14 @@ end
 --- is dropped, not restored, and no lock is written.
 function NS.HidePresetPicker(replaced)
     dropHold()
+    dropOwedDefault()
     dropConfirm()
     if replaced then Presets.DropPreview() end
     local f = Picker.frame
     if not (f and f:IsShown()) then return end
     if Presets.EndPreview(false) then NS.SelectContainer(nil) end
     settle(state.lockedAtOpen, replaced)
-    state.picked, state.open = false, false
+    state.picked, state.open, state.firstRun = false, false, false
     closing = true
     f:Hide()
     closing = false
@@ -680,5 +738,5 @@ end
 -- and its dropdown call them.
 function NS.__presetPickerHeld() return holdTarget ~= nil end
 Picker.__controls = { pick = function(k) pick(k) end, apply = function() apply() end,
-    dismiss = function() dismiss() end, settings = function() openSettings() end,
+    dismiss = function() dismiss() end, close = function() close() end, settings = function() openSettings() end,
     toggleLock = function() toggleLock() end, toggleTest = function() toggleTest() end }

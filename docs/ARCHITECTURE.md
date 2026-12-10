@@ -46,7 +46,7 @@ How each one works, its seams and its edge cases: `docs/data-flow.md`, *Componen
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.130.1 (whole, its icons and sounds pruned to
+LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.131.0 (whole, its icons and sounds pruned to
 `CLAUDE.md`'s declarations) and LibRangeCheck-3.0 MINOR 39 (commit and source in root
 `DEPENDENCIES.md`). Which LibKa0s modules are wired, one setup file each: `docs/module-map.md`.
 
@@ -159,7 +159,7 @@ The ticker itself is a `C_Timer.NewTicker`, not an event; the stand-down cancels
 rebuild, which stays owed: a `Rebuild` asked while stood down arms nothing, and the stand-up runs an
 owed rebuild at once (`NS.Range.RunOwedRebuild`). The skin picker holds one `PLAYER_REGEN_ENABLED`
 target of its own while a first-run show waits out combat, the one-time skin notice holds another
-while it is owed through combat (`core/SkinSetup.lua`), and the first-run preset picker a third while its show waits out combat (`settings/Presets.lua`, `NS.MaybeShowPresetPicker`); each is a tracked `NS.NewBusTarget()`, so the stand-down drops all three.
+while it is owed through combat (`core/SkinSetup.lua`), and the first-run preset picker a third while its show waits out combat (`settings/Presets.lua`, `NS.MaybeShowPresetPicker`), and a fourth while the default preset a first-run close in combat owes waits for combat's end (`settings/Presets.lua`, `oweDefault`); each is a tracked `NS.NewBusTarget()`, so the stand-down drops all four.
 
 ## Taint Notes
 
