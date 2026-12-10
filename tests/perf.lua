@@ -46,6 +46,12 @@ Loader.loadAll(Loader.xmlFiles("libs/LibKa0s/LibKa0s.xml"), NS, mocks)
 Loader.loadAll({ "libs/LibRangeCheck-3.0/LibRangeCheck-3.0.lua" }, NS, mocks)
 Loader.loadAll(Loader.tocFiles("RangeMaster.toc"), NS, mocks)
 NS:InitDB()
+-- InitDB's load pass seeds a brand-new profile with the Simple preset (core/Database.lua's
+-- SeedStarters, RM-SEED-01). The scenarios below count watches, ticks and range calls from an empty
+-- registry, as tests/run.lua's suites do, so the seeded containers go before the first one.
+NS.CM.Clear()
+NS.CM.FlushPending()
+NS.Container.__reset()
 
 local results, failures = {}, {}
 

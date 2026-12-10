@@ -6,7 +6,7 @@ NS.name = addonName
 
 -- The fallback version. core/EnvSetup.lua's NS.Version() prefers the TOC's `## Version:` field and
 -- answers this only when the manifest cannot be read (a headless run, a client with no reader).
-NS.version = "0.1.0"
+NS.version = "2.0.0"
 
 -- The cyan [RM] chat tag (slash-commands-§4). One constant so every line prints identically;
 -- core/CoreSetup.lua hands it to the library printer as a FUNCTION so a later change is not frozen.
