@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1864883)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-952%2F952_passing-green)
+![Tests](https://img.shields.io/badge/Tests-953%2F953_passing-green)
 
 Range Master lets you build your own range displays. Each one is a
 container that watches one unit: your target, your focus, your pet, whatever is under your mouse, or

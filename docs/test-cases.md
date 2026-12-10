@@ -215,7 +215,7 @@ Total.
 - presets: test_ka0s_shape — the owner's Ka0s profile: five containers, number + text, any unit
 - presets: test_ka0s_class_set — Ka0s finds the class's own set by name, whichever set is the default
 
-### test_seed.lua (11)
+### test_seed.lua (12)
 
 - seed: a new profile loads with the Simple preset's four containers, once
 - seed: the seeded containers are the ones an Apply of Simple writes
@@ -225,6 +225,7 @@ Total.
 - seed: Not now, the close mark and Escape on the first-run picker all keep the seed
 - seed: Apply over the untouched seed replaces it with no confirm, and Undo puts the seed back
 - seed: Apply over a seed the player edited asks first
+- seed: Apply over a seed with a container deleted asks first
 - seed: only the first-run showing skips the confirm; /rm preset over the seed asks
 - seed: the seeded containers use the character's band set exactly as an Apply of Simple does
 - seed: a new profile and a reset are seeded; a copy is not
@@ -1167,7 +1168,7 @@ Total.
 | test_bandset_choice.lua | 28 |
 | test_container_manager.lua | 17 |
 | test_presets.lua | 17 |
-| test_seed.lua | 11 |
+| test_seed.lua | 12 |
 | test_number_format.lua | 6 |
 | test_container_render.lua | 43 |
 | test_container_art.lua | 2 |
@@ -1226,4 +1227,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **952** |
+| **Total** | **953** |
