@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Range Master",
+    "tagline": "See your range at a glance",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-hero",
+      "file": "01-hero.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide player names (/console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0) and the chat frame",
+        "/rm preset expert, then Apply",
+        "/rm lock",
+        "/rm test"
+      ],
+      "shows": "The Expert target, focus, pet and mouseover displays with their dots, numbers, band names and spell chips, each with its amber TEST strip; no names or chat in the crop"
+    },
+    {
+      "id": "02-presets",
+      "file": "02-presets.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide player names (/console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0) and the chat frame",
+        "/rm preset",
+        "Pick Advanced in the dropdown (do NOT press Apply)"
+      ],
+      "shows": "The Choose a preset window with the Advanced preview displays around it"
+    },
+    {
+      "id": "03-containers",
+      "file": "03-containers.png",
+      "skin": "ka0s",
+      "setup": [
+        "/rm, Containers page",
+        "Select the target display, General > General tab"
+      ],
+      "shows": "The display list on the left, the General and Display entries, unit, band set, Friendly band set and the visibility options"
+    },
+    {
+      "id": "04-bands",
+      "file": "04-bands.png",
+      "skin": "ka0s",
+      "setup": [
+        "/rm, Band sets page",
+        "Pick your own class's set in the picker (a set that has spell bands)"
+      ],
+      "shows": "The set picker with New, Duplicate, Copy bands from and Restore, and the band list with names, colors, sounds and spell-defined bands"
+    },
+    {
+      "id": "05-unlocked",
+      "file": "05-unlocked.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide player names (/console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0) and the chat frame",
+        "Keep the Expert preset",
+        "/rm unlock",
+        "/rm test"
+      ],
+      "shows": "Every display unlocked with its handle (name ending in TEST, ?, gear and X), including the nameplate stand-in"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero",
+      "crop": "auto",
+      "kicker": "RANGE DISPLAYS",
+      "headline": [
+        "Know if it",
+        "will reach"
+      ],
+      "body": "A range display for your target, focus, pet, mouseover or nameplates:\na number, a band name, a colored dot or a row of your own spells."
+    },
+    {
+      "id": "02-presets",
+      "layout": "callouts",
+      "shot": "02-presets",
+      "crop": "auto",
+      "kicker": "PRESETS",
+      "headline": [
+        "A full setup",
+        "in one click"
+      ],
+      "body": "Six starting sets, from one colored dot to the full Expert layout.\nSee each one on your screen before you press Apply.",
+      "callouts": [
+        {
+          "title": "Six presets",
+          "text": "Simple, Range Text, Range Numbers, Advanced, Expert and Ka0s",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Live preview",
+          "text": "Shown on your screen with sample ranges",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Apply or Not now",
+          "text": "Not now puts your own displays back",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Undo",
+          "text": "/rm preset undo brings your old displays back",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-containers",
+      "layout": "callouts",
+      "shot": "03-containers",
+      "crop": "auto",
+      "kicker": "DISPLAYS",
+      "headline": [
+        "One display",
+        "per unit"
+      ],
+      "body": "Each display watches one unit and picks its band set,\nwhen it shows, where it sits and how it looks.",
+      "callouts": [
+        {
+          "title": "Your displays",
+          "text": "New, duplicate, delete or copy one",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "General and Display",
+          "text": "What it watches, then how it looks",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Unit",
+          "text": "Target, focus, pet, mouseover or nameplates",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Band sets",
+          "text": "One for enemies, a Friendly one for friends",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Visibility",
+          "text": "Always, in combat, out of it, or by reaction",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-bands",
+      "layout": "callouts",
+      "shot": "04-bands",
+      "crop": "auto",
+      "kicker": "BAND SETS",
+      "headline": [
+        "Bands built",
+        "around your spells"
+      ],
+      "body": "Every class ships a set with a band at each range its abilities reach.\nA band can follow a spell, so range talents move it for you.",
+      "callouts": [
+        {
+          "title": "Set picker",
+          "text": "Your sets first, then every class's shipped set",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Bands",
+          "text": "A name, three colors and an optional sound",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Spell bands",
+          "text": "Follow your talents, gear and form",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Restore",
+          "text": "Shows what changes before it puts a preset back",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-unlocked",
+      "layout": "strip",
+      "shot": "05-unlocked",
+      "crop": "auto",
+      "kicker": "PLACEMENT",
+      "headline": [
+        "Anywhere you",
+        "want it"
+      ],
+      "body": "Free on screen, on a unit frame, on a nameplate or its cast bar,\nor at your cursor. Unlock to drag them into place.",
+      "callouts": [
+        {
+          "title": "Handles",
+          "text": "/rm unlock to move, /rm lock to hide",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Gear and X",
+          "text": "Open its settings or turn it off",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Nameplates",
+          "text": "On the plate or its cast bar",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Test mode",
+          "text": "Sample ranges to place and style",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "Displays, handles, settings windows and the debug console follow\nthe skin you pick. Preview each one live with /rm skin.",
+      "style": "grid",
+      "callouts": [
+        {
+          "title": "Frames and borders",
+          "text": "Each display's frame and background."
+        },
+        {
+          "title": "Fonts",
+          "text": "Numbers and band names take the skin's faces."
+        },
+        {
+          "title": "Windows",
+          "text": "The preset picker, handles and debug console."
+        },
+        {
+          "title": "Live preview",
+          "text": "Sample ranges show while the picker is open."
+        }
+      ]
+    }
+  ],
+  "skins": {
+    "surface": "the skin picker (/rm skin) with the sample-range displays beside it",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  }
+}

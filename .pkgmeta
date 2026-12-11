@@ -21,3 +21,4 @@ ignore:
   # and the .jpg render exist for the project page and for regenerating the .tga files.
   - media/logos/*.png
   - media/logos/*.jpg
+  - media/screenshots   # the showcase deck, its crops and captures: project-page art, never loaded (packaging)
