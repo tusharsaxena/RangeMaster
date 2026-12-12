@@ -300,26 +300,7 @@
         "Nine skins,",
         "one click"
       ],
-      "body": "Displays, handles, settings windows and the debug console follow\nthe skin you pick. Preview each one live with /rm skin.",
-      "style": "grid",
-      "callouts": [
-        {
-          "title": "Frames and borders",
-          "text": "Each display's frame and background."
-        },
-        {
-          "title": "Fonts",
-          "text": "Numbers and band names take the skin's faces."
-        },
-        {
-          "title": "Windows",
-          "text": "The preset picker, handles and debug console."
-        },
-        {
-          "title": "Live preview",
-          "text": "Sample ranges show while the picker is open."
-        }
-      ]
+      "body": "Displays, handles, settings windows and the debug console follow\nthe skin you pick. Preview each one live with /rm skin."
     }
   ],
   "skins": {
