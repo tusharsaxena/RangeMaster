@@ -67,7 +67,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-hero",
-      "crop": "auto",
+      "crop": [
+        1420,
+        670,
+        600,
+        310
+      ],
       "kicker": "RANGE DISPLAYS",
       "headline": [
         "Know if it",
@@ -79,7 +84,12 @@
       "id": "02-presets",
       "layout": "callouts",
       "shot": "02-presets",
-      "crop": "auto",
+      "crop": [
+        1430,
+        448,
+        580,
+        522
+      ],
       "kicker": "PRESETS",
       "headline": [
         "A full setup",
@@ -89,34 +99,34 @@
       "callouts": [
         {
           "title": "Six presets",
-          "text": "Simple, Range Text, Range Numbers, Advanced, Expert and Ka0s",
+          "text": "From one colored dot to the full Expert layout",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Live preview",
-          "text": "Shown on your screen with sample ranges",
-          "target": [
-            0.5,
-            0.5
+            0.797,
+            0.174
           ]
         },
         {
           "title": "Apply or Not now",
           "text": "Not now puts your own displays back",
           "target": [
-            0.5,
-            0.5
+            0.802,
+            0.485
           ]
         },
         {
-          "title": "Undo",
-          "text": "/rm preset undo brings your old displays back",
+          "title": "Change it later",
+          "text": "General page, Presets, or /rm preset",
           "target": [
-            0.5,
-            0.5
+            0.698,
+            0.556
+          ]
+        },
+        {
+          "title": "Live preview",
+          "text": "Shown on your screen with sample ranges",
+          "target": [
+            0.933,
+            0.956
           ]
         }
       ]
@@ -125,7 +135,12 @@
       "id": "03-containers",
       "layout": "callouts",
       "shot": "03-containers",
-      "crop": "auto",
+      "crop": [
+        1152,
+        166,
+        1104,
+        869
+      ],
       "kicker": "DISPLAYS",
       "headline": [
         "One display",
@@ -137,40 +152,40 @@
           "title": "Your displays",
           "text": "New, duplicate, delete or copy one",
           "target": [
-            0.5,
-            0.5
+            0.953,
+            0.227
           ]
         },
         {
           "title": "General and Display",
           "text": "What it watches, then how it looks",
           "target": [
-            0.5,
-            0.5
+            0.332,
+            0.336
           ]
         },
         {
           "title": "Unit",
           "text": "Target, focus, pet, mouseover or nameplates",
           "target": [
-            0.5,
-            0.5
+            0.697,
+            0.459
           ]
         },
         {
           "title": "Band sets",
           "text": "One for enemies, a Friendly one for friends",
           "target": [
-            0.5,
-            0.5
+            0.767,
+            0.539
           ]
         },
         {
           "title": "Visibility",
           "text": "Always, in combat, out of it, or by reaction",
           "target": [
-            0.5,
-            0.5
+            0.447,
+            0.675
           ]
         }
       ]
@@ -179,7 +194,12 @@
       "id": "04-bands",
       "layout": "callouts",
       "shot": "04-bands",
-      "crop": "auto",
+      "crop": [
+        1152,
+        166,
+        1104,
+        869
+      ],
       "kicker": "BAND SETS",
       "headline": [
         "Bands built",
@@ -191,32 +211,40 @@
           "title": "Set picker",
           "text": "Your sets first, then every class's shipped set",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Bands",
-          "text": "A name, three colors and an optional sound",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Spell bands",
-          "text": "Follow your talents, gear and form",
-          "target": [
-            0.5,
-            0.5
+            0.946,
+            0.23
           ]
         },
         {
           "title": "Restore",
           "text": "Shows what changes before it puts a preset back",
           "target": [
-            0.5,
-            0.5
+            0.736,
+            0.295
+          ]
+        },
+        {
+          "title": "Spell bands",
+          "text": "Follow your talents, gear and form",
+          "target": [
+            0.851,
+            0.38
+          ]
+        },
+        {
+          "title": "Bands",
+          "text": "A name, three colors and an optional sound",
+          "target": [
+            0.393,
+            0.456
+          ]
+        },
+        {
+          "title": "Colors",
+          "text": "Frame, text and dot, set per band",
+          "target": [
+            0.798,
+            0.659
           ]
         }
       ]
@@ -225,7 +253,12 @@
       "id": "05-unlocked",
       "layout": "callouts",
       "shot": "05-unlocked",
-      "crop": "auto",
+      "crop": [
+        1420,
+        672,
+        630,
+        302
+      ],
       "kicker": "PLACEMENT",
       "headline": [
         "Anywhere you",
@@ -234,27 +267,27 @@
       "body": "Free on screen, on a unit frame, on a nameplate or its cast bar,\nor at your cursor. Unlock to drag them into place.",
       "callouts": [
         {
+          "title": "Nameplates",
+          "text": "On the plate or its cast bar",
+          "target": [
+            0.859,
+            0.195
+          ]
+        },
+        {
           "title": "Handles",
           "text": "/rm unlock to move, /rm lock to hide",
           "target": [
-            0.5,
-            0.5
+            0.94,
+            0.401
           ]
         },
         {
           "title": "Gear and X",
           "text": "Open its settings or turn it off",
           "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
-          "title": "Nameplates",
-          "text": "On the plate or its cast bar",
-          "target": [
-            0.5,
-            0.5
+            0.943,
+            0.758
           ]
         }
       ]
@@ -301,6 +334,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "obsidian": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "azeroth": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "glass": [
+        1536,
+        161,
+        368,
+        398
+      ],
+      "contrast": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "ember": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "wow": [
+        1531,
+        156,
+        378,
+        409
+      ],
+      "midnight": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "forever": [
+        1535,
+        160,
+        370,
+        400
+      ]
     }
+  },
+  "capture": {
+    "commit": "5f91a7441dd220468977b89c724be47ccaa04fe0",
+    "date": "2026-12-13"
   }
 }
