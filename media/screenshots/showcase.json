@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Range Master",
+    "tagline": "See your range at a glance",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-hero",
+      "file": "01-hero.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide player names (/console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0) and the chat frame",
+        "/rm preset expert, then Apply",
+        "/rm lock",
+        "/rm test"
+      ],
+      "shows": "The Expert target, focus, pet and mouseover displays with their dots, numbers, band names and spell chips, each with its amber TEST strip; no names or chat in the crop"
+    },
+    {
+      "id": "02-presets",
+      "file": "02-presets.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide player names (/console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0) and the chat frame",
+        "/rm preset",
+        "Pick Advanced in the dropdown (do NOT press Apply)"
+      ],
+      "shows": "The Choose a preset window with the Advanced preview displays around it"
+    },
+    {
+      "id": "03-containers",
+      "file": "03-containers.png",
+      "skin": "ka0s",
+      "setup": [
+        "/rm, Containers page",
+        "Select the target display, General > General tab"
+      ],
+      "shows": "The display list on the left, the General and Display entries, unit, band set, Friendly band set and the visibility options"
+    },
+    {
+      "id": "04-bands",
+      "file": "04-bands.png",
+      "skin": "ka0s",
+      "setup": [
+        "/rm, Band sets page",
+        "Pick your own class's set in the picker (a set that has spell bands)"
+      ],
+      "shows": "The set picker with New, Duplicate, Copy bands from and Restore, and the band list with names, colors, sounds and spell-defined bands"
+    },
+    {
+      "id": "05-unlocked",
+      "file": "05-unlocked.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide player names (/console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0) and the chat frame",
+        "Keep the Expert preset",
+        "/rm unlock",
+        "/rm test"
+      ],
+      "shows": "Every display unlocked with its handle (name ending in TEST, ?, gear and X), including the nameplate stand-in"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-hero",
+      "crop": [
+        1420,
+        670,
+        600,
+        310
+      ],
+      "kicker": "RANGE DISPLAYS",
+      "headline": [
+        "Know if it",
+        "will reach"
+      ],
+      "body": "A range display for your target, focus, pet, mouseover or nameplates:\na number, a band name, a colored dot or a row of your own spells."
+    },
+    {
+      "id": "02-presets",
+      "layout": "callouts",
+      "shot": "02-presets",
+      "crop": [
+        1430,
+        448,
+        580,
+        522
+      ],
+      "kicker": "PRESETS",
+      "headline": [
+        "A full setup",
+        "in one click"
+      ],
+      "body": "Six starting sets, from one colored dot to the full Expert layout.\nSee each one on your screen before you press Apply.",
+      "callouts": [
+        {
+          "title": "Six presets",
+          "text": "From one colored dot to the full Expert layout",
+          "target": [
+            0.797,
+            0.174
+          ]
+        },
+        {
+          "title": "Apply or Not now",
+          "text": "Not now puts your own displays back",
+          "target": [
+            0.802,
+            0.485
+          ]
+        },
+        {
+          "title": "Change it later",
+          "text": "General page, Presets, or /rm preset",
+          "target": [
+            0.698,
+            0.556
+          ]
+        },
+        {
+          "title": "Live preview",
+          "text": "Shown on your screen with sample ranges",
+          "target": [
+            0.933,
+            0.956
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-containers",
+      "layout": "callouts",
+      "shot": "03-containers",
+      "crop": [
+        1152,
+        166,
+        1104,
+        869
+      ],
+      "kicker": "DISPLAYS",
+      "headline": [
+        "One display",
+        "per unit"
+      ],
+      "body": "Each display watches one unit and picks its band set,\nwhen it shows, where it sits and how it looks.",
+      "callouts": [
+        {
+          "title": "Your displays",
+          "text": "New, duplicate, delete or copy one",
+          "target": [
+            0.953,
+            0.227
+          ]
+        },
+        {
+          "title": "General and Display",
+          "text": "What it watches, then how it looks",
+          "target": [
+            0.332,
+            0.336
+          ]
+        },
+        {
+          "title": "Unit",
+          "text": "Target, focus, pet, mouseover or nameplates",
+          "target": [
+            0.697,
+            0.459
+          ]
+        },
+        {
+          "title": "Band sets",
+          "text": "One for enemies, a Friendly one for friends",
+          "target": [
+            0.767,
+            0.539
+          ]
+        },
+        {
+          "title": "Visibility",
+          "text": "Always, in combat, out of it, or by reaction",
+          "target": [
+            0.447,
+            0.675
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-bands",
+      "layout": "callouts",
+      "shot": "04-bands",
+      "crop": [
+        1152,
+        166,
+        1104,
+        869
+      ],
+      "kicker": "BAND SETS",
+      "headline": [
+        "Bands built",
+        "around your spells"
+      ],
+      "body": "Every class ships a set with a band at each range its abilities reach.\nA band can follow a spell, so range talents move it for you.",
+      "callouts": [
+        {
+          "title": "Set picker",
+          "text": "Your sets first, then every class's shipped set",
+          "target": [
+            0.946,
+            0.23
+          ]
+        },
+        {
+          "title": "Restore",
+          "text": "Shows what changes before it puts a preset back",
+          "target": [
+            0.736,
+            0.295
+          ]
+        },
+        {
+          "title": "Spell bands",
+          "text": "Follow your talents, gear and form",
+          "target": [
+            0.851,
+            0.38
+          ]
+        },
+        {
+          "title": "Bands",
+          "text": "A name, three colors and an optional sound",
+          "target": [
+            0.393,
+            0.456
+          ]
+        },
+        {
+          "title": "Colors",
+          "text": "Frame, text and dot, set per band",
+          "target": [
+            0.798,
+            0.659
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-unlocked",
+      "layout": "callouts",
+      "shot": "05-unlocked",
+      "crop": [
+        1420,
+        672,
+        630,
+        302
+      ],
+      "kicker": "PLACEMENT",
+      "headline": [
+        "Anywhere you",
+        "want it"
+      ],
+      "body": "Free on screen, on a unit frame, on a nameplate or its cast bar,\nor at your cursor. Unlock to drag them into place.",
+      "callouts": [
+        {
+          "title": "Nameplates",
+          "text": "On the plate or its cast bar",
+          "target": [
+            0.859,
+            0.195
+          ]
+        },
+        {
+          "title": "Handles",
+          "text": "/rm unlock to move, /rm lock to hide",
+          "target": [
+            0.94,
+            0.401
+          ]
+        },
+        {
+          "title": "Gear and X",
+          "text": "Open its settings or turn it off",
+          "target": [
+            0.943,
+            0.758
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "Displays, handles, settings windows and the debug console follow\nthe skin you pick. Preview each one live with /rm skin."
+    }
+  ],
+  "skins": {
+    "surface": "The skin picker window (/rm skin), cropped to the window, one capture per skin, each skin selected",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "obsidian": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "azeroth": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "glass": [
+        1536,
+        161,
+        368,
+        398
+      ],
+      "contrast": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "ember": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "wow": [
+        1531,
+        156,
+        378,
+        409
+      ],
+      "midnight": [
+        1535,
+        160,
+        370,
+        400
+      ],
+      "forever": [
+        1535,
+        160,
+        370,
+        400
+      ]
+    }
+  },
+  "capture": {
+    "commit": "5f91a7441dd220468977b89c724be47ccaa04fe0",
+    "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1864883,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2388083,
+          "file": "showcase.gif",
+          "title": "Range Master: See your range at a glance",
+          "url": "https://media.forgecdn.net/attachments/2388/83/rangemaster-showcase-gif.gif"
+        },
+        {
+          "id": 2388085,
+          "file": "01-hero.jpg",
+          "title": "Know if it will reach",
+          "url": "https://media.forgecdn.net/attachments/2388/85/rangemaster-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2388087,
+          "file": "02-presets.jpg",
+          "title": "A full setup in one click",
+          "url": "https://media.forgecdn.net/attachments/2388/87/rangemaster-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2388088,
+          "file": "03-containers.jpg",
+          "title": "One display per unit",
+          "url": "https://media.forgecdn.net/attachments/2388/88/rangemaster-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2388090,
+          "file": "04-bands.jpg",
+          "title": "Bands built around your spells",
+          "url": "https://media.forgecdn.net/attachments/2388/90/rangemaster-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2388091,
+          "file": "05-unlocked.jpg",
+          "title": "Anywhere you want it",
+          "url": "https://media.forgecdn.net/attachments/2388/91/rangemaster-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2388092,
+          "file": "06-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2388/92/rangemaster-showcase-06-jpg.jpg"
+        }
+      ]
+    }
+  }
+}
