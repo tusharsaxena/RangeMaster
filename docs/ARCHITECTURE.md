@@ -11,7 +11,7 @@ indicator and a row of spell chips, with an optional caption naming it, colored 
 record are `docs/superpowers/specs/2026-11-18-rangemaster-design.md` and
 `docs/superpowers/plans/2026-11-18-rangemaster-v0.1.0.md`.
 
-**State of the tree: v0.1.0 as built, plan Tasks 1 to 8.** The born-compliant shell every Ka0s
+**State of the tree: 2.0.0, released 2026-12-13, grown from the v0.1.0 plan's Tasks 1 to 8.** The born-compliant shell every Ka0s
 addon shares (the Ace3 addon object, AceDB with its migration runner, the LibKa0s setup files, the
 slash surface, the launcher, the stand-down latch and the diagnostics report), and on it the range
 engine, the band sets, the container registry and its presets, the renderer, the four anchor modes,
@@ -46,7 +46,7 @@ How each one works, its seams and its edge cases: `docs/data-flow.md`, *Componen
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.131.0 (whole, its icons and sounds pruned to
+LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.131.1 (whole, its icons and sounds pruned to
 `CLAUDE.md`'s declarations) and LibRangeCheck-3.0 MINOR 39 (commit and source in root
 `DEPENDENCIES.md`). Which LibKa0s modules are wired, one setup file each: `docs/module-map.md`.
 
@@ -110,7 +110,7 @@ stand-down takes every subscription down and a stand-up replays it.
 |---|---|---|---|---|
 | `RANGE_UPDATED` | `Ka0s_RangeMaster_RangeUpdated` | `modules/Ticker.lua` | `unit, state, minYd, maxYd` | `modules/Container.lua`: the instances watching that unit |
 | `CONTAINERS_CHANGED` | `Ka0s_RangeMaster_ContainersChanged` | `modules/ContainerManager.lua` (`FlushPending`, coalesced to the next frame, held in combat) | none | the renderer (`NS.Container.Sync`) |
-| `BANDSETS_CHANGED` | `Ka0s_RangeMaster_BandSetsChanged` | `modules/BandSets.lua` (every writer: `Create`, `Delete`, `Duplicate`, `Rename`, `Normalize`, `SetField`, `SetBand`, `AddBand`, `RemoveBand`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`, `RestoreSnapshot`; never the load pass) | none | the renderer (`Repaint`) and `settings/BandSets.lua` (a redraw of the pages, coalesced to the next frame) |
+| `BANDSETS_CHANGED` | `Ka0s_RangeMaster_BandSetsChanged` | `modules/BandSets.lua` (every writer: `Create`, `Delete`, `Duplicate`, `Rename`, `Normalize`, `SetField`, `SetBand`, `AddBand`, `RemoveBand`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`, `ReplaceWithPreset`, `RestoreSnapshot`; never the load pass) | none | the renderer (`Repaint`) and `settings/BandSets.lua` (a redraw of the pages, coalesced to the next frame) |
 | `ANCHORS_CHANGED` | `Ka0s_RangeMaster_AnchorsChanged` | `modules/Range.lua` (the debounced rebuild, only when a band rule's resolved anchor spell, its reported range, or the anchor a druid's form puts in use moved) | none | the renderer (`Repaint`); the Band sets page (`settings/BandSets.lua`, a redraw for the spell bands' read-out) |
 | `MODE_CHANGED` | `Ka0s_RangeMaster_ModeChanged` | `core/RangeMaster.lua` (`NS.SetTestMode`, `NS.SetSimMode`) | `mode` (`"test"` or `"sim"`), `on`, `why` | `modules/Preview.lua` (what the displays draw), `modules/Sim.lua` (starts or stops the sweep) and `settings/Presets.lua` (the preset picker repaints its Test mode buttons while shown) |
 

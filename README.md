@@ -184,7 +184,7 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---------|------|------------|
-| 2.0.0 | 2026-12-10 | - First release, on Retail and WoW Forever: range displays for your target, focus, pet, mouseover and every enemy nameplate, showing the range as a number, a band name, a colored shape or a row of your own spells<br>- A band set for every class on both clients, with a band at each range the class's abilities reach<br>- A band set manager: make a set from any shipped one, copy bands between sets, restore a preset after seeing what changes, and give each character its own set inside a shared profile<br>- Displays sit anywhere on screen, on Blizzard or EllesmereUI unit frames, on nameplates (or their cast bar while the unit casts) or at the cursor<br>- Six presets offered on first run, with Undo, and a new profile starts on Simple |
+| 2.0.0 | 2026-12-13 | - First release, on Retail and WoW Forever: range displays for your target, focus, pet, mouseover and every enemy nameplate, showing the range as a number, a band name, a colored shape or a row of your own spells<br>- A band set for every class on both clients, with a band at each range the class's abilities reach<br>- A band set manager: make a set from any shipped one, copy bands between sets, restore a preset after seeing what changes, and give each character its own set inside a shared profile<br>- Displays sit anywhere on screen, on Blizzard or EllesmereUI unit frames, on nameplates (or their cast bar while the unit casts) or at the cursor<br>- Six presets offered on first run, with Undo, and a new profile starts on Simple |
 
 ## Credits
 
