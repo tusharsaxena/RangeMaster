@@ -23,7 +23,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
 | DRAW-1..12 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow |
-| CONT-1..16 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip |
+| CONT-1..20 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
 | PRESET-1..6 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control |
 | ANCHOR-1..18 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames |
@@ -587,6 +587,29 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   settings window as before; an element turned off says "Click to turn this element on". Move off
   the tick → the tooltip goes. Hover a tick, then sweep quickly onto another control that shows its
   own tooltip → that tooltip stays up (RV124A-RM). Result:
+- **CONT-17. The spell list (RM-14, RangeMaster#14).** On both clients, a container with Show spell
+  chips on: Display → Spell chips shows **Spell list** under Size (px), a note naming your class's
+  default spells, one row per seed spell (handle, icon, name, gray ID, a red X), the **Add a spell**
+  box and no Use class defaults. Drag the second spell above the first → the chips on screen swap at
+  once and the note now says your own spells; click a row's X → that chip goes; type a spell ID (Retail
+  Mage: 30451; Forever Mage: 10) and press Enter → it joins at the end and a chip appears; type a spell
+  name you know (Frostbolt) → added the same way; type one already listed → one chat line, no second
+  row. Result:
+- **CONT-18. Per class, and back to the defaults.** With a list stored on a mage, log in a character
+  of another class on the same profile → that container's chips and Spell list show that class's own
+  defaults, not the mage's spells. Back on the mage → its list is still there. Press **Use class
+  defaults** → the class's defaults return, chips included, and the button goes. `/rm set
+  container.elements.spells.list 116,118` (Forever: 116,133) → the chips follow; `/rm set
+  container.elements.spells.list default` → the defaults return; `/rm reload` keeps whichever was
+  last. Result:
+- **CONT-19. Unknown and unusable spells.** `/rm set container.elements.spells.list 999999,116` →
+  the Spell list's first row reads *Unknown spell* with a question mark and its ID, and its chip draws
+  the question mark in the unknown color on a target in range. On a character that does not know a
+  listed spell (add a spell of another class by ID) → its chip stays the unknown color, never in or
+  out of range, in and out of combat (on Retail in combat, no Lua error). Result:
+- **CONT-20. The list's cap.** Add spells until the list holds 12 → the thirteenth is refused with
+  one chat line *The list holds at most 12 spells: remove one first.* and no row is added; the chips
+  row on screen draws all 12 without a frame drop you notice on a target. Result:
 
 ## Band sets page
 
@@ -1203,3 +1226,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | INSTALL-6 (retired), INSTALL-7..9, PRESET-1 (amended) | the starter seed (branch feat/2026-12-10-rm-seed-simple, RM-SEED-01; spec `docs/superpowers/specs/2026-12-10-seed-simple-design.md`; the owner, 2026-12-10: "yes, seed Simple up front like Aura Master"), 2026-12-10 | a new profile seeded with Simple before the picker, Not now / close / Escape keeping it, Apply over the untouched seed with no confirm, no reseed of an emptied profile, reset reseeding and a copy not, and the seed on each character's band set have not been seen in a client yet; INSTALL-6's close-mark default is retired. PRESET-1 now opens over the seeded Simple with no preview status line until a pick, and its Apply of Intermediate (Range Text) on a new profile skips the confirm because the seed is untouched, not because the profile is empty; its earlier pass was of the empty new profile. Passed on both clients, 2026-12-10 (owner: "smokes pass"). |
 | PANEL-5, MODES-15 | the LibKa0s v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-RM; LibKa0s#135 row RangeMaster S-1 and LibKa0s#138), 2026-12-13 | the General page's Defaults keeping `skin.pickerSeen` (the skin picker stays closed after a reload), and no character name or realm in Test mode, an unlock or a whole sweep, have not been seen in a client yet |
 | ANCHOR-17, ANCHOR-18 | the ElvUI and Shadowed Unit Frames providers (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-10; RangeMaster#10), 2026-12-13 | neither provider has been seen in a client yet: the frame names are read from each addon's source (ElvUI v15.22's installed Classic copy, Shadowed Unit Frames' GitHub master), not a running client, and whether either addon has a WoW Forever build is unchecked |
+| CONT-17..20 | the spell chip list editor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-14; RangeMaster#14; the owner's ruling of 2026-12-13: keyed by class), 2026-12-13 | the Spell list's drag, remove, add by ID and by name, a list per class on a shared profile, Use class defaults, unknown spells and the cap of 12 have not been seen in a client yet, on either client |

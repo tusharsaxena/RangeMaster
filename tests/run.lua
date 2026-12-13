@@ -257,7 +257,7 @@ Kit.skinSwitch = {
     end, paint = flush, reset = dropTarget },
     -- The spell chips: each answer in the skin's sem.good / sem.bad / sem.unknown (SD-SK-RM.10).
     { name = "a container's spell chips", build = function()
-      local inst = skinTarget({ elements = { spells = { enabled = true, list = { 100, 200 } } } })
+      local inst = skinTarget({ elements = { spells = { enabled = true, list = { [NS.Compat.PlayerClass()] = { 100, 200 } } } } })
       local chips = inst.elements.spells.chips
       return chips[1], chips[2]
     end, paint = flush, reset = dropTarget },

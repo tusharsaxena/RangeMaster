@@ -120,7 +120,10 @@ name is appended once and an unknown one dropped. Every band set is normalized (
 edges coerced to finite yards, a reversed pair swapped, sorted, chained so each band starts where the
 one before it ends, zero-width bands dropped, the last band open-ended, at least one band, an unknown
 `matchBy` read as `"max"`). A container whose `bandSet` names no set gets the default; a dangling
-`bandSetFriendly` is cleared.
+`bandSetFriendly` is cleared. A container's `elements.spells.list` is a map of class token to that
+class's chip list (RangeMaster#14): a bare array stored before it was keyed by class becomes the loading
+character's class's list unless that class has one, and any other entry that is not a class's array is
+dropped.
 
 ## The write routes and named state
 
@@ -219,6 +222,7 @@ the template holds nil:
 | `container.bandSetFriendly` | `0` = Same as Band set (`false` stored as this character's pick) | with no pick the row shows the profile's `bandSetFriendly`; nil uses `bandSet` for every reaction |
 | `container.elements.number.font`, `container.elements.text.font`, `container.label.font` | `Skin` = `""` stored | `""` is the skin's face (`modules/Style.lua`) |
 | `container.frame.border.texture` | `Solid` = `""` stored | `""` draws the solid edge strips |
+| `container.elements.spells.list` | the chips' spell IDs as text, comma-separated (what the chips show: the class's stored list, else its seeds); takes IDs (at most 12, none twice) or `default`; the default `""` is `default` | the stored value is a map, `list[CLASS] = { spellID, ... }`, keyed by the logged-in character's class token (RangeMaster#14, the owner's ruling of 2026-12-13); the row reads and writes the logged-in class's entry through `NS.CM.SetField(id, "elements.spells.list.<CLASS>", ids)`, and an empty list is stored as none, so the class follows its seeds again |
 
 The selection itself (`NS.State.selectedContainer`, `selectedBandSet`) is session state; an unset or
 stale one reads the first container, or the default band set. `NS.ValidateSchema` resolves every such

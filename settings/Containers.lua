@@ -617,10 +617,12 @@ end
 --- order: PageBanner, NavRail, TabStrip; options-ui-§13, §14).
 function render(ctx)
     ctx.sectionTabs = ctx.sectionTabs or {}
-    -- Before the clear, never after (options-ui-§18): the Display entry's drag list and its Dot tab's
-    -- style tiles hold frames on AceGUI widgets the clear hands back to the pool.
+    -- Before the clear, never after (options-ui-§18): the Display entry's drag lists (the element
+    -- order, the spell list) and its Dot tab's style tiles hold frames on AceGUI widgets the clear
+    -- hands back to the pool.
     if NS.CancelElementOrder then NS.CancelElementOrder(ctx) end
     if NS.ReleaseStyleTiles then NS.ReleaseStyleTiles(ctx) end
+    if NS.CancelSpellChipList then NS.CancelSpellChipList(ctx) end
     H.ClearScroll(ctx)
     local scroll = H.EnsureScroll(ctx)
     local c, id = NS.SelectedContainer()

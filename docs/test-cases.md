@@ -175,7 +175,7 @@ Total.
 - bandset seeding: a container preset adds no set; only the class's set is ever made for you
 - bandset seeding: an existing profile keeps every set it has (owner: new profiles only)
 
-### test_container_manager.lua (17)
+### test_container_manager.lua (20)
 
 - cm: test_create_defaults_unit_target — a bare Create is a target container on the default set
 - cm: Create stores no spell list (the chips resolve to the class seeds) and takes a unit and opts
@@ -194,6 +194,9 @@ Total.
 - cm: a profile switch announces CONTAINERS_CHANGED once, on the next frame
 - cm: MarkSeeded is the first-run sentinel's one runtime writer
 - cm: spell chips follow the character until a list is stored (a shared profile, two classes)
+- cm: test_spell_chip_list_by_class — SetField stores a class's list, keeps the others, and an empty one returns to the seeds
+- cm: test_spell_chip_list_forever — a Forever character reads the Forever seeds and its own list
+- cm: test_spell_chip_list_legacy — the load pass gives a bare stored list to the loading class
 
 ### test_presets.lua (17)
 
@@ -239,7 +242,7 @@ Total.
 - number: a known state with no far bound and no near bound reads unknown, not 0
 - number: every format writes the bracket trimmed to the drawn band's span (the owner, 2026-11-24)
 
-### test_container_render.lua (43)
+### test_container_render.lua (44)
 
 - render: an enabled container gets one pooled instance, watching its unit, drawn at once
 - render: Release returns the frame to the pool cleanly, and the next Acquire reuses it
@@ -284,6 +287,7 @@ Total.
 - render: a LibSharedMedia border draws on a backdrop of its own, band-colored, its tiling tracked
 - render: a stored container draws at login, whatever the skin settings are
 - render: a container with no stored chip list draws the logged-in character's class chips
+- render: test_unknown_chip_spell — a listed spell this client cannot name draws the question mark and reads as unknown
 
 ### test_container_art.lua (2)
 
@@ -793,7 +797,7 @@ Total.
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (43)
+### test_settings_containers.lua (47)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -838,6 +842,10 @@ Total.
 - settings: test_dot_tab_order — Show dot leads, then Shape and size, Style, Color
 - settings: the Layout tab has no flush note (the element order's note over its drag list)
 - settings: the General tab has no flush note (the Sounds note over the acts)
+- settings: test_spell_list_editor — the Spell chips tab lists the class's seeds, and a drag stores the class's own list through the writer
+- settings: test_spell_list_remove_add_defaults — remove, add by ID, and Use class defaults return to the seeds
+- settings: test_spell_list_unknown_row — a stored spell this client cannot name is listed as unknown, with its ID
+- settings: test_spell_list_paths_get_set — /rm get|set container.elements.spells.list reads the chips and stores the class's list
 
 ### test_settings_bandsets.lua (31)
 
@@ -1173,11 +1181,11 @@ Total.
 | test_database.lua | 32 |
 | test_bandsets.lua | 40 |
 | test_bandset_choice.lua | 28 |
-| test_container_manager.lua | 17 |
+| test_container_manager.lua | 20 |
 | test_presets.lua | 17 |
 | test_seed.lua | 12 |
 | test_number_format.lua | 6 |
-| test_container_render.lua | 43 |
+| test_container_render.lua | 44 |
 | test_container_art.lua | 2 |
 | test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
@@ -1207,7 +1215,7 @@ Total.
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
-| test_settings_containers.lua | 43 |
+| test_settings_containers.lua | 47 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 17 |
@@ -1234,4 +1242,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **960** |
+| **Total** | **968** |

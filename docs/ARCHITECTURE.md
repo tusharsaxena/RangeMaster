@@ -209,8 +209,8 @@ follows the skin.
 ## Known Limitations
 
 The full list is `docs/known-limitations.md` (spilled, documentation-§3). In short: a few container
-and band fields have no schema row (the spell chips' list, the icon indicator's spell, a band's own
-fields); a preset is copied, never synced, and a viewed one is read-only; a container on a nameplate
+and band fields have no schema row (the icon indicator's spell, a band's own fields), and the spell
+chips' list is kept per class and edited for the logged-in class only; a preset is copied, never synced, and a viewed one is read-only; a container on a nameplate
 stays a child of `UIParent`, so it takes neither the plate's scale nor its fade, and no strata slips
 between a plate and its own cast bar; the range engine never guesses a distance it was not given
 (an undrawn unit, a refused check, a friend in combat with no spell) and reads *unknown* instead;

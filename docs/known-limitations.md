@@ -4,12 +4,14 @@ What the addon does not do, or does only partly, and why. Spilled out of `docs/A
 `## Known Limitations` (documentation-§3: over ~60 lines), which keeps a summary and a link here.
 A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
 
-- Two container fields have no settings row: the spell
-  chips' list (`elements.spells.list`, stored empty on create; while it is empty the chips show the
-  logged-in character's class seeds for this client, resolved at render time by `NS.CM.SpellChips`,
-  so an alt of another class on the shared Default profile sees its own spells) and the icon
-  indicator's spell (`elements.indicator.spellID`, nil = the first chip). They keep their stored
-  values and are copied by Duplicate and Copy settings from.
+- One container field has no settings row: the icon indicator's spell (`elements.indicator.spellID`,
+  nil = the first chip). It keeps its stored value and is copied by Duplicate and Copy settings from.
+- The spell chips' list (`elements.spells.list`, RangeMaster#14) is kept per class and edited for the
+  logged-in character's class only: a mage's list is set on a mage, a priest's on a priest. A class
+  with no list shows its seeds for this client (`NS.CM.SpellChips`). A list holds at most 12 spells
+  (`NS.CM.MAX_SPELL_CHIPS`), each asked every tick the container shows. The add box names a spell
+  this client knows of; an ID typed on the CLI is stored as given, and a spell the character does not
+  know reads as unknown (smoke CONT-19).
 - A band's own fields (its edge, label, three colors, sound and rule) and Add band / Remove band are the
   Band sets page's Bands editor only: a band is one of a list the player grows, which no schema path
   can name, so `/rm get|set` reaches a band set's name, match rule and unknown label and color, not

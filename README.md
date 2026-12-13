@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-960%2F960_passing-green)
+![Tests](https://img.shields.io/badge/Tests-968%2F968_passing-green)
 
 ![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2388/83/rangemaster-showcase-gif.gif)
 
@@ -79,7 +79,7 @@ with its own tabs:
 
 - General → General names the display and picks its unit, its band set and a Friendly band set for friendly units. It decides when the display shows (always, in or out of combat, for enemies or friends, hidden when the unit isn't there, and how faded out of combat) and whether it plays band sounds. Duplicate, delete and copy settings from another display sit at the bottom.
 - General → Position places it on the screen, on a unit frame, on a nameplate, or at your cursor. For a unit frame choose Blizzard, EllesmereUI, ElvUI, Shadowed Unit Frames or a frame by name, or press **Pick on screen** and point at it (`/rm pick` does the same; Enter picks, Escape cancels). On a nameplate it can sit on the plate, on its cast bar, or on the cast bar only while the unit casts.
-- Display sets the look. Layout sets direction, spacing, size and the order of the four elements, which you drag. Frame sets the border and background. Number picks how the distance reads ("20–25", "25", "~22", "25 yd" and more). Text holds the band's name and an optional **Caption** naming the display, inside or outside its border. Dot picks a shape (dot, ring, square, diamond, triangle, hexagon, star, a filling bar, or a spell icon) and, for drawn shapes, one of six styles from plain to gem. Spell chips shows your class's spells, lit while each would reach.
+- Display sets the look. Layout sets direction, spacing, size and the order of the four elements, which you drag. Frame sets the border and background. Number picks how the distance reads ("20–25", "25", "~22", "25 yd" and more). Text holds the band's name and an optional **Caption** naming the display, inside or outside its border. Dot picks a shape (dot, ring, square, diamond, triangle, hexagon, star, a filling bar, or a spell icon) and, for drawn shapes, one of six styles from plain to gem. Spell chips shows your class's spells, lit while each would reach: add one by ID, link or name, drag to reorder, remove one, or go back to your class's defaults. Each class keeps its own list, so your alts on the same profile see their own spells.
 
 The **Band sets** page holds the bands every display colors by. Each band has a name, three colors and
 an optional sound, and is decided by a distance, by one of your spells, by "past every spell" or, for a

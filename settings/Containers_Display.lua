@@ -23,6 +23,8 @@ local addonName, NS = ...
 --                           drawn only for an art shape: Bar and Spell icon take no style)
 --              -- Color --  [Dot color] [Color from] / [Use the skin's color]
 --     Spell chips  [Show spell chips] [Style] / [Size (px)]
+--              -- Spell list --  the list editor (settings/Containers_SpellChips.lua): a drag list of
+--                                the class's spells, an add box, and Use class defaults
 --
 -- Each tab's one unheaded row is its master switch (options-ui-§7); Layout has none, so every row is
 -- under a heading. The 2026-12-09 settings rework gave the tabs these headings, moved Number and
@@ -32,7 +34,9 @@ local addonName, NS = ...
 -- The dot is the `indicator` element: its paths (`container.elements.indicator.*`) and its name on
 -- the CLI keep that word, so stored settings and /rm set reach it as before; the panel calls it Dot.
 -- Which spells the chips show is the logged-in character's class seeds for this client until a list
--- is stored (NS.CM.SpellChips, modules/ContainerManager.lua).
+-- is stored for that class (NS.CM.SpellChips, modules/ContainerManager.lua); the Spell chips tab's
+-- Spell list edits it, from settings/Containers_SpellChips.lua, which loads after this file and is
+-- reached at render time (NS.RenderSpellChipList).
 --
 -- The Text tab's Caption block is the CAPTION naming the display (`container.label.*`,
 -- modules/Container.lua): no element, so it is not in the element order. Its Caption text row is an
@@ -325,7 +329,7 @@ add(H.ColorPair({
 add({
     { path = "container.elements.spells.enabled", page = PAGE, group = SPELLS, order = 10, type = "bool",
       label = L["Show spell chips"],
-      desc = L["Draw a chip per class spell, its edge lit while the unit is in that spell's range."] },
+      desc = L["Draw a chip per spell in the list below, its edge lit while the unit is in that spell's range."] },
     { path = "container.elements.spells.style", page = PAGE, group = SPELLS, order = 20, type = "string",
       values = CHIP_STYLES, sorting = CHIP_STYLES_SORT, label = L["Style"],
       desc = L["A chip with a colored edge, or the icon alone, dimmed while out of range."] },
@@ -827,6 +831,10 @@ end
 
 NS.RegisterContainerSection(PAGE, L["Display"], {
     tooltip = L["How this container is laid out and framed, the elements it draws (its number, text, dot and spell chips), and its caption."],
-    afterGroup = { [LAYOUT] = renderOrder },
+    afterGroup = {
+        [LAYOUT] = renderOrder,
+        -- Read at render time: settings/Containers_SpellChips.lua loads after this file.
+        [SPELLS] = function(ctx) if NS.RenderSpellChipList then NS.RenderSpellChipList(ctx) end end,
+    },
     afterSubgroup = { [S_STYLE] = renderStyleTiles },
 })

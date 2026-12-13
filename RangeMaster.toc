@@ -161,6 +161,9 @@ settings\General.lua
 settings\Containers.lua
 # Conventional: the Containers page's Display entry, second on its rail (registers at load).
 settings\Containers_Display.lua
+# Conventional: the Spell chips tab's list editor and its row (registers at load, after the Display
+# entry's rows, so its tab keeps its place); settings\Containers_Display.lua reaches it at render time.
+settings\Containers_SpellChips.lua
 # Conventional: the Band sets page, third in the sidebar; reads NS.RequestPanelRefresh
 # (settings\Containers.lua) at call time.
 settings\BandSets.lua

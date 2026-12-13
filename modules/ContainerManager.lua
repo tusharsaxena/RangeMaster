@@ -11,7 +11,11 @@ local _, NS = ...
 --   NS.CM.CopySettings(fromId, toId, sections?) -> boolean   never identity or placement
 --   NS.CM.Snapshot() -> snap, RestoreSnapshot(snap) -> boolean   the registry whole, ids included
 --   NS.CM.List() -> { id, ... }, Get(id) -> container
---   NS.CM.SpellChips(c) -> { spellID, ... }  the stored chip list, else the logged-in class's seeds
+--   NS.CM.SpellChips(c) -> { spellID, ... }  the logged-in class's stored chip list, else its seeds
+--   NS.CM.StoredSpellChips(c, class?) -> list|nil   that class's stored list (nil: it follows the seeds)
+--   NS.CM.SeedChips(class?) -> { spellID, ... }     the class's seed chips for this client (read-only)
+--   NS.CM.IsSpellList(v) -> boolean          an array of at most MAX_SPELL_CHIPS distinct spell IDs: the
+--                                            only `elements.spells.list.<CLASS>` SetField stores
 --   NS.CM.RequestApply()                     coalesced to the next frame, deferred in combat
 --   NS.CM.SetPosition(id, point, relPoint, x, y) -> boolean   a drag's result (modules/Anchors_Screen)
 --   NS.CM.ResetPosition(id) -> boolean       back to the new-container point (Reset position)
@@ -184,20 +188,66 @@ end
 
 local NO_CHIPS = {}
 
---- The spell chips container `c` shows: its stored `elements.spells.list` once the player has chosen
---- one (a non-empty list), else the LOGGED-IN character's class seeds for this client. Resolved at
---- render time, never stored on create: the Default profile is shared by every character, so a list
---- seeded for the creating character's class would show an alt of another class spells it does not
---- have (savedvariables-§5: a stored choice survives; nothing is re-seeded over it). The answer is
---- read-only (the seed table itself), and the renderer resolves it once per apply, not per tick.
+--- The most spells one class's chip list holds (RangeMaster#14): each chip asks its range every tick
+--- the container shows, so the list is held to a row a container can carry (docs/performance.md).
+CM.MAX_SPELL_CHIPS = 12
+
+--- The class token a chip list is read or written under: `class`, else the logged-in character's.
+local function classKey(class)
+    if type(class) == "string" and class ~= "" then return class end
+    return NS.Compat.PlayerClass()
+end
+
+--- The seed chips of `class` (default: the logged-in character's) for this client: read-only, the
+--- seed table itself, empty for a class this client seeds nothing for.
+function CM.SeedChips(class)
+    local byClient = NS.SpellSeeds and NS.SpellSeeds[NS.Compat.ClientKey()]
+    local seeds = byClient and byClient[classKey(class) or ""]
+    return seeds and seeds.chips or NO_CHIPS
+end
+
+--- The list `class` (default: the logged-in character's) stored on container `c`, or nil while that
+--- class follows its seeds (nothing stored, or an empty list).
+function CM.StoredSpellChips(c, class)
+    local sp = type(c) == "table" and type(c.elements) == "table" and c.elements.spells
+    local byClass = type(sp) == "table" and sp.list
+    local key = classKey(class)
+    local list = type(byClass) == "table" and key and byClass[key]
+    if type(list) == "table" and #list > 0 then return list end
+    return nil
+end
+
+--- The spell chips container `c` shows: the list stored for the LOGGED-IN character's class once the
+--- player has chosen one (`elements.spells.list[CLASS]`, a non-empty array; RangeMaster#14, the owner's
+--- ruling of 2026-12-13: keyed by class), else that class's seeds for this client. Resolved at render
+--- time, never stored on create: the Default profile is shared by every character, so a list seeded
+--- for the creating character's class would show an alt of another class spells it does not have
+--- (savedvariables-§5: a stored choice survives; nothing is re-seeded over it). Keyed by class for the
+--- same reason: a mage's own list never reaches the priest who shares the profile. The answer is
+--- read-only (the stored array or the seed table itself), and the renderer resolves it once per
+--- apply, not per tick.
 --- @return table  an array of spell IDs
 function CM.SpellChips(c)
-    local sp = type(c) == "table" and type(c.elements) == "table" and c.elements.spells
-    local list = type(sp) == "table" and sp.list
-    if type(list) == "table" and #list > 0 then return list end
-    local byClient = NS.SpellSeeds and NS.SpellSeeds[NS.Compat.ClientKey()]
-    local seeds = byClient and byClient[NS.Compat.PlayerClass() or ""]
-    return seeds and seeds.chips or NO_CHIPS
+    return CM.StoredSpellChips(c) or CM.SeedChips()
+end
+
+--- Whether `v` is a chip list SetField stores: an array of at most MAX_SPELL_CHIPS positive whole
+--- spell IDs, none twice. Empty is a list too: it returns the class to its seeds.
+function CM.IsSpellList(v)
+    if type(v) ~= "table" or #v > CM.MAX_SPELL_CHIPS then return false end
+    local n, seen = 0, {}
+    for _ in pairs(v) do n = n + 1 end
+    if n ~= #v then return false end
+    for _, id in ipairs(v) do
+        if type(id) ~= "number" or id < 1 or id % 1 ~= 0 or seen[id] then return false end
+        seen[id] = true
+    end
+    return true
+end
+
+--- The class token a chip-list field names ("elements.spells.list.MAGE" -> "MAGE"), or nil.
+local function chipListClass(field)
+    return field:match("^elements%.spells%.list%.(%u+)$")
 end
 
 --- Mint the next id and store `c` under it, after `afterId` in the order when given, else last.
@@ -278,6 +328,7 @@ local function acceptable(field, value)
     if NILABLE[field] then return value == nil or NS.BandSets.Get(value) ~= nil end
     if field == "unit" then return UNIT_NAME[value] ~= nil end
     if field == "elements.order" then return CM.IsElementOrder(value) end
+    if chipListClass(field) then return CM.IsSpellList(value) end
     local leaf = templateValue(field)
     return leaf ~= nil and type(leaf) == type(value)
 end
@@ -290,6 +341,8 @@ local function writeField(c, field, value)
         if type(node[parts[i]]) ~= "table" then node[parts[i]] = {} end
         node = node[parts[i]]
     end
+    -- An empty chip list is stored as no list: the class follows its seeds again (CM.SpellChips).
+    if chipListClass(field) and #value == 0 then value = nil end
     node[parts[#parts]] = copy(value)
 end
 
