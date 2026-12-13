@@ -592,9 +592,11 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   default spells, one row per seed spell (handle, icon, name, gray ID, a red X), the **Add a spell**
   box and no Use class defaults. Drag the second spell above the first → the chips on screen swap at
   once and the note now says your own spells; click a row's X → that chip goes; type a spell ID (Retail
-  Mage: 30451; Forever Mage: 10) and press Enter → it joins at the end and a chip appears; type a spell
-  name you know (Frostbolt) → added the same way; type one already listed → one chat line, no second
-  row. Result:
+  Mage: 30451; Forever Mage: 10) and press Enter → it joins at the end and a chip appears; type the
+  name of a spell you know that is not listed yet (Retail Mage: Fire Blast, or any spell your spec
+  has; Forever Mage: Arcane Missiles, whose ranks share the name, so the box lists them and you pick
+  one) → added the same way; type the ID of a spell still listed → one chat line, no second row.
+  Result:
 - **CONT-18. Per class, and back to the defaults.** With a list stored on a mage, log in a character
   of another class on the same profile → that container's chips and Spell list show that class's own
   defaults, not the mage's spells. Back on the mage → its list is still there. Press **Use class

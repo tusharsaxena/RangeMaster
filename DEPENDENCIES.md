@@ -30,6 +30,10 @@ marked as such rather than listed as a requirement.
   the Ka0s skins alone. Its unit frames are also an attach target: the `ellesmere` frame provider
   (`modules/FrameProviders.lua`) looks its target, focus and pet frames up by global name, and the
   addon never reads `EllesmereUIDB`.
+- **ElvUI and Shadowed Unit Frames, optional attach targets.** Never vendored, never required and not
+  in `## OptionalDeps:` (nothing of theirs is needed at load). The `elvui` and `suf` frame providers
+  (`modules/FrameProviders.lua`, RangeMaster#10) look their target, focus and pet frames up by global
+  name when asked; `E.db` and `ShadowedUFDB` are never read (`docs/compat-layer.md`).
 
 ### Vendored libraries and where each came from
 

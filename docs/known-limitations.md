@@ -11,7 +11,13 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
   with no list shows its seeds for this client (`NS.CM.SpellChips`). A list holds at most 12 spells
   (`NS.CM.MAX_SPELL_CHIPS`), each asked every tick the container shows. The add box names a spell
   this client knows of; an ID typed on the CLI is stored as given, and a spell the character does not
-  know reads as unknown (smoke CONT-19).
+  know reads as unknown (smoke CONT-19). Removing a class's last spell returns it to its seeds, as Use
+  class defaults does: to show no chips, turn Show spell chips off.
+- The ElvUI and Shadowed Unit Frames providers find a frame only once the addon has built it, and the
+  frame anchor looks again on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD` only. Shadowed Unit Frames
+  builds a unit's frame when that unit is enabled, so a unit turned on in its options mid-session
+  leaves its container hidden until the next `/reload` or loading screen (smoke ANCHOR-18). Neither
+  addon is verified on WoW Forever.
 - A band's own fields (its edge, label, three colors, sound and rule) and Add band / Remove band are the
   Band sets page's Bands editor only: a band is one of a list the player grows, which no schema path
   can name, so `/rm get|set` reaches a band set's name, match rule and unknown label and color, not
