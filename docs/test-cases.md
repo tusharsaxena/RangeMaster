@@ -709,7 +709,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (30)
+### test_modes.lua (31)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -741,6 +741,7 @@ Total.
 - modes: Sim reads a melee anchor reported at 0 yd as melee reach, and walks through the dead zone (review D6)
 - modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band after a melee rule (the Forever Hunter's DEAD, the Warrior's CLOSE)
 - modes: Test mode draws its placeholder band on a set of band rules
+- modes: test_no_real_name — Test mode, an unlock and a whole Sim sweep never draw the player's name
 
 ### test_sim_start_panel.lua (7)
 
@@ -927,7 +928,7 @@ Total.
 - Skin seam: a profile switch applies the new profile's skin, and back
 - Skin seam: a profile switch applies the new profile's Font outline, and back
 
-### test_skin_picker.lua (17)
+### test_skin_picker.lua (18)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -936,6 +937,7 @@ Total.
 - Skin picker: a held start is dropped by HideSkinPicker
 - Skin picker: never while the addon is switched off
 - Skin picker: a new profile and a reset profile show it again
+- Skin picker: the General page's Defaults keeps it seen, while the skin rows beside it reset
 - Skin picker: the title is Choose a skin, the name line names this addon, and the eye shows
 - Skin picker: the player's close marks it seen; this addon's own hide does not
 - Skin picker: a new profile's picker closed with no choice leaves the client's default skin
@@ -1195,7 +1197,7 @@ Total.
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 30 |
+| test_modes.lua | 31 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
@@ -1206,7 +1208,7 @@ Total.
 | test_settings_presets.lua | 17 |
 | test_settings_refuse_combat.lua | 5 |
 | test_skinsetup.lua | 12 |
-| test_skin_picker.lua | 17 |
+| test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
 | test_glyphs.lua | 1 |
 | test_locale.lua | 4 |
@@ -1227,4 +1229,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **953** |
+| **Total** | **955** |

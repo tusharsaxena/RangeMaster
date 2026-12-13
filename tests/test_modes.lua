@@ -925,3 +925,35 @@ test("modes: Test mode draws its placeholder band on a set of band rules", funct
   end)
   off()
 end)
+
+test("modes: test_no_real_name — Test mode, an unlock and a whole Sim sweep never draw the player's name", function()
+  -- LibKa0s#138 (Sim minor 9, kit revision 75): test and sim modes stage screenshots, so neither may
+  -- draw the player's real character name or realm. Range Master names no one in either (its sim is a
+  -- distance, its placeholder a range, its stand-in plate "Nameplate (Target)"), so there is no
+  -- SampleYou / SampleYouAs to adopt; this case holds that line. The kit's guard swaps a sentinel into
+  -- every player-name reader the mock has and fails on any frame, tooltip or chat line that carries it.
+  -- red under: any text in these paths built from UnitName("player"), UnitFullName or GetRealmName.
+  off()
+  withEnv(function()
+    local savedNow = M.__now
+    local ok, err = pcall(function()
+      T.assertNoRealName(M, function()
+        assertEqual(M.UnitName("player"), T.REAL_NAME.name, "the guard is live: the player reads the sentinel")
+        local _, inst = H.container("target", {})
+        NS.CM.Create("target", { anchor = { mode = "nameplate" } })
+        NS.CM.FlushPending()
+        assertTrue(NS.SetTestMode(true, "test"), "Test mode on")
+        NS.SetByPath("locked", false)
+        NS.SetByPath("locked", true)
+        NS.SetTestMode(false, "test")
+        M.__now = 50
+        assertTrue(NS.SetSimMode(true, "test"), "Sim mode on")
+        sweep(inst)
+        assertFalse(NS.IsSimMode(), "the sweep ran to its end")
+      end)
+    end)
+    M.__now = savedNow
+    if not ok then error(err, 0) end
+  end)
+  off()
+end)

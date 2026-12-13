@@ -27,7 +27,7 @@ Two globals, both declared in `RangeMaster.toc` and `.luacheckrc`:
 | `skin.font` | `""` | Font | an LSM key over the skin's own; empty keeps the skin's |
 | `skin.texture` | `""` | Texture | likewise |
 | `skin.outline` | `"hud"` | Font outline | `all`, `hud` or `off` |
-| `skin.pickerSeen` | `false` | (none drawn) | the first-run skin picker's memory |
+| `skin.pickerSeen` | `false` | (none drawn) | the first-run skin picker's memory; General's Defaults keeps it (`resetExempt`), a reset or new profile starts unseen |
 
 ## The registries (`db.profile`, not AceDB defaults)
 

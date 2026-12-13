@@ -199,6 +199,23 @@ test("Skin picker: a new profile and a reset profile show it again", clean(funct
   if db.DeleteProfile then pcall(db.DeleteProfile, db, "PickerProbe", true) end
 end))
 
+test("Skin picker: the General page's Defaults keeps it seen, while the skin rows beside it reset", clean(function()
+  -- LibKa0s#135, RangeMaster S-1: `skin.pickerSeen` is a memory, not a setting, so the page's
+  -- Defaults walk (H.RestoreDefaults("general")) must not clear it and bring the first-run picker
+  -- back at the next login. Exercised through the button the page parks, as the minimap row's case
+  -- in tests/test_launcher.lua is. red under: a `resetExempt` (settings/Schema.lua) without the path.
+  local ctx = O.__panelFor("general")
+  assertTrue(ctx ~= nil and type(ctx.panel.defaultsOnClick) == "function",
+    "settings/General.lua parks the page's Defaults handler on the panel")
+  quietly(function()
+    NS.SetByPath(PATH, true)
+    NS.SetByPath("skin.outline", "off")
+    ctx.panel.defaultsOnClick()
+  end)
+  assertEqual(NS.GetSetting("skin.outline"), "hud", "the walk ran: a skin row went back to its default")
+  assertEqual(seen(), true, "and the picker is still marked seen")
+end))
+
 -- ── the real window ──────────────────────────────────────────────────────────────────────────
 
 --- Run `fn(f)` on this addon's real picker, shown.
