@@ -1,0 +1,10 @@
+RM-REV (independent review, 2026-12-14): APPROVED after fixes.
+Range: master..feat/2026-12-13-issue-batch (RV-RM 50414ad, RM-10 83fedd4, RM-14 4c5146f, RM-REV 2532557).
+Payload: libs/LibKa0s and tests/_kit match git archive v1.132.0 (0c70eaf4) except the declared icon prune (13 icons kept) and media/sounds pruned to none; CLAUDE.md provenance v1.132.0, DEPENDENCIES kit rev 75.
+Findings:
+1. CONFIRMED, fixed (2532557): smoke CONT-17 had the tester add Frostbolt by name, a Mage seed on both clients, so the step hits the duplicate refusal; reworded per client, with Forever's rank pick list.
+2. CONFIRMED (docs drift), fixed (2532557): known-limitations lacked SUF's lazy frame creation (found only on ADDON_LOADED/PLAYER_ENTERING_WORLD) and the remove-last-spell-returns-to-seeds rule; DEPENDENCIES lacked ElvUI/SUF as optional attach targets.
+3. DISMISSED: CM.SetField(id,'elements.spells.list', table) still accepts a whole map by template type; no caller writes it (the row's set is replaced) and the load pass repairs the shape.
+4. DISMISSED: repairSpellList drops a legacy bare-array list when UnitClass is not answered at load; only a hand edit could write that shape.
+Checked, no defect: per-class keying and seed fallback, IsSpellList cap 12 vs seeds (3 each), SetField path regex for class tokens, writes deferred through RequestApply in combat (nothing protected touched), secret-checked GetSpellInfo/UnitClass, chip range via the existing InSpellRange path, drag-list pooling and cancel-before-clear, ElvUI/SUF frame names, provider dropdown and tests, resetExempt skin.pickerSeen, test_no_real_name, US English, 1500-line cap.
+Gate: lua tests/run.lua 968 passed 0 failed 1 skipped (969); KA0S_KIT_CLIENT=forever 968/0/1 (969); ka0s-bounded luacheck 0 warnings / 0 errors in 124 files; pytest tools/seeds 23 passed.
