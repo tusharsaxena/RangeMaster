@@ -11,7 +11,7 @@ indicator and a row of spell chips, with an optional caption naming it, colored 
 record are `docs/superpowers/specs/2026-11-18-rangemaster-design.md` and
 `docs/superpowers/plans/2026-11-18-rangemaster-v0.1.0.md`.
 
-**State of the tree: 2.0.0, released 2026-12-10, grown from the v0.1.0 plan's Tasks 1 to 8.** The born-compliant shell every Ka0s
+**State of the tree: 2.0.0, released 2026-12-13, grown from the v0.1.0 plan's Tasks 1 to 8.** The born-compliant shell every Ka0s
 addon shares (the Ace3 addon object, AceDB with its migration runner, the LibKa0s setup files, the
 slash surface, the launcher, the stand-down latch and the diagnostics report), and on it the range
 engine, the band sets, the container registry and its presets, the renderer, the four anchor modes,
