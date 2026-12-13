@@ -64,8 +64,9 @@ V.MODES = { screen = L["Free on screen"], frame = L["Unit frame"], nameplate = L
     cursor = L["Cursor"] }
 V.MODES_SORT = { "screen", "frame", "nameplate", "cursor" }
 
-V.PROVIDERS = { blizzard = L["Blizzard"], ellesmere = L["EllesmereUI"], custom = L["Custom frame (by name)"] }
-V.PROVIDERS_SORT = { "blizzard", "ellesmere", "custom" }
+V.PROVIDERS = { blizzard = L["Blizzard"], ellesmere = L["EllesmereUI"], elvui = L["ElvUI"],
+                suf = L["Shadowed Unit Frames"], custom = L["Custom frame (by name)"] }
+V.PROVIDERS_SORT = { "blizzard", "ellesmere", "elvui", "suf", "custom" }
 
 V.POINTS = {
     TOPLEFT = L["Top left"], TOP = L["Top"], TOPRIGHT = L["Top right"], LEFT = L["Left"],

@@ -1,5 +1,5 @@
 -- tests/test_anchors_frame.lua — the unit-frame anchor (modules/Anchors_Frame.lua), its providers
--- (modules/FrameProviders.lua: Blizzard, EllesmereUI, a custom global name) and the click-to-pick
+-- (modules/FrameProviders.lua: Blizzard, EllesmereUI, ElvUI, Shadowed Unit Frames, a custom global name) and the click-to-pick
 -- picker (modules/FramePicker.lua). A missing frame hides the container with one debug line and is
 -- looked for again on ADDON_LOADED; an anchor write that lands in combat waits for the leave edge;
 -- mouseover, which has no unit frame, follows the cursor. The v0.1.0 plan, Task 6; design spec 5.4.
@@ -41,7 +41,49 @@ test("frames: the providers name Blizzard's and EllesmereUI's frames per unit, a
   assertNil(P.NameFor("ellesmere", "mouseover"))
   assertEqual(P.NameFor("custom", "mouseover", "  MyFrame "), "MyFrame", "a custom name serves any unit")
   assertNil(P.NameFor("custom", "target", ""), "a blank custom name is no frame")
-  assertNil(P.NameFor("elvui", "target"), "only the three providers")
+  assertNil(P.NameFor("cell", "target"), "only the five providers")
+end)
+
+test("frames: the ElvUI and Shadowed Unit Frames providers name each addon's frames per unit (RM#10)", function()
+  local P = NS.FrameProviders
+  assertEqual(P.NameFor("elvui", "target"), "ElvUF_Target")
+  assertEqual(P.NameFor("elvui", "focus"), "ElvUF_Focus")
+  assertEqual(P.NameFor("elvui", "pet"), "ElvUF_Pet")
+  assertNil(P.NameFor("elvui", "mouseover"), "mouseover has no ElvUI frame")
+  assertEqual(P.NameFor("suf", "target"), "SUFUnittarget")
+  assertEqual(P.NameFor("suf", "focus"), "SUFUnitfocus")
+  assertEqual(P.NameFor("suf", "pet"), "SUFUnitpet")
+  assertNil(P.NameFor("suf", "mouseover"), "mouseover has no Shadowed Unit Frames frame")
+end)
+
+test("frames: Resolve finds ElvUI's and Shadowed Unit Frames' live frames, and nil while one is missing", function()
+  local P = NS.FrameProviders
+  for _, case in ipairs({ { "elvui", "focus", "ElvUF_Focus" }, { "suf", "pet", "SUFUnitpet" } }) do
+    local provider, unit, name = case[1], case[2], case[3]
+    assertNil(P.Resolve(provider, unit), provider .. ": not loaded yet")
+    local f = H.frame(name)
+    withGlobal(name, f, function()
+      assertTrue(P.Resolve(provider, unit) == f, provider .. ": the live frame")
+    end)
+    withGlobal(name, H.frame(name, true), function()
+      assertNil(P.Resolve(provider, unit), provider .. ": forbidden")
+    end)
+  end
+end)
+
+test("frames: Unit frames from offers every provider, in order, each naming the target's frame but custom (RM#10)", function()
+  local row
+  for _, r in ipairs(NS.Schema) do
+    if r.path == "container.anchor.frame.provider" then row = r end
+  end
+  assertTrue(row ~= nil, "the Unit frames from row")
+  assertEqual(table.concat(row.sorting, ","), "blizzard,ellesmere,elvui,suf,custom")
+  for _, key in ipairs(row.sorting) do
+    assertTrue(type(row.values[key]) == "string", key .. " has a label")
+    if key ~= "custom" then
+      assertTrue(NS.FrameProviders.NameFor(key, "target") ~= nil, key .. " names a target frame")
+    end
+  end
 end)
 
 test("frames: Resolve answers the live global frame, and nil for a missing, forbidden or non-frame one", function()
@@ -86,6 +128,34 @@ test("frames: an EllesmereUI container anchors to EllesmereUI's frame for its un
     withGlobal("EllesmereUIUnitFrames_Focus", ef, function()
       local _, inst = H.container("focus", onFrame("ellesmere"))
       assertTrue(inst.anchorTarget == ef)
+    end)
+  end)
+end)
+
+test("frames: an ElvUI or Shadowed Unit Frames container anchors to that addon's frame for its unit", function()
+  H.with(function()
+    M.__unitExists.focus = true
+    local ef = H.frame("ElvUF_Target")
+    withGlobal("ElvUF_Target", ef, function()
+      local _, inst = H.container("target", onFrame("elvui"))
+      assertTrue(inst.anchorTarget == ef, "on ElvUF_Target")
+    end)
+    local sf = H.frame("SUFUnitfocus")
+    withGlobal("SUFUnitfocus", sf, function()
+      local _, inst = H.container("focus", onFrame("suf"))
+      assertTrue(inst.anchorTarget == sf, "on SUFUnitfocus")
+    end)
+  end)
+end)
+
+test("frames: a Shadowed Unit Frames frame built after login is found on ADDON_LOADED", function()
+  H.with(function()
+    local _, inst = H.container("target", onFrame("suf"))
+    assertNil(inst.anchorTarget, "SUF has not built its target frame yet")
+    local sf = H.frame("SUFUnittarget")
+    withGlobal("SUFUnittarget", sf, function()
+      M.__fireEvent("ADDON_LOADED", "ShadowedUnitFrames")
+      assertTrue(inst.anchorTarget == sf, "found on the retry")
     end)
   end)
 end)

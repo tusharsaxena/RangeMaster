@@ -309,7 +309,8 @@ is missing (`inst:SetAnchorHidden`), and the renderer tells the anchors each sho
   button) puts every screen container back at the new-container point (`NS.CM.ResetPosition`).
 - **frame** (`modules/Anchors_Frame.lua`): on a unit frame from `NS.FrameProviders`
   (`modules/FrameProviders.lua`): `blizzard` (TargetFrame, FocusFrame, PetFrame), `ellesmere`
-  (EllesmereUIUnitFrames_Target, _Focus, _Pet, read as globals, never `EllesmereUIDB`) or `custom` (a
+  (EllesmereUIUnitFrames_Target, _Focus, _Pet, read as globals, never `EllesmereUIDB`), `elvui`
+  (ElvUF_Target, _Focus, _Pet), `suf` (SUFUnittarget, SUFUnitfocus, SUFUnitpet) or `custom` (a
   global frame name, typed or picked), at the container's own `anchor.frame` point (above the frame by
   default), never its screen point, so a drag or a new container's screen stagger never carries onto
   the unit frame. A missing frame hides the container at its screen point with

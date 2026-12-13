@@ -9,8 +9,8 @@ label, a colored indicator and a row of the player's own spells that light when 
 by a shared **band set**, with an optional caption naming the display. A band is a yard range or
 a spell rule (the class's melee, ranged or friendly spell, or one of its range tiers such as a paladin's
 10 yd spells, is in reach, the hunter's dead zone, or past
-every spell band), so a band follows talents, gear and forms; its yards are the fallback. A display sits on the screen, on a unit frame (Blizzard's, EllesmereUI's or
-any named frame), on a nameplate, or at the cursor. It can play a sound when the band changes, and it
+every spell band), so a band follows talents, gear and forms; its yards are the fallback. A display sits on the screen, on a unit frame (Blizzard's, EllesmereUI's,
+ElvUI's, Shadowed Unit Frames' or any named frame), on a nameplate, or at the cursor. It can play a sound when the band changes, and it
 can hide by combat state, reaction or a missing unit.
 
 Six presets (Simple, Intermediate (Range Text), Intermediate (Range Numbers), Advanced, Expert, Ka0s)
@@ -30,11 +30,13 @@ are still owed.
 - **No guess when the answer is hidden.** A secret value or a failed check shows *unknown* (a gray
   `?`), never "out of range".
 - **No GUID tracking.** Every memo and cache is keyed by unit token, because a GUID can be secret.
-- **No party, raid, arena or boss units** in v0.1.0, and no unit-frame providers beyond Blizzard,
-  EllesmereUI and a custom frame name (ElvUI, Shadowed Unit Frames and Cell are deferred).
+- **No party, raid, arena or boss units** in v0.1.0. The unit-frame providers are Blizzard,
+  EllesmereUI, ElvUI, Shadowed Unit Frames (both added by RangeMaster#10) and a custom frame name.
+  Cell has no provider: it draws no target, focus or pet frame of its own (the owner, 2026-12-13).
 - **No import/export strings and no Edit Mode integration** in v0.1.0.
-- **No reading of another addon's saved variables.** EllesmereUI's frames are found by name only;
-  `EllesmereUIDB` is never read.
+- **No reading of another addon's saved variables.** EllesmereUI's, ElvUI's and Shadowed Unit
+  Frames' frames are found by name only; `EllesmereUIDB`, ElvUI's `E.db` and `ShadowedUFDB` are never
+  read.
 - **No per-display timers.** One ticker serves the whole addon, and it stops when nothing is watched.
 - **No band reordering by hand.** A band set is always sorted by its edges; a band moves by changing
   where it ends, so there is no drag-to-reorder for bands.

@@ -73,6 +73,19 @@ Forever (9.8.8) builds on 2026-11-18. It spawns a unit's frame only when that un
 EllesmereUI, at `PLAYER_LOGIN`, which is why the frame anchor looks again on `PLAYER_ENTERING_WORLD`
 and `ADDON_LOADED`. `EllesmereUIDB` is never read.
 
+The `elvui` and `suf` providers (RangeMaster#10, 2026-12-13) are read the same way, as globals by name:
+
+| Provider | target | focus | pet | Where the name comes from | Clients |
+|---|---|---|---|---|---|
+| `elvui` | `ElvUF_Target` | `ElvUF_Focus` | `ElvUF_Pet` | `UF:CreateAndUpdateUF(unit)` spawns `'ElvUF_' .. gsub(E:StringTitle(unit), 't(arget)', 'T%1')` (`Game/Shared/Modules/UnitFrames/UnitFrames.lua`, ElvUI v15.22, read from the owner's installed Classic copy on 2026-12-13; the same file serves its Mainline TOC) | Retail: ElvUI ships a Mainline TOC. WoW Forever: not installed in the owner's Forever client, so not verified |
+| `suf` | `SUFUnittarget` | `SUFUnitfocus` | `SUFUnitpet` | `Units:LoadUnit(unit)` creates `"SUFUnit" .. unit` (`modules/units.lua`, Shadowed Unit Frames master on GitHub, read 2026-12-13), only for a unit it has enabled | Retail. WoW Forever: not installed in the owner's Forever client, so not verified |
+
+Both are offered in the Unit frames from dropdown whether or not the addon is loaded: a missing frame
+answers nil, hides the container with one `[Anchor]` line, and is asked for again on `ADDON_LOADED` and
+`PLAYER_ENTERING_WORLD`. ElvUI's `E.db` and `ShadowedUFDB` are never read. Cell has no provider: it
+draws no target, focus or pet frame of its own (the owner, 2026-12-13), so a Cell frame is a custom
+frame name.
+
 A nameplate's cast bar (`NS.FrameProviders.PlateCastBar`, a nameplate container's Attach to part) is
 no client read either and lives beside them: EllesmereUINameplates publishes its namespace as the
 global `EllesmereNameplates_NS` (`EllesmereUINameplates.lua`), whose `plates[token]` is its own plate

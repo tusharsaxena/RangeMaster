@@ -243,7 +243,8 @@ function addon:OnEnterWorld(_, isLogin, isReload)
     NS.Debug("World", "entering world (%s)",
         isLogin and "login" or isReload and "reload" or "zone change")
     ensureAssigned()
-    -- EllesmereUI spawns its unit frames at PLAYER_LOGIN, after this addon's first apply may have run.
+    -- EllesmereUI spawns its unit frames at PLAYER_LOGIN, after this addon's first apply may have run
+    -- (ElvUI and Shadowed Unit Frames build theirs at their own load, ADDON_LOADED's retry or this one).
     NS.Anchors.Frame.Retry("PLAYER_ENTERING_WORLD")
 end
 

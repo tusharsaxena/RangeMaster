@@ -26,7 +26,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | CONT-1..16 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
 | PRESET-1..6 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control |
-| ANCHOR-1..16 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it |
+| ANCHOR-1..18 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
 
@@ -1092,6 +1092,22 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   real plate's instance wears its amber strip on its own top edge, as before. Fail: an amber strip
   over the display, beside the tagged drag strip, missing after a lock, off a plate's instance, or
   wider after an unlock and a lock than before it. Result:
+- **ANCHOR-17. ElvUI unit frames (RM-10, RangeMaster#10).** With ElvUI's UnitFrames module on and
+  its target, focus and pet frames enabled: target, focus and pet containers on Unit frames from
+  ElvUI → each sits on ElvUI's frame (`ElvUF_Target`, `ElvUF_Focus`, `ElvUF_Pet`) from login, with
+  no `/reload`, and moves with it when the frame is moved through ElvUI's movers (`/moveui`) and
+  locked again. Entering combat raises no `ADDON_ACTION_BLOCKED`. With ElvUI off (or its focus frame
+  disabled), the container is hidden with one `[Anchor]` line naming the frame. On WoW Forever, run it
+  only if an ElvUI build loads there; otherwise write *no ElvUI on this client*. Fail: a container off
+  its frame, a Lua error, or a frame found only after a `/reload`. Result:
+- **ANCHOR-18. Shadowed Unit Frames (RM-10, RangeMaster#10).** With Shadowed Unit Frames loaded and
+  its target, focus and pet units enabled: target, focus and pet containers on Unit frames from
+  Shadowed Unit Frames → each sits on its frame (`SUFUnittarget`, `SUFUnitfocus`, `SUFUnitpet`) from
+  login, with no `/reload`. Turn a unit on in SUF's options that was off at login (for example focus)
+  → if its container stays hidden until a `/reload` or a zone change, note it: SUF builds a frame
+  lazily and this addon looks again only on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`. With SUF off,
+  the container is hidden with one `[Anchor]` line. On WoW Forever, run it only if a SUF build loads
+  there; otherwise write *no SUF on this client*. Result:
 
 | Check | Mode | Retail result | WoW Forever result |
 |---|---|---|---|
@@ -1111,6 +1127,8 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
 | ANCHOR-14 | the library-placed drag strip (`screen`, `mockplate`) | | |
 | ANCHOR-15 | the strip's flip at the screen's top (`screen`, `mockplate`) | | |
 | ANCHOR-16 | the TestStrip docked beyond the drag strip (`screen`, All nameplates) | | |
+| ANCHOR-17 | `frame`, ElvUI | | |
+| ANCHOR-18 | `frame`, Shadowed Unit Frames | | |
 
 ## Visibility
 
@@ -1184,3 +1202,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | INSTALL-6 | the first-run default preset (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-PR-RM; the owner, 2026-12-10), 2026-12-10 | closing a new profile's preset picker without a pick now keeps Simple; not yet seen in a client. Retired 2026-12-10, superseded by RM-SEED-01 (INSTALL-7..9, passed). |
 | INSTALL-6 (retired), INSTALL-7..9, PRESET-1 (amended) | the starter seed (branch feat/2026-12-10-rm-seed-simple, RM-SEED-01; spec `docs/superpowers/specs/2026-12-10-seed-simple-design.md`; the owner, 2026-12-10: "yes, seed Simple up front like Aura Master"), 2026-12-10 | a new profile seeded with Simple before the picker, Not now / close / Escape keeping it, Apply over the untouched seed with no confirm, no reseed of an emptied profile, reset reseeding and a copy not, and the seed on each character's band set have not been seen in a client yet; INSTALL-6's close-mark default is retired. PRESET-1 now opens over the seeded Simple with no preview status line until a pick, and its Apply of Intermediate (Range Text) on a new profile skips the confirm because the seed is untouched, not because the profile is empty; its earlier pass was of the empty new profile. Passed on both clients, 2026-12-10 (owner: "smokes pass"). |
 | PANEL-5, MODES-15 | the LibKa0s v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-RM; LibKa0s#135 row RangeMaster S-1 and LibKa0s#138), 2026-12-13 | the General page's Defaults keeping `skin.pickerSeen` (the skin picker stays closed after a reload), and no character name or realm in Test mode, an unlock or a whole sweep, have not been seen in a client yet |
+| ANCHOR-17, ANCHOR-18 | the ElvUI and Shadowed Unit Frames providers (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-10; RangeMaster#10), 2026-12-13 | neither provider has been seen in a client yet: the frame names are read from each addon's source (ElvUI v15.22's installed Classic copy, Shadowed Unit Frames' GitHub master), not a running client, and whether either addon has a WoW Forever build is unchecked |

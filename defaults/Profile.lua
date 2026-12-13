@@ -74,7 +74,7 @@ NS.CONTAINER_TEMPLATE = {
     -- (below and right of it), and `nameplate` (below) the point on a plate.
     anchor = {
         mode = "screen",                                   -- "screen"|"frame"|"nameplate"|"cursor"
-        frame = { provider = "blizzard", name = "",        -- "blizzard"|"ellesmere"|"custom"
+        frame = { provider = "blizzard", name = "",        -- "blizzard"|"ellesmere"|"elvui"|"suf"|"custom"
                   point = "BOTTOM", relPoint = "TOP", x = 0, y = 2 },
         cursor = { point = "CENTER", x = 12, y = -40 },
         point = "CENTER", relPoint = "CENTER", x = 0, y = 0, strata = "MEDIUM",
