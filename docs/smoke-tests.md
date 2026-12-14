@@ -26,7 +26,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | CONT-1..21 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
 | PRESET-1..6 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control |
-| ANCHOR-1..18 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames |
+| ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
 
@@ -1160,6 +1160,15 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   lazily and this addon looks again only on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`. With SUF off,
   the container is hidden with one `[Anchor]` line. On WoW Forever, run it only if a SUF build loads
   there; otherwise write *no SUF on this client*. Result:
+- **ANCHOR-19. Test mode and Sim mode on ElvUI and Shadowed Unit Frames frames (test-sim re-look
+  2026-12-14, TS-3).** With no target and no focus, put a target container on Unit frames from ElvUI
+  and a focus container on Unit frames from Shadowed Unit Frames, then tick **Test mode** → each shows
+  on its addon's frame position with the amber strip and `20–25`. Turn the provider's addon off and
+  `/reload`, then tick **Test mode** again → the container shows at its screen point with the strip.
+  Turn the addon back on, `/reload`, untick Test mode and `/rm sim` → the same containers carry the
+  cyan strip and walk the bands on their frames. On WoW Forever, run it only where a build of the
+  addon loads; otherwise write *no ElvUI / SUF on this client*. **Fail:** a container hidden in either
+  mode, placed off its frame while the frame exists, or without its strip. Result:
 
 | Check | Mode | Retail result | WoW Forever result |
 |---|---|---|---|
@@ -1181,6 +1190,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
 | ANCHOR-16 | the TestStrip docked beyond the drag strip (`screen`, All nameplates) | | |
 | ANCHOR-17 | `frame`, ElvUI | | |
 | ANCHOR-18 | `frame`, Shadowed Unit Frames | | |
+| ANCHOR-19 | `frame`, ElvUI and Shadowed Unit Frames, in Test and Sim mode | | |
 
 ## Visibility
 
@@ -1259,3 +1269,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | DIAG-7 | the LibKa0s v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6, RV133-RM; LK-139), 2026-12-14 | the debug console's minimize mark (its two faces declared on the `LibKa0s icons:` line) and its fold to the title bar for the session have not been seen in a client yet, on either client |
 | MODES-16 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-1; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep now ask `NS.Range.ChipAsks` before a chip answers, so a question-mark chip and a spell the character does not know draw the unknown color in both; not seen in a client yet |
 | CONT-21 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-2; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | the Spell list edited with no target in Test mode, a full row of 12 chips under the amber strip and Use class defaults in Test mode have not been seen in a client yet |
+| ANCHOR-19 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-3; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep on an ElvUI and a Shadowed Unit Frames container, on the frame and at the screen point while the provider is off, have not been seen in a client yet; whether either addon has a WoW Forever build is unchecked |

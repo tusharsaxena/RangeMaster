@@ -350,7 +350,7 @@ Total.
 - anchors: test_every_move_places_strip — a drag's stop, an apply, a lock change and a re-layout each place the strip
 - anchors: test_extent_clears_below — a flipped strip clears an outside-bottom caption and a stand-in below
 
-### test_anchors_frame.lua (24)
+### test_anchors_frame.lua (25)
 
 - frames: the providers name Blizzard's and EllesmereUI's frames per unit, and nothing for mouseover
 - frames: the ElvUI and Shadowed Unit Frames providers name each addon's frames per unit (RM#10)
@@ -361,6 +361,7 @@ Total.
 - frames: an EllesmereUI container anchors to EllesmereUI's frame for its unit
 - frames: an ElvUI or Shadowed Unit Frames container anchors to that addon's frame for its unit
 - frames: a Shadowed Unit Frames frame built after login is found on ADDON_LOADED
+- frames: test_preview_on_elvui_and_suf — Test mode draws an ElvUI container on ElvUF_Target and a Shadowed Unit Frames container whose frame is missing at its screen point, each with the amber strip, and the frame arriving moves it on
 - frames: a new frame container sits on its frame at the frame default point, whatever its id
 - frames: a screen position does not carry onto the unit frame when the mode changes
 - frames: test_frame_missing_then_loaded — hidden with one debug line, anchored on ADDON_LOADED
@@ -1192,7 +1193,7 @@ Total.
 | test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
 | test_anchors_screen.lua | 26 |
-| test_anchors_frame.lua | 24 |
+| test_anchors_frame.lua | 25 |
 | test_anchors_nameplate.lua | 33 |
 | test_anchors_cursor.lua | 7 |
 | test_anchors_mockplate.lua | 6 |
@@ -1244,4 +1245,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **970** |
+| **Total** | **971** |
