@@ -1,0 +1,6 @@
+PASS_AFTER_FIX (RangeMaster, feat/2026-12-14-test-sim, independent review 2026-12-15)
+- TS-1 verified: ChipAsks feeds Test mode's and the sweep's InSpell (the live renderer's NS.Range.InSpellRange path); test_preview_chip_matches_live goes red with either Preview.lua or Sim.lua reverted.
+- TS-2/TS-3 are characterization pins of existing behavior (class list row, ElvUI/SUF preview with TEST strip incl. missing frame and ADDON_LOADED retry); no new data needed, no window to fold.
+- FIXED 0a3f2a5: TS-4 note said Test mode shows each chip in range, contradicting TS-1; reworded in locale, settings file, CONT-21 and settings-panel.md.
+- Smoke rows MODES-16, CONT-21, ANCHOR-19 have blank Results; test counts 972 match docs; no libs/ or tests/_kit/ edits; eol test green.
+- Gate: retail 972/0 (1 skip), forever 972/0 (1 skip), luacheck 0/0, seeds pytest 23 passed.
