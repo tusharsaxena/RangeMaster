@@ -41,10 +41,11 @@ local PAGE = "containers_display"
 local SPELLS = L["Spell chips"]
 local LIST_PATH = "container.elements.spells.list"
 local LIST_LABEL = L["Spell list"]
--- Test mode draws every chip the character can ask in range; only the sweep walks one out and back
+-- Test mode draws every chip the character knows in range (any other chip no answer, TS-1); only
+-- the sweep walks one out and back
 -- (preview-mode, *Kept current at every release*, Coverage: a state only a scenario draws is named
 -- beside its setting).
-local SWEEP_NOTE = L["Test mode shows each chip as it reads in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no answer."]
+local SWEEP_NOTE = L["Test mode shows each chip your character knows as in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no answer."]
 local NO_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 -- The client's cross, the art the element order's off tick wears while the skin gives the panel back.
 local REMOVE_STOCK = "Interface\\RaidFrame\\ReadyCheck-NotReady"

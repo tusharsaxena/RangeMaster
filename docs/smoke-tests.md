@@ -637,8 +637,8 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   spell, remove one and add one → the chips on screen follow each edit at once, with the amber strip
   on the display. Add spells until the list holds 12 → one row of 12 chips at the default 20 px, each
   readable, with the strip spanning the display. Press **Use class defaults** → the class's defaults
-  return on screen. Above the **Spell list** heading, a note reads *Test mode shows each chip as it
-  reads in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no
+  return on screen. Above the **Spell list** heading, a note reads *Test mode shows each chip your
+  character knows as in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no
   answer.* (TS-4). **Fail:** a chip row that waits for a target, a `/reload` or a Test mode toggle to
   follow an edit, a second row, the strip narrower than the chips, or no note naming `/rm sim`. Result:
 
