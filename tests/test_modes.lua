@@ -599,6 +599,49 @@ test("modes: test_preview_chip_matches_live — Test mode and the sweep draw a q
   off()
 end)
 
+test("modes: test_test_mode_draws_the_class_list — Test mode draws the logged-in class's stored list, re-styles on an editor write, and a full list draws 12 chips in one row", function()
+  -- red under: a chip Style that cached the list at create, read the seeds over a stored list, or read
+  -- another class's list (the player's own list is Test mode's chip sample: test-sim re-look
+  -- 2026-12-14, TS-2).
+  off()
+  local savedClass = M.__context.classToken
+  local ok, err = pcall(withEnv, function()
+    M.__context.classToken = "MAGE"
+    M.__unitExists.target = false
+    local id = H.container("target", { elements = { spells = { enabled = true } } })
+    local seeds = NS.CM.SeedChips()
+    assertTrue(#seeds > 0, "the mage has seed chips on this client")
+    assertTrue(NS.SetTestMode(true, "test"))
+    local function row()
+      NS.CM.FlushPending()
+      local inst = drawn(id)
+      assertTrue(inst ~= nil and inst.frame:IsShown(), "the container shows in Test mode with no target")
+      assertTrue(inst.strips and inst.strips.test and inst.strips.test:IsShown(), "with the amber strip")
+      return inst.elements.spells
+    end
+    assertEqual(#row().chips, #seeds, "the mage's seeds, while nothing is stored")
+    local full = { 116, 118, 120, 122, 133, 130, 475, 543, 1449, 1953, 2136, 2139 }
+    assertEqual(#full, NS.CM.MAX_SPELL_CHIPS, "a full list")
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.MAGE", full), "the editor's write")
+    local el = row()
+    assertEqual(#el.chips, 12, "an editor write re-styles the row: 12 chips")
+    assertEqual(el.w, 12 * 20 + 11 * 2, "in one row at the default 20 px, 2 px apart")
+    assertEqual(el.h, 20, "one chip high")
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.PRIEST", { 585, 589 }), "a priest's list beside it")
+    assertEqual(#row().chips, 12, "another class's list is never drawn")
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.MAGE", { 116 }), "a shorter list")
+    el = row()
+    assertEqual(#el.chips, 1, "the row follows the edit")
+    assertEqual(el.w, 20)
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.MAGE", {}), "an empty write")
+    assertEqual(#row().chips, #seeds, "returns the row to the seeds")
+    NS.SetTestMode(false, "test")
+  end)
+  M.__context.classToken = savedClass
+  if not ok then error(err, 0) end
+  off()
+end)
+
 --- Play the running sweep one step at a time, a steady read between steps, half a second apart;
 --- answers the target container's band after each step, until the session ends (bounded).
 local function sweep(inst)
