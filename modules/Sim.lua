@@ -17,7 +17,9 @@ local addonName, NS = ...
 -- timeline step sets them and asks the ticker for a pass (NS.Ticker.Refresh), so every container
 -- hears RANGE_UPDATED and renders through the live path: band changes repaint, and band sounds
 -- settle and play (modules/Sounds.lua). The range is the bracket one yard either side of the distance, `50+` at the far end, and a spell chip reads in range
--- while the distance is inside the spell's own range (NS.Compat.GetSpellInfo). A band rule reads in
+-- while the distance is inside the spell's own range (NS.Compat.GetSpellInfo); a chip the live engine
+-- would never ask about (NS.Range.ChipAsks: unnamed, or a spell the character does not know) reads
+-- no answer at every distance, as it does live (test-sim re-look 2026-12-14, TS-1). A band rule reads in
 -- range while the distance is inside its anchor's range as the client reported it at the last
 -- rebuild (NS.Range.Anchor: Hawk Eye's 41 yd, not the 35 stored); an anchor with no reported max
 -- range gives no answer, and the band reads its yards (dynamic-bands plan D3). Nothing is read from
@@ -72,7 +74,7 @@ local function bracket()
 end
 
 local function inSpell(id)
-    if unknown then return nil end
+    if unknown or not NS.Range.ChipAsks(id) then return nil end
     local C = NS.Compat
     local name, _, _, minRange, maxRange = C.GetSpellInfo(id)
     if not name or C.IsSecret(minRange) or C.IsSecret(maxRange) or type(maxRange) ~= "number" then return nil end

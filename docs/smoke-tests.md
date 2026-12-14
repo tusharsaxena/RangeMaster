@@ -16,7 +16,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..5 | Panel | the landing page, General's three tabs, Defaults, tooltips, Defaults keeping the skin picker closed |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..15 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode |
+| MODES-1..16 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
 | DEGRADED-1 | Degraded | the library-absent install |
@@ -240,6 +240,14 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   unlock and relock, untick it, and run `/rm sim` to its end → no display, strip, tooltip, step panel
   or chat line shows your character's name or realm (the displays show ranges and band labels, the
   nameplate stand-in `Nameplate (Target)`). **Fail:** your name or realm anywhere on screen. Result:
+- **MODES-16. A chip that never lights live stays dark in Test and Sim mode (test-sim re-look
+  2026-12-14, TS-1).** On a Mage, a container with Show spell chips on and no target, `/rm set
+  container.elements.spells.list 999999,116` (WoW Forever: `999999,133`), then add a spell of another
+  class by ID on the Spell list (for example 585, Smite). Tick **Test mode** → the question-mark chip
+  and the other class's chip draw the unknown color, and the known spell draws in range. Untick it and
+  `/rm sim` → the known chip lights and dims with the distance, and the other two stay the unknown
+  color through the whole sweep. **Fail:** the question mark or the other class's chip drawn in or
+  out of range in either mode. Result:
 
 ## Combat
 
@@ -1239,6 +1247,7 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | INSTALL-6 | the first-run default preset (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-PR-RM; the owner, 2026-12-10), 2026-12-10 | closing a new profile's preset picker without a pick now keeps Simple; not yet seen in a client. Retired 2026-12-10, superseded by RM-SEED-01 (INSTALL-7..9, passed). |
 | INSTALL-6 (retired), INSTALL-7..9, PRESET-1 (amended) | the starter seed (branch feat/2026-12-10-rm-seed-simple, RM-SEED-01; spec `docs/superpowers/specs/2026-12-10-seed-simple-design.md`; the owner, 2026-12-10: "yes, seed Simple up front like Aura Master"), 2026-12-10 | a new profile seeded with Simple before the picker, Not now / close / Escape keeping it, Apply over the untouched seed with no confirm, no reseed of an emptied profile, reset reseeding and a copy not, and the seed on each character's band set have not been seen in a client yet; INSTALL-6's close-mark default is retired. PRESET-1 now opens over the seeded Simple with no preview status line until a pick, and its Apply of Intermediate (Range Text) on a new profile skips the confirm because the seed is untouched, not because the profile is empty; its earlier pass was of the empty new profile. Passed on both clients, 2026-12-10 (owner: "smokes pass"). |
 | PANEL-5, MODES-15 | the LibKa0s v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-RM; LibKa0s#135 row RangeMaster S-1 and LibKa0s#138), 2026-12-13 | the General page's Defaults keeping `skin.pickerSeen` (the skin picker stays closed after a reload), and no character name or realm in Test mode, an unlock or a whole sweep, have not been seen in a client yet |
+| MODES-16 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-1; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep now ask `NS.Range.ChipAsks` before a chip answers, so a question-mark chip and a spell the character does not know draw the unknown color in both; not seen in a client yet |
 | ANCHOR-17, ANCHOR-18 | the ElvUI and Shadowed Unit Frames providers (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-10; RangeMaster#10), 2026-12-13 | neither provider has been seen in a client yet: the frame names are read from each addon's source (ElvUI v15.22's installed Classic copy, Shadowed Unit Frames' GitHub master), not a running client, and whether either addon has a WoW Forever build is unchecked |
 | CONT-17..20 | the spell chip list editor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-14; RangeMaster#14; the owner's ruling of 2026-12-13: keyed by class), 2026-12-13 | the Spell list's drag, remove, add by ID and by name, a list per class on a shared profile, Use class defaults, unknown spells and the cap of 12 have not been seen in a client yet, on either client |
 | DIAG-7 | the LibKa0s v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6, RV133-RM; LK-139), 2026-12-14 | the debug console's minimize mark (its two faces declared on the `LibKa0s icons:` line) and its fold to the title bar for the session have not been seen in a client yet, on either client |
