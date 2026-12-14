@@ -13,20 +13,20 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 |---|---|---|
 | INSTALL-1..9 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
-| PANEL-1..4 | Panel | the landing page, General's three tabs, Defaults, tooltips |
+| PANEL-1..5 | Panel | the landing page, General's three tabs, Defaults, tooltips, Defaults keeping the skin picker closed |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..14 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown |
+| MODES-1..15 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
-| DIAG-1..6 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section |
+| DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
 | DRAW-1..12 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow |
-| CONT-1..16 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip |
+| CONT-1..20 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
 | PRESET-1..6 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control |
-| ANCHOR-1..16 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it |
+| ANCHOR-1..18 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
 
@@ -139,6 +139,10 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   button, press **Defaults** → scale is back to 1.00x and the minimap button stays hidden. Result: pass (owner-marked 2026-12-10)
 - **PANEL-4. Tooltips.** Hover a row, a tab and the Defaults button near each screen edge → each
   tooltip sits beside the panel (rows) or above its control (chrome), never on the cursor. Result: PASS (owner, 2026-11-24, both clients)
+- **PANEL-5. Defaults keeps the skin picker closed (LibKa0s#135, RangeMaster S-1).** On a profile whose
+  first-run skin picker you have closed, open General, change **Font outline** on the Skin tab and
+  press the header **Defaults** → Font outline is back to its default; `/reload` → the skin picker does
+  not open. **Fail:** the Choose a skin window opening after the reload. Result:
 
 ## Profiles
 
@@ -232,6 +236,10 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   range** on Band sets → General), every spell chip dims to its no-answer look, and no chime plays;
   one step later the sweep ends and the live range returns. **Fail:** a band color or a lit chip on
   the unknown step, or a sound on it. Result: pass (owner-marked 2026-12-10)
+- **MODES-15. No real name in Test or Sim mode (LibKa0s#138).** Apply Expert, then tick **Test mode**,
+  unlock and relock, untick it, and run `/rm sim` to its end → no display, strip, tooltip, step panel
+  or chat line shows your character's name or realm (the displays show ranges and band labels, the
+  nameplate stand-in `Nameplate (Target)`). **Fail:** your name or realm anywhere on screen. Result:
 
 ## Combat
 
@@ -276,6 +284,18 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   again → the forced refreshes rose by about one per retarget, the ticks by about ten a second.
   **Fail:** no `[Ticker]` lines, a `section ticker failed` line, or a watch list missing the target.
   Result:
+- **DIAG-7. The console folds to its title bar (RV133-RM, LibKa0s v1.133.0, DebugLogWindow minor 6,
+  LK-139; standalone-windows, ruling D9 of Ka0sAddonsCommonTasks
+  `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`).** `/rm debug` → the title bar's right end reads
+  Copy, Clear, a minimize mark (a `-`), the settings mark and close, left to right, every mark drawn.
+  Drag the grip to make the console taller. Hover the minimize mark → *Minimize window*. Click it → the
+  log, the scrollbar, the footer and the grip hide and the window shrinks to its title bar, which stays
+  where it was; the mark turns to an expand mark (a `+`) reading *Expand window*. Drag the folded bar →
+  it moves. Click expand → the log comes back at the height the grip set, the width unchanged. Fold it,
+  close it, `/rm debug` → it reopens folded; `/reload`, `/rm debug` → it opens expanded. Fold and expand
+  once in combat → both work. Retail and WoW Forever. **Fail:** a blank square for either mark, a title
+  bar that jumps on the click, a size lost on expand, or a Lua error naming a file under
+  `libs/LibKa0s/`. Result:
 
 ## Degraded
 
@@ -579,6 +599,31 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   settings window as before; an element turned off says "Click to turn this element on". Move off
   the tick → the tooltip goes. Hover a tick, then sweep quickly onto another control that shows its
   own tooltip → that tooltip stays up (RV124A-RM). Result:
+- **CONT-17. The spell list (RM-14, RangeMaster#14).** On both clients, a container with Show spell
+  chips on: Display → Spell chips shows **Spell list** under Size (px), a note naming your class's
+  default spells, one row per seed spell (handle, icon, name, gray ID, a red X), the **Add a spell**
+  box and no Use class defaults. Drag the second spell above the first → the chips on screen swap at
+  once and the note now says your own spells; click a row's X → that chip goes; type a spell ID (Retail
+  Mage: 30451; Forever Mage: 10) and press Enter → it joins at the end and a chip appears; type the
+  name of a spell you know that is not listed yet (Retail Mage: Fire Blast, or any spell your spec
+  has; Forever Mage: Arcane Missiles, whose ranks share the name, so the box lists them and you pick
+  one) → added the same way; type the ID of a spell still listed → one chat line, no second row.
+  Result:
+- **CONT-18. Per class, and back to the defaults.** With a list stored on a mage, log in a character
+  of another class on the same profile → that container's chips and Spell list show that class's own
+  defaults, not the mage's spells. Back on the mage → its list is still there. Press **Use class
+  defaults** → the class's defaults return, chips included, and the button goes. `/rm set
+  container.elements.spells.list 116,118` (Forever: 116,133) → the chips follow; `/rm set
+  container.elements.spells.list default` → the defaults return; `/rm reload` keeps whichever was
+  last. Result:
+- **CONT-19. Unknown and unusable spells.** `/rm set container.elements.spells.list 999999,116` →
+  the Spell list's first row reads *Unknown spell* with a question mark and its ID, and its chip draws
+  the question mark in the unknown color on a target in range. On a character that does not know a
+  listed spell (add a spell of another class by ID) → its chip stays the unknown color, never in or
+  out of range, in and out of combat (on Retail in combat, no Lua error). Result:
+- **CONT-20. The list's cap.** Add spells until the list holds 12 → the thirteenth is refused with
+  one chat line *The list holds at most 12 spells: remove one first.* and no row is added; the chips
+  row on screen draws all 12 without a frame drop you notice on a target. Result:
 
 ## Band sets page
 
@@ -1084,6 +1129,22 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   real plate's instance wears its amber strip on its own top edge, as before. Fail: an amber strip
   over the display, beside the tagged drag strip, missing after a lock, off a plate's instance, or
   wider after an unlock and a lock than before it. Result:
+- **ANCHOR-17. ElvUI unit frames (RM-10, RangeMaster#10).** With ElvUI's UnitFrames module on and
+  its target, focus and pet frames enabled: target, focus and pet containers on Unit frames from
+  ElvUI → each sits on ElvUI's frame (`ElvUF_Target`, `ElvUF_Focus`, `ElvUF_Pet`) from login, with
+  no `/reload`, and moves with it when the frame is moved through ElvUI's movers (`/moveui`) and
+  locked again. Entering combat raises no `ADDON_ACTION_BLOCKED`. With ElvUI off (or its focus frame
+  disabled), the container is hidden with one `[Anchor]` line naming the frame. On WoW Forever, run it
+  only if an ElvUI build loads there; otherwise write *no ElvUI on this client*. Fail: a container off
+  its frame, a Lua error, or a frame found only after a `/reload`. Result:
+- **ANCHOR-18. Shadowed Unit Frames (RM-10, RangeMaster#10).** With Shadowed Unit Frames loaded and
+  its target, focus and pet units enabled: target, focus and pet containers on Unit frames from
+  Shadowed Unit Frames → each sits on its frame (`SUFUnittarget`, `SUFUnitfocus`, `SUFUnitpet`) from
+  login, with no `/reload`. Turn a unit on in SUF's options that was off at login (for example focus)
+  → if its container stays hidden until a `/reload` or a zone change, note it: SUF builds a frame
+  lazily and this addon looks again only on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`. With SUF off,
+  the container is hidden with one `[Anchor]` line. On WoW Forever, run it only if a SUF build loads
+  there; otherwise write *no SUF on this client*. Result:
 
 | Check | Mode | Retail result | WoW Forever result |
 |---|---|---|---|
@@ -1103,6 +1164,8 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
 | ANCHOR-14 | the library-placed drag strip (`screen`, `mockplate`) | | |
 | ANCHOR-15 | the strip's flip at the screen's top (`screen`, `mockplate`) | | |
 | ANCHOR-16 | the TestStrip docked beyond the drag strip (`screen`, All nameplates) | | |
+| ANCHOR-17 | `frame`, ElvUI | | |
+| ANCHOR-18 | `frame`, Shadowed Unit Frames | | |
 
 ## Visibility
 
@@ -1175,3 +1238,7 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | DIAG-6 | the 2026-12-10 perf findings (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-RM-02), 2026-12-10 | the `/rm diagnostics` ticker section (watched units, ticks, forced refreshes) has not been seen in a client yet |
 | INSTALL-6 | the first-run default preset (Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`, PF-PR-RM; the owner, 2026-12-10), 2026-12-10 | closing a new profile's preset picker without a pick now keeps Simple; not yet seen in a client. Retired 2026-12-10, superseded by RM-SEED-01 (INSTALL-7..9, passed). |
 | INSTALL-6 (retired), INSTALL-7..9, PRESET-1 (amended) | the starter seed (branch feat/2026-12-10-rm-seed-simple, RM-SEED-01; spec `docs/superpowers/specs/2026-12-10-seed-simple-design.md`; the owner, 2026-12-10: "yes, seed Simple up front like Aura Master"), 2026-12-10 | a new profile seeded with Simple before the picker, Not now / close / Escape keeping it, Apply over the untouched seed with no confirm, no reseed of an emptied profile, reset reseeding and a copy not, and the seed on each character's band set have not been seen in a client yet; INSTALL-6's close-mark default is retired. PRESET-1 now opens over the seeded Simple with no preview status line until a pick, and its Apply of Intermediate (Range Text) on a new profile skips the confirm because the seed is untouched, not because the profile is empty; its earlier pass was of the empty new profile. Passed on both clients, 2026-12-10 (owner: "smokes pass"). |
+| PANEL-5, MODES-15 | the LibKa0s v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-RM; LibKa0s#135 row RangeMaster S-1 and LibKa0s#138), 2026-12-13 | the General page's Defaults keeping `skin.pickerSeen` (the skin picker stays closed after a reload), and no character name or realm in Test mode, an unlock or a whole sweep, have not been seen in a client yet |
+| ANCHOR-17, ANCHOR-18 | the ElvUI and Shadowed Unit Frames providers (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-10; RangeMaster#10), 2026-12-13 | neither provider has been seen in a client yet: the frame names are read from each addon's source (ElvUI v15.22's installed Classic copy, Shadowed Unit Frames' GitHub master), not a running client, and whether either addon has a WoW Forever build is unchecked |
+| CONT-17..20 | the spell chip list editor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-14; RangeMaster#14; the owner's ruling of 2026-12-13: keyed by class), 2026-12-13 | the Spell list's drag, remove, add by ID and by name, a list per class on a shared profile, Use class defaults, unknown spells and the cap of 12 have not been seen in a client yet, on either client |
+| DIAG-7 | the LibKa0s v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6, RV133-RM; LK-139), 2026-12-14 | the debug console's minimize mark (its two faces declared on the `LibKa0s icons:` line) and its fold to the title bar for the session have not been seen in a client yet, on either client |

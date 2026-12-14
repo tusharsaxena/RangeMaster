@@ -32,7 +32,8 @@ secret, or a value that is neither a boolean nor 1/0 answers `nil`, "no answer",
 | 7 | `CanAttack(unit)` | `UnitCanAttack("player", unit)` | `nil`, which the caller reads as "cannot", the side that never asks a blocked check | The combat restriction's one question, the hostile visibility rule and the hostile-plate filter | `modules/Range.lua` (the ladder walk), `modules/Visibility.lua` (`hostile`), `modules/Anchors_Nameplate.lua` (which plates a plate container serves) |
 | 8 | `RangeLadder()` | `ClientKey`, `UnitRace`, `UnitClass`, shim 2, `GetSpellInfo` | Retail: spell rungs only; no class or race read: no spell rungs, no race offset | The per-client rung list, sorted by yd (below) | `modules/Range.lua`, built on the first Forever walk and again after a `SPELLS_CHANGED` rebuild drops it |
 | 9 | `IsFriend(unit)` | `UnitIsFriend("player", unit)` (pcall, secret-checked) | `nil`, which the caller reads as "not friendly": the container stays on its own band set | A band set's friendly override and the friendly visibility rule apply only to a unit the client says is friendly | `modules/BandSets.lua` (`ForUnit`), `modules/Visibility.lua` (`friendly`) |
-| 10 | `PlayerClass()` | `UnitClass("player")`'s class token (pcall, secret-checked) | `nil`: the seed picks Melee / Ranged, and no class seeds apply | The class default band set (first-run seed and the presets' class set), the class's spell chips and anchor seeds | `modules/BandSets.lua` (the seed routine), `modules/Presets.lua` (`classSet`), `modules/ContainerManager.lua` (`SpellChips`), `modules/Range.lua` (the anchor rebuild) |
+| 10 | `PlayerClass()` | `UnitClass("player")`'s class token (pcall, secret-checked) | `nil`: the seed picks Melee / Ranged, and no class seeds apply | The class default band set (first-run seed and the presets' class set), the class's spell chips and anchor seeds | `modules/BandSets.lua` (the seed routine), `modules/Presets.lua` (`classSet`), `modules/ContainerManager.lua` (`SpellChips`, `SeedChips`, the key a class's chip list is stored under), `settings/Containers_SpellChips.lua`, `core/Database.lua` (the load pass's chip-list repair), `modules/Range.lua` (the anchor rebuild) |
+| 23 | `PlayerClassName()` | `UnitClass("player")`'s first answer, the localized class name (pcall, secret-checked) | `nil`: the note names the class token instead | The Spell list's note says whose list it is (RangeMaster#14; numbered after shim 22, it joined later) | `settings/Containers_SpellChips.lua` |
 
 ## The anchor-spell reads (band rules)
 
@@ -72,6 +73,19 @@ frames under (`ns.Engine.SpawnUnitFrame`), verified identical in the installed R
 Forever (9.8.8) builds on 2026-11-18. It spawns a unit's frame only when that unit's source is
 EllesmereUI, at `PLAYER_LOGIN`, which is why the frame anchor looks again on `PLAYER_ENTERING_WORLD`
 and `ADDON_LOADED`. `EllesmereUIDB` is never read.
+
+The `elvui` and `suf` providers (RangeMaster#10, 2026-12-13) are read the same way, as globals by name:
+
+| Provider | target | focus | pet | Where the name comes from | Clients |
+|---|---|---|---|---|---|
+| `elvui` | `ElvUF_Target` | `ElvUF_Focus` | `ElvUF_Pet` | `UF:CreateAndUpdateUF(unit)` spawns `'ElvUF_' .. gsub(E:StringTitle(unit), 't(arget)', 'T%1')` (`Game/Shared/Modules/UnitFrames/UnitFrames.lua`, ElvUI v15.22, read from the owner's installed Classic copy on 2026-12-13; the same file serves its Mainline TOC) | Retail: ElvUI ships a Mainline TOC. WoW Forever: not installed in the owner's Forever client, so not verified |
+| `suf` | `SUFUnittarget` | `SUFUnitfocus` | `SUFUnitpet` | `Units:LoadUnit(unit)` creates `"SUFUnit" .. unit` (`modules/units.lua`, Shadowed Unit Frames master on GitHub, read 2026-12-13), only for a unit it has enabled | Retail. WoW Forever: not installed in the owner's Forever client, so not verified |
+
+Both are offered in the Unit frames from dropdown whether or not the addon is loaded: a missing frame
+answers nil, hides the container with one `[Anchor]` line, and is asked for again on `ADDON_LOADED` and
+`PLAYER_ENTERING_WORLD`. ElvUI's `E.db` and `ShadowedUFDB` are never read. Cell has no provider: it
+draws no target, focus or pet frame of its own (the owner, 2026-12-13), so a Cell frame is a custom
+frame name.
 
 A nameplate's cast bar (`NS.FrameProviders.PlateCastBar`, a nameplate container's Attach to part) is
 no client read either and lives beside them: EllesmereUINameplates publishes its namespace as the

@@ -364,7 +364,75 @@ test("cm: spell chips follow the character until a list is stored (a shared prof
     assertEqual(CM.SpellChips(c)[1], byClient.PRIEST.chips[1], "a priest logging in reads the priest's chips")
     M.__context.classToken = "MAGE"
     assertEqual(CM.SpellChips(c)[1], byClient.MAGE.chips[1], "the mage reads the mage's")
-    c.elements.spells.list = { 12345 }
+    c.elements.spells.list = { MAGE = { 12345 } }
     assertEqual(table.concat(CM.SpellChips(c), ","), "12345", "a stored list is the player's choice and wins")
+    M.__context.classToken = "PRIEST"
+    assertEqual(CM.SpellChips(c)[1], byClient.PRIEST.chips[1], "and it is the mage's alone: the priest keeps the seeds")
+  end, "MAGE")
+end)
+
+test("cm: test_spell_chip_list_by_class — SetField stores a class's list, keeps the others, and an empty one returns to the seeds", function()
+  -- red under: a chip list stored for every class at once (the owner's ruling of 2026-12-13: keyed by
+  -- class), an empty list stored as an empty array that draws no chips, or a list the writer does
+  -- not hold to IsSpellList.
+  withFreshProfile(function()
+    local id = CM.Create("target")
+    local c = CM.Get(id)
+    local seeds = NS.SpellSeeds[NS.Compat.ClientKey()].MAGE.chips
+    assertTrue(CM.StoredSpellChips(c) == nil, "a new container stores no list")
+    assertTrue(CM.SetField(id, "elements.spells.list.MAGE", { 116, 999999 }), "a mage's list is stored")
+    assertTrue(CM.SetField(id, "elements.spells.list.PRIEST", { 585 }), "and a priest's beside it")
+    assertEqual(table.concat(CM.SpellChips(c), ","), "116,999999", "the mage reads the mage's list")
+    assertEqual(table.concat(CM.StoredSpellChips(c, "PRIEST"), ","), "585", "the priest's is untouched")
+    assertTrue(CM.SetField(id, "elements.spells.list.MAGE", {}), "an empty list is a write")
+    assertNil(c.elements.spells.list.MAGE, "stored as no list")
+    assertEqual(table.concat(CM.SpellChips(c), ","), table.concat(seeds, ","), "so the mage is back on the seeds")
+    assertEqual(table.concat(CM.StoredSpellChips(c, "PRIEST"), ","), "585", "and the priest's list stays")
+    assertFalse(CM.SetField(id, "elements.spells.list.MAGE", { 116, 116 }), "a spell twice is refused")
+    assertFalse(CM.SetField(id, "elements.spells.list.MAGE", { "Frostbolt" }), "a name is refused (IDs only)")
+    assertFalse(CM.SetField(id, "elements.spells.list.MAGE", { 1.5 }), "a fraction is refused")
+    local long = {}
+    for i = 1, CM.MAX_SPELL_CHIPS + 1 do long[i] = i end
+    assertFalse(CM.SetField(id, "elements.spells.list.MAGE", long), "a list past the cap is refused")
+    assertFalse(CM.SetField(id, "elements.spells.list.mage", { 116 }), "a field that is no class token is refused")
+  end, "MAGE")
+end)
+
+test("cm: test_spell_chip_list_forever — a Forever character reads the Forever seeds and its own list", function()
+  -- red under: SeedChips reading the Retail table on Forever (Forever's spell IDs are other ranks).
+  withFreshProfile(function()
+    local id = CM.Create("target")
+    local c = CM.Get(id)
+    local saved = NS.Compat.ClientKey
+    NS.Compat.ClientKey = function() return "forever" end
+    local ok, err = pcall(function()
+      local seeds = NS.SpellSeeds.forever.MAGE.chips
+      assertEqual(table.concat(CM.SpellChips(c), ","), table.concat(seeds, ","), "the Forever mage's seeds")
+      CM.SetField(id, "elements.spells.list.MAGE", { 133 })
+      assertEqual(table.concat(CM.SpellChips(c), ","), "133", "and its own list once stored")
+    end)
+    NS.Compat.ClientKey = saved
+    if not ok then error(err, 0) end
+  end, "MAGE")
+end)
+
+test("cm: test_spell_chip_list_legacy — the load pass gives a bare stored list to the loading class", function()
+  -- red under: a load pass that leaves a pre-RangeMaster#14 array in place (the readers expect a map
+  -- of class token to list, so it would never draw again), or one that overwrites a class's own list.
+  withFreshProfile(function(p)
+    local id = CM.Create("target")
+    local other = CM.Create("focus")
+    p.containers[id].elements.spells.list = { 116, 118 }
+    p.containers[other].elements.spells.list = { 2139, PRIEST = { 585 }, MAGE = { 133 } }
+    NS.Database.PrepareProfile(p)
+    local list = p.containers[id].elements.spells.list
+    assertEqual(table.concat(list.MAGE or {}, ","), "116,118", "the bare list is now the mage's")
+    assertNil(list[1], "and no bare entry is left")
+    local kept = p.containers[other].elements.spells.list
+    assertEqual(table.concat(kept.MAGE, ","), "133", "a class's own list is never overwritten")
+    assertEqual(table.concat(kept.PRIEST, ","), "585", "nor another class's")
+    assertNil(kept[1], "the bare entry is dropped")
+    NS.Database.PrepareProfile(p)
+    assertEqual(table.concat(p.containers[id].elements.spells.list.MAGE, ","), "116,118", "a second pass changes nothing")
   end, "MAGE")
 end)

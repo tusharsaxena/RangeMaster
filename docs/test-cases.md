@@ -175,7 +175,7 @@ Total.
 - bandset seeding: a container preset adds no set; only the class's set is ever made for you
 - bandset seeding: an existing profile keeps every set it has (owner: new profiles only)
 
-### test_container_manager.lua (17)
+### test_container_manager.lua (20)
 
 - cm: test_create_defaults_unit_target — a bare Create is a target container on the default set
 - cm: Create stores no spell list (the chips resolve to the class seeds) and takes a unit and opts
@@ -194,6 +194,9 @@ Total.
 - cm: a profile switch announces CONTAINERS_CHANGED once, on the next frame
 - cm: MarkSeeded is the first-run sentinel's one runtime writer
 - cm: spell chips follow the character until a list is stored (a shared profile, two classes)
+- cm: test_spell_chip_list_by_class — SetField stores a class's list, keeps the others, and an empty one returns to the seeds
+- cm: test_spell_chip_list_forever — a Forever character reads the Forever seeds and its own list
+- cm: test_spell_chip_list_legacy — the load pass gives a bare stored list to the loading class
 
 ### test_presets.lua (17)
 
@@ -239,7 +242,7 @@ Total.
 - number: a known state with no far bound and no near bound reads unknown, not 0
 - number: every format writes the bracket trimmed to the drawn band's span (the owner, 2026-11-24)
 
-### test_container_render.lua (43)
+### test_container_render.lua (44)
 
 - render: an enabled container gets one pooled instance, watching its unit, drawn at once
 - render: Release returns the frame to the pool cleanly, and the next Acquire reuses it
@@ -284,6 +287,7 @@ Total.
 - render: a LibSharedMedia border draws on a backdrop of its own, band-colored, its tiling tracked
 - render: a stored container draws at login, whatever the skin settings are
 - render: a container with no stored chip list draws the logged-in character's class chips
+- render: test_unknown_chip_spell — a listed spell this client cannot name draws the question mark and reads as unknown
 
 ### test_container_art.lua (2)
 
@@ -346,12 +350,17 @@ Total.
 - anchors: test_every_move_places_strip — a drag's stop, an apply, a lock change and a re-layout each place the strip
 - anchors: test_extent_clears_below — a flipped strip clears an outside-bottom caption and a stand-in below
 
-### test_anchors_frame.lua (19)
+### test_anchors_frame.lua (24)
 
 - frames: the providers name Blizzard's and EllesmereUI's frames per unit, and nothing for mouseover
+- frames: the ElvUI and Shadowed Unit Frames providers name each addon's frames per unit (RM#10)
+- frames: Resolve finds ElvUI's and Shadowed Unit Frames' live frames, and nil while one is missing
+- frames: Unit frames from offers every provider, in order, each naming the target's frame but custom (RM#10)
 - frames: Resolve answers the live global frame, and nil for a missing, forbidden or non-frame one
 - frames: test_frame_blizzard_target — a target container anchors to TargetFrame
 - frames: an EllesmereUI container anchors to EllesmereUI's frame for its unit
+- frames: an ElvUI or Shadowed Unit Frames container anchors to that addon's frame for its unit
+- frames: a Shadowed Unit Frames frame built after login is found on ADDON_LOADED
 - frames: a new frame container sits on its frame at the frame default point, whatever its id
 - frames: a screen position does not carry onto the unit frame when the mode changes
 - frames: test_frame_missing_then_loaded — hidden with one debug line, anchored on ADDON_LOADED
@@ -709,7 +718,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (30)
+### test_modes.lua (31)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -741,6 +750,7 @@ Total.
 - modes: Sim reads a melee anchor reported at 0 yd as melee reach, and walks through the dead zone (review D6)
 - modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band after a melee rule (the Forever Hunter's DEAD, the Warrior's CLOSE)
 - modes: Test mode draws its placeholder band on a set of band rules
+- modes: test_no_real_name — Test mode, an unlock and a whole Sim sweep never draw the player's name
 
 ### test_sim_start_panel.lua (7)
 
@@ -787,7 +797,7 @@ Total.
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (43)
+### test_settings_containers.lua (47)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -832,6 +842,10 @@ Total.
 - settings: test_dot_tab_order — Show dot leads, then Shape and size, Style, Color
 - settings: the Layout tab has no flush note (the element order's note over its drag list)
 - settings: the General tab has no flush note (the Sounds note over the acts)
+- settings: test_spell_list_editor — the Spell chips tab lists the class's seeds, and a drag stores the class's own list through the writer
+- settings: test_spell_list_remove_add_defaults — remove, add by ID, and Use class defaults return to the seeds
+- settings: test_spell_list_unknown_row — a stored spell this client cannot name is listed as unknown, with its ID
+- settings: test_spell_list_paths_get_set — /rm get|set container.elements.spells.list reads the chips and stores the class's list
 
 ### test_settings_bandsets.lua (31)
 
@@ -927,7 +941,7 @@ Total.
 - Skin seam: a profile switch applies the new profile's skin, and back
 - Skin seam: a profile switch applies the new profile's Font outline, and back
 
-### test_skin_picker.lua (17)
+### test_skin_picker.lua (18)
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
@@ -936,6 +950,7 @@ Total.
 - Skin picker: a held start is dropped by HideSkinPicker
 - Skin picker: never while the addon is switched off
 - Skin picker: a new profile and a reset profile show it again
+- Skin picker: the General page's Defaults keeps it seen, while the skin rows beside it reset
 - Skin picker: the title is Choose a skin, the name line names this addon, and the eye shows
 - Skin picker: the player's close marks it seen; this addon's own hide does not
 - Skin picker: a new profile's picker closed with no choice leaves the client's default skin
@@ -1166,16 +1181,16 @@ Total.
 | test_database.lua | 32 |
 | test_bandsets.lua | 40 |
 | test_bandset_choice.lua | 28 |
-| test_container_manager.lua | 17 |
+| test_container_manager.lua | 20 |
 | test_presets.lua | 17 |
 | test_seed.lua | 12 |
 | test_number_format.lua | 6 |
-| test_container_render.lua | 43 |
+| test_container_render.lua | 44 |
 | test_container_art.lua | 2 |
 | test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
 | test_anchors_screen.lua | 26 |
-| test_anchors_frame.lua | 19 |
+| test_anchors_frame.lua | 24 |
 | test_anchors_nameplate.lua | 33 |
 | test_anchors_cursor.lua | 7 |
 | test_anchors_mockplate.lua | 6 |
@@ -1195,18 +1210,18 @@ Total.
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 30 |
+| test_modes.lua | 31 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
-| test_settings_containers.lua | 43 |
+| test_settings_containers.lua | 47 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 17 |
 | test_settings_refuse_combat.lua | 5 |
 | test_skinsetup.lua | 12 |
-| test_skin_picker.lua | 17 |
+| test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
 | test_glyphs.lua | 1 |
 | test_locale.lua | 4 |
@@ -1227,4 +1242,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **953** |
+| **Total** | **968** |

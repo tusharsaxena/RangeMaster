@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-953%2F953_passing-green)
+![Tests](https://img.shields.io/badge/Tests-968%2F968_passing-green)
 
 ![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2388/83/rangemaster-showcase-gif.gif)
 
@@ -22,8 +22,8 @@ spells instead of a fixed number of yards, so a range talent or gear that adds r
 with nothing to change. Every class starts with a band set built around its own abilities.
 Band sets are shared, so one change to your caster bands updates every display that uses them.
 
-A display can sit anywhere on screen, hang off a unit frame (Blizzard's, EllesmereUI's or any frame
-you name), ride on a nameplate or its cast bar, or follow your cursor.
+A display can sit anywhere on screen, hang off a unit frame (Blizzard's, EllesmereUI's, ElvUI's,
+Shadowed Unit Frames' or any frame you name), ride on a nameplate or its cast bar, or follow your cursor.
 
 Supports Retail and WoW Forever.
 
@@ -78,8 +78,8 @@ To build a display yourself, type `/rm` to open the settings, go to the **Contai
 with its own tabs:
 
 - General → General names the display and picks its unit, its band set and a Friendly band set for friendly units. It decides when the display shows (always, in or out of combat, for enemies or friends, hidden when the unit isn't there, and how faded out of combat) and whether it plays band sounds. Duplicate, delete and copy settings from another display sit at the bottom.
-- General → Position places it on the screen, on a unit frame, on a nameplate, or at your cursor. For a unit frame choose Blizzard, EllesmereUI or a frame by name, or press **Pick on screen** and point at it (`/rm pick` does the same; Enter picks, Escape cancels). On a nameplate it can sit on the plate, on its cast bar, or on the cast bar only while the unit casts.
-- Display sets the look. Layout sets direction, spacing, size and the order of the four elements, which you drag. Frame sets the border and background. Number picks how the distance reads ("20–25", "25", "~22", "25 yd" and more). Text holds the band's name and an optional **Caption** naming the display, inside or outside its border. Dot picks a shape (dot, ring, square, diamond, triangle, hexagon, star, a filling bar, or a spell icon) and, for drawn shapes, one of six styles from plain to gem. Spell chips shows your class's spells, lit while each would reach.
+- General → Position places it on the screen, on a unit frame, on a nameplate, or at your cursor. For a unit frame choose Blizzard, EllesmereUI, ElvUI, Shadowed Unit Frames or a frame by name, or press **Pick on screen** and point at it (`/rm pick` does the same; Enter picks, Escape cancels). On a nameplate it can sit on the plate, on its cast bar, or on the cast bar only while the unit casts.
+- Display sets the look. Layout sets direction, spacing, size and the order of the four elements, which you drag. Frame sets the border and background. Number picks how the distance reads ("20–25", "25", "~22", "25 yd" and more). Text holds the band's name and an optional **Caption** naming the display, inside or outside its border. Dot picks a shape (dot, ring, square, diamond, triangle, hexagon, star, a filling bar, or a spell icon) and, for drawn shapes, one of six styles from plain to gem. Spell chips shows your class's spells, lit while each would reach: add one by ID, link or name, drag to reorder, remove one, or go back to your class's defaults. Each class keeps its own list, so your alts on the same profile see their own spells.
 
 The **Band sets** page holds the bands every display colors by. Each band has a name, three colors and
 an optional sound, and is decided by a distance, by one of your spells, by "past every spell" or, for a
@@ -157,7 +157,7 @@ Everything else is on the addon's page under Settings → AddOns (`/rm` on its o
 | Nothing shows at all | On General → Master controls, check that **Enable Range Master** is ticked (`/rm enable` ticks it) and that **General visibility** isn't set to *Never*, or to a combat state you're not in. |
 | One display never shows | Check its **Enable this container** box at the top of Containers → General, then Visibility on the same tab: it may be set to combat only, to one reaction, or to hide when it has no unit. |
 | A display vanished after I clicked the X on its handle | The X turns the display off. Tick its **Enable this container** box on Containers → General to bring it back. Its settings were kept. |
-| A display meant for a unit frame is missing | The frame it waits for isn't there: EllesmereUI is turned off, that EllesmereUI frame is disabled, or a custom frame name is misspelled. Fix the name on Containers → General → Position, or use **Pick on screen**. |
+| A display meant for a unit frame is missing | The frame it waits for isn't there: the unit-frame addon you picked (EllesmereUI, ElvUI or Shadowed Unit Frames) is turned off, its frame for that unit is disabled, or a custom frame name is misspelled. Fix the name on Containers → General → Position, or use **Pick on screen**. |
 | I can't drag a display | Type `/rm unlock`. A display on a unit frame follows its frame and can't be dragged (its handle's name is grayed), and nothing drags during combat. |
 | A display shows a gray `?` | The game isn't giving a range for that unit right now, usually because it is out of sight. It is not the same as out of range. |
 | I only see sample ranges | Test mode is on. Type `/rm test off`, or untick **Test mode** under General → Master controls. |

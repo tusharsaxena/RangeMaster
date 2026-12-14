@@ -392,6 +392,16 @@ end
 --- @return string|nil
 function Compat.PlayerClass() return playerClass() end
 
+--- The player's class as the client names it ("Mage", localized), or nil when the client will not
+--- say. The spell chip list's heading reads it (settings/Containers_SpellChips.lua).
+--- @return string|nil
+function Compat.PlayerClassName()
+    if not UnitClass then return nil end
+    local ok, name = pcall(UnitClass, "player")
+    if not ok or Compat.IsSecret(name) or type(name) ~= "string" then return nil end
+    return name
+end
+
 local function addForeverRungs(out)
     for _, group in ipairs(FOREVER_ITEMS) do
         for _, id in ipairs(group.ids) do out[#out + 1] = { kind = "item", id = id, yd = group.yd } end

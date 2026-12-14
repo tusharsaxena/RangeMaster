@@ -475,7 +475,7 @@ test("render: spell chips are colored by each spell's own answer, and only when 
     local real = NS.Range.InSpellRange
     NS.Range.InSpellRange = function(id) return answers[id] end
     local ok, err = pcall(function()
-      local _, _, inst = newContainer({ elements = { spells = { enabled = true, list = { 100, 200, 300 } } } })
+      local _, _, inst = newContainer({ elements = { spells = { enabled = true, list = { [NS.Compat.PlayerClass()] = { 100, 200, 300 } } } } })
       local chips = inst.elements.spells.chips
       assertEqual(#chips, 3)
       -- The skin's meaning colors (SD-SK-RM.10): sem.good, sem.bad, sem.unknown.
@@ -626,7 +626,7 @@ test("render: a target swap at the same bracket asks every spell chip again", fu
   withRenderer(function()
     local answers = { [100] = true }
     withSpellAnswers(answers, function()
-      local _, _, inst = newContainer({ elements = { spells = { enabled = true, list = { 100 } } } })
+      local _, _, inst = newContainer({ elements = { spells = { enabled = true, list = { [NS.Compat.PlayerClass()] = { 100 } } } } })
       local chip = inst.elements.spells.chips[1]
       assertEqual(chip.result, true)
       answers[100] = false
@@ -643,7 +643,7 @@ test("render: a spell chip's answer moving inside one bracket is drawn on the ne
   withRenderer(function()
     local answers = { [100] = true }
     withSpellAnswers(answers, function()
-      local _, _, inst = newContainer({ elements = { spells = { enabled = true, list = { 100 } } } })
+      local _, _, inst = newContainer({ elements = { spells = { enabled = true, list = { [NS.Compat.PlayerClass()] = { 100 } } } } })
       local chip = inst.elements.spells.chips[1]
       local num = inst.elements.number.fs
       answers[100] = false
@@ -875,4 +875,22 @@ test("render: a container with no stored chip list draws the logged-in character
     if not ok then error(err, 0) end
     assertEqual(asked[1], seeds[1], "and the priest's spells are the ones asked")
   end, "MAGE")
+end)
+
+test("render: test_unknown_chip_spell — a listed spell this client cannot name draws the question mark and reads as unknown", function()
+  -- red under: a chip list editor that let an unknown ID through to a chip with no icon (a blank
+  -- square), or a chip that colors an unknown spell as in or out of range.
+  withRenderer(function()
+    local real = NS.Range.InSpellRange
+    NS.Range.InSpellRange = function() return nil end
+    local ok, err = pcall(function()
+      local _, _, inst = newContainer({ elements = { spells = { enabled = true,
+        list = { [NS.Compat.PlayerClass()] = { 999999 } } } } })
+      local chip = inst.elements.spells.chips[1]
+      assertEqual(M.__paint(chip.icon).texture, "Interface\\Icons\\INV_Misc_QuestionMark", "the question mark")
+      assertColor(M.__paint(chip.edge[1]).color, { NS.Skin.Color("sem.unknown") }, "and the skin's unknown")
+    end)
+    NS.Range.InSpellRange = real
+    if not ok then error(err, 0) end
+  end)
 end)

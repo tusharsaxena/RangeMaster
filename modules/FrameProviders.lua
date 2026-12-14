@@ -5,15 +5,21 @@ local _, NS = ...
 --   NS.FrameProviders.Resolve(provider, unit, customName) -> frame|nil
 --   NS.FrameProviders.Lookup(globalName) -> frame|nil
 --
--- THREE PROVIDERS, and only three (the v0.1.0 plan's Global Constraints):
+-- FIVE PROVIDERS (the v0.1.0 three, then ElvUI and Shadowed Unit Frames, RangeMaster#10):
 --   blizzard   TargetFrame, FocusFrame, PetFrame
 --   ellesmere  EllesmereUIUnitFrames_Target, _Focus, _Pet: the names EllesmereUIUnitFrames spawns its
 --              frames under (EUI_UnitFrames_Init.lua's SpawnUnitFrame calls), the same in its Retail
 --              9.8.6 and WoW Forever 9.8.8 builds (docs/compat-layer.md). It spawns a unit's frame only
 --              when that unit's source is EllesmereUI, at PLAYER_LOGIN; this file reads the global
 --              and never EllesmereUIDB.
+--   elvui      ElvUF_Target, ElvUF_Focus, ElvUF_Pet: ElvUI's UF:CreateAndUpdateUF spawns each single
+--              unit as 'ElvUF_' .. the unit title-cased (Game/Shared/Modules/UnitFrames/UnitFrames.lua,
+--              ElvUI v15.22; docs/compat-layer.md). E.db is never read.
+--   suf        SUFUnittarget, SUFUnitfocus, SUFUnitpet: Shadowed Unit Frames' Units:LoadUnit creates
+--              each single unit as "SUFUnit" .. unit (modules/units.lua; docs/compat-layer.md), only
+--              for a unit it has enabled. ShadowedUFDB is never read.
 --   custom     the global frame name the player typed or picked (modules/FramePicker.lua)
--- Mouseover has no frame from either addon, so NameFor answers nil for it and the frame anchor
+-- Mouseover has no frame from any of these addons, so NameFor answers nil for it and the frame anchor
 -- follows the cursor instead (modules/Anchors_Frame.lua). A custom name serves any unit.
 --
 -- A frame is looked up when asked, never cached: a missing one (an addon off, a typo, a frame not
@@ -43,6 +49,8 @@ P.NAMES = {
     blizzard  = { target = "TargetFrame", focus = "FocusFrame", pet = "PetFrame" },
     ellesmere = { target = "EllesmereUIUnitFrames_Target", focus = "EllesmereUIUnitFrames_Focus",
                   pet = "EllesmereUIUnitFrames_Pet" },
+    elvui     = { target = "ElvUF_Target", focus = "ElvUF_Focus", pet = "ElvUF_Pet" },
+    suf       = { target = "SUFUnittarget", focus = "SUFUnitfocus", pet = "SUFUnitpet" },
 }
 
 local function trim(s)

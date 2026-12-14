@@ -398,8 +398,10 @@ local S = SchemaLib:New({
     format = function(row, v) return NS.FormatSchemaValue(row, v) end,
     print = chatPrint,
     -- The minimap row survives every sweep (launcher-§3): General's Defaults walks every row on its
-    -- page, and a player's hidden button is not a General setting.
-    resetExempt = { [MINIMAP_PATH] = true },
+    -- page, and a player's hidden button is not a General setting. `skin.pickerSeen` is the
+    -- first-run skin picker's memory, not a setting, so the same walk keeps it too (LibKa0s#135,
+    -- RangeMaster S-1); a reset or new profile still starts unseen (core/SkinSetup.lua).
+    resetExempt = { [MINIMAP_PATH] = true, ["skin.pickerSeen"] = true },
 })
 NS.SchemaRuntime = S
 

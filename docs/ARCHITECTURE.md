@@ -46,7 +46,7 @@ How each one works, its seams and its edge cases: `docs/data-flow.md`, *Componen
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.131.1 (whole, its icons and sounds pruned to
+LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.133.0 (whole, its icons and sounds pruned to
 `CLAUDE.md`'s declarations) and LibRangeCheck-3.0 MINOR 39 (commit and source in root
 `DEPENDENCIES.md`). Which LibKa0s modules are wired, one setup file each: `docs/module-map.md`.
 
@@ -135,7 +135,7 @@ Each verb, its arguments and its refusals: `docs/slash-dispatch.md`.
 
 | Event | Handler | Why |
 |---|---|---|
-| `PLAYER_ENTERING_WORLD` | `addon:OnEnterWorld` | a traced world-entry edge; `NS.Anchors.Frame.Retry` (EllesmereUI spawns its unit frames at `PLAYER_LOGIN`) |
+| `PLAYER_ENTERING_WORLD` | `addon:OnEnterWorld` | a traced world-entry edge; `NS.Anchors.Frame.Retry` (EllesmereUI spawns its unit frames at `PLAYER_LOGIN`; ElvUI and Shadowed Unit Frames build theirs at their own load) |
 | `PLAYER_REGEN_DISABLED` | `addon:OnCombatChanged` | combat ends Test mode, Sim mode, a frame pick and a preset picker's preview (`NS.PresetPickerCombat`), the range ticker goes to 20 Hz, and every container's visibility is asked again (bracketed `combatEdge`) |
 | `PLAYER_REGEN_ENABLED` | `addon:OnCombatChanged` | the leave edge; the ticker back to 10 Hz, every container's visibility asked again, and a container apply combat held runs (`NS.CM.FlushPending("regen")`), then every anchor write onto a unit frame combat held (`NS.Anchors.FlushDeferred`) |
 | `PLAYER_TARGET_CHANGED` | `addon:OnUnitChanged` | a unit change on `"target"`: `NS.Container.UnitChanged`, then `NS.Anchors.UnitChanged` (an own-plate container moves to the new unit's plate, and every plate's eligibility for the plate containers is asked again, since a retarget moves the plate a `nameplatesExceptTarget` container skips), then `NS.Ticker.Changed` |
@@ -209,8 +209,8 @@ follows the skin.
 ## Known Limitations
 
 The full list is `docs/known-limitations.md` (spilled, documentation-§3). In short: a few container
-and band fields have no schema row (the spell chips' list, the icon indicator's spell, a band's own
-fields); a preset is copied, never synced, and a viewed one is read-only; a container on a nameplate
+and band fields have no schema row (the icon indicator's spell, a band's own fields), and the spell
+chips' list is kept per class and edited for the logged-in class only; a preset is copied, never synced, and a viewed one is read-only; a container on a nameplate
 stays a child of `UIParent`, so it takes neither the plate's scale nor its fade, and no strata slips
 between a plate and its own cast bar; the range engine never guesses a distance it was not given
 (an undrawn unit, a refused check, a friend in combat with no spell) and reads *unknown* instead;

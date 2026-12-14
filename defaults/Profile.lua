@@ -74,7 +74,7 @@ NS.CONTAINER_TEMPLATE = {
     -- (below and right of it), and `nameplate` (below) the point on a plate.
     anchor = {
         mode = "screen",                                   -- "screen"|"frame"|"nameplate"|"cursor"
-        frame = { provider = "blizzard", name = "",        -- "blizzard"|"ellesmere"|"custom"
+        frame = { provider = "blizzard", name = "",        -- "blizzard"|"ellesmere"|"elvui"|"suf"|"custom"
                   point = "BOTTOM", relPoint = "TOP", x = 0, y = 2 },
         cursor = { point = "CENTER", x = 12, y = -40 },
         point = "CENTER", relPoint = "CENTER", x = 0, y = 0, strata = "MEDIUM",
@@ -116,8 +116,9 @@ NS.CONTAINER_TEMPLATE = {
         -- the shapes only): plain|matte|glossy|glowing|neon|gem (modules/Elements_Indicator.lua).
         indicator = { enabled = false, shape = "dot", style = "matte", size = 12, colorMode = "band",
                       color = white(), spellID = nil, colorFromSkin = false },
-        -- `list` is the player's (seeded per client and class on create, Task 4); empty here, so the
-        -- load pass has nothing to fill into it.
+        -- `list` is the player's own chips, keyed by class token: `list.MAGE = { spellID, ... }`
+        -- (RangeMaster#14). A class with no list shows its seeds for this client (NS.CM.SpellChips),
+        -- so it is empty here and the load pass has nothing to fill into it.
         spells = { enabled = false, list = {}, style = "chip", size = 20 },
     },
     visibility = { combat = "any", reaction = "any", hideNoUnit = true, oocAlpha = 1 },

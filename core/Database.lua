@@ -133,6 +133,22 @@ local function repairElementOrder(c)
     c.elements.order = out
 end
 
+--- A container's `elements.spells.list`: a map of class token to that class's chip list
+--- (RangeMaster#14). A list stored before it was keyed by class (a bare array, which only a hand edit
+--- could write) becomes the loading character's own, unless that class already has one; any other
+--- entry that is not a class's array is dropped, so every reader sees the one shape.
+local function repairSpellList(c)
+    local sp = c.elements.spells
+    if type(sp.list) ~= "table" then sp.list = {} end
+    local list, legacy = sp.list, {}
+    for i, id in ipairs(list) do legacy[i] = id end
+    for k, v in pairs(list) do
+        if type(k) ~= "string" or type(v) ~= "table" then list[k] = nil end
+    end
+    local class = NS.Compat and NS.Compat.PlayerClass and NS.Compat.PlayerClass()
+    if #legacy > 0 and class and list[class] == nil then list[class] = legacy end
+end
+
 --- The band sets: seeded on a profile with none, each normalized; then every container reference
 --- that names no set is pointed at the default (a dangling friendly override falls away).
 local function prepareBandSets(p)
@@ -153,7 +169,10 @@ function Database.PrepareProfile(p)
     if type(p) ~= "table" then return end
     prepareRegistry(p, "containers", "containerOrder", "nextContainerId", NS.CONTAINER_TEMPLATE)
     prepareRegistry(p, "bandSets", "bandSetOrder", "nextBandSetId", NS.BANDSET_TEMPLATE)
-    for _, c in pairs(p.containers) do repairElementOrder(c) end
+    for _, c in pairs(p.containers) do
+        repairElementOrder(c)
+        repairSpellList(c)
+    end
     if p.seeded == nil then p.seeded = false end
     prepareBandSets(p)
 end

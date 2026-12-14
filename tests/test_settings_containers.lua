@@ -1192,3 +1192,142 @@ test("settings: the General tab has no flush note (the Sounds note over the acts
     assertEqual(#flush, 0, "a note sits flush on the control below it: " .. table.concat(flush, "; "))
   end)
 end)
+
+-- ── the Spell chips tab's list editor (RangeMaster#14) ──────────────────────────────────────
+
+local L_SPELLS = NS.L["Spell chips"]
+
+--- The Display entry's Spell chips tab, drawn for the selected container: its ctx.
+local function spellsTab()
+  local ctx = E.page("containers", "Containers")
+  ctx.activeSection, ctx.sectionTabs = "containers_display", { containers_display = L_SPELLS }
+  NS.__renderContainersPage(ctx)
+  return ctx
+end
+
+--- The first widget in `ctx`'s scroll whose label or text is `text`.
+local function widgetNamed(ctx, text)
+  local function walk(w)
+    for _, child in ipairs(w.children or {}) do
+      if child.labelText == text or child.text == text then return child end
+      local hit = walk(child)
+      if hit then return hit end
+    end
+  end
+  return walk(ctx.scroll)
+end
+
+local function shownIds(ctx)
+  local out = {}
+  for i, row in ipairs(ctx.rmChipRows) do out[i] = row.rmSpell end
+  return table.concat(out, ",")
+end
+
+test("settings: test_spell_list_editor — the Spell chips tab lists the class's seeds, and a drag stores the class's own list through the writer", function()
+  -- red under: a Spell chips tab with no list, a drag that writes around NS.CM.SetField, or a list
+  -- stored for every class rather than the logged-in one (the owner's ruling, 2026-12-13).
+  E.with(function()
+    M.__context.classToken = "MAGE"
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    local seeds = NS.SpellSeeds[NS.Compat.ClientKey()].MAGE.chips
+    local ctx = spellsTab()
+    assertTrue(ctx.rmChipList ~= nil, "a LibKa0s-Widgets ReorderList is live for the tab")
+    assertEqual(shownIds(ctx), table.concat(seeds, ","), "the mage's seeds, while nothing is stored")
+    assertEqual(ctx.rmChipList.boundary, #seeds, "every spell drags")
+    local labels = E.labels(ctx)
+    assertTrue(labels["Spell list"], "the list is headed")
+    assertTrue(widgetNamed(ctx, "Add a spell") ~= nil, "the add box is drawn")
+    assertNil(widgetNamed(ctx, "Use class defaults"), "no Use class defaults while the seeds show")
+    local writes = 0
+    local saved = CM.SetField
+    CM.SetField = function(cid, field, v)
+      if field == "elements.spells.list.MAGE" then writes = writes + 1 end
+      return saved(cid, field, v)
+    end
+    local ok, err = pcall(function() ctx.rmChipList.onMove(1, 2) end)
+    CM.SetField = saved
+    if not ok then error(err, 0) end
+    assertEqual(writes, 1, "the drop is one write, through NS.CM.SetField")
+    local want = { seeds[2], seeds[1] }
+    for i = 3, #seeds do want[i] = seeds[i] end
+    assertEqual(table.concat(CM.Get(id).elements.spells.list.MAGE, ","), table.concat(want, ","),
+      "the seeds were copied, then the dragged spell landed where it was dropped")
+    assertNil(CM.Get(id).elements.spells.list.PRIEST, "no other class gained a list")
+    assertEqual(table.concat(CM.SpellChips(CM.Get(id)), ","), table.concat(want, ","), "and the chips follow")
+  end)
+end)
+
+test("settings: test_spell_list_remove_add_defaults — remove, add by ID, and Use class defaults return to the seeds", function()
+  E.with(function()
+    M.__context.classToken = "MAGE"
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    local seeds = NS.SpellSeeds[NS.Compat.ClientKey()].MAGE.chips
+    local ctx = spellsTab()
+    ctx.rmChipRows[1].rmRemove:__fire("OnClick")
+    local rest = {}
+    for i = 2, #seeds do rest[#rest + 1] = seeds[i] end
+    assertEqual(table.concat(CM.Get(id).elements.spells.list.MAGE, ","), table.concat(rest, ","),
+      "the first seed is gone and the rest are stored")
+    local realInfo = M.C_Spell.GetSpellInfo
+    M.C_Spell.GetSpellInfo = function(key)
+      if key == 30451 or (type(key) == "string" and key:lower() == "arcane blast") then
+        return { name = "Arcane Blast", iconID = 135735, castTime = 0, minRange = 0, maxRange = 40, spellID = 30451 }
+      end
+      return realInfo(key)
+    end
+    local ok, err = pcall(function()
+      ctx = spellsTab()
+      assertTrue(widgetNamed(ctx, "Use class defaults") ~= nil, "Use class defaults shows once a list is stored")
+      widgetNamed(ctx, "Add a spell"):__fire("OnEnterPressed", "30451")
+      local list = CM.Get(id).elements.spells.list.MAGE
+      assertEqual(list[#list], 30451, "an ID typed in the box is added at the end")
+      ctx = spellsTab()
+      local last = ctx.rmChipRows[#ctx.rmChipRows]
+      assertEqual(last.rmSpell, 30451, "and drawn last")
+      assertEqual(last.rmText, "Arcane Blast", "by name")
+      local n = #CM.Get(id).elements.spells.list.MAGE
+      E.capture(function() widgetNamed(ctx, "Add a spell"):__fire("OnEnterPressed", "30451") end)
+      assertEqual(#CM.Get(id).elements.spells.list.MAGE, n, "a spell already listed is not added twice")
+    end)
+    M.C_Spell.GetSpellInfo = realInfo
+    if not ok then error(err, 0) end
+    widgetNamed(ctx, "Use class defaults"):__fire("OnClick")
+    assertNil(CM.Get(id).elements.spells.list.MAGE, "Use class defaults forgets the mage's list")
+    assertEqual(table.concat(CM.SpellChips(CM.Get(id)), ","), table.concat(seeds, ","), "and the seeds show again")
+  end)
+end)
+
+test("settings: test_spell_list_unknown_row — a stored spell this client cannot name is listed as unknown, with its ID", function()
+  E.with(function()
+    M.__context.classToken = "MAGE"
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    CM.SetField(id, "elements.spells.list.MAGE", { 999999 })
+    local ctx = spellsTab()
+    local row = ctx.rmChipRows[1]
+    assertEqual(row.rmSpell, 999999)
+    assertEqual(row.rmText, "Unknown spell", "named as unknown")
+    assertEqual(row.rmArt, "Interface\\Icons\\INV_Misc_QuestionMark", "drawn with the question mark")
+  end)
+end)
+
+test("settings: test_spell_list_paths_get_set — /rm get|set container.elements.spells.list reads the chips and stores the class's list", function()
+  E.with(function()
+    M.__context.classToken = "MAGE"
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    local seeds = table.concat(NS.SpellSeeds[NS.Compat.ClientKey()].MAGE.chips, ",")
+    assertTrue(E.said(slash("get container.elements.spells.list"), seeds), "the get reads what the chips show")
+    slash("set container.elements.spells.list 116, 118")
+    assertEqual(table.concat(CM.Get(id).elements.spells.list.MAGE, ","), "116,118", "IDs store the mage's list")
+    local out = slash("set container.elements.spells.list 116,frost")
+    assertEqual(table.concat(CM.Get(id).elements.spells.list.MAGE, ","), "116,118", "a word that is no ID is refused")
+    assertTrue(#out > 0, "and the refusal is said")
+    slash("set container.elements.spells.list 116,116")
+    assertEqual(table.concat(CM.Get(id).elements.spells.list.MAGE, ","), "116,118", "a spell twice is refused")
+    slash("set container.elements.spells.list default")
+    assertNil(CM.Get(id).elements.spells.list.MAGE, "default returns the mage to the seeds")
+  end)
+end)

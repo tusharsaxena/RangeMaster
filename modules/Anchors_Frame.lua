@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/Anchors_Frame.lua — the `frame` anchor (design spec 5.4): a container on a unit frame from
--- one of three providers (modules/FrameProviders.lua), at the point stored in `anchor.frame` (its
+-- one of five providers (modules/FrameProviders.lua), at the point stored in `anchor.frame` (its
 -- own, above the frame by default: never the screen point, so neither a drag nor a new container's
 -- screen stagger carries onto the unit frame).
 --
@@ -13,7 +13,8 @@ local _, NS = ...
 -- point (so it never keeps an anchor to a frame that is gone), hidden through SetAnchorHidden, and
 -- one debug line names the frame; the line is not repeated while the same frame stays missing. Each
 -- Retry looks again, and the container shows on its frame once the frame exists (EllesmereUI spawns
--- its frames at PLAYER_LOGIN, an addon that loads later fires ADDON_LOADED). A frame that refuses
+-- its frames at PLAYER_LOGIN, an addon that loads later fires ADDON_LOADED; ElvUI and Shadowed Unit
+-- Frames build theirs at their own load, which one of the two catches). A frame that refuses
 -- the anchor (SetPoint raises) is treated as missing.
 --
 -- NO ANCHOR WRITE IN COMBAT. A unit frame is a secure frame, and this addon never anchors to one
