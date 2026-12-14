@@ -1,0 +1,7 @@
+Independent review of RV133-RM (6a209a3), 2026-12-14. Verdict: PASS, no defects, no fix commits.
+- Payloads: libs/LibKa0s equals git archive v1.133.0 LibKa0s (3607ab4c -> 07813e50) apart from the declared icon prune (15 icons kept) and media/sounds removed; tests/_kit equals testkit byte for byte. Only DebugLogWindow moved (minor 5 -> 6); kit revision 75.
+- Icons: minimise/expand are drawn by WidgetsHeader's stock mark (WidgetsHeader.lua:360,489) from the host's copy, so declaring both is required; test_mediasetup and the prose waiver follow; README credits already cover the console's buttons.
+- Rulings: no RM surface adopts (preset picker and band set dialogs are D7 popups/dialogs, containers are title-less HUDs); the console mark is D9, library-delivered. Carve-out line in docs/settings-panel.md is accurate. No fold persistence, geometry, combat, taint, Forever or migration concerns in host code (no host code changed).
+- Smoke: DIAG-7 added with Result empty plus a pending sign-off row; never marked passed.
+- Nit (not fixed): DIAG-7 describes the marks as a '-' and a '+', which is the glyph fallback; with the art drawn the owner sees the minimise/expand icons.
+- Gate (reviewer re-run): Retail 968 passed / 0 failed / 1 skipped (969); Forever 968 / 0 / 1 (969); luacheck 0/0 in 124 files; pytest tools/seeds 23 passed; tree clean.
