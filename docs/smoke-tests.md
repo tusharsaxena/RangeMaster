@@ -637,8 +637,10 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   spell, remove one and add one → the chips on screen follow each edit at once, with the amber strip
   on the display. Add spells until the list holds 12 → one row of 12 chips at the default 20 px, each
   readable, with the strip spanning the display. Press **Use class defaults** → the class's defaults
-  return on screen. **Fail:** a chip row that waits for a target, a `/reload` or a Test mode toggle to
-  follow an edit, a second row, or the strip narrower than the chips. Result:
+  return on screen. Above the **Spell list** heading, a note reads *Test mode shows each chip as it
+  reads in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no
+  answer.* (TS-4). **Fail:** a chip row that waits for a target, a `/reload` or a Test mode toggle to
+  follow an edit, a second row, the strip narrower than the chips, or no note naming `/rm sim`. Result:
 
 ## Band sets page
 
@@ -1268,5 +1270,5 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | CONT-17..20 | the spell chip list editor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-14; RangeMaster#14; the owner's ruling of 2026-12-13: keyed by class), 2026-12-13 | the Spell list's drag, remove, add by ID and by name, a list per class on a shared profile, Use class defaults, unknown spells and the cap of 12 have not been seen in a client yet, on either client |
 | DIAG-7 | the LibKa0s v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6, RV133-RM; LK-139), 2026-12-14 | the debug console's minimize mark (its two faces declared on the `LibKa0s icons:` line) and its fold to the title bar for the session have not been seen in a client yet, on either client |
 | MODES-16 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-1; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep now ask `NS.Range.ChipAsks` before a chip answers, so a question-mark chip and a spell the character does not know draw the unknown color in both; not seen in a client yet |
-| CONT-21 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-2; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | the Spell list edited with no target in Test mode, a full row of 12 chips under the amber strip and Use class defaults in Test mode have not been seen in a client yet |
+| CONT-21 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-2 and TS-4; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | the Spell list edited with no target in Test mode, a full row of 12 chips under the amber strip, Use class defaults in Test mode and the tab's note naming `/rm sim` have not been seen in a client yet |
 | ANCHOR-19 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-3; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep on an ElvUI and a Shadowed Unit Frames container, on the frame and at the screen point while the provider is off, have not been seen in a client yet; whether either addon has a WoW Forever build is unchecked |

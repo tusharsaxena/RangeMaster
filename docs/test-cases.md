@@ -800,7 +800,7 @@ Total.
 - the General page draws Master controls first, then Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (47)
+### test_settings_containers.lua (48)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -847,6 +847,7 @@ Total.
 - settings: the General tab has no flush note (the Sounds note over the acts)
 - settings: test_spell_list_editor — the Spell chips tab lists the class's seeds, and a drag stores the class's own list through the writer
 - settings: test_spell_list_remove_add_defaults — remove, add by ID, and Use class defaults return to the seeds
+- settings: test_spell_chips_tab_names_the_sweep — the Spell chips tab draws a note naming /rm sim, above the Spell list
 - settings: test_spell_list_unknown_row — a stored spell this client cannot name is listed as unknown, with its ID
 - settings: test_spell_list_paths_get_set — /rm get|set container.elements.spells.list reads the chips and stores the class's list
 
@@ -1218,7 +1219,7 @@ Total.
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
-| test_settings_containers.lua | 47 |
+| test_settings_containers.lua | 48 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 17 |
@@ -1245,4 +1246,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **971** |
+| **Total** | **972** |

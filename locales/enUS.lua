@@ -510,6 +510,7 @@ L["Gem"] = "Gem"
 L["The dot's finish. Bar and Spell icon take no style."] = "The dot's finish. Bar and Spell icon take no style."
 
 -- settings/Containers_SpellChips.lua: the Spell chips tab's list editor
+L["Test mode shows each chip as it reads in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no answer."] = "Test mode shows each chip as it reads in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no answer."
 L["Spell list"] = "Spell list"
 L["Spell %d is already in the list."] = "Spell %d is already in the list."
 L["The list holds at most %d spells: remove one first."] = "The list holds at most %d spells: remove one first."
