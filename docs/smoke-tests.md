@@ -18,7 +18,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..15 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
-| DIAG-1..6 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section |
+| DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
@@ -284,6 +284,18 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   again → the forced refreshes rose by about one per retarget, the ticks by about ten a second.
   **Fail:** no `[Ticker]` lines, a `section ticker failed` line, or a watch list missing the target.
   Result:
+- **DIAG-7. The console folds to its title bar (RV133-RM, LibKa0s v1.133.0, DebugLogWindow minor 6,
+  LK-139; standalone-windows, ruling D9 of Ka0sAddonsCommonTasks
+  `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`).** `/rm debug` → the title bar's right end reads
+  Copy, Clear, a minimize mark (a `-`), the settings mark and close, left to right, every mark drawn.
+  Drag the grip to make the console taller. Hover the minimize mark → *Minimize window*. Click it → the
+  log, the scrollbar, the footer and the grip hide and the window shrinks to its title bar, which stays
+  where it was; the mark turns to an expand mark (a `+`) reading *Expand window*. Drag the folded bar →
+  it moves. Click expand → the log comes back at the height the grip set, the width unchanged. Fold it,
+  close it, `/rm debug` → it reopens folded; `/reload`, `/rm debug` → it opens expanded. Fold and expand
+  once in combat → both work. Retail and WoW Forever. **Fail:** a blank square for either mark, a title
+  bar that jumps on the click, a size lost on expand, or a Lua error naming a file under
+  `libs/LibKa0s/`. Result:
 
 ## Degraded
 
@@ -1229,3 +1241,4 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | PANEL-5, MODES-15 | the LibKa0s v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-RM; LibKa0s#135 row RangeMaster S-1 and LibKa0s#138), 2026-12-13 | the General page's Defaults keeping `skin.pickerSeen` (the skin picker stays closed after a reload), and no character name or realm in Test mode, an unlock or a whole sweep, have not been seen in a client yet |
 | ANCHOR-17, ANCHOR-18 | the ElvUI and Shadowed Unit Frames providers (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-10; RangeMaster#10), 2026-12-13 | neither provider has been seen in a client yet: the frame names are read from each addon's source (ElvUI v15.22's installed Classic copy, Shadowed Unit Frames' GitHub master), not a running client, and whether either addon has a WoW Forever build is unchecked |
 | CONT-17..20 | the spell chip list editor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-14; RangeMaster#14; the owner's ruling of 2026-12-13: keyed by class), 2026-12-13 | the Spell list's drag, remove, add by ID and by name, a list per class on a shared profile, Use class defaults, unknown spells and the cap of 12 have not been seen in a client yet, on either client |
+| DIAG-7 | the LibKa0s v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6, RV133-RM; LK-139), 2026-12-14 | the debug console's minimize mark (its two faces declared on the `LibKa0s icons:` line) and its fold to the title bar for the session have not been seen in a client yet, on either client |

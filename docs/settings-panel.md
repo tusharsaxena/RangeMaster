@@ -79,6 +79,11 @@ combat is refused. AceDB's `OnProfileShutdown` and `OnDatabaseShutdown` take it 
 preview restored into the profile it was taken on, before a switch or a SavedVariables write; a
 reset or a copy drops the preview instead.
 
+**No minimize mark** (standalone-windows, standard v2.132.0; Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`): this picker, like AuraMaster's, and the band set
+dialogs below are carved out as popups and dialogs (ruling D7), and the containers are HUDs with no
+title band; the debug console carries the library's stock mark (D9).
+
 ### Skin
 
 The library's `O.AppearanceTab` (skinning-§3), drawn over the `skin.*` skip-render rows: source, skin,
