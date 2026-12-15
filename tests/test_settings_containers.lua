@@ -1299,6 +1299,34 @@ test("settings: test_spell_list_remove_add_defaults — remove, add by ID, and U
   end)
 end)
 
+test("settings: test_spell_chips_tab_names_the_sweep — the Spell chips tab draws a note naming /rm sim, above the Spell list", function()
+  -- red under: a Spell chips tab whose notes name the class list and never the sweep, the one source
+  -- of a chip drawn out of range or lit then dimmed (preview-mode, *Kept current at every release*,
+  -- Coverage; test-sim re-look 2026-12-14, TS-4).
+  E.with(function()
+    M.__context.classToken = "MAGE"
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    local ctx = spellsTab()
+    local note
+    for text in pairs(E.labels(ctx)) do
+      if type(text) == "string" and text:find("/rm sim", 1, true) then note = text end
+    end
+    assertTrue(note ~= nil, "a drawn label names /rm sim")
+    assertTrue(note:find("Test mode", 1, true) ~= nil, "beside what Test mode shows: " .. tostring(note))
+    -- Drawn whether or not the class is known: the note is the tab's, not the list's.
+    M.__context.classToken = nil
+    local ok, labels = pcall(function() return E.labels(spellsTab()) end)
+    M.__context.classToken = "MAGE"
+    if not ok then error(labels, 0) end
+    local found = false
+    for text in pairs(labels) do
+      if type(text) == "string" and text:find("/rm sim", 1, true) then found = true end
+    end
+    assertTrue(found, "and with no class known yet")
+  end)
+end)
+
 test("settings: test_spell_list_unknown_row — a stored spell this client cannot name is listed as unknown, with its ID", function()
   E.with(function()
     M.__context.classToken = "MAGE"

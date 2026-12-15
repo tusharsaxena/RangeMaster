@@ -9,6 +9,9 @@ local _, NS = ...
 --             "known"    minYd is a number (0 at the closest rung), maxYd a number or nil for
 --                        open-ended ("40+")
 --   NS.Range.InSpellRange(id, unit)    -> true | false | nil (nil: not known, no unit, no answer)
+--   NS.Range.ChipAsks(id)              -> boolean: whether the live engine would ask the client about
+--                                         chip `id` at all (the client names it and the character knows
+--                                         it); the preview sources answer no chip it says no to
 --   NS.Range.Anchor(role)              -> { id, name, minRange, maxRange } | nil: the anchor spell a
 --                                         band rule of `role` ("melee", "ranged", "friendly", or a
 --                                         tier role "tier<N>", core/Constants.lua TIER_ROLES) asks
@@ -233,6 +236,19 @@ local function chipRead(spellID, unit)
     end
     if not k or not Compat.IsSpellUsable(spellID) then return nil end
     return Compat.SpellInRange(spellID, unit)
+end
+
+--- Whether the live engine would ask the client about chip `spellID` at all: the client names the
+--- spell and the character knows it. A chip it says no to draws no answer live, so Test mode and the
+--- sweep (modules/Preview.lua, modules/Sim.lua) answer it no answer too (test-sim re-look 2026-12-14,
+--- TS-1). Usability is not asked: it moves with the character's resource, form or stance, and a
+--- preview would flicker with it. Uncached, so a preview never waits on the next rebuild.
+--- @return boolean
+function Range.ChipAsks(spellID)
+    if type(spellID) ~= "number" then return false end
+    local name = Compat.GetSpellInfo(spellID)
+    if Compat.IsSecret(name) or type(name) ~= "string" then return false end
+    return Compat.IsSpellKnown(spellID) == true
 end
 
 --- `read(spellID, unit)` once per spell per unit per tick: a second ask in the tick, from a chip or

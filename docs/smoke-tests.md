@@ -16,17 +16,17 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..5 | Panel | the landing page, General's three tabs, Defaults, tooltips, Defaults keeping the skin picker closed |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..15 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode |
+| MODES-1..16 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
 | DRAW-1..12 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow |
-| CONT-1..20 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap |
+| CONT-1..21 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
 | PRESET-1..6 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control |
-| ANCHOR-1..18 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames |
+| ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
 
@@ -240,6 +240,14 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   unlock and relock, untick it, and run `/rm sim` to its end → no display, strip, tooltip, step panel
   or chat line shows your character's name or realm (the displays show ranges and band labels, the
   nameplate stand-in `Nameplate (Target)`). **Fail:** your name or realm anywhere on screen. Result:
+- **MODES-16. A chip that never lights live stays dark in Test and Sim mode (test-sim re-look
+  2026-12-14, TS-1).** On a Mage, a container with Show spell chips on and no target, `/rm set
+  container.elements.spells.list 999999,116` (WoW Forever: `999999,133`), then add a spell of another
+  class by ID on the Spell list (for example 585, Smite). Tick **Test mode** → the question-mark chip
+  and the other class's chip draw the unknown color, and the known spell draws in range. Untick it and
+  `/rm sim` → the known chip lights and dims with the distance, and the other two stay the unknown
+  color through the whole sweep. **Fail:** the question mark or the other class's chip drawn in or
+  out of range in either mode. Result:
 
 ## Combat
 
@@ -624,6 +632,15 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
 - **CONT-20. The list's cap.** Add spells until the list holds 12 → the thirteenth is refused with
   one chat line *The list holds at most 12 spells: remove one first.* and no row is added; the chips
   row on screen draws all 12 without a frame drop you notice on a target. Result:
+- **CONT-21. The Spell list in Test mode (test-sim re-look 2026-12-14, TS-2).** With no target, a
+  container with Show spell chips on, and **Test mode** ticked, open Display → Spell chips. Drag a
+  spell, remove one and add one → the chips on screen follow each edit at once, with the amber strip
+  on the display. Add spells until the list holds 12 → one row of 12 chips at the default 20 px, each
+  readable, with the strip spanning the display. Press **Use class defaults** → the class's defaults
+  return on screen. Above the **Spell list** heading, a note reads *Test mode shows each chip your
+  character knows as in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no
+  answer.* (TS-4). **Fail:** a chip row that waits for a target, a `/reload` or a Test mode toggle to
+  follow an edit, a second row, the strip narrower than the chips, or no note naming `/rm sim`. Result:
 
 ## Band sets page
 
@@ -1145,6 +1162,15 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   lazily and this addon looks again only on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`. With SUF off,
   the container is hidden with one `[Anchor]` line. On WoW Forever, run it only if a SUF build loads
   there; otherwise write *no SUF on this client*. Result:
+- **ANCHOR-19. Test mode and Sim mode on ElvUI and Shadowed Unit Frames frames (test-sim re-look
+  2026-12-14, TS-3).** With no target and no focus, put a target container on Unit frames from ElvUI
+  and a focus container on Unit frames from Shadowed Unit Frames, then tick **Test mode** → each shows
+  on its addon's frame position with the amber strip and `20–25`. Turn the provider's addon off and
+  `/reload`, then tick **Test mode** again → the container shows at its screen point with the strip.
+  Turn the addon back on, `/reload`, untick Test mode and `/rm sim` → the same containers carry the
+  cyan strip and walk the bands on their frames. On WoW Forever, run it only where a build of the
+  addon loads; otherwise write *no ElvUI / SUF on this client*. **Fail:** a container hidden in either
+  mode, placed off its frame while the frame exists, or without its strip. Result:
 
 | Check | Mode | Retail result | WoW Forever result |
 |---|---|---|---|
@@ -1166,6 +1192,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
 | ANCHOR-16 | the TestStrip docked beyond the drag strip (`screen`, All nameplates) | | |
 | ANCHOR-17 | `frame`, ElvUI | | |
 | ANCHOR-18 | `frame`, Shadowed Unit Frames | | |
+| ANCHOR-19 | `frame`, ElvUI and Shadowed Unit Frames, in Test and Sim mode | | |
 
 ## Visibility
 
@@ -1242,3 +1269,6 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | ANCHOR-17, ANCHOR-18 | the ElvUI and Shadowed Unit Frames providers (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-10; RangeMaster#10), 2026-12-13 | neither provider has been seen in a client yet: the frame names are read from each addon's source (ElvUI v15.22's installed Classic copy, Shadowed Unit Frames' GitHub master), not a running client, and whether either addon has a WoW Forever build is unchecked |
 | CONT-17..20 | the spell chip list editor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-14; RangeMaster#14; the owner's ruling of 2026-12-13: keyed by class), 2026-12-13 | the Spell list's drag, remove, add by ID and by name, a list per class on a shared profile, Use class defaults, unknown spells and the cap of 12 have not been seen in a client yet, on either client |
 | DIAG-7 | the LibKa0s v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6, RV133-RM; LK-139), 2026-12-14 | the debug console's minimize mark (its two faces declared on the `LibKa0s icons:` line) and its fold to the title bar for the session have not been seen in a client yet, on either client |
+| MODES-16 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-1; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep now ask `NS.Range.ChipAsks` before a chip answers, so a question-mark chip and a spell the character does not know draw the unknown color in both; not seen in a client yet |
+| CONT-21 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-2 and TS-4; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | the Spell list edited with no target in Test mode, a full row of 12 chips under the amber strip, Use class defaults in Test mode and the tab's note naming `/rm sim` have not been seen in a client yet |
+| ANCHOR-19 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-3; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep on an ElvUI and a Shadowed Unit Frames container, on the frame and at the screen point while the provider is off, have not been seen in a client yet; whether either addon has a WoW Forever build is unchecked |

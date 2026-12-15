@@ -160,6 +160,53 @@ test("frames: a Shadowed Unit Frames frame built after login is found on ADDON_L
   end)
 end)
 
+test("frames: test_preview_on_elvui_and_suf — Test mode draws an ElvUI container on ElvUF_Target and a Shadowed Unit Frames container whose frame is missing at its screen point, each with the amber strip, and the frame arriving moves it on", function()
+  -- red under: a provider whose missing frame hid its container in a preview, a preview that placed
+  -- an ElvUI container anywhere but its frame, or a retry on ADDON_LOADED that dropped the strip
+  -- (test-sim re-look 2026-12-14, TS-3; the live provider cases above run with a unit only).
+  local restorePaint = dofile("tests/_kit/mock_paint.lua")(M)
+  local ok, err = pcall(H.with, function()
+    M.__unitExists.target, M.__unitExists.focus = false, false
+    local EN = "\226\128\147"
+    local function stripShown(inst)
+      local strip = inst.strips and inst.strips.test
+      return strip ~= nil and strip:IsShown() and strip.kind == "test"
+    end
+    local ef = H.frame("ElvUF_Target")
+    withGlobal("ElvUF_Target", ef, function()
+      local elvId, elv = H.container("target", onFrame("elvui"))
+      local sufId, suf = H.container("focus", onFrame("suf"))
+      assertFalse(elv.frame:IsShown(), "the ElvUI container is hidden with no target")
+      assertFalse(suf.frame:IsShown(), "the SUF container is hidden with no focus and no frame")
+      assertTrue(NS.SetTestMode(true, "test"))
+      elv, suf = NS.Container.Get(elvId), NS.Container.Get(sufId)
+      assertTrue(elv.anchorTarget == ef, "the ElvUI container sits on ElvUF_Target")
+      assertTrue(elv.frame:IsShown(), "and shows its placeholder")
+      assertEqual(elv.elements.number.fs:GetText(), "20" .. EN .. "25", "the placeholder range")
+      assertTrue(stripShown(elv), "with the amber strip")
+      assertNil(suf.anchorTarget, "SUFUnitfocus is not built")
+      assertTrue(suf.frame:IsShown(), "the SUF container still shows in Test mode")
+      local calls = H.points(suf.frame, function() suf:Rerender() end)
+      assertEqual(#calls, 1, "placed once a draw")
+      assertTrue(calls[1][2] == M.UIParent, "at its screen point on UIParent")
+      assertTrue(stripShown(suf), "with the amber strip")
+      local sf = H.frame("SUFUnitfocus")
+      withGlobal("SUFUnitfocus", sf, function()
+        M.__fireEvent("ADDON_LOADED", "ShadowedUnitFrames")
+        assertTrue(suf.anchorTarget == sf, "the frame arriving moves it onto SUFUnitfocus")
+        assertTrue(suf.frame:IsShown(), "still shown")
+        assertTrue(stripShown(suf), "and still wearing the strip")
+        NS.SetTestMode(false, "test")
+        assertFalse(elv.frame:IsShown(), "Test mode off: the ElvUI container hides with no unit")
+        assertFalse(suf.frame:IsShown(), "and the SUF one")
+      end)
+    end)
+  end)
+  NS.EndModes("test reset")
+  restorePaint()
+  if not ok then error(err, 0) end
+end)
+
 --- The SetPoint a fresh Apply of container `id` makes, as "point relPoint x y" plus its relative frame.
 local function appliedPoint(id, inst)
   local calls = H.points(inst.frame, function() NS.Anchors.Apply(inst, NS.CM.Get(id)) end)

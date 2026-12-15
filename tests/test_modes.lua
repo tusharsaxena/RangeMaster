@@ -217,6 +217,22 @@ local EN = "\226\128\147"
 --- The instance drawing container `id`: its own, or (for a `nameplates` container) its stand-in.
 local function drawn(id) return NS.Container.Get(id) end
 
+--- Run `body` with the client naming each spell in `named` (id -> { name, maxRange }) and the player
+--- knowing each id `known` marks; the kit's mocks name nothing and know nothing otherwise.
+local function withSpellbook(named, known, body)
+  local book, spell = M.C_SpellBook, M.C_Spell
+  local realKnown, realInfo = book.IsSpellKnown, spell.GetSpellInfo
+  book.IsSpellKnown = function(id) return known[id] == true end
+  spell.GetSpellInfo = function(id)
+    local s = named[id]
+    if s then return { name = s[1], iconID = 135846, castTime = 0, minRange = 0, maxRange = s[2], spellID = id } end
+    return realInfo(id)
+  end
+  local ok, err = pcall(body)
+  book.IsSpellKnown, spell.GetSpellInfo = realKnown, realInfo
+  if not ok then error(err, 0) end
+end
+
 test("modes: test_test_mode_placeholders_all_containers — every enabled container shows a placeholder", function()
   off()
   withEnv(function()
@@ -516,11 +532,113 @@ test("modes: Test mode keeps the ticker reading the placeholder while it is on",
     assertFalse(NS.Ticker.IsRunning(), "no live unit: no ticker")
     NS.SetTestMode(true, "test")
     assertTrue(NS.Ticker.IsRunning(), "the placeholder is live")
-    assertEqual(NS.Range.InSpellRange(1, "target"), true, "a chip reads in range")
+    withSpellbook({ [116] = { "Frostbolt", 40 } }, { [116] = true }, function()
+      assertEqual(NS.Range.InSpellRange(116, "target"), true, "a known chip reads in range")
+    end)
     NS.SetTestMode(false, "test")
     assertFalse(NS.Ticker.IsRunning(), "and stops with it")
     assertFalse(drawn(id).frame:IsShown())
   end)
+  off()
+end)
+
+--- r, g, b of the first edge strip of spell chip `chip` as last painted (the paint recorder's record).
+local function edgeRGB(chip)
+  local c = chip.edge[1].__color or {}
+  return c[1], c[2], c[3]
+end
+
+--- Whether `chip`'s edge is painted in skin token `token` (the colors modules/Elements_Spells.lua reads).
+local function edgeIs(chip, token)
+  local r, g, b = edgeRGB(chip)
+  local wr, wg, wb = NS.Skin.Color(token)
+  return type(r) == "number" and type(wr) == "number"
+    and math.abs(r - wr) < 1e-6 and math.abs(g - wg) < 1e-6 and math.abs(b - wb) < 1e-6
+end
+
+test("modes: test_preview_chip_matches_live — Test mode and the sweep draw a question-mark chip and a spell the character does not know in the unknown color, a known spell lit", function()
+  -- red under: a preview source that answers a chip without asking whether the live engine would
+  -- (Test mode's InSpell answering true for every ID; the sweep's inSpell never asking IsSpellKnown),
+  -- so the question mark and another class's spell drew in range where live they never light.
+  off()
+  local savedClass = M.__context.classToken
+  local ok, err = pcall(withEnv, function()
+    M.__context.classToken = "MAGE"
+    M.__unitExists.target = false
+    -- 116 a known spell, 999999 no spell the client names, 585 a named spell this character lacks.
+    withSpellbook({ [116] = { "Frostbolt", 40 }, [585] = { "Smite", 40 } }, { [116] = true }, function()
+      local _, inst = H.container("target",
+        { elements = { spells = { enabled = true, list = { MAGE = { 116, 999999, 585 } } } } })
+      local function answers()
+        local out = {}
+        for i, id in ipairs({ 116, 999999, 585 }) do out[i] = tostring(NS.Range.InSpellRange(id, "target")) end
+        return table.concat(out, ",")
+      end
+      local function looks(why)
+        local chips = inst.elements.spells.chips
+        assertEqual(#chips, 3, why .. ": three chips")
+        assertTrue(edgeIs(chips[1], "sem.good"), why .. ": the known spell is lit")
+        assertTrue(edgeIs(chips[2], "sem.unknown"), why .. ": the question mark has no answer")
+        assertTrue(edgeIs(chips[3], "sem.unknown"), why .. ": the unknown spell has no answer")
+      end
+      assertTrue(NS.SetTestMode(true, "test"))
+      NS.Ticker.Refresh()
+      assertEqual(answers(), "true,nil,nil", "Test mode answers as live would")
+      looks("Test mode")
+      NS.SetTestMode(false, "test")
+      assertTrue(NS.SetSimMode(true, "test"))
+      assertEqual(NS.Sim.Session():Steps()[1].yd, 0, "the sweep's first step is 0 yd")
+      NS.Ticker.Refresh()
+      assertEqual(answers(), "true,nil,nil", "the sweep's 0 yd step answers as live would")
+      looks("the sweep at 0 yd")
+      NS.SetSimMode(false, "test")
+    end)
+  end)
+  M.__context.classToken = savedClass
+  if not ok then error(err, 0) end
+  off()
+end)
+
+test("modes: test_test_mode_draws_the_class_list — Test mode draws the logged-in class's stored list, re-styles on an editor write, and a full list draws 12 chips in one row", function()
+  -- red under: a chip Style that cached the list at create, read the seeds over a stored list, or read
+  -- another class's list (the player's own list is Test mode's chip sample: test-sim re-look
+  -- 2026-12-14, TS-2).
+  off()
+  local savedClass = M.__context.classToken
+  local ok, err = pcall(withEnv, function()
+    M.__context.classToken = "MAGE"
+    M.__unitExists.target = false
+    local id = H.container("target", { elements = { spells = { enabled = true } } })
+    local seeds = NS.CM.SeedChips()
+    assertTrue(#seeds > 0, "the mage has seed chips on this client")
+    assertTrue(NS.SetTestMode(true, "test"))
+    local function row()
+      NS.CM.FlushPending()
+      local inst = drawn(id)
+      assertTrue(inst ~= nil and inst.frame:IsShown(), "the container shows in Test mode with no target")
+      assertTrue(inst.strips and inst.strips.test and inst.strips.test:IsShown(), "with the amber strip")
+      return inst.elements.spells
+    end
+    assertEqual(#row().chips, #seeds, "the mage's seeds, while nothing is stored")
+    local full = { 116, 118, 120, 122, 133, 130, 475, 543, 1449, 1953, 2136, 2139 }
+    assertEqual(#full, NS.CM.MAX_SPELL_CHIPS, "a full list")
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.MAGE", full), "the editor's write")
+    local el = row()
+    assertEqual(#el.chips, 12, "an editor write re-styles the row: 12 chips")
+    assertEqual(el.w, 12 * 20 + 11 * 2, "in one row at the default 20 px, 2 px apart")
+    assertEqual(el.h, 20, "one chip high")
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.PRIEST", { 585, 589 }), "a priest's list beside it")
+    assertEqual(#row().chips, 12, "another class's list is never drawn")
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.MAGE", { 116 }), "a shorter list")
+    el = row()
+    assertEqual(#el.chips, 1, "the row follows the edit")
+    assertEqual(el.w, 20)
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.MAGE", {}), "an empty write")
+    assertEqual(#row().chips, #seeds, "returns the row to the seeds")
+    NS.SetTestMode(false, "test")
+  end)
+  M.__context.classToken = savedClass
+  if not ok then error(err, 0) end
   off()
 end)
 
@@ -607,7 +725,9 @@ test("modes: test_sim_shows_unknown — the sweep's last step draws the set's un
     local gr, gg, gb = gray.r or gray[1], gray.g or gray[2], gray.b or gray[3]
     assertTrue(math.abs(r - gr) < 1e-6 and math.abs(g - gg) < 1e-6 and math.abs(b - gb) < 1e-6,
       "in the set's unknown color")
-    assertEqual(NS.Range.InSpellRange(1, "target"), nil, "a spell chip reads no answer")
+    withSpellbook({ [116] = { "Frostbolt", 40 } }, { [116] = true }, function()
+      assertEqual(NS.Range.InSpellRange(116, "target"), nil, "a known spell chip reads no answer")
+    end)
     assertEqual(NS.Range.RoleInRange("ranged", "target"), nil, "a band rule reads no answer")
     session:Step()
     assertFalse(NS.IsSimMode(), "the end step ends the mode")

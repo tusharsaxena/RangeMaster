@@ -396,7 +396,9 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   chime, file id 567397) and registered with LibSharedMedia at load.
 - **Test mode** (`modules/Preview.lua`): `NS.Preview.Refresh` is the one caller of
   `NS.Range.SetSource` (a fake range every read answers, for any token) and
-  `NS.Container.SetPreview`. Test mode's source is the `20–25` placeholder (every spell chip in range).
+  `NS.Container.SetPreview`. Test mode's source is the `20–25` placeholder (every spell chip in range that the live engine would
+  ask about, `NS.Range.ChipAsks`: the client names it and the character knows it; any other chip no
+  answer, as live).
   While a preview runs every enabled container shows, whatever its visibility says: one whose frame
   or plate is missing at its screen point, and a `nameplates` container through a stand-in instance
   in the main pool that goes with the preview. Each wears LibKa0s-Widgets' TestStrip (amber `TEST`,
@@ -422,7 +424,8 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   `unknown` and every chip and band rule no answer, so each container draws its set's unknown label
   and color and every chip its no-answer look through the live renderer; the unknown band carries no
   sound, and the stop clears the flag with the distance. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
-  distance is inside the spell's own range. The step panel shows for the whole session and is pinned
+  distance is inside the spell's own range, and a chip `NS.Range.ChipAsks` says no to (unnamed, or not
+  known) has no answer at any distance. The step panel shows for the whole session and is pinned
   while it runs by its descriptor: no window strip marks this addon's session, so `panel.close =
   "session"` (LibKa0s-Sim-1.0 minor 8) draws no close mark and keeps it off `UISpecialFrames` while a
   session runs. The idle panel (`/rm sim panel`) has its close mark and closes on Escape as well as

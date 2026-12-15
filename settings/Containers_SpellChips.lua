@@ -3,6 +3,8 @@ local addonName, NS = ...
 -- list editor for which spells the selected container's chips show (RangeMaster#14).
 --
 --     Spell chips  [Show spell chips] [Style] / [Size (px)]
+--                  a note naming /rm sim, the one preview that draws a chip out of range or
+--                  lit then dimmed (test-sim re-look 2026-12-14, TS-4)
 --                  -- Spell list --  a note naming whose list it is, then a drag list, one row per
 --                                    spell: handle, icon, name, gray id, remove mark;
 --                                    [Add a spell] [Add] (the library's id input: an ID, a link or a
@@ -39,6 +41,11 @@ local PAGE = "containers_display"
 local SPELLS = L["Spell chips"]
 local LIST_PATH = "container.elements.spells.list"
 local LIST_LABEL = L["Spell list"]
+-- Test mode draws every chip the character knows in range (any other chip no answer, TS-1); only
+-- the sweep walks one out and back
+-- (preview-mode, *Kept current at every release*, Coverage: a state only a scenario draws is named
+-- beside its setting).
+local SWEEP_NOTE = L["Test mode shows each chip your character knows as in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no answer."]
 local NO_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 -- The client's cross, the art the element order's off tick wears while the skin gives the panel back.
 local REMOVE_STOCK = "Interface\\RaidFrame\\ReadyCheck-NotReady"
@@ -332,6 +339,7 @@ function NS.RenderSpellChipList(ctx)
     local c = NS.SelectedContainer()
     local scroll = H.EnsureScroll(ctx)
     if not (c and scroll and NS.AceGUI) then return end
+    H.TextRow(ctx, SWEEP_NOTE, { fontObject = "GameFontDisableSmall", gapBelow = true })
     H.Section(ctx, LIST_LABEL)
     if not classKey() then
         H.TextRow(ctx, L["Your class is not known yet, so no spell list can be stored."], { gapBelow = true })
