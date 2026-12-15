@@ -279,6 +279,24 @@ test("fade: the picker's buttons do nothing while it fades out", function()
   end)
 end)
 
+test("fade: the close mark during the picker's fade-out is not a second close", function()
+  -- red under: dismiss() without its state.open guard (the close mark is no textButton, so the
+  -- click wrapper does not cover it: a second finish runs and offers the skin picker again).
+  withPicker(function()
+    E.capture(function() NS.ShowPresetPicker() end)
+    local real, offers = NS.MaybeShowSkinPicker, 0
+    NS.MaybeShowSkinPicker = function() offers = offers + 1 end
+    local ok, err = pcall(live, function()
+      E.capture(function() P.__controls.dismiss() end)
+      assertEqual(W.FadeIsFading(P.frame), "out")
+      E.capture(function() P.__controls.close() end)
+      assertEqual(offers, 1, "one close, one skin picker offer")
+    end)
+    NS.MaybeShowSkinPicker = real
+    if not ok then error(err, 0) end
+  end)
+end)
+
 -- ── the band set dialog ──────────────────────────────────────────────────────────────────────
 
 test("fade: the band set dialog fades in and out, its body released at the real Hide", function()

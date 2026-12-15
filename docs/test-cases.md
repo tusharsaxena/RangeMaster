@@ -930,7 +930,7 @@ Total.
 - refuse combat: Reset all settings' Yes in combat resets nothing
 - refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
 
-### test_fade.lua (14)
+### test_fade.lua (15)
 
 - fade: the General page's Window tab carries the library's three rows, on the profile at 0.2 s
 - fade: the Window tab is the strip's second, after Master controls and before the host tabs
@@ -944,6 +944,7 @@ Total.
 - fade: the preset picker fades in and out, and its own close is not read as Escape
 - fade: /rm preset during the picker's fade-out reverses it rather than hiding it
 - fade: the picker's buttons do nothing while it fades out
+- fade: the close mark during the picker's fade-out is not a second close
 - fade: the band set dialog fades in and out, its body released at the real Hide
 - fade: opening a band set dialog during the fade-out reverses it
 
@@ -1241,7 +1242,7 @@ Total.
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 17 |
 | test_settings_refuse_combat.lua | 5 |
-| test_fade.lua | 14 |
+| test_fade.lua | 15 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
@@ -1264,4 +1265,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **986** |
+| **Total** | **987** |
