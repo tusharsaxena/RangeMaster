@@ -1,0 +1,4 @@
+FF review (independent, 2026-12-15): PASS_AFTER_FIX
+- test-coverage (fixed 8c459f9): Presets dismiss() state.open guard (close mark during the fade-out) had no red test; added, counts 987.
+- nit (not fixed): Anchors_Cursor follows only while inst.shown, so a cursor-anchored display stops tracking during its 0.2 s fade-out.
+- checked: containers (screen roots) via fader with resting alpha = instance opacity; per-plate instances, mockplate, frame picker, drag strip, StaticPopups left out (C8); preset picker + band set dialog routed, toggles logical; library windows registered via W.RegisterFade(general); Window tab on General (2nd, three library rows, defaults on/0.2/0.2, page Defaults resets it); no W.Fold, no folded word (FF-3 empty); libs/ and tests/_kit/ match v1.134.0 (icons pruned per declaration); smoke rows blank; gate 987/0/1 retail+forever, luacheck 0/0.
