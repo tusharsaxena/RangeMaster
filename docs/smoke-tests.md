@@ -13,7 +13,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 |---|---|---|
 | INSTALL-1..9 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
-| PANEL-1..5 | Panel | the landing page, General's three tabs, Defaults, tooltips, Defaults keeping the skin picker closed |
+| PANEL-1..5 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..16 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both |
@@ -29,6 +29,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
+| FADE-1..9 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out |
 
 ## Before you start
 
@@ -129,14 +130,15 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
 - **PANEL-1. Landing page.** Settings → AddOns → Ka0s Range Master → the logo, the Notes line and the
   slash command list; reopening does not stack a second copy. The sidebar lists General, Containers,
   Band sets and Profiles under it, in that order. Result: PASS (owner, 2026-11-24, both clients)
-- **PANEL-2. General's tabs.** General → **Master controls** is the first tab, **Presets** the second
-  and **Skin** the third; Master controls' rows read Enable Range Master, General visibility, Master
-  scale, Master opacity, Lock frame, Debug console, Minimap button, Test mode, Sim mode, then Reset
-  position and Reset all settings. Result: PASS (owner, 2026-11-24, both clients)
+- **PANEL-2. General's tabs.** General → **Master controls** is the first tab, **Window** the second,
+  **Presets** the third and **Skin** the fourth (the last); Master controls' rows read Enable Range
+  Master, General visibility, Master scale, Master opacity, Lock frame, Debug console, Minimap button,
+  Test mode, Sim mode, then Reset position and Reset all settings. Result:
 - **PANEL-3. Defaults.** Hover the header **Defaults** → its tooltip says it restores every Master
-  controls and Skin setting on this profile and keeps the minimap button, the containers, the band sets
-  and the other profiles (not the Reset all settings wording). Change Master scale, untick Minimap
-  button, press **Defaults** → scale is back to 1.00x and the minimap button stays hidden. Result: pass (owner-marked 2026-12-10)
+  controls, Window and Skin setting on this profile and keeps the minimap button, the containers, the
+  band sets and the other profiles (not the Reset all settings wording). Change Master scale, set
+  Fade-in duration (s) to 0.5, untick Minimap button, press **Defaults** → scale is back to 1.00x, the
+  fade-in back to 0.2 and the minimap button stays hidden. Result:
 - **PANEL-4. Tooltips.** Hover a row, a tab and the Defaults button near each screen edge → each
   tooltip sits beside the panel (rows) or above its control (chrome), never on the cursor. Result: PASS (owner, 2026-11-24, both clients)
 - **PANEL-5. Defaults keeps the skin picker closed (LibKa0s#135, RangeMaster S-1).** On a profile whose
@@ -1215,6 +1217,59 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 - **SOUND-2. None on nameplates.** Put a sound on every band of the all-nameplates container's set and
   pull a pack → no sound plays from it. Result: PASS (owner, 2026-11-24, both clients)
 
+## Fade
+
+The window fade (LibKa0s#98, LibKa0s v1.134.0; Ka0sAddonsCommonTasks
+`docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-2; standalone-windows' *Fading in and out*,
+options-ui-§24). The default is 0.2 s each way: a fade is a short ramp, not a blink. For a slow look
+set both durations to 1.0 first, and put them back after.
+
+- **FADE-1. The Window tab.** General → **Window** is the second tab, after Master controls and
+  before Presets and Skin. It holds **Fade windows and displays** (ticked), **Fade-in duration (s)**
+  and **Fade-out duration (s)** (sliders at 0.2, 0 to 1 in 0.05 steps), with no heading. Untick the box
+  → both sliders gray; tick it again → they wake. `/rm set general.fadeIn 0.6`, `/reload` → the slider
+  reads 0.6. Switch to another profile → its own values (0.2 on a new one). **Fail:** the tab missing
+  or misplaced, other words, sliders that stay live while the box is off, or a value lost on reload.
+  Result:
+- **FADE-2. A container fades in and out.** With a Target container on a profile at the defaults,
+  select a target → the display fades in; clear the target (Escape) → it fades out, then is gone. Set
+  General visibility to **Never** → it fades out; back to **Always** → it fades in. Set Master opacity to
+  50% and repeat → it fades in to half opacity, never flashing to full. With no target, `/rm test` →
+  every container fades in; `/rm test` again → those whose rules now hide them fade out. (A container you disable or
+  delete goes at once, by design.) **Fail:** a blink with no ramp, a flash to full opacity before
+  settling at 50%, or a display left on screen at 0 opacity. Result:
+- **FADE-3. A container reversed mid-fade.** Set both durations to 1.0. Clear the target and, while
+  the display is half faded, select it again → the display climbs back from where it was, never
+  vanishing first. Then `/rm test` twice quickly → the same. **Fail:** the display hiding and popping
+  back, or restarting from nothing. Result:
+- **FADE-4. The preset picker.** `/rm preset` → the window fades in. **Not now** → it fades out, and
+  the unlock hint prints once; with the durations at 1.0, `/rm preset` again while it fades → it climbs
+  back and opens fresh (containers unlocked, test mode on). Click **Not now** or **Apply** quickly twice
+  → the second click does nothing (one hint, one apply). Open it and press **Escape** → it closes at
+  once. **Fail:** a blink, a second hint or apply, the skin picker opening over a picker still up, or
+  the fade-out's end acting as a second close. Result:
+- **FADE-5. The band set dialog.** Band sets → **New…** → the dialog fades in. **Cancel** → it fades
+  out with its controls still drawn until it is gone. With the durations at 1.0, Cancel then **New…**
+  again while it fades → it climbs back with a fresh body. Press **Create** during a fade-out → nothing
+  is made. **Escape** → closes at once. **Fail:** the dialog emptying before it fades, a set made by a
+  press during the fade-out, or the dialog popping out and back. Result:
+- **FADE-6. The library's windows.** `/rm debug` → the console fades in; `/rm debug` again → it fades
+  out, and with the durations at 1.0 a third `/rm debug` during that fade brings it back rather than
+  hiding it. `/rm sim` → the step panel fades in; close it (its close mark once the sweep is idle, or
+  `/rm sim panel`) → it fades out. Press **Copy** on the console → the copy window fades in; its close
+  fades it out. **Fail:** a blink, or a press during a fade-out hiding the window again. Result:
+- **FADE-7. 0 s is no fade.** Set **Fade-in duration (s)** to 0 → select a target: the display appears
+  at once; clear it: it still fades out. Set **Fade-out duration (s)** to 0 → it vanishes at once. Do the
+  same with `/rm preset` / Not now and `/rm debug`. **Fail:** any ramp at 0 s. Result:
+- **FADE-8. The fade off.** Untick **Fade windows and displays** → every container, the preset picker,
+  the band set dialog, the console and the step panel show and hide at once, whatever the sliders say;
+  tick it → they fade again. **Fail:** any fade with the box off. Result:
+- **FADE-9. Left out, and combat.** An **All nameplates** container: its per-plate displays come and
+  go with their plates at once, with no fade (C8, by design); the preview nameplate shown while unlocked
+  does not fade either. With the durations at 1.0, clear the target and pull a dummy while the display
+  fades out → the fade ends at once as combat starts. **Fail:** a per-plate display fading, or a
+  fade-out still running into combat. Result:
+
 ## Pending sign-off
 
 | ID | Origin | Why it is owed |
@@ -1268,6 +1323,7 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
 | PANEL-5, MODES-15 | the LibKa0s v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RV-RM; LibKa0s#135 row RangeMaster S-1 and LibKa0s#138), 2026-12-13 | the General page's Defaults keeping `skin.pickerSeen` (the skin picker stays closed after a reload), and no character name or realm in Test mode, an unlock or a whole sweep, have not been seen in a client yet |
 | ANCHOR-17, ANCHOR-18 | the ElvUI and Shadowed Unit Frames providers (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-10; RangeMaster#10), 2026-12-13 | neither provider has been seen in a client yet: the frame names are read from each addon's source (ElvUI v15.22's installed Classic copy, Shadowed Unit Frames' GitHub master), not a running client, and whether either addon has a WoW Forever build is unchecked |
 | CONT-17..20 | the spell chip list editor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, RM-14; RangeMaster#14; the owner's ruling of 2026-12-13: keyed by class), 2026-12-13 | the Spell list's drag, remove, add by ID and by name, a list per class on a shared profile, Use class defaults, unknown spells and the cap of 12 have not been seen in a client yet, on either client |
+| FADE-1..9, PANEL-2 (rewritten), PANEL-3 (rewritten) | the window fade (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-1 and FF-2; LibKa0s#98, LibKa0s v1.134.0), 2026-12-15 | the General > Window tab, the fader on the containers, the preset picker, the band set dialog and the library's windows, the reversals, 0 s and the fade off, the per-plate instances left out and combat ending a fade-out have not been seen in a client yet, on either client. PANEL-2 now expects Master controls, Window, Presets, Skin (Presets placed before Skin by `before = "Appearance"`) and PANEL-3 the Window rows in the page reset, so their earlier passes are cleared |
 | DIAG-7 | the LibKa0s v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, M6, RV133-RM; LK-139), 2026-12-14 | the debug console's minimize mark (its two faces declared on the `LibKa0s icons:` line) and its fold to the title bar for the session have not been seen in a client yet, on either client |
 | MODES-16 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-1; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep now ask `NS.Range.ChipAsks` before a chip answers, so a question-mark chip and a spell the character does not know draw the unknown color in both; not seen in a client yet |
 | CONT-21 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-2 and TS-4; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | the Spell list edited with no target in Test mode, a full row of 12 chips under the amber strip, Use class defaults in Test mode and the tab's note naming `/rm sim` have not been seen in a client yet |

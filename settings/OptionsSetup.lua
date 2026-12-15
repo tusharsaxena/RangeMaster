@@ -160,6 +160,9 @@ if not lib then
         return { key = "Appearance", label = "Skin", render = function() end }
     end
     Helpers.AppearanceRows     = function() return nil end
+    -- LibKa0s v1.134.0 (OptionsAppearance minor 9): the Window tab's fade rows, reached at load by
+    -- settings/General.lua. No rows without the library: nothing fades either.
+    Helpers.FadeRows           = function() return {} end
     Helpers.SkinPicker         = function() return nil end
     Helpers.HideSkinPicker     = function() end
     Helpers.SkinVerb           = function() return nil, "absent" end

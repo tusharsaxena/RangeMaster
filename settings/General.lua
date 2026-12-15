@@ -1,7 +1,8 @@
 local _, NS = ...
--- settings/General.lua — the General page: the Master controls tab, the Presets tab and the Skin tab.
+-- settings/General.lua — the General page: the Master controls tab, the Window tab, the Presets tab
+-- and the Skin tab.
 --
---     [ Master controls ][ Presets ][ Skin ]
+--     [ Master controls ][ Window ][ Presets ][ Skin ]
 --
 --     Master controls  [Enable Range Master]  [General visibility]
 --                      [Master scale]         [Master opacity]
@@ -118,6 +119,21 @@ end
 
 NS.RegisterSchemaRows(masterRows)
 
+-- ── General > Window ────────────────────────────────────────────────────────────────────────
+--
+-- The window fade (options-ui-§24; LibKa0s#98, LibKa0s v1.134.0): Fade windows and displays, and the
+-- fade-in and fade-out durations, COMPOSED by the library in its own words, never typed out. Stored
+-- on the profile under `general` (defaults/Profile.lua); core/RangeMaster.lua registers that table
+-- with the fader, which reads it at every show and hide, so no row needs a reaction. `owner` is the
+-- instance's (the descriptor's addonName), so the two sliders gray while the fade is off. A
+-- schema-drawn tab, so it follows Master controls and comes before the host tabs, Presets and Skin
+-- (options-ui-§24).
+local windowRows = H.FadeRows({ base = "general" })
+for _, row in ipairs(windowRows) do
+    row.onChange = row.onChange or function() end
+end
+NS.RegisterSchemaRows(windowRows)
+
 -- ── General > Skin ──────────────────────────────────────────────────────────────────────────
 --
 -- The skin this addon wears (skinning-§2: per addon, per profile). The tab is the library's
@@ -208,7 +224,7 @@ local function build(mainCategory)
         defaultsButton  = true,
         -- A page reset, not the global one (options-ui-§12: ResetAllTooltip is for a Defaults that
         -- IS the global reset); Reset all settings on Master controls is that act.
-        defaultsTooltip = L["Restore every Master controls and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."],
+        defaultsTooltip = L["Restore every Master controls, Window and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."],
     })
     -- Parked, not wired: the Defaults button is built on first OnShow (EnsureDefaultsButton).
     ctx.panel.defaultsOnClick = function()
@@ -227,7 +243,8 @@ local function build(mainCategory)
         if NS.__generalTab then
             c.activeTab, NS.__generalTab = NS.__generalTab, nil
         end
-        -- The Presets tab (settings/Presets.lua) after Master controls, the Skin tab last (skinning-§3).
+        -- Master controls, Window, the Presets tab (settings/Presets.lua, placed before the Skin tab),
+        -- the Skin tab last (skinning-§3, options-ui-§24).
         H.RenderTabbedSchema(c, "general", { [H.MASTER_GROUP] = masterTail }, nil,
             { tabs = { NS.PRESETS_TAB, SKIN_TAB } })
     end)

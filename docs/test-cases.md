@@ -797,7 +797,7 @@ Total.
 - the General page registered a real Blizzard subcategory at build time
 - first OnShow builds the General Defaults button, with the collection's reset tooltip
 - the General page's Defaults tooltip says what the page reset restores and keeps (options-ui-§12, §13)
-- the General page draws Master controls first, then Presets, and the Skin tab last
+- the General page draws Master controls first, then Window, Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
 ### test_settings_containers.lua (48)
@@ -929,6 +929,24 @@ Total.
 - refuse combat: Delete band set's Yes in combat deletes nothing; its press in combat opens nothing
 - refuse combat: Reset all settings' Yes in combat resets nothing
 - refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
+
+### test_fade.lua (15)
+
+- fade: the General page's Window tab carries the library's three rows, on the profile at 0.2 s
+- fade: the Window tab is the strip's second, after Master controls and before the host tabs
+- fade: the addon registers its profile with the fader, read at every show and hide
+- fade: /rm set general.fadeOut writes the profile, and holds it within the slider's 0 to 1 s
+- fade: a screen container shows and hides through the fader, at its resting opacity
+- fade: a container fades out and in over the configured time, and a show mid-fade reverses it
+- fade: Fade windows and displays off, or a 0 s duration, shows and hides at once
+- fade: a container released mid-fade finishes its fade before it is parked
+- fade: a per-plate instance is not routed (a pooled frame that follows its plate, C8)
+- fade: the preset picker fades in and out, and its own close is not read as Escape
+- fade: /rm preset during the picker's fade-out reverses it rather than hiding it
+- fade: the picker's buttons do nothing while it fades out
+- fade: the close mark during the picker's fade-out is not a second close
+- fade: the band set dialog fades in and out, its body released at the real Hide
+- fade: opening a band set dialog during the fade-out reverses it
 
 ### test_skinsetup.lua (12)
 
@@ -1224,6 +1242,7 @@ Total.
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 17 |
 | test_settings_refuse_combat.lua | 5 |
+| test_fade.lua | 15 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
@@ -1246,4 +1265,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **972** |
+| **Total** | **987** |

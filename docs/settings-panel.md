@@ -14,7 +14,7 @@ keeps this addon's own rule and acts in combat.
 | Page | Covers |
 |---|---|
 | Ka0s Range Master (landing) | The logo, the TOC Notes line and the slash command list (`settings/About.lua`) |
-| General | Master controls, the presets and the skin (`settings/General.lua`, `settings/Presets.lua`) |
+| General | Master controls, the window fade, the presets and the skin, as the tabs Master controls, Window, Presets and Skin (`settings/General.lua`, `settings/Presets.lua`) |
 | Containers | One range container at a time: a banner picker with New container, and a nav rail of two entries: General, Display (`settings/Containers.lua`, `settings/Containers_Display.lua`) |
 | Band sets | One band set at a time, or a shipped preset viewed read-only: a header with the grouped picker, New…, Duplicate, Copy bands from… and Delete…, the origin line under it, the General tab and the Bands editor (`settings/BandSets.lua`); the New, Copy bands from and Restore dialogs (`settings/BandSetDialogs.lua`) |
 | Profiles | AceDB profiles: switch, copy, delete, reset (`settings/Profiles.lua`) |
@@ -44,11 +44,34 @@ Composed by `H.MasterControls` from one declaration; the words and the order are
 | Reset position (button) | — | `NS.ResetPositions`, the same handler as `/rm resetposition`: every screen container back at its new-container point |
 | Reset all settings (button) | — | confirms, then `NS.Helpers.RestoreAllDefaults`, the same as `/rm resetall` |
 
-The header **Defaults** button is a page reset, not the global one: it restores every Master controls and Skin row on this profile except the minimap row, and keeps the containers, the band sets and the other profiles. Its tooltip says so (options-ui-§12, §13); **Reset all settings** above is the global reset.
+The header **Defaults** button is a page reset, not the global one: it restores every Master controls, Window and Skin row on this profile except the minimap row, and keeps the containers, the band sets and the other profiles. Its tooltip says so (options-ui-§12, §13); **Reset all settings** above is the global reset.
+
+### Window
+
+The window fade (options-ui-§24; LibKa0s#98, LibKa0s v1.134.0), the second tab: three rows composed by
+the library's `O.FadeRows{ base = "general" }`, in its words, stored on the profile.
+
+| Row | Schema key | Behavior |
+|---|---|---|
+| Fade windows and displays | `general.fade` | on by default; off, every window and range display below shows and hides at once |
+| Fade-in duration (s) | `general.fadeIn` | 0 to 1 in 0.05 steps, default 0.2; 0 is no fade; grayed while the fade is off |
+| Fade-out duration (s) | `general.fadeOut` | likewise |
+
+`core/RangeMaster.lua` registers `profile.general` with LibKa0s-Widgets-1.0's fader in `OnInitialize`
+(`W.RegisterFade`), which reads it at every show and hide, so a write or a profile switch needs no
+reaction. What fades (standalone-windows' *Fading in and out*): every screen container, on every show
+and hide its visibility rules, a preview or the unlock make, to its opacity (the layout's times the
+visibility's, its resting alpha); the preset picker; the band set dialog; and the library's own windows
+(the debug console, its copy window, the sim step panel). A container deleted, disabled or stood down
+goes back to its pool at once, its fade finished first, so no fade runs on a recycled frame. Left out: a per-plate
+instance of a `nameplates` container, a pooled frame that comes and goes with its plate (C8 of
+Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`); the stand-in preview nameplate and the
+frame picker's overlay (anchoring aids, not displays); the drag strip and the TestStrip, which follow
+their display; StaticPopup confirmations (the client's frame). Escape closes a window at once.
 
 ### Presets
 
-A host tab (options-ui-§13) between Master controls and Skin: one card per preset (Simple,
+A host tab (options-ui-§13) after Window and before Skin (`before = "Appearance"`): one card per preset (Simple,
 Intermediate (Range Text), Intermediate (Range Numbers), Advanced, Expert, Ka0s), each its `NS.Presets.Describe` lines and an **Apply <name>…** button, then
 **Undo last preset**. Apply goes through `NS.ConfirmPreset`: a profile with containers is asked first
 (the popup names the preset and the count it replaces); an empty one applies at once. `/rm preset`
@@ -82,7 +105,12 @@ reset or a copy drops the preview instead.
 **No minimize mark** (standalone-windows, standard v2.132.0; Ka0sAddonsCommonTasks
 `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`): this picker, like AuraMaster's, and the band set
 dialogs below are carved out as popups and dialogs (ruling D7), and the containers are HUDs with no
-title band; the debug console carries the library's stock mark (D9).
+title band; the debug console carries the library's stock mark (D9). So no window here folds, and
+there is no folded mode word for the fold's marker (WidgetsHeader minor 6, LibKa0s v1.134.0) to replace.
+
+The window fades in and out (General > Window). A second `/rm preset` during its fade-out reverses
+it and opens it afresh; a press on its buttons or close mark during that fade does nothing, and the
+fade-out's own hide is not read as Escape.
 
 ### Skin
 

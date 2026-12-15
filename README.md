@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-972%2F972_passing-green)
+![Tests](https://img.shields.io/badge/Tests-987%2F987_passing-green)
 
 ![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2388/83/rangemaster-showcase-gif.gif)
 
@@ -110,6 +110,9 @@ look. While it's open your displays show sample ranges, and its eye button turns
 **Apply** keeps your choice; closing without it puts the old look back. Left-click the minimap button
 for the settings, or right-click it to turn the addon on or off, lock the displays, start Test or Sim
 mode, or open the skin picker. `/rm disable` and `/rm enable` do the same from chat.
+
+Displays and windows fade in and out. General → Window sets how long each way takes (0.2 seconds to
+start, 0 for none), and unticking **Fade windows and displays** makes them appear and vanish at once.
 
 Everything else is on the addon's page under Settings → AddOns (`/rm` on its own opens it), and
 `/rm help` (or `/rangemaster help`) lists every command.

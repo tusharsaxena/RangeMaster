@@ -46,7 +46,7 @@ How each one works, its seams and its edge cases: `docs/data-flow.md`, *Componen
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.133.0 (whole, its icons and sounds pruned to
+LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.134.0 (whole, its icons and sounds pruned to
 `CLAUDE.md`'s declarations) and LibRangeCheck-3.0 MINOR 39 (commit and source in root
 `DEPENDENCIES.md`). Which LibKa0s modules are wired, one setup file each: `docs/module-map.md`.
 
@@ -191,7 +191,10 @@ providers and the frame picker do the same. A frame that refuses the anchor (`Se
 treated as missing. The frame picker toggles keyboard propagation only out of combat, and is
 refused in and ended by combat. The combat edge's visibility pass only shows, hides and fades this
 addon's own frames (never a `SetPoint`); the preview modes' stand-ins and screen-point fallbacks are
-placed out of combat, because both modes are refused in it and ended at its start.
+placed out of combat, because both modes are refused in it and ended at its start. The window fade
+(LibKa0s-Widgets-1.0's fader, LibKa0s v1.134.0; General > Window, `docs/settings-panel.md`) animates
+only the alpha of this addon's own screen containers, the preset picker and the band set dialog, none
+of them protected, and the library finishes every fade-out the moment combat starts.
 
 A region anchored to a nameplate cannot be measured: the client raises *Can't measure restricted
 regions* on `GetTop` and its kin. Nothing in this addon measures a container root. LibKa0s-Widgets

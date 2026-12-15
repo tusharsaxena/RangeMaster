@@ -26,6 +26,12 @@ local addonName, NS = ...
 -- Settings panel closing and a profile change (core/RangeMaster.lua's adoptProfile) take it down;
 -- the body is released on every hide.
 --
+-- THE FADE (standalone-windows' *Fading in and out*, LibKa0s#98): every show and hide goes through
+-- LibKa0s-Widgets-1.0's fader, at the General > Window tab's speed. The body stays drawn while the
+-- window fades out and is released by the real Hide's OnHide, so the window does not empty before it
+-- has gone; the act does nothing during that fade, and opening a dialog during it reverses it with a
+-- fresh body. `shown` is the LOGICAL state. Escape (UISpecialFrames) hides at once.
+--
 -- THE WRITES ARE modules/BandSets.lua's: New is Create (a preset key, or `{}` for blank: one
 -- open-ended band) or Duplicate then Rename; Copy is CopyFrom; Restore is RestorePreset. Each answer
 -- selects the set it wrote (NS.ShowBandSet, which also ends a preset's view).
@@ -72,10 +78,21 @@ local function releaseBody()
     if block and NS.AceGUI then NS.AceGUI:Release(block) end
 end
 
---- Take the dialog down, unanswered.
+--- Whether the window is up: the LOGICAL state, false from the start of a fade-out (THE FADE).
+local function shown(f)
+    if not f then return false end
+    if KW and KW.FadeShown then return KW.FadeShown(f) == true end
+    return f:IsShown() == true
+end
+
+--- Take the dialog down, unanswered: faded out, its body released by the real Hide (OnHide), or at
+--- once when the window is already down.
 local function hide()
     local f = D.frame
-    if f and f:IsShown() then f:Hide() end
+    if shown(f) then
+        if KW and KW.FadeHide then KW.FadeHide(f, addonName) else f:Hide() end
+        if f:IsShown() then return end
+    end
     releaseBody()
 end
 NS.HideBandSetDialog = hide
@@ -167,11 +184,11 @@ local function open(kind, title, fill)
     D.block, D.kind, D.title = block, kind, title
     f.title:SetText(title)
     fill(block, D.w)
-    if not f:IsShown() then
+    if not shown(f) then
         f:ClearAllPoints()
         f:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
     end
-    f:Show()
+    if KW and KW.FadeShow then KW.FadeShow(f, addonName) else f:Show() end
     layout()
     if f.Raise then f:Raise() end
     if KC and type(KC.RaiseStaticPopups) == "function" then KC.RaiseStaticPopups() end
@@ -248,6 +265,8 @@ local function buttons(block, w, text, onClick)
     local act = NS.AceGUI:Create("Button")
     act:SetText(text)
     act:SetCallback("OnClick", function()
+        -- Not while the window fades out: its answer has been given (THE FADE).
+        if not shown(D.frame) then return end
         local ok, err = pcall(onClick)
         if not ok then print(tostring(err)) end
     end)

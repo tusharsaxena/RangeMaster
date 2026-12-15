@@ -65,7 +65,14 @@ ask it, the class's own chip row, a preview on every frame provider), the slash 
 skin seam, the settings pages and their selection-relative rows, and the documentation gates. The
 anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_container_render`,
 `test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
-suites `tests/settings_env.lua`. It
+suites `tests/settings_env.lua`.
+
+**The fade.** The kit (revision 76) sets `LIBKA0S_FADE_MODE = "instant"`, so every show and hide routed
+through LibKa0s-Widgets-1.0's fader completes in its call and an end-state assertion needs no change.
+`tests/test_fade.lua` pins the General > Window tab, the registered config and each routed family (the
+screen containers, the preset picker, the band set dialog) and its exclusion (a per-plate instance):
+its ramp cases set `W.FadeMode("live")`, step with `W.FadeStep(seconds)`, and restore with an
+explicit `W.FadeMode(nil)` after `W.FadeFinish()`, however the case ends. It
 cannot see a real range, a secret value the client returns, taint or drawn frames: that is the smoke
 suite, `docs/smoke-tests.md`.
 
@@ -76,8 +83,8 @@ kit's `vendor_sync.lua` against the tag on `CLAUDE.md`'s Bundles line) and `test
 subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diagnostics`). The kit's own suites are wired too: `test_prose`, `test_eol`,
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
 `test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
-`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 75, vendored with
-LibKa0s v1.133.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 76, vendored with
+LibKa0s v1.134.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 ## The case inventory
 

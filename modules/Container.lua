@@ -124,6 +124,16 @@ local _, NS = ...
 -- an outside-bottom one keeps a flipped strip clear under it the same way (`inst.captionDrop`). Its
 -- color is read in Paint, as an element's is.
 --
+-- THE FADE (standalone-windows' *Fading in and out*; LibKa0s#98, LibKa0s v1.134.0). A screen
+-- container's root is a HUD display: every show and hide the visibility rules, a preview, the unlock
+-- or an apply make goes through LibKa0s-Widgets-1.0's fader (setShown), at the General > Window
+-- tab's speed (the profile's `general`, registered by core/RangeMaster.lua). The resting alpha is
+-- the instance's opacity (the layout's times the visibility's), read by the fader at every step, and
+-- a write of it while a fade runs is left to the fade. `inst.shown` is the LOGICAL state: false from
+-- the start of a fade-out. A per-plate instance is a pooled frame that comes and goes with its plate
+-- (C8 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER): it shows and hides at once,
+-- like every root without the library. A parked root finishes its fade first (Instance:Hide).
+--
 -- BAND SOUNDS (modules/Sounds.lua) hear every shown render's band and every steady read of a shown
 -- instance's unit; a unit change forgets the instance's sound state (UnitChanged), as does a preview
 -- starting or ending.
@@ -158,8 +168,14 @@ local STRIP_KINDS = { "test", "sim" }
 local Instance = {}
 local InstanceMT = { __index = Instance }
 
-function Instance:Show() self.frame:Show() end
-function Instance:Hide() self.frame:Hide() end
+-- The pool's Acquire calls Show and its release calls Hide (core/PoolSetup.lua). Show does nothing:
+-- the root is built hidden and the first render's visibility shows it, through the fader. Hide is the
+-- park: a fade still running finishes first, so no fade runs on a recycled frame.
+function Instance.Show() end
+function Instance:Hide()
+    if self.fader then self.fader:Finish() end
+    self.frame:Hide()
+end
 
 -- ---------------------------------------------------------------------------
 -- Building
@@ -178,6 +194,8 @@ local nextSlot = 0   -- the last per-instance level slot handed out (1..LAYERS.L
 --- the border and the overlay as levels over it (core/Constants.lua LAYERS).
 local function newInstance()
     local root = CreateFrame("Frame", nil, UIParent)
+    -- Built hidden: its first show is the visibility's, so it fades in like every later one.
+    root:Hide()
     root:SetFrameStrata(LAYERS.STRATA.HUD)
     local LV = LAYERS.LEVEL
     nextSlot = nextSlot % LV.SLOTS + 1
@@ -236,13 +254,41 @@ local function place(inst, c)
     root:SetPoint(a.point or "CENTER", UIParent, a.relPoint or "CENTER", tonumber(a.x) or 0, tonumber(a.y) or 0)
 end
 
---- Show or hide the root, and tell the anchors when that changed.
+--- The opacity a fade-in ends at and a fade-out puts back: the instance's own (THE FADE).
+local function restingAlpha(inst) return inst.alpha or inst.baseAlpha or 1 end
+
+--- The root's fader, or nil where the root shows and hides at once: a per-plate instance, or no
+--- library (THE FADE). Attached on first use; it keeps its instance across the pool.
+local function faderOf(inst)
+    if inst.plateToken or not (KW and KW.Fader) then return nil end
+    if not inst.fader then
+        inst.fader = KW.Fader(inst.frame, { owner = NS.name, host = inst, alpha = restingAlpha })
+    end
+    return inst.fader
+end
+
+--- Show or hide the root (through its fader), and tell the anchors when that changed.
 local function setShown(inst, show)
     if show == inst.shown then return end
     inst.shown = show
-    if show then inst.frame:Show() else inst.frame:Hide() end
+    local fd = faderOf(inst)
+    if fd then
+        fd:SetShown(show)
+    elseif show then
+        inst.frame:Show()
+    else
+        inst.frame:Hide()
+    end
     local A = NS.Anchors
     if A and A.ShownChanged then A.ShownChanged(inst) end
+end
+
+--- Put `v` on the root, unless a fade runs: a fade-in reads the resting alpha at every step, and a
+--- fade-out puts it back when it ends.
+local function paintAlpha(inst, v)
+    local fd = inst.fader
+    if fd and fd:IsFading() then return end
+    inst.frame:SetAlpha(v)
 end
 
 --- The root's opacity: the layout's, times the visibility's (`a`). Set only when it moved.
@@ -250,7 +296,7 @@ local function setAlpha(inst, a)
     local v = (inst.baseAlpha or 1) * (a or 1)
     if v == inst.alpha then return end
     inst.alpha = v
-    inst.frame:SetAlpha(v)
+    paintAlpha(inst, v)
 end
 
 --- The root's level over UIParent's: the container's own Frame level (1 to SLOTS, a STRIDE apart
@@ -293,7 +339,7 @@ local function applyFrame(inst, c)
     inst.appliedScale = (tonumber(lay.scale) or 1) * (tonumber(NS.GetSetting("scale")) or 1)
     root:SetScale(inst.appliedScale)
     inst.baseAlpha, inst.alpha = tonumber(lay.alpha) or 1, nil
-    root:SetAlpha(inst.baseAlpha)
+    paintAlpha(inst, inst.baseAlpha)
     Style.Border(inst.border, c.frame.border)
     inst.background:SetShown(c.frame.background.enabled and true or false)
     place(inst, c)
@@ -742,14 +788,15 @@ function Instance:RefreshStrips() showStrips(self) end
 local function present(inst, state)
     if showsAll() then
         if inst.anchorHidden then NS.Anchors.Screen.Place(inst, inst.container) end
-        setShown(inst, true)
         setAlpha(inst, 1)
+        setShown(inst, true)
         return true
     end
     local show, alpha = NS.Visibility.Evaluate(inst.container, inst.unit, state)
     show = show and not inst.anchorHidden
-    setShown(inst, show)
+    -- The opacity first, so a fade-in starts out for the alpha it ends at.
     if show then setAlpha(inst, alpha) end
+    setShown(inst, show)
     return show
 end
 

@@ -81,23 +81,25 @@ test("the General page's Defaults tooltip says what the page reset restores and 
   local ctx = T.NS.Helpers.__panelFor("general")
   assertTrue(ctx ~= nil, "the General page is registered")
   local tip = tostring(ctx.panel.defaultsTooltip)
-  assertEqual(tip, T.NS.L["Restore every Master controls and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."])
+  assertEqual(tip, T.NS.L["Restore every Master controls, Window and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."])
   assertTrue(tip:find("Reset Profile", 1, true) == nil, "it does not claim to be the global reset")
 end)
 
-test("the General page draws Master controls first, then Presets, and the Skin tab last", function()
-  -- options-ui-§13/§15, skinning-§3: the page a player opens first leads with Master controls, and
-  -- with no Keybindings tab the library's Skin tab closes the strip. The Presets host tab
-  -- (settings/Presets.lua) sits between them.
+test("the General page draws Master controls first, then Window, Presets, and the Skin tab last", function()
+  -- options-ui-§13/§15/§24, skinning-§3: the page a player opens first leads with Master controls,
+  -- and with no Keybindings tab the library's Skin tab closes the strip. The Window tab (the fade
+  -- rows) and the Presets host tab (settings/Presets.lua) sit between them; tests/test_fade.lua pins
+  -- the order.
   local panel = T.mocks.__subcategories["General"]
   panel:__fire("OnShow")
   local ctx = renderedCtx("general")
   assertTrue(ctx ~= nil, "the General page rendered")
   local tabs = tabButtons(ctx)
-  assertEqual(#tabs, 3, "Master controls, Presets and the Skin tab")
+  assertEqual(#tabs, 4, "Master controls, Window, Presets and the Skin tab")
   assertEqual(ctx.activeTab, "Master controls", "the General page opens on Master controls")
   assertFalse(tabs[1].__enabled, "the first tab is the selected one")
-  assertTrue(tabs[2].__enabled and tabs[3].__enabled, "and the Presets and Skin tabs are clickable")
+  assertTrue(tabs[2].__enabled and tabs[3].__enabled and tabs[4].__enabled,
+    "and the Window, Presets and Skin tabs are clickable")
 
   local labels = {}
   local function walk(w)

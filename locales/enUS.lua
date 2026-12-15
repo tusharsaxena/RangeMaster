@@ -202,7 +202,7 @@ L["Whether the first-run skin picker was closed on this profile."] = "Whether th
 L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."] = "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."
 L["Yes"] = "Yes"
 L["No"] = "No"
-L["Restore every Master controls and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."] = "Restore every Master controls and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."
+L["Restore every Master controls, Window and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."] = "Restore every Master controls, Window and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."
 
 -- Behavior and modes (modules/Preview.lua, modules/Sim.lua, core/RangeMaster.lua; plan Task 7)
 L["Cannot start Test mode while Sim mode runs."] = "Cannot start Test mode while Sim mode runs."
