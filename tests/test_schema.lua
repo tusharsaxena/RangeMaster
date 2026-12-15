@@ -156,8 +156,8 @@ end)
 
 test("every persisted profile default is reachable from a schema row", function()
   -- The other direction: a default with no row is a setting the user can neither see in the panel
-  -- nor reach via /rm set. The skin choice lives one level deep, at profile.skin.<key>, so that one
-  -- level is walked explicitly. `schemaVersion` is exempt should a profile ever carry one: it is
+  -- nor reach via /rm set. The skin choice and the window fade (profile.general.<key>, the Window
+  -- tab's rows) live one level deep, so that one level is walked explicitly. `schemaVersion` is exempt should a profile ever carry one: it is
   -- migration bookkeeping, not a user-facing setting.
   local EXEMPT = { schemaVersion = true }
   local paths = {}
@@ -169,10 +169,10 @@ test("every persisted profile default is reachable from a schema row", function(
     -- keeps the three cases (exempt / skin / flat) readable as one list.
     if EXEMPT[key] then -- luacheck: ignore 542
       -- bookkeeping, not a setting
-    elseif key == "skin" then
-      -- The skin choice, one level deep: profile.skin.<field>.
+    elseif key == "skin" or key == "general" then
+      -- One level deep: profile.skin.<field> and profile.general.<field>.
       for field in pairs(val) do
-        local path = "skin." .. field
+        local path = key .. "." .. field
         assertTrue(paths[path], "profile default '" .. path .. "' has no schema row")
       end
     else

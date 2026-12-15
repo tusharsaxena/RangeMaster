@@ -153,10 +153,6 @@ test("parity: the Options stub carries every helper the degraded build can reach
     --     stub's composers are hollow (options-ui-§1, anti-pattern #73), so no degraded
     --     row is filed under that group for the literal to name either.
     "MASTER_GROUP",
-    -- New at LibKa0s v1.134.0 (OptionsAppearance minor 9): O.FadeRows, the General > Window tab's three
-    -- fade rows. Exempt under the no-caller rule until the commit that gives it a caller (FF-2) puts it
-    -- in the stub.
-    "FadeRows",
     -- NOT on this list: the six members new at LibKa0s v1.35.0 (Options 18.16.5.3) -- ChoiceGrid,
     -- IdInput, IdList, ResolveId, UnnamedCandidates and ID_NAME_HINT. This addon has no caller for
     -- any of them, so the no-caller rule above would exempt them, but the owner asked for them

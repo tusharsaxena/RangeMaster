@@ -35,6 +35,11 @@ NS.defaults.profile = {
         source = "ka0s", skin = NS.DEFAULT_SKIN or "ka0s", ignorePanel = true, ignoreFonts = false,
         font = "", texture = "", outline = "hud", pickerSeen = false,
     },
+
+    -- The window fade (General > Window, options-ui-§24; LibKa0s#98, LibKa0s v1.134.0): how this
+    -- addon's windows and range displays fade in and out. LibKa0s-Widgets-1.0's FADE_DEFAULTS (on,
+    -- 0.2 s, 0.2 s); new keys with defaults, so no schema step.
+    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
 }
 
 NS.defaults.global = {

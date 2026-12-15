@@ -135,9 +135,11 @@ local function renderTab(ctx)
 end
 
 -- A host tab (options-ui-§13): presets are acts, not settings, so the tab holds no row and the
--- page's Defaults does not reach it. Placed after Master controls and before the Skin tab.
+-- page's Defaults does not reach it. Placed after the schema-drawn tabs (Master controls, Window) and
+-- before the Skin tab, keyed "Appearance" (`before`: a host tab otherwise lands after the Skin tab,
+-- which takes its group's place among the schema-drawn ones; skinning-§3 keeps Skin last).
 NS.PRESETS_TAB = {
-    key = "Presets", label = L["Presets"],
+    key = "Presets", label = L["Presets"], before = "Appearance",
     tooltip = L["Start from one of the six presets, and undo it."],
     render = function(ctx) renderTab(ctx) end,
 }
@@ -208,7 +210,6 @@ local BLURBS = {
 -- `firstRun` whether this showing is the profile's first-run one (MaybeShowPresetPicker), not `/rm preset`.
 local state = { sel = "simple", picked = false, lockedAtOpen = true, lockProfile = nil, open = false,
     firstRun = false }
-local closing = false     -- true while this file hides the window itself, so OnHide is not a close
 local toSettings = false  -- true while the settings mark closes it: no skin picker over the panel
 local holdTarget          -- the one-shot PLAYER_REGEN_ENABLED target while a showing waits out combat
 
@@ -216,6 +217,33 @@ NS.PresetPicker = NS.PresetPicker or {}
 local Picker = NS.PresetPicker
 
 local function sayGray(msg) printf("|cff808080%s|r", msg) end
+
+-- ── the fade ─────────────────────────────────────────────────────────────────────────────────
+--
+-- Every show and hide of the window goes through LibKa0s-Widgets-1.0's fader (standalone-windows'
+-- *Fading in and out*, LibKa0s#98), at the General > Window tab's speed. `shown` is the LOGICAL
+-- state, false from the start of a fade-out, so a second /rm preset during one reverses it, and a
+-- press on the window while it fades out does nothing. A hide this file makes marks the frame
+-- (`rmOwnHide`), because the fade-out's real Hide, and so its OnHide, comes later: the mark is how
+-- OnHide tells it from Escape. Without the library the window shows and hides at once.
+
+local function shown(f)
+    if KW and KW.FadeShown then return KW.FadeShown(f) == true end
+    return f:IsShown() == true
+end
+
+local function fadeShow(f)
+    f.rmOwnHide = nil
+    if KW and KW.FadeShow then return KW.FadeShow(f, addonName) end
+    f:Show()
+end
+
+--- Take the window down ourselves: not a close for OnHide.
+local function hideOwn(f)
+    f.rmOwnHide = true
+    if KW and KW.FadeHide then return KW.FadeHide(f, addonName) end
+    f:Hide()
+end
 
 --- Call the skin facade's `member` when it has one (the degraded facade has no Button or Header).
 local function paint(member, ...)
@@ -311,9 +339,7 @@ end
 local function finish(locked)
     dropConfirm()
     settle(locked)
-    closing = true
-    if Picker.frame then Picker.frame:Hide() end
-    closing = false
+    if Picker.frame then hideOwn(Picker.frame) end
     state.picked = false
     if state.open then print(L["Type /rm unlock to move your range displays."]) end
     if state.firstRun then Presets.ForgetSeed() end
@@ -321,8 +347,10 @@ local function finish(locked)
     if not toSettings and NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
 end
 
---- Not now, the close mark, Escape: a preview up is restored.
+--- Not now, the close mark, Escape: a preview up is restored. Nothing once this showing has closed
+--- (a press during the fade-out).
 local function dismiss()
+    if not state.open then return end
     if Presets.IsPreviewing() then
         Presets.EndPreview(false)
         NS.SelectContainer(nil)
@@ -385,7 +413,8 @@ local function textButton(f, text, onClick, opts)
     fs:SetPoint("CENTER")
     fs:SetText(text)
     btn.text = fs
-    btn:SetScript("OnClick", function() onClick() end)
+    -- Not while the window fades out: its showing has already closed (THE FADE).
+    btn:SetScript("OnClick", function() if shown(f) then onClick() end end)
     paint("Button", btn, opts)
     return btn
 end
@@ -502,9 +531,14 @@ local function build()
     f:SetScript("OnDragStart", function(self) self:StartMoving() end)
     f:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
     -- Escape (UISpecialFrames) hides it: a close. A hide of UIParent (Alt-Z) fires OnHide with the
-    -- window still shown, and a hide this file makes itself is not the player's: neither is a close.
+    -- window still shown, and a hide this file makes itself (hideOwn, whose fade-out ends in this
+    -- OnHide) is not the player's: neither is a close.
     f:SetScript("OnHide", function(self)
-        if closing or (self.IsShown and self:IsShown()) then return end
+        if self.IsShown and self:IsShown() then return end
+        if self.rmOwnHide then
+            self.rmOwnHide = nil
+            return
+        end
         dismiss()
     end)
     NS.ApplySkin(f)
@@ -515,7 +549,7 @@ local function build()
     -- Test mode switched elsewhere (`/rm test`, the launcher, combat) repaints the buttons.
     local ev = NS.NewBusTarget and NS.NewBusTarget()
     if ev then
-        ev:RegisterMessage(NS.MSG.MODE_CHANGED, function() if f:IsShown() then paintToggles(f) end end)
+        ev:RegisterMessage(NS.MSG.MODE_CHANGED, function() if shown(f) then paintToggles(f) end end)
     end
     return f
 end
@@ -588,7 +622,7 @@ end
 --- `firstRun` true for the profile's first-run showing (its Apply over the untouched seed asks nothing).
 local function show(firstRun)
     local f = Picker.frame or build()
-    local fresh = not f:IsShown()
+    local fresh = not shown(f)
     if fresh then
         state.sel, state.picked, state.open = "simple", false, true
         state.firstRun = firstRun == true
@@ -598,7 +632,7 @@ local function show(firstRun)
     -- A profile with nothing of its own previews the selection at once (the header).
     if fresh and Presets.OwnContainerCount() == 0 and not InCombatLockdown() then pick(state.sel) end
     if NS.HideSkinPicker then NS.HideSkinPicker() end
-    f:Show()
+    fadeShow(f)
     refresh()
     if f.Raise then f:Raise() end
     -- A confirm shown before this window stays above it (frame-layering-§4).
@@ -648,20 +682,18 @@ function NS.HidePresetPicker(replaced)
     dropConfirm()
     if replaced then Presets.DropPreview() end
     local f = Picker.frame
-    if not (f and f:IsShown()) then return end
+    if not (f and shown(f)) then return end
     if Presets.EndPreview(false) then NS.SelectContainer(nil) end
     settle(state.lockedAtOpen, replaced)
     if state.firstRun and not replaced then Presets.ForgetSeed() end
     state.picked, state.open, state.firstRun = false, false, false
-    closing = true
-    f:Hide()
-    closing = false
+    hideOwn(f)
 end
 
 --- Combat started (core/RangeMaster.lua's edge): a preview up is restored, the window repainted.
 function NS.PresetPickerCombat()
     local f = Picker.frame
-    if not (f and f:IsShown()) then return end
+    if not (f and shown(f)) then return end
     if Presets.EndPreview(false) then
         state.picked = false
         NS.SelectContainer(nil)
@@ -672,7 +704,7 @@ end
 --- True while the window is up or a showing is held: the skin picker waits behind it.
 function NS.PresetPickerHolding()
     local f = Picker.frame
-    return holdTarget ~= nil or (f ~= nil and f:IsShown() == true)
+    return holdTarget ~= nil or (f ~= nil and shown(f))
 end
 
 --- Open the General page on tab `tabKey`. Refused in combat by the open itself (options-ui-§2).

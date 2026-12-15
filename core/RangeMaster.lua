@@ -25,6 +25,13 @@ local L = NS.L
 
 function addon:OnInitialize()
     NS:InitDB()
+    -- The window fade's config (standalone-windows' *Fading in and out*, options-ui-§24): the fader
+    -- reads the active profile's `general` at every show and hide, so a write or a profile switch
+    -- needs nothing else. Without the library nothing fades and nothing is registered.
+    local W = LibStub("LibKa0s-Widgets-1.0", true)
+    if W and W.RegisterFade then
+        W.RegisterFade(addonName, function() return NS.db and NS.db.profile and NS.db.profile.general end)
+    end
     -- The profile's skin, applied as soon as the store exists (skinning-§2): the owner registered at
     -- file load wearing the client default, before AceDB, and nothing has been drawn for it yet.
     NS.ApplySkinChoice()

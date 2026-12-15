@@ -28,6 +28,9 @@ Two globals, both declared in `RangeMaster.toc` and `.luacheckrc`:
 | `skin.texture` | `""` | Texture | likewise |
 | `skin.outline` | `"hud"` | Font outline | `all`, `hud` or `off` |
 | `skin.pickerSeen` | `false` | (none drawn) | the first-run skin picker's memory; General's Defaults keeps it (`resetExempt`), a reset or new profile starts unseen |
+| `general.fade` | `true` | Fade windows and displays | General > Window (options-ui-§24, LibKa0s v1.134.0); read by the fader at every show and hide (`W.RegisterFade` in `core/RangeMaster.lua`) |
+| `general.fadeIn` | `0.2` | Fade-in duration (s) | 0–1 in 0.05 steps; 0 is no fade |
+| `general.fadeOut` | `0.2` | Fade-out duration (s) | 0–1 in 0.05 steps; 0 is no fade |
 
 ## The registries (`db.profile`, not AceDB defaults)
 

@@ -65,7 +65,14 @@ ask it, the class's own chip row, a preview on every frame provider), the slash 
 skin seam, the settings pages and their selection-relative rows, and the documentation gates. The
 anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_container_render`,
 `test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
-suites `tests/settings_env.lua`. It
+suites `tests/settings_env.lua`.
+
+**The fade.** The kit (revision 76) sets `LIBKA0S_FADE_MODE = "instant"`, so every show and hide routed
+through LibKa0s-Widgets-1.0's fader completes in its call and an end-state assertion needs no change.
+`tests/test_fade.lua` pins the General > Window tab, the registered config and each routed family (the
+screen containers, the preset picker, the band set dialog) and its exclusion (a per-plate instance):
+its ramp cases set `W.FadeMode("live")`, step with `W.FadeStep(seconds)`, and restore with an
+explicit `W.FadeMode(nil)` after `W.FadeFinish()`, however the case ends. It
 cannot see a real range, a secret value the client returns, taint or drawn frames: that is the smoke
 suite, `docs/smoke-tests.md`.
 
