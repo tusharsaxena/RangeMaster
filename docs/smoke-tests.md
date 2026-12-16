@@ -133,18 +133,18 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
 - **PANEL-2. General's tabs.** General → **Master controls** is the first tab, **Window** the second,
   **Presets** the third and **Skin** the fourth (the last); Master controls' rows read Enable Range
   Master, General visibility, Master scale, Master opacity, Lock frame, Debug console, Minimap button,
-  Test mode, Sim mode, then Reset position and Reset all settings. Result:
+  Test mode, Sim mode, then Reset position and Reset all settings. Result: pass (owner-marked 2026-12-16)
 - **PANEL-3. Defaults.** Hover the header **Defaults** → its tooltip says it restores every Master
   controls, Window and Skin setting on this profile and keeps the minimap button, the containers, the
   band sets and the other profiles (not the Reset all settings wording). Change Master scale, set
   Fade-in duration (s) to 0.5, untick Minimap button, press **Defaults** → scale is back to 1.00x, the
-  fade-in back to 0.2 and the minimap button stays hidden. Result:
+  fade-in back to 0.2 and the minimap button stays hidden. Result: pass (owner-marked 2026-12-16)
 - **PANEL-4. Tooltips.** Hover a row, a tab and the Defaults button near each screen edge → each
   tooltip sits beside the panel (rows) or above its control (chrome), never on the cursor. Result: PASS (owner, 2026-11-24, both clients)
 - **PANEL-5. Defaults keeps the skin picker closed (LibKa0s#135, RangeMaster S-1).** On a profile whose
   first-run skin picker you have closed, open General, change **Font outline** on the Skin tab and
   press the header **Defaults** → Font outline is back to its default; `/reload` → the skin picker does
-  not open. **Fail:** the Choose a skin window opening after the reload. Result:
+  not open. **Fail:** the Choose a skin window opening after the reload. Result: pass (owner-marked 2026-12-16)
 
 ## Profiles
 
@@ -241,7 +241,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
 - **MODES-15. No real name in Test or Sim mode (LibKa0s#138).** Apply Expert, then tick **Test mode**,
   unlock and relock, untick it, and run `/rm sim` to its end → no display, strip, tooltip, step panel
   or chat line shows your character's name or realm (the displays show ranges and band labels, the
-  nameplate stand-in `Nameplate (Target)`). **Fail:** your name or realm anywhere on screen. Result:
+  nameplate stand-in `Nameplate (Target)`). **Fail:** your name or realm anywhere on screen. Result: pass (owner-marked 2026-12-16)
 - **MODES-16. A chip that never lights live stays dark in Test and Sim mode (test-sim re-look
   2026-12-14, TS-1).** On a Mage, a container with Show spell chips on and no target, `/rm set
   container.elements.spells.list 999999,116` (WoW Forever: `999999,133`), then add a spell of another
@@ -249,7 +249,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   and the other class's chip draw the unknown color, and the known spell draws in range. Untick it and
   `/rm sim` → the known chip lights and dims with the distance, and the other two stay the unknown
   color through the whole sweep. **Fail:** the question mark or the other class's chip drawn in or
-  out of range in either mode. Result:
+  out of range in either mode. Result: pass (owner-marked 2026-12-16)
 
 ## Combat
 
@@ -305,7 +305,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   close it, `/rm debug` → it reopens folded; `/reload`, `/rm debug` → it opens expanded. Fold and expand
   once in combat → both work. Retail and WoW Forever. **Fail:** a blank square for either mark, a title
   bar that jumps on the click, a size lost on expand, or a Lua error naming a file under
-  `libs/LibKa0s/`. Result:
+  `libs/LibKa0s/`. Result: pass (owner-marked 2026-12-16)
 
 ## Degraded
 
@@ -618,22 +618,22 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   name of a spell you know that is not listed yet (Retail Mage: Fire Blast, or any spell your spec
   has; Forever Mage: Arcane Missiles, whose ranks share the name, so the box lists them and you pick
   one) → added the same way; type the ID of a spell still listed → one chat line, no second row.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **CONT-18. Per class, and back to the defaults.** With a list stored on a mage, log in a character
   of another class on the same profile → that container's chips and Spell list show that class's own
   defaults, not the mage's spells. Back on the mage → its list is still there. Press **Use class
   defaults** → the class's defaults return, chips included, and the button goes. `/rm set
   container.elements.spells.list 116,118` (Forever: 116,133) → the chips follow; `/rm set
   container.elements.spells.list default` → the defaults return; `/rm reload` keeps whichever was
-  last. Result:
+  last. Result: pass (owner-marked 2026-12-16)
 - **CONT-19. Unknown and unusable spells.** `/rm set container.elements.spells.list 999999,116` →
   the Spell list's first row reads *Unknown spell* with a question mark and its ID, and its chip draws
   the question mark in the unknown color on a target in range. On a character that does not know a
   listed spell (add a spell of another class by ID) → its chip stays the unknown color, never in or
-  out of range, in and out of combat (on Retail in combat, no Lua error). Result:
+  out of range, in and out of combat (on Retail in combat, no Lua error). Result: pass (owner-marked 2026-12-16)
 - **CONT-20. The list's cap.** Add spells until the list holds 12 → the thirteenth is refused with
   one chat line *The list holds at most 12 spells: remove one first.* and no row is added; the chips
-  row on screen draws all 12 without a frame drop you notice on a target. Result:
+  row on screen draws all 12 without a frame drop you notice on a target. Result: pass (owner-marked 2026-12-16)
 - **CONT-21. The Spell list in Test mode (test-sim re-look 2026-12-14, TS-2).** With no target, a
   container with Show spell chips on, and **Test mode** ticked, open Display → Spell chips. Drag a
   spell, remove one and add one → the chips on screen follow each edit at once, with the amber strip
@@ -642,7 +642,7 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   return on screen. Above the **Spell list** heading, a note reads *Test mode shows each chip your
   character knows as in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no
   answer.* (TS-4). **Fail:** a chip row that waits for a target, a `/reload` or a Test mode toggle to
-  follow an edit, a second row, the strip narrower than the chips, or no note naming `/rm sim`. Result:
+  follow an edit, a second row, the strip narrower than the chips, or no note naming `/rm sim`. Result: pass (owner-marked 2026-12-16)
 
 ## Band sets page
 
@@ -1155,7 +1155,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   locked again. Entering combat raises no `ADDON_ACTION_BLOCKED`. With ElvUI off (or its focus frame
   disabled), the container is hidden with one `[Anchor]` line naming the frame. On WoW Forever, run it
   only if an ElvUI build loads there; otherwise write *no ElvUI on this client*. Fail: a container off
-  its frame, a Lua error, or a frame found only after a `/reload`. Result:
+  its frame, a Lua error, or a frame found only after a `/reload`. Result: pass (owner-marked 2026-12-16)
 - **ANCHOR-18. Shadowed Unit Frames (RM-10, RangeMaster#10).** With Shadowed Unit Frames loaded and
   its target, focus and pet units enabled: target, focus and pet containers on Unit frames from
   Shadowed Unit Frames → each sits on its frame (`SUFUnittarget`, `SUFUnitfocus`, `SUFUnitpet`) from
@@ -1163,7 +1163,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   → if its container stays hidden until a `/reload` or a zone change, note it: SUF builds a frame
   lazily and this addon looks again only on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`. With SUF off,
   the container is hidden with one `[Anchor]` line. On WoW Forever, run it only if a SUF build loads
-  there; otherwise write *no SUF on this client*. Result:
+  there; otherwise write *no SUF on this client*. Result: pass (owner-marked 2026-12-16)
 - **ANCHOR-19. Test mode and Sim mode on ElvUI and Shadowed Unit Frames frames (test-sim re-look
   2026-12-14, TS-3).** With no target and no focus, put a target container on Unit frames from ElvUI
   and a focus container on Unit frames from Shadowed Unit Frames, then tick **Test mode** → each shows
@@ -1172,7 +1172,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   Turn the addon back on, `/reload`, untick Test mode and `/rm sim` → the same containers carry the
   cyan strip and walk the bands on their frames. On WoW Forever, run it only where a build of the
   addon loads; otherwise write *no ElvUI / SUF on this client*. **Fail:** a container hidden in either
-  mode, placed off its frame while the frame exists, or without its strip. Result:
+  mode, placed off its frame while the frame exists, or without its strip. Result: pass (owner-marked 2026-12-16)
 
 | Check | Mode | Retail result | WoW Forever result |
 |---|---|---|---|
@@ -1230,45 +1230,45 @@ set both durations to 1.0 first, and put them back after.
   → both sliders gray; tick it again → they wake. `/rm set general.fadeIn 0.6`, `/reload` → the slider
   reads 0.6. Switch to another profile → its own values (0.2 on a new one). **Fail:** the tab missing
   or misplaced, other words, sliders that stay live while the box is off, or a value lost on reload.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-2. A container fades in and out.** With a Target container on a profile at the defaults,
   select a target → the display fades in; clear the target (Escape) → it fades out, then is gone. Set
   General visibility to **Never** → it fades out; back to **Always** → it fades in. Set Master opacity to
   50% and repeat → it fades in to half opacity, never flashing to full. With no target, `/rm test` →
   every container fades in; `/rm test` again → those whose rules now hide them fade out. (A container you disable or
   delete goes at once, by design.) **Fail:** a blink with no ramp, a flash to full opacity before
-  settling at 50%, or a display left on screen at 0 opacity. Result:
+  settling at 50%, or a display left on screen at 0 opacity. Result: pass (owner-marked 2026-12-16)
 - **FADE-3. A container reversed mid-fade.** Set both durations to 1.0. Clear the target and, while
   the display is half faded, select it again → the display climbs back from where it was, never
   vanishing first. Then `/rm test` twice quickly → the same. **Fail:** the display hiding and popping
-  back, or restarting from nothing. Result:
+  back, or restarting from nothing. Result: pass (owner-marked 2026-12-16)
 - **FADE-4. The preset picker.** `/rm preset` → the window fades in. **Not now** → it fades out, and
   the unlock hint prints once; with the durations at 1.0, `/rm preset` again while it fades → it climbs
   back and opens fresh (containers unlocked, test mode on). Click **Not now** or **Apply** quickly twice
   → the second click does nothing (one hint, one apply). Open it and press **Escape** → it closes at
   once. **Fail:** a blink, a second hint or apply, the skin picker opening over a picker still up, or
-  the fade-out's end acting as a second close. Result:
+  the fade-out's end acting as a second close. Result: pass (owner-marked 2026-12-16)
 - **FADE-5. The band set dialog.** Band sets → **New…** → the dialog fades in. **Cancel** → it fades
   out with its controls still drawn until it is gone. With the durations at 1.0, Cancel then **New…**
   again while it fades → it climbs back with a fresh body. Press **Create** during a fade-out → nothing
   is made. **Escape** → closes at once. **Fail:** the dialog emptying before it fades, a set made by a
-  press during the fade-out, or the dialog popping out and back. Result:
+  press during the fade-out, or the dialog popping out and back. Result: pass (owner-marked 2026-12-16)
 - **FADE-6. The library's windows.** `/rm debug` → the console fades in; `/rm debug` again → it fades
   out, and with the durations at 1.0 a third `/rm debug` during that fade brings it back rather than
   hiding it. `/rm sim` → the step panel fades in; close it (its close mark once the sweep is idle, or
   `/rm sim panel`) → it fades out. Press **Copy** on the console → the copy window fades in; its close
-  fades it out. **Fail:** a blink, or a press during a fade-out hiding the window again. Result:
+  fades it out. **Fail:** a blink, or a press during a fade-out hiding the window again. Result: pass (owner-marked 2026-12-16)
 - **FADE-7. 0 s is no fade.** Set **Fade-in duration (s)** to 0 → select a target: the display appears
   at once; clear it: it still fades out. Set **Fade-out duration (s)** to 0 → it vanishes at once. Do the
-  same with `/rm preset` / Not now and `/rm debug`. **Fail:** any ramp at 0 s. Result:
+  same with `/rm preset` / Not now and `/rm debug`. **Fail:** any ramp at 0 s. Result: pass (owner-marked 2026-12-16)
 - **FADE-8. The fade off.** Untick **Fade windows and displays** → every container, the preset picker,
   the band set dialog, the console and the step panel show and hide at once, whatever the sliders say;
-  tick it → they fade again. **Fail:** any fade with the box off. Result:
+  tick it → they fade again. **Fail:** any fade with the box off. Result: pass (owner-marked 2026-12-16)
 - **FADE-9. Left out, and combat.** An **All nameplates** container: its per-plate displays come and
   go with their plates at once, with no fade (C8, by design); the preview nameplate shown while unlocked
   does not fade either. With the durations at 1.0, clear the target and pull a dummy while the display
   fades out → the fade ends at once as combat starts. **Fail:** a per-plate display fading, or a
-  fade-out still running into combat. Result:
+  fade-out still running into combat. Result: pass (owner-marked 2026-12-16)
 
 ## Pending sign-off
 
