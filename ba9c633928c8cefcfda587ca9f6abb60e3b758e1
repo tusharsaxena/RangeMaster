@@ -1,0 +1,9 @@
+TS2 independent review (feat/2026-12-16-pre-release, HEAD ba9c633): PASS, no fixes needed.
+- Gate re-run: lua tests/run.lua 990 passed/0 failed/1 skipped on retail and forever, same under --jobs auto (16 shards) on both; luacheck 0/0 in 125 files.
+- Red check: with master's modules/Container.lua in a scratch copy, the TS-1 (modes) and TS-2 (fade) cases fail; TS-3 pins existing behaviour as the fix list says.
+- Live path: the cases drive NS.SetTestMode/SetSimMode/SetByPath('locked') and a real tick (Range.BeginTick + inst:Update), through Preview.Refresh -> SetPreview -> restage -> present -> setShown. No bus or SavedVariables shortcut.
+- Marker: the strip trails only roots with a fader that are fading out (inst.trail), and any setShown(true) or park clears it. Per-plate instances have no fader and hide at once with their strip. Containers have no folded layout.
+- No new data, names or ids: determinism, Sim.Sample and client gating do not apply.
+- Docs: test-cases.md matches --list on both clients, the badge says 990, MODES-17 and FADE-10 have blank Results, the Index ranges and Pending sign-off are updated.
+- Hygiene: nothing under libs/ or tests/_kit/ changed, the eol test passes, Container.lua is 1243 lines (cap 1500), and all commit trailers are present.
+- Note (not a defect): a leaving stand-in is parked early by a CONTAINERS_CHANGED Sync or by a parent OnHide (Alt-Z) during its fade-out. That matches FF-2's at-once park and is harmless.
