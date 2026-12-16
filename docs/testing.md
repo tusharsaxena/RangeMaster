@@ -71,8 +71,9 @@ suites `tests/settings_env.lua`.
 **The fade.** The kit (revision 76) sets `LIBKA0S_FADE_MODE = "instant"`, so every show and hide routed
 through LibKa0s-Widgets-1.0's fader completes in its call and an end-state assertion needs no change.
 `tests/test_fade.lua` pins the General > Window tab, the registered config and each routed family (the
-screen containers and an All nameplates stand-in as a preview or the unlock ends, the preset picker,
-the band set dialog) and its exclusion (a per-plate instance):
+screen containers and an All nameplates stand-in as a preview or the unlock ends, Test mode, a sweep
+and the unlock each reversed mid-fade, the preset picker, the band set dialog) and its exclusion (a
+per-plate instance):
 its ramp cases set `W.FadeMode("live")`, step with `W.FadeStep(seconds)`, and restore with an
 explicit `W.FadeMode(nil)` after `W.FadeFinish()`, however the case ends. The kit's frames fire no
 `OnHide` on a Hide, so a case that needs the client's `OnHide` at a fade-out's end fires it with

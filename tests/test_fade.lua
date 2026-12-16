@@ -267,6 +267,60 @@ test("fade: an All nameplates stand-in fades out when the preview or the unlock 
   end)
 end)
 
+test("fade: Test mode, a sweep and the unlock each reverse a container's fade-out from its alpha when pressed again mid-fade", function()
+  -- red under: a preview path that re-acquires or parks the instance on a mode edge, or one that shows
+  -- the root with a bare Show (the fade would restart from 0 or blink); standalone-windows, *Fading in
+  -- and out*, Testing: each routed toggle pressed twice inside a fade-out (docs/test-sim/2026-12-16
+  -- TS-3). It pins today's reversal (restage -> present -> setShown -> fader:SetShown(true)).
+  local H = dofile("tests/anchors_env.lua")
+  local restore = dofile("tests/_kit/mock_paint.lua")(M)   -- frames that keep their alpha
+  local done, failure = pcall(H.with, function(p)
+    p.general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 }
+    M.__unitExists.target = false
+    local id, inst = H.container("target")
+    local f = inst.frame
+    assertFalse(f:IsShown(), "no target: hidden on its own rules")
+    local toggles = {
+      { "Test mode", function() assertTrue(NS.SetTestMode(true, "suite")) end,
+        function() NS.SetTestMode(false, "suite") end },
+      { "a sweep", function() assertTrue(NS.SetSimMode(true, "suite")) end,
+        function() NS.SetSimMode(false, "suite") end },
+      { "the unlock", function() NS.SetByPath("locked", false) end,
+        function() NS.SetByPath("locked", true) end },
+    }
+    local ok, err = pcall(live, function()
+      for _, t in ipairs(toggles) do
+        local name, on, off = t[1], t[2], t[3]
+        on()
+        W.FadeStep(1)
+        assertTrue(f:IsShown() and near(f:GetAlpha(), 1), name .. ": faded in")
+        off()
+        W.FadeStep(0.1)
+        assertEqual(W.FadeIsFading(f), "out", name .. ": fading out")
+        local a = f:GetAlpha()
+        assertTrue(a > 0 and a < 1, name .. ": part way down")
+        on()
+        assertEqual(W.FadeIsFading(f), "in", name .. ": pressed again, the fade reverses")
+        assertTrue(f:IsShown(), name .. ": never hidden")
+        assertTrue(near(f:GetAlpha(), a), name .. ": from the alpha it had reached")
+        assertTrue(Container.Get(id) == inst, name .. ": on the same instance")
+        W.FadeStep(1)
+        assertTrue(f:IsShown() and near(f:GetAlpha(), 1), name .. ": back at its resting alpha")
+        assertNil(W.FadeIsFading(f))
+        off()
+        W.FadeStep(1)
+        assertFalse(f:IsShown(), name .. ": hidden again once it ends")
+      end
+    end)
+    NS.SetTestMode(false, "suite")
+    NS.SetSimMode(false, "suite")
+    NS.SetByPath("locked", true)
+    if not ok then error(err, 0) end
+  end)
+  restore()
+  if not done then error(failure, 0) end
+end)
+
 test("fade: a per-plate instance is not routed (a pooled frame that follows its plate, C8)", function()
   local H = dofile("tests/anchors_env.lua")
   H.with(function()
