@@ -53,6 +53,7 @@ marked as such rather than listed as a requirement.
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh` (automated-tests-§3) | the runner probes `command -v lizard` |
 | `git` | any recent | the vendored-payload gate, the line-ending gate, the layout-cap gate, the TOC-comment path gate, the lint-config gate and the runner's manifest | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua`, `tests/_kit/test_layout_cap.lua`, `tests/_kit/toc_paths.lua` (`git ls-files`), `tests/test_lintconfig.lua`, `tests/test_sample_names.lua` all shell out to `git` |
 | `bash` | any recent | running the vendored automated-test runner and the text tools it pipes through (`sed`, `grep`, `awk`, `date`, `find`, `wc`, `sort`, `head`, `tail`, `tr`) | `tests/_kit/run-automated-tests.sh` is `#!/usr/bin/env bash` |
+| `nproc` (coreutils) | any | *optional* — how `--jobs auto` picks its shard count; absent (and no `sysctl -n hw.ncpu`), `auto` runs one shard | `tests/_kit/framework.lua`'s `cpuCount` |
 | POSIX shell with `ls` and `grep` | any | suites that list or scan source files by shelling out | `tests/test_locale.lua` (`ls -1`), `tests/_kit/framework.lua` (`ls -A`) |
 | `python3` (3.8+) with `pytest` | any recent | the seed tool `tools/seeds/seeds.py` and its suite `python3 -m pytest -q -p no:cacheprovider tools/seeds`, part of the commit gate; the tool itself is standard library only | `docs/validate-seeds.md`, `## Gate` |
 
@@ -123,6 +124,8 @@ python3 -c "import PIL; print(PIL.__version__)"   # verify
 ```sh
 lua tests/run.lua                                     # the suite — must be green
 KA0S_KIT_CLIENT=forever lua tests/run.lua             # the same, as WoW Forever — must be green
+lua tests/run.lua --jobs auto                         # sharded, Retail then Forever — same counts as the serial runs
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .     # must be 0 warnings / 0 errors
 python3 -m pytest -q -p no:cacheprovider tools/seeds  # the seed tool's suite — must pass
 ~/.claude/dev-copilot/bin/ka0s-bounded bash tests/_kit/run-automated-tests.sh --suite complexity --no-bundle
