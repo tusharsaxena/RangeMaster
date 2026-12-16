@@ -63,6 +63,10 @@ test("fade: the Window tab is the strip's second, after Master controls and befo
   -- Master controls, Window, Skin, Presets: options-ui-§24 puts Window before the host tabs and
   -- skinning-§3 keeps Skin last).
   local panel = M.__subcategories["General"]
+  -- On screen first, as the client shows a page before its OnShow: SelectTab re-renders only a shown
+  -- page (a hidden one is marked dirty), and the boot leaves General hidden. A serial run passed only
+  -- because an earlier suite had left it shown; --shard runs this suite first.
+  panel:Show()
   panel:__fire("OnShow")
   local ctx = NS.Helpers.__panelFor("general")
   assertTrue(ctx ~= nil, "the General page rendered")
