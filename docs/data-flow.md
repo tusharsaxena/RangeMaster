@@ -198,8 +198,8 @@ one per client, picked once at load (clients-§5): WoW Forever's has the 5-8 yd 
 ### Containers and presets
 
 `NS.CM` (`modules/ContainerManager.lua`) is the container registry's one runtime writer: `Create(unit?,
-opts?)` (a deep copy of the template on the default band set, the class's spell-chip seeds from
-`defaults/SpellSeeds.lua`, `opts` merged over it but never over the checked positional unit, a
+opts?)` (a deep copy of the template on the default band set with no spell list, so its chips read the
+logged-in class's seeds from `defaults/SpellSeeds.lua` through `SpellChips`, `opts` merged over it but never over the checked positional unit, a
 screen container staggered by id), `Delete`,
 `Duplicate` (after its source, `"<name> copy"`, a screen copy offset), `Rename`, `UniqueName`
 (`Target`, `Target 2`, case-insensitive), `SetField` (one dotted field; `elements.order` only as an
@@ -414,7 +414,13 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   Notes*). While a display's drag
   strip shows, its label ends in the TEST or SIM tag and the TestStrip is hidden: the tagged drag
   strip is that display's marker (preview-mode, *Where the strip sits*, v2.114.0;
-  `NS.Anchors.Screen.Tagged`), and the TestStrip returns when the drag strip hides. The ticker, the memo, `RANGE_UPDATED` and the render are the live
+  `NS.Anchors.Screen.Tagged`), and the TestStrip returns when the drag strip hides. When the preview
+  ends, a display that fades out keeps the ended preview's strip until its fade-out's real Hide (the
+  strip is a child of the root, so it fades with it), and a live show mid-fade takes it off at once
+  (`inst.trail`, test/sim TS-1). A `nameplates` stand-in fades out with the others when the preview
+  or the unlock ends, and is parked at its root's real Hide (an `OnHide` hooked once on the pooled
+  root); a preview or unlock starting again mid-fade takes the same stand-in back and reverses its
+  fade (TS-2). Disabling or deleting the container, and the stand-down, still park it at once. The ticker, the memo, `RANGE_UPDATED` and the render are the live
   ones.
 - **Sim mode** (`modules/Sim.lua`): a LibKa0s-Sim-1.0 session on an empty seam (it simulates no
   client read), one scenario `sweep`: 0, 5, 7, 10, … 50, … 10, 7, 5, 0 yd, one step a second, then

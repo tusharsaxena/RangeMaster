@@ -63,6 +63,10 @@ test("fade: the Window tab is the strip's second, after Master controls and befo
   -- Master controls, Window, Skin, Presets: options-ui-§24 puts Window before the host tabs and
   -- skinning-§3 keeps Skin last).
   local panel = M.__subcategories["General"]
+  -- On screen first, as the client shows a page before its OnShow: SelectTab re-renders only a shown
+  -- page (a hidden one is marked dirty), and the boot leaves General hidden. A serial run passed only
+  -- because an earlier suite had left it shown; --shard runs this suite first.
+  panel:Show()
   panel:__fire("OnShow")
   local ctx = NS.Helpers.__panelFor("general")
   assertTrue(ctx ~= nil, "the General page rendered")
@@ -178,7 +182,7 @@ test("fade: Fade windows and displays off, or a 0 s duration, shows and hides at
   end)
 end)
 
-test("fade: a container released mid-fade finishes its fade before it is parked", function()
+test("fade: a container released mid-fade (disable, delete, stand-down) finishes its fade before it is parked", function()
   -- red under: Instance:Hide parking the root without fader:Finish() (a fade left running on a
   -- recycled frame, standalone-windows' *Fading in and out*).
   R.withRenderer(function(p)
@@ -197,6 +201,128 @@ test("fade: a container released mid-fade finishes its fade before it is parked"
       assertEqual(W.FadeIsFading(f), "in", "and fades in afresh")
     end)
   end)
+end)
+
+test("fade: an All nameplates stand-in fades out when the preview or the unlock ends, and a restart mid-fade brings the same one back", function()
+  -- red under: restage parking the stand-in at once (releaseStale -> Instance:Hide finishing the fade),
+  -- so it vanished while every other container faded out beside it (preview-mode, *A display fades
+  -- in and out*; anti-pattern #134; docs/test-sim/2026-12-16 TS-2).
+  local H = dofile("tests/anchors_env.lua")
+  H.with(function(p)
+    p.general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 }
+    local id = H.container("nameplates", { anchor = { mode = "nameplate" } })
+    assertNil(Container.Get(id), "no stand-in while locked with no preview")
+    local ok, err = pcall(live, function()
+      --- Turn the show-all on, let it fade in, and answer the stand-in's root.
+      local function on(start)
+        start()
+        W.FadeStep(1)
+        local inst = Container.Get(id)
+        assertTrue(inst ~= nil and inst.frame:IsShown(), "the stand-in shows")
+        return inst.frame
+      end
+      local function testOn() assertTrue(NS.SetTestMode(true, "suite")) end
+      local function testOff() NS.SetTestMode(false, "suite") end
+      local function unlock() NS.SetByPath("locked", false) end
+      local function lock() NS.SetByPath("locked", true) end
+      for _, mode in ipairs({ { "Test mode", testOn, testOff }, { "the unlock", unlock, lock } }) do
+        local name, start, stop = mode[1], mode[2], mode[3]
+        local f = on(start)
+        stop()
+        local inst = Container.Get(id)
+        assertTrue(inst ~= nil and inst.frame == f, name .. ": the stand-in is still drawn as it ends")
+        assertTrue(f:IsShown(), name .. ": on screen")
+        assertEqual(W.FadeIsFading(f), "out", name .. ": fading out with the others")
+        if name == "Test mode" then
+          assertTrue(inst.strips.test:IsShown(), "Test mode: wearing its amber strip as it goes (TS-1)")
+        end
+        W.FadeStep(0.5)
+        assertFalse(f:IsShown(), name .. ": hidden at the fade-out's end")
+        f:__fire("OnHide")   -- the client's OnHide on the fade-out's real Hide
+        assertNil(Container.Get(id), name .. ": then parked")
+        assertNil(W.FadeIsFading(f), name .. ": with no fade running")
+        -- A restart during the fade-out reverses it on the same instance.
+        f = on(start)
+        stop()
+        W.FadeStep(0.05)
+        assertEqual(W.FadeIsFading(f), "out")
+        start()
+        local again = Container.Get(id)
+        assertTrue(again ~= nil and again.frame == f, name .. ": a restart mid-fade keeps the same stand-in")
+        assertEqual(W.FadeIsFading(f), "in", name .. ": and reverses its fade")
+        W.FadeStep(1)
+        f:__fire("OnHide")   -- a stray OnHide (the UI hidden) no longer parks it once it is back
+        assertTrue(Container.Get(id) == again and f:IsShown(), name .. ": still drawn")
+        stop()
+        W.FadeStep(1)
+        f:__fire("OnHide")
+        assertNil(Container.Get(id), name .. ": parked after the second fade-out")
+      end
+      -- The stand-down still parks it at once (FF-2: disable, delete and the stand-down go at once).
+      local f = on(testOn)
+      Container.StandDown()
+      assertNil(Container.Get(id), "the stand-down parks it at once")
+      assertFalse(f:IsShown(), "hidden")
+      assertNil(W.FadeIsFading(f), "with no fade left running")
+    end)
+    NS.SetTestMode(false, "suite")
+    NS.SetByPath("locked", true)
+    if not ok then error(err, 0) end
+  end)
+end)
+
+test("fade: Test mode, a sweep and the unlock each reverse a container's fade-out from its alpha when pressed again mid-fade", function()
+  -- red under: a preview path that re-acquires or parks the instance on a mode edge, or one that shows
+  -- the root with a bare Show (the fade would restart from 0 or blink); standalone-windows, *Fading in
+  -- and out*, Testing: each routed toggle pressed twice inside a fade-out (docs/test-sim/2026-12-16
+  -- TS-3). It pins today's reversal (restage -> present -> setShown -> fader:SetShown(true)).
+  local H = dofile("tests/anchors_env.lua")
+  local restore = dofile("tests/_kit/mock_paint.lua")(M)   -- frames that keep their alpha
+  local done, failure = pcall(H.with, function(p)
+    p.general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 }
+    M.__unitExists.target = false
+    local id, inst = H.container("target")
+    local f = inst.frame
+    assertFalse(f:IsShown(), "no target: hidden on its own rules")
+    local toggles = {
+      { "Test mode", function() assertTrue(NS.SetTestMode(true, "suite")) end,
+        function() NS.SetTestMode(false, "suite") end },
+      { "a sweep", function() assertTrue(NS.SetSimMode(true, "suite")) end,
+        function() NS.SetSimMode(false, "suite") end },
+      { "the unlock", function() NS.SetByPath("locked", false) end,
+        function() NS.SetByPath("locked", true) end },
+    }
+    local ok, err = pcall(live, function()
+      for _, t in ipairs(toggles) do
+        local name, on, off = t[1], t[2], t[3]
+        on()
+        W.FadeStep(1)
+        assertTrue(f:IsShown() and near(f:GetAlpha(), 1), name .. ": faded in")
+        off()
+        W.FadeStep(0.1)
+        assertEqual(W.FadeIsFading(f), "out", name .. ": fading out")
+        local a = f:GetAlpha()
+        assertTrue(a > 0 and a < 1, name .. ": part way down")
+        on()
+        assertEqual(W.FadeIsFading(f), "in", name .. ": pressed again, the fade reverses")
+        assertTrue(f:IsShown(), name .. ": never hidden")
+        assertTrue(near(f:GetAlpha(), a), name .. ": from the alpha it had reached")
+        assertTrue(Container.Get(id) == inst, name .. ": on the same instance")
+        W.FadeStep(1)
+        assertTrue(f:IsShown() and near(f:GetAlpha(), 1), name .. ": back at its resting alpha")
+        assertNil(W.FadeIsFading(f))
+        off()
+        W.FadeStep(1)
+        assertFalse(f:IsShown(), name .. ": hidden again once it ends")
+      end
+    end)
+    NS.SetTestMode(false, "suite")
+    NS.SetSimMode(false, "suite")
+    NS.SetByPath("locked", true)
+    if not ok then error(err, 0) end
+  end)
+  restore()
+  if not done then error(failure, 0) end
 end)
 
 test("fade: a per-plate instance is not routed (a pooled frame that follows its plate, C8)", function()

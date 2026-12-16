@@ -16,7 +16,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..5 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..16 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both |
+| MODES-1..17 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
 | DEGRADED-1 | Degraded | the library-absent install |
@@ -29,7 +29,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
-| FADE-1..9 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out |
+| FADE-1..10 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out; a sweep and the unlock reversed mid-fade |
 
 ## Before you start
 
@@ -250,6 +250,15 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   `/rm sim` → the known chip lights and dims with the distance, and the other two stay the unknown
   color through the whole sweep. **Fail:** the question mark or the other class's chip drawn in or
   out of range in either mode. Result: pass (owner-marked 2026-12-16)
+- **MODES-17. The marker leaves with the display (test-sim re-look 2026-12-16, TS-1).** Set both fade
+  durations (General → Window) to 1.0. With no target, tick **Test mode**, then untick it → each
+  container fades out still wearing the amber strip, and the display and its strip go together.
+  `/rm sim`, let it walk a few steps, then stop it → the same with the cyan strip. Tick **Test mode**,
+  untick it and select a target while the displays fade → the target's display climbs back with no
+  strip. With an **All nameplates** container enabled (TS-2), untick **Test mode**, and also `/rm
+  unlock` then `/rm lock` → its stand-in fades out with the other containers instead of vanishing at
+  once. Put the durations back. **Fail:** a display fading out bare, a strip left on a live display,
+  or the stand-in vanishing at once or popping back. Result:
 
 ## Combat
 
@@ -1269,6 +1278,12 @@ set both durations to 1.0 first, and put them back after.
   does not fade either. With the durations at 1.0, clear the target and pull a dummy while the display
   fades out → the fade ends at once as combat starts. **Fail:** a per-plate display fading, or a
   fade-out still running into combat. Result: pass (owner-marked 2026-12-16)
+- **FADE-10. Previews reversed mid-fade (test-sim re-look 2026-12-16, TS-3).** Set both durations to
+  1.0, with no target. `/rm sim`, then stop it and start it again while the containers fade → they
+  climb back from where they were, wearing the cyan strip, never vanishing. `/rm unlock` → every
+  container fades in with its drag strip. `/rm lock`, then `/rm unlock` while they fade → the same.
+  Put the durations back. **Fail:** a display hiding and popping back, or restarting from nothing.
+  Result:
 
 ## Pending sign-off
 
@@ -1328,3 +1343,5 @@ set both durations to 1.0 first, and put them back after.
 | MODES-16 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-1; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep now ask `NS.Range.ChipAsks` before a chip answers, so a question-mark chip and a spell the character does not know draw the unknown color in both; not seen in a client yet |
 | CONT-21 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-2 and TS-4; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | the Spell list edited with no target in Test mode, a full row of 12 chips under the amber strip, Use class defaults in Test mode and the tab's note naming `/rm sim` have not been seen in a client yet |
 | ANCHOR-19 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-3; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep on an ElvUI and a Shadowed Unit Frames container, on the frame and at the screen point while the provider is off, have not been seen in a client yet; whether either addon has a WoW Forever build is unchecked |
+| MODES-17 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-1 and TS-2; the pre-release run), 2026-12-16 | a display that fades out as Test mode or a sweep ends now keeps that preview's strip until its fade-out ends, and a live show mid-fade takes it off at once; an All nameplates stand-in fades out with the others when a preview or the unlock ends; not seen in a client yet, on either client |
+| FADE-10 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-3; the pre-release run), 2026-12-16 | a sweep stopped and started again, and the unlock locked and unlocked again, while the containers fade, and the unlock's own fades, have not been seen in a client yet, on either client |

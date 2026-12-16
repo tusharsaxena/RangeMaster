@@ -719,7 +719,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (33)
+### test_modes.lua (34)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -730,6 +730,7 @@ Total.
 - modes: Reset all settings ends test mode, and a reset with test mode off says nothing of it
 - modes: test_launcher_and_slash_same_handler — the launcher menu is Enabled, Locked, Test mode, Sim mode, each the verb's handler
 - modes: test_test_mode_placeholders_all_containers — every enabled container shows a placeholder
+- modes: test_preview_end_keeps_the_strip_through_the_fade_out — ending Test mode or a sweep leaves the display's strip on until its fade-out ends, and a live show mid-fade takes it off
 - modes: test_unlock_shows_all — unlocked shows every container out of combat, the absent ones on the placeholder
 - modes: test_test_strip_on_late_instances — a container or plate that appears during Test mode wears the strip
 - modes: test_strip_clears_drag_handle — a strip built while locked docks beyond the handle an unlock shows
@@ -930,7 +931,7 @@ Total.
 - refuse combat: Reset all settings' Yes in combat resets nothing
 - refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
 
-### test_fade.lua (15)
+### test_fade.lua (17)
 
 - fade: the General page's Window tab carries the library's three rows, on the profile at 0.2 s
 - fade: the Window tab is the strip's second, after Master controls and before the host tabs
@@ -939,7 +940,9 @@ Total.
 - fade: a screen container shows and hides through the fader, at its resting opacity
 - fade: a container fades out and in over the configured time, and a show mid-fade reverses it
 - fade: Fade windows and displays off, or a 0 s duration, shows and hides at once
-- fade: a container released mid-fade finishes its fade before it is parked
+- fade: a container released mid-fade (disable, delete, stand-down) finishes its fade before it is parked
+- fade: an All nameplates stand-in fades out when the preview or the unlock ends, and a restart mid-fade brings the same one back
+- fade: Test mode, a sweep and the unlock each reverse a container's fade-out from its alpha when pressed again mid-fade
 - fade: a per-plate instance is not routed (a pooled frame that follows its plate, C8)
 - fade: the preset picker fades in and out, and its own close is not read as Escape
 - fade: /rm preset during the picker's fade-out reverses it rather than hiding it
@@ -1232,7 +1235,7 @@ Total.
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 33 |
+| test_modes.lua | 34 |
 | test_sim_start_panel.lua | 7 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
@@ -1242,7 +1245,7 @@ Total.
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 17 |
 | test_settings_refuse_combat.lua | 5 |
-| test_fade.lua | 15 |
+| test_fade.lua | 17 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
@@ -1265,4 +1268,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **987** |
+| **Total** | **990** |

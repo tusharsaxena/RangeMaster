@@ -11,6 +11,7 @@ All four must pass before **every** commit (testing-§4):
 |---|---|---|
 | Headless suite | `lua tests/run.lua` | every suite green; exits non-zero on any failure |
 | Headless suite, as WoW Forever | `KA0S_KIT_CLIENT=forever lua tests/run.lua` | the same, under the kit's `forever` profile. The addon serves Retail and WoW Forever, so both runs gate (clients-§6); `tests/test_compat.lua` asserts the client answer each profile gives, and the kit's `test_client_globals` suite checks the tracked source against both clients' API sets |
+| Headless suite, sharded | `lua tests/run.lua --jobs auto`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto` | the same totals as the serial runs: every suite stands on its own (see [Suite order and `--jobs`](#suite-order-and---jobs)) |
 | Lint | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | `0 warnings / 0 errors` |
 | Seed tool | `python3 -m pytest -q -p no:cacheprovider tools/seeds` | every case passes; no network (the seed-validation contract's own gate, `docs/validate-seeds.md`) |
 | Syntax-check one file | `luac -p path/to/file.lua` | no output |
@@ -61,7 +62,8 @@ rebuild triggers, the band-set normalizer and resolver with its spell, dead-zone
 owner's Hawk Eye case among them), the v1 -> v2 band-rule migration, the container registry and the presets, the renderer's elements, the four anchor modes
 (screen drag, unit frames missing and then loaded, combat-held writes, nameplate recycling, the
 cursor), the visibility and sound rules, Test mode and Sim mode (a chip answered only as live would
-ask it, the class's own chip row, a preview on every frame provider), the slash surface, the launcher, the
+ask it, the class's own chip row, a preview on every frame provider, the marker kept through a
+preview's fade-out), the slash surface, the launcher, the
 skin seam, the settings pages and their selection-relative rows, and the documentation gates. The
 anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_container_render`,
 `test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
@@ -70,9 +72,13 @@ suites `tests/settings_env.lua`.
 **The fade.** The kit (revision 76) sets `LIBKA0S_FADE_MODE = "instant"`, so every show and hide routed
 through LibKa0s-Widgets-1.0's fader completes in its call and an end-state assertion needs no change.
 `tests/test_fade.lua` pins the General > Window tab, the registered config and each routed family (the
-screen containers, the preset picker, the band set dialog) and its exclusion (a per-plate instance):
+screen containers and an All nameplates stand-in as a preview or the unlock ends, Test mode, a sweep
+and the unlock each reversed mid-fade, the preset picker, the band set dialog) and its exclusion (a
+per-plate instance):
 its ramp cases set `W.FadeMode("live")`, step with `W.FadeStep(seconds)`, and restore with an
-explicit `W.FadeMode(nil)` after `W.FadeFinish()`, however the case ends. It
+explicit `W.FadeMode(nil)` after `W.FadeFinish()`, however the case ends. The kit's frames fire no
+`OnHide` on a Hide, so a case that needs the client's `OnHide` at a fade-out's end fires it with
+`f:__fire("OnHide")`. It
 cannot see a real range, a secret value the client returns, taint or drawn frames: that is the smoke
 suite, `docs/smoke-tests.md`.
 
@@ -85,6 +91,26 @@ subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diag
 `test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
 `settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 76, vendored with
 LibKa0s v1.135.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each started with
+`--shard I/N`. Every shard loads every suite file, so what a suite publishes at load time is there,
+but runs only its own contiguous slice of the `suites` list in `tests/run.lua`. `auto` picks N from
+the machine and its free memory, so the slice boundaries move from one machine and one moment to the
+next, and **every suite has to stand on its own**: it may not lean on state an earlier suite left
+behind, and it must not leave behind state a later one would trip on. The boot already runs
+`OnInitialize` and `OnEnable` and clears the seeded containers, so no helper is needed for that; the
+rest is each suite's own job. A case that renders a settings page shows it first (`panel:Show()`,
+then `OnShow`), as the client does: the boot leaves the pages hidden, and LibKa0s-Options re-renders
+only a page on screen (`SelectTab` on a hidden page just marks it dirty). `tests/test_fade.lua`'s
+Window-tab case once passed only because an earlier suite had left General on screen.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the `suites` list and I the suite's place in it (and again with
+`KA0S_KIT_CLIENT=forever`). The green gate's `--jobs auto` rows are what catch a new order
+dependency, but a green `auto` run proves little alone, since its N changes with the load: sweep
+every `--shard I/N` after reshaping a suite's setup.
 
 ## The case inventory
 

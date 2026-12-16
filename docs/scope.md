@@ -19,9 +19,10 @@ placing and styling, and Sim mode walks a simulated target through the bands. It
 WoW Forever from one codebase. The full feature list is the design spec,
 `docs/superpowers/specs/2026-11-18-rangemaster-design.md`, section 3.
 
-Everything above is built in the v0.1.0 tree (plan Tasks 1 to 8) and configured from the settings
-pages or `/rm`. None of it has been run in a client yet; `docs/smoke-tests.md` holds the checks that
-are still owed.
+Everything above shipped in 2.0.0 (2026-12-13) except the ElvUI and Shadowed Unit Frames providers
+(RangeMaster#10), built since and not yet released; all of it is configured from the settings pages or `/rm`.
+The owner ran the in-game checks on both clients; `docs/smoke-tests.md` holds them, and its *Pending
+sign-off* table lists what later changes still owe a client.
 
 ## What it deliberately does not do
 
@@ -30,10 +31,10 @@ are still owed.
 - **No guess when the answer is hidden.** A secret value or a failed check shows *unknown* (a gray
   `?`), never "out of range".
 - **No GUID tracking.** Every memo and cache is keyed by unit token, because a GUID can be secret.
-- **No party, raid, arena or boss units** in v0.1.0. The unit-frame providers are Blizzard,
+- **No party, raid, arena or boss units** yet. The unit-frame providers are Blizzard,
   EllesmereUI, ElvUI, Shadowed Unit Frames (both added by RangeMaster#10) and a custom frame name.
   Cell has no provider: it draws no target, focus or pet frame of its own (the owner, 2026-12-13).
-- **No import/export strings and no Edit Mode integration** in v0.1.0.
+- **No import/export strings and no Edit Mode integration** yet.
 - **No reading of another addon's saved variables.** EllesmereUI's, ElvUI's and Shadowed Unit
   Frames' frames are found by name only; `EllesmereUIDB`, ElvUI's `E.db` and `ShadowedUFDB` are never
   read.
