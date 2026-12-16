@@ -931,7 +931,7 @@ Total.
 - refuse combat: Reset all settings' Yes in combat resets nothing
 - refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
 
-### test_fade.lua (15)
+### test_fade.lua (16)
 
 - fade: the General page's Window tab carries the library's three rows, on the profile at 0.2 s
 - fade: the Window tab is the strip's second, after Master controls and before the host tabs
@@ -940,7 +940,8 @@ Total.
 - fade: a screen container shows and hides through the fader, at its resting opacity
 - fade: a container fades out and in over the configured time, and a show mid-fade reverses it
 - fade: Fade windows and displays off, or a 0 s duration, shows and hides at once
-- fade: a container released mid-fade finishes its fade before it is parked
+- fade: a container released mid-fade (disable, delete, stand-down) finishes its fade before it is parked
+- fade: an All nameplates stand-in fades out when the preview or the unlock ends, and a restart mid-fade brings the same one back
 - fade: a per-plate instance is not routed (a pooled frame that follows its plate, C8)
 - fade: the preset picker fades in and out, and its own close is not read as Escape
 - fade: /rm preset during the picker's fade-out reverses it rather than hiding it
@@ -1243,7 +1244,7 @@ Total.
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 17 |
 | test_settings_refuse_combat.lua | 5 |
-| test_fade.lua | 15 |
+| test_fade.lua | 16 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
@@ -1266,4 +1267,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **988** |
+| **Total** | **989** |

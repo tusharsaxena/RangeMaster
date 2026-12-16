@@ -255,8 +255,10 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   container fades out still wearing the amber strip, and the display and its strip go together.
   `/rm sim`, let it walk a few steps, then stop it → the same with the cyan strip. Tick **Test mode**,
   untick it and select a target while the displays fade → the target's display climbs back with no
-  strip. Put the durations back. **Fail:** a display fading out bare, or a strip left on a live
-  display. Result:
+  strip. With an **All nameplates** container enabled (TS-2), untick **Test mode**, and also `/rm
+  unlock` then `/rm lock` → its stand-in fades out with the other containers instead of vanishing at
+  once. Put the durations back. **Fail:** a display fading out bare, a strip left on a live display,
+  or the stand-in vanishing at once or popping back. Result:
 
 ## Combat
 
@@ -1335,4 +1337,4 @@ set both durations to 1.0 first, and put them back after.
 | MODES-16 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-1; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep now ask `NS.Range.ChipAsks` before a chip answers, so a question-mark chip and a spell the character does not know draw the unknown color in both; not seen in a client yet |
 | CONT-21 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-2 and TS-4; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | the Spell list edited with no target in Test mode, a full row of 12 chips under the amber strip, Use class defaults in Test mode and the tab's note naming `/rm sim` have not been seen in a client yet |
 | ANCHOR-19 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-3; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep on an ElvUI and a Shadowed Unit Frames container, on the frame and at the screen point while the provider is off, have not been seen in a client yet; whether either addon has a WoW Forever build is unchecked |
-| MODES-17 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-1; the pre-release run), 2026-12-16 | a display that fades out as Test mode or a sweep ends now keeps that preview's strip until its fade-out ends, and a live show mid-fade takes it off at once; not seen in a client yet, on either client |
+| MODES-17 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-1 and TS-2; the pre-release run), 2026-12-16 | a display that fades out as Test mode or a sweep ends now keeps that preview's strip until its fade-out ends, and a live show mid-fade takes it off at once; an All nameplates stand-in fades out with the others when a preview or the unlock ends; not seen in a client yet, on either client |

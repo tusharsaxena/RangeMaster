@@ -31,6 +31,16 @@ new scenario or state word.
 - **TS-1's case** sits in `tests/test_modes.lua` beside the placeholder case, under the `modes:` prefix the
   fix list names. The target's arrival is a fresh tick's read (`NS.Range.BeginTick`, then `inst:Update`),
   the live render path a `RANGE_UPDATED` takes.
+- **TS-2 parks at once when no fade runs.** `leave` fades the stand-in out through `setShown(false)`; when
+  the root is already hidden after that call (the fade off, a 0 s fade-out, the kit's instant fade, or a
+  client `OnHide` that already parked it), it is parked there and then. So the existing placeholder case's
+  *the nameplates stand-in goes with the mode* still holds under the kit's instant fade.
+- **TS-2's hook guards itself.** The `OnHide` hook acts only while the instance is marked leaving, and
+  releases through `Instance:Release`, which checks that the pool still holds that instance. A stray
+  `OnHide` (the UI hidden with Alt-Z) on a stand-in that is back on screen does nothing, and the
+  stand-down's park clears the mark, so `test_disabled`'s hook walk finds nothing to do.
+- **TS-2's case fires `OnHide` by hand.** The kit's frames fire no script on `Hide`, so the case fires the
+  client's `OnHide` at the fade-out's end, as the band set dialog's fade case already does.
 - **Commits.** One commit per fix in the order TS-1, TS-2, TS-3. This plan lands with TS-1; each commit
   updates the ledger. The housekeeping (Index ranges, Pending sign-off, `docs/test-cases.md` and the README
   badge) lands with the fix that moves it.
@@ -43,6 +53,6 @@ None. All three rows are taken.
 
 | ID | Fix | Status | Commit |
 |---|---|---|---|
-| TS-1 | A preview's strip rides the display's fade-out | done: `test_preview_end_keeps_the_strip_through_the_fade_out` was red before the fix (*test: and keeps its strip while it fades*); `SetPreview` names the ending preview, `setShown` marks a root fading out under it (`inst.trail`), `showStrips` keeps that strip, a show or park clears it; `test_modes`' placeholder case reworded (strip hidden with its root); MODES-17 added; gate 988 passed, 0 failed, 1 skipped on both clients, luacheck 0/0 | this commit |
-| TS-2 | The All nameplates stand-in fades out when a preview or the unlock ends | pending | |
+| TS-1 | A preview's strip rides the display's fade-out | done: `test_preview_end_keeps_the_strip_through_the_fade_out` was red before the fix (*test: and keeps its strip while it fades*); `SetPreview` names the ending preview, `setShown` marks a root fading out under it (`inst.trail`), `showStrips` keeps that strip, a show or park clears it; `test_modes`' placeholder case reworded (strip hidden with its root); MODES-17 added; gate 988 passed, 0 failed, 1 skipped on both clients, luacheck 0/0 | da127a4 |
+| TS-2 | The All nameplates stand-in fades out when a preview or the unlock ends | done: `fade: an All nameplates stand-in fades out when the preview or the unlock ends, and a restart mid-fade brings the same one back` was red before the fix (*Test mode: the stand-in is still drawn as it ends*); `restage` hands a stand-in no longer wanted to `leave` (fades it out through `setShown`, parks it from a once-hooked `OnHide`, or at once when no fade runs), `releaseStale` keeps a leaving one, a restart clears the mark and re-acquires the same instance, `present` draws nothing for a leaving one, `park` clears the mark; `test_fade`'s release case retitled *(disable, delete, stand-down)*; MODES-17 gained the stand-in step (Result still blank); gate 989 passed, 0 failed, 1 skipped on both clients, luacheck 0/0 | this commit |
 | TS-3 | Live-mode cases and FADE-10 for the preview toggles reversed mid-fade | pending | |

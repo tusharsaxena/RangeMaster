@@ -81,20 +81,21 @@ local _, NS = ...
 -- a hidden instance stops there, so it paints nothing and plays nothing.
 --
 -- THE PREVIEW MODES (modules/Preview.lua) draw through this same path, from NS.Range's fake source.
--- While one runs every instance shows whatever its visibility says, an instance whose anchor hides it
--- (a missing frame, no plate) is placed at its screen point instead (NS.Anchors.Screen.Place), and a
--- `nameplates` container gets one stand-in instance of its own (the main pool, keyed by its id) so it
--- has a placeholder with no plate on screen; the stand-in goes when the preview ends. Each instance
--- wears LibKa0s-Widgets' TestStrip while a preview runs (preview-mode: amber for Test mode, cyan for
--- Sim mode), built on first use and kept with the frame. A container instance's strip docks beyond
--- its drag strip (`dock = "anchor"`, LibKa0s#120: built hidden for it if need be, and while that is
--- hidden the TestStrip takes its slot on the display's top edge, both flipped under it at the
--- screen's top; modules/Anchors_Screen.lua, WHERE THE STRIP SITS). A per-plate instance wears no drag
--- strip, so its TestStrip docks on its own top edge (`dock = "hud"`, lifted over an outside-top
--- caption). A preview never runs in combat (refused in it, ended by it), so the stand-ins are built
--- out of combat. When a preview ends, a root that fades out keeps the ended preview's strip
--- (`inst.trail`, set in setShown) until its real Hide, so the placeholder never fades out bare; a
--- live show mid-fade takes it off at once, and a park hides it.
+-- While one runs every instance shows whatever its visibility says, an instance whose anchor hides
+-- it (a missing frame, no plate) is placed at its screen point instead (NS.Anchors.Screen.Place),
+-- and a `nameplates` container gets one stand-in instance of its own (the main pool, keyed by its
+-- id) so it has a placeholder with no plate on screen; the stand-in fades out and goes when the
+-- preview ends (THE FADE). Each instance wears LibKa0s-Widgets' TestStrip while a preview runs
+-- (preview-mode: amber for Test mode, cyan for Sim mode), built on first use and kept with the
+-- frame. A container instance's strip docks beyond its drag strip (`dock = "anchor"`, LibKa0s#120:
+-- built hidden for it if need be, and while that is hidden the TestStrip takes its slot on the
+-- display's top edge, both flipped under it at the screen's top; modules/Anchors_Screen.lua, WHERE
+-- THE STRIP SITS). A per-plate instance wears no drag strip, so its TestStrip docks on its own top
+-- edge (`dock = "hud"`, lifted over an outside-top caption). A preview never runs in combat
+-- (refused in it, ended by it), so the stand-ins are built out of combat. When a preview ends, a
+-- root that fades out keeps the ended preview's strip (`inst.trail`, set in setShown) until its
+-- real Hide, so the placeholder never fades out bare; a live show mid-fade takes it off at once,
+-- and a park hides it.
 --
 -- A ROOT ON A NAMEPLATE CANNOT BE MEASURED (the client refuses GetTop and its kin on a region
 -- anchored to a nameplate). Both docks measure the display to flip the strip near the screen's top,
@@ -135,7 +136,10 @@ local _, NS = ...
 -- the start of a fade-out. A per-plate instance is a pooled frame that comes and goes with its plate
 -- (C8 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER): it shows and hides at once,
 -- like every root without the library. A parked root finishes its fade first (Instance:Hide). A
--- preview's strip rides the fade-out that ends it (THE PREVIEW MODES).
+-- preview's strip rides the fade-out that ends it (THE PREVIEW MODES). A `nameplates` stand-in fades
+-- out too when its preview or the unlock ends, and is parked at its root's real Hide (leave, the
+-- root's OnHide); a show-all starting again mid-fade takes it back. A container the player disables
+-- or deletes, and the stand-down, still park at once.
 --
 -- BAND SOUNDS (modules/Sounds.lua) hear every shown render's band and every steady read of a shown
 -- instance's unit; a unit change forgets the instance's sound state (UnitChanged), as does a preview
@@ -799,6 +803,7 @@ function Instance:RefreshStrips() showStrips(self) end
 --- Show or hide for the anchor's say and the visibility rules (or the preview); answers whether to
 --- draw on.
 local function present(inst, state)
+    if inst.leaving then return false end   -- a stand-in fading out to its park draws nothing new
     if showsAll() then
         if inst.anchorHidden then NS.Anchors.Screen.Place(inst, inst.container) end
         setAlpha(inst, 1)
@@ -921,7 +926,7 @@ local function park(inst)
     inst.key, inst.id, inst.container, inst.pool, inst.plateToken = nil, nil, nil, nil, nil
     inst.state, inst.lo, inst.hi, inst.shown, inst.anchorHidden = nil, nil, nil, nil, nil
     inst.bandIndex, inst.setId, inst.sound, inst.alpha, inst.stand = nil, nil, nil, nil, nil
-    inst.trail = nil
+    inst.trail, inst.leaving = nil, nil
     for _, s in pairs(inst.strips or {}) do
         if s then s:Hide() end
     end
@@ -1009,11 +1014,11 @@ end
 
 local stale = {}
 
---- Park every instance in `from` whose container `keep` turns down.
+--- Park every instance in `from` whose container `keep(c, inst)` turns down.
 local function releaseStale(from, keep)
     local n = 0
     for key, inst in pairs(from.active) do
-        if not keep(NS.CM.Get(inst.id)) then
+        if not keep(NS.CM.Get(inst.id), inst) then
             n = n + 1
             stale[n] = key
         end
@@ -1100,18 +1105,60 @@ local function redraw(inst)
     if inst.unit then inst:Update(NS.Range.Get(inst.unit)) end
 end
 
+--- A `nameplates` stand-in whose preview or unlock ended (THE FADE): it fades out with the other
+--- containers and is parked at its root's real Hide, through an OnHide hooked once on the pooled
+--- root (the fader has no completion callback). One whose root is already hidden (no fade runs:
+--- the fade off, 0 s, the suite's instant fade) is parked now.
+local function leave(inst)
+    if not inst.leaveHooked then
+        inst.leaveHooked = true
+        inst.frame:HookScript("OnHide", function()
+            if not inst.leaving then return end
+            inst.leaving = nil
+            inst:Release()
+        end)
+    end
+    inst.leaving = true
+    setShown(inst, false)
+    if inst.leaving and not inst.frame:IsShown() then
+        inst.leaving = nil
+        inst:Release()
+    end
+end
+
+local leavers = {}
+
+--- Keep a wanted instance, and one fading out to its park.
+local function wantedOrLeaving(c, inst) return wanted(c) or inst.leaving end
+
 --- Test mode ("test"), Sim mode ("sim") or neither (nil) draws now. The caller (modules/Preview.lua)
 --- has set NS.Range's source first, so each redraw reads the preview's range. Starting one gives each
---- enabled `nameplates` container its stand-in; ending one parks them.
+--- enabled `nameplates` container its stand-in; ending one fades them out to their park.
 --- Every instance drawn again under the show-all rule as it is now: a `nameplates` stand-in made
---- while every container shows, parked once none does.
+--- while every container shows, faded out and parked once none does (leave). A show-all that starts
+--- again during that fade-out takes the same stand-in back and reverses its fade.
 restage = function()
     if not NS.IsStoodDown() then
-        releaseStale(pool, wanted)
+        local n = 0
+        for _, inst in pairs(pool.active) do
+            local c = NS.CM.Get(inst.id)
+            if not inst.leaving and not wanted(c) and wantsPlates(c) then
+                n = n + 1
+                leavers[n] = inst
+            end
+        end
+        for i = 1, n do
+            leave(leavers[i])
+            leavers[i] = nil
+        end
+        releaseStale(pool, wantedOrLeaving)
         if showsAll() then
             for _, id in ipairs(NS.CM.List()) do
-                local c = NS.CM.Get(id)
-                if wantsPlates(c) and not pool.active[id] then Container.Acquire(id) end
+                local c, cur = NS.CM.Get(id), pool.active[id]
+                if wantsPlates(c) and (not cur or cur.leaving) then
+                    if cur then cur.leaving = nil end
+                    Container.Acquire(id)
+                end
             end
         end
     end
