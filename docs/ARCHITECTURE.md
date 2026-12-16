@@ -20,7 +20,9 @@ Presets tab, Containers, Band sets, Profiles). On top of it the spell-driven dyn
 (`docs/superpowers/plans/2026-11-19-dynamic-bands.md`): a band may carry a spell rule decided each
 tick by the class's anchor spells, with its yards as the fallback, and schema v2 converts every
 stored set. The owner ran the v0.1.0 in-game checks on both clients on 2026-11-24; what each later
-change still owes a client is the *Pending sign-off* table in `docs/smoke-tests.md`.
+change still owes a client is the *Pending sign-off* table in `docs/smoke-tests.md`. Since the 2.0.0
+tag, unreleased: the ElvUI and Shadowed Unit Frames frame providers (RangeMaster#10), a spell chip
+list per class (RangeMaster#14) and the window and display fade (General > Window, LibKa0s#98).
 
 **The design is dictated by one client fact.** The game answers "is this unit within reach of
 spell or item X", never "how far". The range engine asks LibRangeCheck-3.0 (vendored,
@@ -58,7 +60,7 @@ the stand-down latch, the database and the AceAddon entry (`core/RangeMaster.lua
 the AceDB defaults, the templates and the data tables; `modules/` the band sets, the range engine
 and its ticker, the container registry and presets, the renderer with its style and element files,
 and the diagnostics sections; `settings/` the schema runtime, the slash
-descriptor, the options descriptor and the pages (General with its Presets tab, Containers with
+descriptor, the options descriptor and the pages (General with its Window and Presets tabs, Containers with
 its rail entries General and Display, Band sets, Profiles).
 
 ### Per-client features
@@ -249,7 +251,7 @@ seed-research stores itself (kit revision 73).
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3): the vendored `client-quirks` catalog block, then the addon's own section |
 | `forever-quirks.md` | Present | Clients includes Forever (documentation-§3, forever-quirks-§1): the vendored `forever-quirks` catalog block, then the addon's own WoW Forever section |
 | `forever-probes.md` | Present | Clients includes Forever and three WoW Forever probes are unanswered (documentation-§3, v2.127.0): which item yards answer, which events a talent point fires, and whether `NAME_PLATE_UNIT_ADDED` fires before the plate is populated |
-| `compat-layer.md` | Present | `core/Compat.lua` publishes the range reads, the two band-set unit reads, the anchors' four frame reads, the band rules' anchor reads (with `OverrideSpell` and the spec read `PlayerSpecID`), the simulator's two world reads and the per-client ladder, 25 shims by documentation-§3's count as measured on 2026-12-09, twenty-one of them addon-specific beyond what LibKa0s supplies, over the three-or-more threshold |
+| `compat-layer.md` | Present | `core/Compat.lua` publishes the range reads, the two band-set unit reads, the Spell list's class-name read, the anchors' four frame reads, the band rules' anchor reads (with `OverrideSpell` and the spec read `PlayerSpecID`), the simulator's two world reads and the per-client ladder, 26 shims by documentation-§3's count as measured on 2026-12-16, twenty-two of them addon-specific beyond what LibKa0s supplies, over the three-or-more threshold |
 | `message-bus.md` | Not applicable | 5 messages in `NS.MSG` as measured on 2026-11-19 (`RANGE_UPDATED`, `CONTAINERS_CHANGED`, `BANDSETS_CHANGED`, `ANCHORS_CHANGED`, `MODE_CHANGED`); the trigger is more than ten. The table lives in `## Message Bus` above |
 | `profiles.md` | Present | AceDB profiles are user-visible: the Profiles sub-page is a profile control in the options UI |
 | `known-limitations.md` | Present | `## Known Limitations` ran over ~60 lines (106 as measured on 2026-12-08), so it spilled; the hub keeps a summary and the link |

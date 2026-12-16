@@ -61,7 +61,8 @@ the library's `O.FadeRows{ base = "general" }`, in its words, stored on the prof
 (`W.RegisterFade`), which reads it at every show and hide, so a write or a profile switch needs no
 reaction. What fades (standalone-windows' *Fading in and out*): every screen container, on every show
 and hide its visibility rules, a preview or the unlock make, to its opacity (the layout's times the
-visibility's, its resting alpha); the preset picker; the band set dialog; and the library's own windows
+visibility's, its resting alpha), an All nameplates container's stand-in among them as a preview or
+the unlock ends (TS-2, `docs/data-flow.md`); the preset picker; the band set dialog; and the library's own windows
 (the debug console, its copy window, the sim step panel). A container deleted, disabled or stood down
 goes back to its pool at once, its fade finished first, so no fade runs on a recycled frame. Left out: a per-plate
 instance of a `nameplates` container, a pooled frame that comes and goes with its plate (C8 of

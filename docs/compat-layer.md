@@ -1,10 +1,10 @@
 # Compat layer — Ka0s Range Master
 
-`core/Compat.lua` is the whole compat family (compat) and publishes **25** shims on `NS.Compat`,
+`core/Compat.lua` is the whole compat family (compat) and publishes **26** shims on `NS.Compat`,
 counted with the command documentation-§3 fixes:
 
 ```sh
-cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'    # 25
+cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'    # 26
 ```
 
 Four of them (`IsForever`, `IsRetail`, `ClientKey`, `ForClient`) only route `LibKa0s-Compat-1.0`'s
@@ -12,7 +12,7 @@ answer to "which client is this" (clients-§3), each with a library-absent stand
 Retail. The secret guards (`IsSecret`, `CanAccess`, `IsSafeKey`) and the spell-info reader
 (`GetSpellInfo`) are the library's members handed over by reference, with the one-rung bodies the
 library's degradation rule asks for; they are LibKa0s's and are not documented again here. The
-twenty-one below are this addon's own.
+twenty-two below are this addon's own.
 
 ## The range reads and the ladder
 

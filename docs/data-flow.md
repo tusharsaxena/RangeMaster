@@ -198,8 +198,8 @@ one per client, picked once at load (clients-§5): WoW Forever's has the 5-8 yd 
 ### Containers and presets
 
 `NS.CM` (`modules/ContainerManager.lua`) is the container registry's one runtime writer: `Create(unit?,
-opts?)` (a deep copy of the template on the default band set, the class's spell-chip seeds from
-`defaults/SpellSeeds.lua`, `opts` merged over it but never over the checked positional unit, a
+opts?)` (a deep copy of the template on the default band set with no spell list, so its chips read the
+logged-in class's seeds from `defaults/SpellSeeds.lua` through `SpellChips`, `opts` merged over it but never over the checked positional unit, a
 screen container staggered by id), `Delete`,
 `Duplicate` (after its source, `"<name> copy"`, a screen copy offset), `Rename`, `UniqueName`
 (`Target`, `Target 2`, case-insensitive), `SetField` (one dotted field; `elements.order` only as an
