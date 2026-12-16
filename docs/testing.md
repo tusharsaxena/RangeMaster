@@ -11,6 +11,7 @@ All four must pass before **every** commit (testing-§4):
 |---|---|---|
 | Headless suite | `lua tests/run.lua` | every suite green; exits non-zero on any failure |
 | Headless suite, as WoW Forever | `KA0S_KIT_CLIENT=forever lua tests/run.lua` | the same, under the kit's `forever` profile. The addon serves Retail and WoW Forever, so both runs gate (clients-§6); `tests/test_compat.lua` asserts the client answer each profile gives, and the kit's `test_client_globals` suite checks the tracked source against both clients' API sets |
+| Headless suite, sharded | `lua tests/run.lua --jobs auto`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto` | the same totals as the serial runs: every suite stands on its own (see [Suite order and `--jobs`](#suite-order-and---jobs)) |
 | Lint | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | `0 warnings / 0 errors` |
 | Seed tool | `python3 -m pytest -q -p no:cacheprovider tools/seeds` | every case passes; no network (the seed-validation contract's own gate, `docs/validate-seeds.md`) |
 | Syntax-check one file | `luac -p path/to/file.lua` | no output |
@@ -90,6 +91,26 @@ subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diag
 `test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
 `settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 76, vendored with
 LibKa0s v1.135.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each started with
+`--shard I/N`. Every shard loads every suite file, so what a suite publishes at load time is there,
+but runs only its own contiguous slice of the `suites` list in `tests/run.lua`. `auto` picks N from
+the machine and its free memory, so the slice boundaries move from one machine and one moment to the
+next, and **every suite has to stand on its own**: it may not lean on state an earlier suite left
+behind, and it must not leave behind state a later one would trip on. The boot already runs
+`OnInitialize` and `OnEnable` and clears the seeded containers, so no helper is needed for that; the
+rest is each suite's own job. A case that renders a settings page shows it first (`panel:Show()`,
+then `OnShow`), as the client does: the boot leaves the pages hidden, and LibKa0s-Options re-renders
+only a page on screen (`SelectTab` on a hidden page just marks it dirty). `tests/test_fade.lua`'s
+Window-tab case once passed only because an earlier suite had left General on screen.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the `suites` list and I the suite's place in it (and again with
+`KA0S_KIT_CLIENT=forever`). The green gate's `--jobs auto` rows are what catch a new order
+dependency, but a green `auto` run proves little alone, since its N changes with the load: sweep
+every `--shard I/N` after reshaping a suite's setup.
 
 ## The case inventory
 
