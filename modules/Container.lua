@@ -92,7 +92,9 @@ local _, NS = ...
 -- screen's top; modules/Anchors_Screen.lua, WHERE THE STRIP SITS). A per-plate instance wears no drag
 -- strip, so its TestStrip docks on its own top edge (`dock = "hud"`, lifted over an outside-top
 -- caption). A preview never runs in combat (refused in it, ended by it), so the stand-ins are built
--- out of combat.
+-- out of combat. When a preview ends, a root that fades out keeps the ended preview's strip
+-- (`inst.trail`, set in setShown) until its real Hide, so the placeholder never fades out bare; a
+-- live show mid-fade takes it off at once, and a park hides it.
 --
 -- A ROOT ON A NAMEPLATE CANNOT BE MEASURED (the client refuses GetTop and its kin on a region
 -- anchored to a nameplate). Both docks measure the display to flip the strip near the screen's top,
@@ -132,7 +134,8 @@ local _, NS = ...
 -- a write of it while a fade runs is left to the fade. `inst.shown` is the LOGICAL state: false from
 -- the start of a fade-out. A per-plate instance is a pooled frame that comes and goes with its plate
 -- (C8 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER): it shows and hides at once,
--- like every root without the library. A parked root finishes its fade first (Instance:Hide).
+-- like every root without the library. A parked root finishes its fade first (Instance:Hide). A
+-- preview's strip rides the fade-out that ends it (THE PREVIEW MODES).
 --
 -- BAND SOUNDS (modules/Sounds.lua) hear every shown render's band and every steady read of a shown
 -- instance's unit; a unit change forgets the instance's sound state (UnitChanged), as does a preview
@@ -157,8 +160,10 @@ local platePool = Pool.NewKeyed()   -- the per-plate instances, keyed "<id>|<tok
 local byUnit = {}   -- [unit] = { [inst] = true }: the RANGE_UPDATED fan-out
 local NO_SPELLS = {}
 local preview      -- nil, "test" or "sim": the preview drawing (SetPreview)
+local ending       -- the preview SetPreview is ending, while its restage runs (nil otherwise)
 local unlockShow = false   -- unlocked and out of combat: every container shows (RefreshLock)
 local dockHudStrips     -- defined with the strips below; Layout calls it for HUD-docked strips
+local showStrips       -- defined with the strips below; setShown calls it for a trailing strip
 
 --- Whether every container shows whatever its rules say: a preview runs, or the displays are
 --- unlocked out of combat.
@@ -267,7 +272,9 @@ local function faderOf(inst)
     return inst.fader
 end
 
---- Show or hide the root (through its fader), and tell the anchors when that changed.
+--- Show or hide the root (through its fader), and tell the anchors when that changed. A root that
+--- starts fading out as a preview ends keeps that preview's strip (`inst.trail`) until its real Hide;
+--- any later show takes it off at once (THE FADE).
 local function setShown(inst, show)
     if show == inst.shown then return end
     inst.shown = show
@@ -278,6 +285,11 @@ local function setShown(inst, show)
         inst.frame:Show()
     else
         inst.frame:Hide()
+    end
+    local trail = not show and ending and fd and fd:IsFading() == "out" and ending or nil
+    if trail ~= inst.trail then
+        inst.trail = trail
+        showStrips(inst)
     end
     local A = NS.Anchors
     if A and A.ShownChanged then A.ShownChanged(inst) end
@@ -757,8 +769,9 @@ function dockHudStrips(inst)
 end
 
 --- Show the running preview's strip (built on first use) and hide every other strip (every strip
---- with no preview, and every one while the drag strip shows tagged: the header).
-local function showStrips(inst)
+--- with no preview, and every one while the drag strip shows tagged: the header). With no preview,
+--- the strip of one that just ended stays while the root fades out (`inst.trail`, setShown).
+function showStrips(inst)
     if not preview and not inst.strips then return end
     local marker = preview ~= nil and not NS.Anchors.Screen.Tagged(inst)
     inst.strips = inst.strips or {}
@@ -769,7 +782,7 @@ local function showStrips(inst)
             inst.strips[kind] = s
         end
         if s then
-            local on = marker and preview == kind
+            local on = marker and preview == kind or (preview == nil and inst.trail == kind)
             s:SetShown(on)
             -- Docked beyond the drag strip (dockSpec: a display's, whenever it has one), the strip
             -- is placed and sized through it; a HUD-docked strip places itself.
@@ -908,6 +921,7 @@ local function park(inst)
     inst.key, inst.id, inst.container, inst.pool, inst.plateToken = nil, nil, nil, nil, nil
     inst.state, inst.lo, inst.hi, inst.shown, inst.anchorHidden = nil, nil, nil, nil, nil
     inst.bandIndex, inst.setId, inst.sound, inst.alpha, inst.stand = nil, nil, nil, nil, nil
+    inst.trail = nil
     for _, s in pairs(inst.strips or {}) do
         if s then s:Hide() end
     end
@@ -1108,8 +1122,10 @@ restage = function()
 end
 
 function Container.SetPreview(kind)
+    ending = kind == nil and preview or nil
     preview = kind
     restage()
+    ending = nil
 end
 
 function Container.Unlocked() return unlockShow end

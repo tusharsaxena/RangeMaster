@@ -414,7 +414,10 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   Notes*). While a display's drag
   strip shows, its label ends in the TEST or SIM tag and the TestStrip is hidden: the tagged drag
   strip is that display's marker (preview-mode, *Where the strip sits*, v2.114.0;
-  `NS.Anchors.Screen.Tagged`), and the TestStrip returns when the drag strip hides. The ticker, the memo, `RANGE_UPDATED` and the render are the live
+  `NS.Anchors.Screen.Tagged`), and the TestStrip returns when the drag strip hides. When the preview
+  ends, a display that fades out keeps the ended preview's strip until its fade-out's real Hide (the
+  strip is a child of the root, so it fades with it), and a live show mid-fade takes it off at once
+  (`inst.trail`, test/sim TS-1). The ticker, the memo, `RANGE_UPDATED` and the render are the live
   ones.
 - **Sim mode** (`modules/Sim.lua`): a LibKa0s-Sim-1.0 session on an empty seam (it simulates no
   client read), one scenario `sweep`: 0, 5, 7, 10, … 50, … 10, 7, 5, 0 yd, one step a second, then

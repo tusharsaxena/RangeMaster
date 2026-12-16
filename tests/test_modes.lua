@@ -285,10 +285,60 @@ test("modes: test_test_mode_placeholders_all_containers — every enabled contai
       assertFalse(inst ~= nil and inst.frame:IsShown(), name .. " is hidden again")
       if inst then
         assertTrue(inst.strips and inst.strips.test, name .. " kept its strip")
-        assertFalse(inst.strips.test:IsShown(), name .. "'s strip is hidden")
+        -- The kit's fade is instant, so the root hid at once and its strip with it (a live fade-out
+        -- keeps it on until the real Hide: test_preview_end_keeps_the_strip_through_the_fade_out).
+        assertFalse(inst.strips.test:IsShown(), name .. "'s strip is hidden with its root")
       end
     end
     assertFalse(NS.Range.HasSource(), "the live range is back")
+  end)
+  off()
+end)
+
+test("modes: test_preview_end_keeps_the_strip_through_the_fade_out — ending Test mode or a sweep leaves the display's strip on until its fade-out ends, and a live show mid-fade takes it off", function()
+  -- red under: showStrips hiding every strip the moment the preview ends (modules/Container.lua),
+  -- so the display fades out still drawing the placeholder with no marker (preview-mode, the marker
+  -- in every state that shows placeholder data; docs/test-sim/2026-12-16 TS-1).
+  off()
+  local W = M.LibStub("LibKa0s-Widgets-1.0")
+  withEnv(function(p)
+    p.general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 }
+    M.__unitExists.target = false
+    local _, inst = H.container("target")
+    local f = inst.frame
+    W.FadeMode("live")
+    local ok, err = pcall(function()
+      for _, kind in ipairs({ "test", "sim" }) do
+        local set = kind == "test" and NS.SetTestMode or NS.SetSimMode
+        assertTrue(set(true, "test"), kind .. " started")
+        W.FadeStep(1)
+        local strip = inst.strips and inst.strips[kind]
+        assertTrue(f:IsShown() and strip and strip:IsShown(), kind .. ": shown with its strip")
+        set(false, "test")
+        assertEqual(W.FadeIsFading(f), "out", kind .. ": the display fades out")
+        assertTrue(strip:IsShown(), kind .. ": and keeps its strip while it fades")
+        W.FadeStep(0.5)
+        assertFalse(f:IsShown(), kind .. ": hidden at the fade-out's end, the strip with it")
+      end
+      -- A live show mid-fade: the fade reverses and the strip goes at once (live data, no marker).
+      assertTrue(NS.SetTestMode(true, "test"))
+      W.FadeStep(1)
+      NS.SetTestMode(false, "test")
+      W.FadeStep(0.05)
+      assertEqual(W.FadeIsFading(f), "out")
+      assertTrue(inst.strips.test:IsShown(), "the strip rides the fade-out")
+      M.__unitExists.target = true
+      NS.Range.BeginTick()
+      inst:Update(NS.Range.Get("target"))
+      assertEqual(W.FadeIsFading(f), "in", "the target arriving reverses the fade")
+      assertFalse(inst.strips.test:IsShown(), "and the strip is off at once")
+      W.FadeStep(1)
+      assertTrue(f:IsShown(), "the live display stays")
+      assertFalse(inst.strips.test:IsShown() or inst.strips.sim:IsShown(), "with no strip")
+    end)
+    W.FadeFinish()
+    W.FadeMode(nil)
+    if not ok then error(err, 0) end
   end)
   off()
 end)

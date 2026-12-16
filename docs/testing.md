@@ -61,7 +61,8 @@ rebuild triggers, the band-set normalizer and resolver with its spell, dead-zone
 owner's Hawk Eye case among them), the v1 -> v2 band-rule migration, the container registry and the presets, the renderer's elements, the four anchor modes
 (screen drag, unit frames missing and then loaded, combat-held writes, nameplate recycling, the
 cursor), the visibility and sound rules, Test mode and Sim mode (a chip answered only as live would
-ask it, the class's own chip row, a preview on every frame provider), the slash surface, the launcher, the
+ask it, the class's own chip row, a preview on every frame provider, the marker kept through a
+preview's fade-out), the slash surface, the launcher, the
 skin seam, the settings pages and their selection-relative rows, and the documentation gates. The
 anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_container_render`,
 `test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
