@@ -772,6 +772,26 @@ function dockHudStrips(inst)
     end
 end
 
+-- Docked beyond the drag strip (dockSpec: a display's, whenever it has one), the strip is placed
+-- and sized through it; a HUD-docked strip places itself.
+local function placeStrip(inst, s)
+    local h = not inst.plateToken and inst.dragHandle
+    if h then pcall(h.Place, h) elseif s.Place then pcall(s.Place, s) end
+end
+
+-- One strip kind: built on first use by the running preview, then shown (and placed) or hidden.
+local function showStrip(inst, kind, marker)
+    local s = inst.strips[kind]
+    if s == nil and preview == kind then
+        s = newStrip(inst, kind)
+        inst.strips[kind] = s
+    end
+    if not s then return end
+    local on = marker and preview == kind or (preview == nil and inst.trail == kind)
+    s:SetShown(on)
+    if on then placeStrip(inst, s) end
+end
+
 --- Show the running preview's strip (built on first use) and hide every other strip (every strip
 --- with no preview, and every one while the drag strip shows tagged: the header). With no preview,
 --- the strip of one that just ended stays while the root fades out (`inst.trail`, setShown).
@@ -779,23 +799,7 @@ function showStrips(inst)
     if not preview and not inst.strips then return end
     local marker = preview ~= nil and not NS.Anchors.Screen.Tagged(inst)
     inst.strips = inst.strips or {}
-    for _, kind in ipairs(STRIP_KINDS) do
-        local s = inst.strips[kind]
-        if s == nil and preview == kind then
-            s = newStrip(inst, kind)
-            inst.strips[kind] = s
-        end
-        if s then
-            local on = marker and preview == kind or (preview == nil and inst.trail == kind)
-            s:SetShown(on)
-            -- Docked beyond the drag strip (dockSpec: a display's, whenever it has one), the strip
-            -- is placed and sized through it; a HUD-docked strip places itself.
-            if on then
-                local h = not inst.plateToken and inst.dragHandle
-                if h then pcall(h.Place, h) elseif s.Place then pcall(s.Place, s) end
-            end
-        end
-    end
+    for _, kind in ipairs(STRIP_KINDS) do showStrip(inst, kind, marker) end
 end
 
 function Instance:RefreshStrips() showStrips(self) end
