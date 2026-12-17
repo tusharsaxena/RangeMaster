@@ -258,7 +258,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   strip. With an **All nameplates** container enabled (TS-2), untick **Test mode**, and also `/rm
   unlock` then `/rm lock` → its stand-in fades out with the other containers instead of vanishing at
   once. Put the durations back. **Fail:** a display fading out bare, a strip left on a live display,
-  or the stand-in vanishing at once or popping back. Result:
+  or the stand-in vanishing at once or popping back. Result: pass (owner-marked 2026-12-17)
 
 ## Combat
 
@@ -1283,7 +1283,7 @@ set both durations to 1.0 first, and put them back after.
   climb back from where they were, wearing the cyan strip, never vanishing. `/rm unlock` → every
   container fades in with its drag strip. `/rm lock`, then `/rm unlock` while they fade → the same.
   Put the durations back. **Fail:** a display hiding and popping back, or restarting from nothing.
-  Result:
+  Result: pass (owner-marked 2026-12-17)
 
 ## Pending sign-off
 
