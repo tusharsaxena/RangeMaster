@@ -187,6 +187,7 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 2.1.0 | 2026-12-17 | - Displays can now sit on ElvUI and Shadowed Unit Frames target, focus and pet frames<br>- Spell chips gained a spell list for each class: add a spell by ID, link or name, drag to reorder or remove one, up to 12. Alts on a shared profile keep their own lists, and Use class defaults goes back to the shipped spells<br>- Displays and the preset picker fade in and out. General gained a Window tab to turn the fade off or set how long it takes<br>- Test mode and the sweep light a spell chip only for a spell your character knows, as a live display does<br>- General's Defaults no longer brings back the first-run skin picker |
 | 2.0.0 | 2026-12-13 | - First release, on Retail and WoW Forever: range displays for your target, focus, pet, mouseover and every enemy nameplate, showing the range as a number, a band name, a colored shape or a row of your own spells<br>- A band set for every class on both clients, with a band at each range the class's abilities reach<br>- A band set manager: make a set from any shipped one, copy bands between sets, restore a preset after seeing what changes, and give each character its own set inside a shared profile<br>- Displays sit anywhere on screen, on Blizzard or EllesmereUI unit frames, on nameplates (or their cast bar while the unit casts) or at the cursor<br>- Six presets offered on first run, with Undo, and a new profile starts on Simple |
 
 ## Credits

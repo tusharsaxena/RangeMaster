@@ -20,7 +20,7 @@ WoW Forever from one codebase. The full feature list is the design spec,
 `docs/superpowers/specs/2026-11-18-rangemaster-design.md`, section 3.
 
 Everything above shipped in 2.0.0 (2026-12-13) except the ElvUI and Shadowed Unit Frames providers
-(RangeMaster#10), built since and not yet released; all of it is configured from the settings pages or `/rm`.
+(RangeMaster#10), which shipped in 2.1.0 (2026-12-17); all of it is configured from the settings pages or `/rm`.
 The owner ran the in-game checks on both clients; `docs/smoke-tests.md` holds them, and its *Pending
 sign-off* table lists what later changes still owe a client.
 
