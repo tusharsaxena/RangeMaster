@@ -5,7 +5,7 @@ page is how to run it. Every command runs from the repo root.
 
 ## The green commit gate
 
-All four must pass before **every** commit (testing-§4):
+All five must pass before **every** commit (testing-§4):
 
 | Check | Command | Expected |
 |---|---|---|
