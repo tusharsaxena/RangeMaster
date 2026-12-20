@@ -348,6 +348,7 @@ Kit.run{
     "test_events",
     "test_disabled",
     "test_diagnostics",
+    "test_open_timing",
     { name = "test_diagnostics_contract", dir = "tests/_kit/" },
     { name = "test_eol", dir = "tests/_kit/" },
     { name = "test_layout_cap", dir = "tests/_kit/" },

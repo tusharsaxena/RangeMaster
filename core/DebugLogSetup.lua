@@ -13,6 +13,21 @@ local addonName, NS = ...
 
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+-- The open timer (performance-§13, *Measured in game*; LibKa0s DebugLogTiming 1), wrapped so every
+-- caller judges a surface the same way: its first draw in the session against the open budget, every
+-- later one against the transition budget, unless the caller names the kind (a pick is always a
+-- transition). NS.DebugLog is read at CALL time, so the degradation stub's timer (which measures
+-- nothing) answers when the library is absent. The labels are the [TIMING] lines the owner reads.
+local timedOnce = {}
+function NS.OpenTimer(label, kind)
+    if not kind then
+        kind = timedOnce[label] and "transition" or "open"
+        timedOnce[label] = true
+    end
+    return NS.DebugLog:OpenTimer(label, kind)
+end
+
+
 if not lib then
     -- A missing vendored lib must degrade, not error at load. The stub covers EVERY member the
     -- addon calls — settings/Slash.lua's `/rm debug`, settings/General.lua's console checkbox and
@@ -223,3 +238,7 @@ NS.Debug = NS.DebugLog.Debug
 NS.DebugOnce     = NS.DebugLog.DebugOnce
 NS.DebugChanged  = NS.DebugLog.DebugChanged
 NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
+
+-- The long-frame watch (DebugLogTiming 1): wanted from setup, it runs only while logging is on, and
+-- names any frame past 100 ms with the last timed work.
+NS.DebugLog:WatchLongFrames(true)

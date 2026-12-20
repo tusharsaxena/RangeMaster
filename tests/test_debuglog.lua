@@ -119,6 +119,9 @@ test("the debug flag the library reads and writes is NS.State.debug", function()
   assertTrue(NS.DebugLog:IsEnabled() == true, "and isEnabled reads it back")
   NS.State.debug = false
   assertFalse(NS.DebugLog:IsEnabled(), "a change made behind the library is seen immediately")
+  -- Off through the library too, so its long-frame watch (armed while logging is on) stops here and
+  -- no later suite inherits an OnUpdate.
+  captureChat(function() NS.DebugLog:SetEnabled(false) end)
 end)
 
 test("the library-absent stub's SetEnabled acks the new state in one whole sentence", function()
@@ -213,7 +216,9 @@ test("/rm debug on enables session state", function()
   NS.State.debug = false
   debugCmd("on")
   assertTrue(NS.State.debug == true, "state should be on")
-  NS.State.debug = false
+  -- Off through the library too, so its long-frame watch (armed while logging is on) stops here and
+  -- no later suite inherits an OnUpdate.
+  captureChat(function() NS.DebugLog:SetEnabled(false) end)
 end)
 
 test("/rm debug off disables session state", function()
@@ -249,7 +254,9 @@ test("/rm debug on writes an [Init] summary naming our version, schema and profi
   assertTrue(initLine:find("v" .. NS.version, 1, true) ~= nil, "and its version")
   assertTrue(initLine:find("schema v", 1, true) ~= nil and initLine:find("profile", 1, true) ~= nil,
     "and the schema version and active profile: " .. tostring(initLine))
-  NS.State.debug = false
+  -- Off through the library too, so its long-frame watch (armed while logging is on) stops here and
+  -- no later suite inherits an OnUpdate.
+  captureChat(function() NS.DebugLog:SetEnabled(false) end)
 end)
 
 -- -- the `L` trap -----------------------------------------------------------------------------

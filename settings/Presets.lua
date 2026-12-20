@@ -324,6 +324,9 @@ local function pick(key)
         sayGray(L["cannot preview a preset during combat; pick again once combat ends"])
         return refresh()
     end
+    -- Timed (performance-§13): the preview's HUD rebuild is the row the audit estimated nearest the
+    -- 16 ms transition budget. The container apply it asks for runs on the next frame, its own.
+    local t = NS.OpenTimer("Preset pick", "transition")
     state.sel = key
     if Presets.BeginPreview(key) then
         state.picked = true
@@ -331,7 +334,9 @@ local function pick(key)
         testMode(true)
         if NS.GetSetting("locked") then setLock(false) end
     end
+    t:Mark("preview")
     refresh()
+    t:Done(key)
 end
 
 --- The player's close of any kind: the window down with its confirm, test mode off and the lock set
@@ -351,12 +356,15 @@ end
 --- (a press during the fade-out).
 local function dismiss()
     if not state.open then return end
+    local t = NS.OpenTimer("Preset picker close", "transition")
     if Presets.IsPreviewing() then
         Presets.EndPreview(false)
         NS.SelectContainer(nil)
         NS.RequestPanelRefresh()
     end
+    t:Mark("restore")
     finish(state.lockedAtOpen)
+    t:Done()
 end
 
 --- Keep preset `key`, decided when the answer is given: the preview when it is still `key`, else
@@ -621,7 +629,10 @@ end
 --- unlocked and test mode on. The skin picker goes down first, unmarked; it comes back after the close.
 --- `firstRun` true for the profile's first-run showing (its Apply over the untouched seed asks nothing).
 local function show(firstRun)
+    -- Timed (performance-§13): the first open builds the window, later ones only repaint it.
+    local t = NS.OpenTimer("Preset picker")
     local f = Picker.frame or build()
+    t:Mark("build")
     local fresh = not shown(f)
     if fresh then
         state.sel, state.picked, state.open = "simple", false, true
@@ -631,12 +642,14 @@ local function show(firstRun)
     end
     -- A profile with nothing of its own previews the selection at once (the header).
     if fresh and Presets.OwnContainerCount() == 0 and not InCombatLockdown() then pick(state.sel) end
+    t:Mark("preview")
     if NS.HideSkinPicker then NS.HideSkinPicker() end
     fadeShow(f)
     refresh()
     if f.Raise then f:Raise() end
     -- A confirm shown before this window stays above it (frame-layering-§4).
     if KC and type(KC.RaiseStaticPopups) == "function" then KC.RaiseStaticPopups() end
+    t:Done()
     return f
 end
 
