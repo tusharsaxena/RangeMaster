@@ -11,7 +11,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 
 | ID range | Theme | What it covers |
 |---|---|---|
-| INSTALL-1..9 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it |
+| INSTALL-1..10 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it, the first-run prompts waiting for idle after login |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
 | PANEL-1..5 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
@@ -19,6 +19,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | MODES-1..17 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
+| PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
@@ -97,6 +98,16 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   `(default)` names it). Log a paladin onto the same profile → no second set of displays is added, and
   the same four read the Paladin set. **Fail:** a second seed, or a seeded display reading another
   class's set. Result:
+- **INSTALL-10. The first-run prompts wait for idle after login (PL-R-RangeMaster; Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`; performance-§13).** On a
+  character whose profile has never shown the preset picker (a fresh install: move
+  `WTF\Account\<account>\SavedVariables\RangeMaster.lua` aside first), log in → the world draws and
+  the seeded displays show with no picker; about 5 s after the loading screen, out of combat, the
+  preset picker opens, and the skin picker after its close as INSTALL-2 says. Repeat, and pull a
+  training dummy within those 5 s → nothing opens while in combat; the picker opens a moment after
+  combat ends, not in the same instant. Switch profile to a new one (Profiles page) → its picker
+  opens at once (the player's own act). Retail and WoW Forever. **Fail:** the picker during the
+  loading screen or the first second in the world, a picker in combat, two pickers, or no picker at
+  all. Result:
 
 ## Slash
 
@@ -315,6 +326,47 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   once in combat → both work. Retail and WoW Forever. **Fail:** a blank square for either mark, a title
   bar that jumps on the click, a size lost on expand, or a Lua error naming a file under
   `libs/LibKa0s/`. Result: pass (owner-marked 2026-12-16)
+
+## Frame budgets
+
+Each check reads the debug console's `[TIMING]` lines (PL-R-RangeMaster; Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`; performance-§13). Turn logging on
+with `/rm debug on` after a `/reload` and keep the console open. A line reads `<label>[ (first)]: <ms>
+ms (<part> <ms>, ...) heap <+MB> MB`, and ends `(over the N ms budget)` when it is over: 50 ms for a
+label's first line in the session, 16 ms for every later one. Record the ms of each line in the
+Result, with the client, whether it passed or not: the figures decide the deferred fixes in
+`docs/performance.md` (*Deferred: the conditional fixes*).
+
+- **PERF-1. The preset picker opens in budget.** `/rm preset` → `[TIMING] Preset picker (first):` under
+  50 ms, its parts `build` and `preview`; close with **Not now** → `Preset picker close:` under 16 ms;
+  `/rm preset` again → `Preset picker:` under 16 ms. **Fail:** `over the 50 ms budget` on the first
+  line or `over the 16 ms budget` on a later one. Result:
+- **PERF-2. Each preset pick in budget.** With the picker open, pick each of the six presets in turn,
+  Expert and Ka0s included, with a target selected and nameplates showing → one `Preset pick:` line per
+  pick, each under 16 ms, the preset's key at its end; no `long frame:` line after a pick (the next
+  frame's container rebuild). **Fail:** any pick over 16 ms, or a long-frame line naming `Preset pick`.
+  Result:
+- **PERF-3. The band set dialog opens in budget.** Settings → Range Master → Band sets → **New…** →
+  `Band set dialog (first):` under 50 ms with its `body` part; Cancel, then **Copy bands from…** and
+  **Restore … preset…** → each `Band set dialog:` under 16 ms. Result:
+- **PERF-4. The Containers page in budget.** With five containers (apply the Expert preset), `/reload`,
+  `/rm debug on`, open Settings → Range Master → Containers → `Containers page (first):` under 50 ms.
+  Then each of these → one `Containers page:` line under 16 ms: the rail to Display, the Text tab, the
+  Layout tab, the banner's switch to another container, the rail back to General, and **New container**
+  (the structural refresh on the next frame). **Fail:** any line over its budget; record which, as it
+  decides the partial redraw. Result:
+- **PERF-5. The Band sets page in budget.** Open Band sets → `Band sets page (first):` under 50 ms;
+  switch the picker to another set, select a band on the band rail, change a band's range → each
+  `Band sets page:` line under 16 ms. Result:
+- **PERF-6. The diagnostics timing section.** After PERF-1 to PERF-5, `/rm debug off`, open the preset
+  picker once more and close it, then `/rm diagnostics` → a `timing` section after `ui`, one
+  `[TIMING]` line per label (`Band set dialog`, `Band sets page`, `Containers page`, `Preset pick`,
+  `Preset picker`, `Preset picker close`) reading `<n>x, first <ms> ms, last <ms> ms, largest <ms>
+  ms`, the picker's count including the open made with logging off. **Fail:** no `timing` section, or
+  a `section timing failed` line. Result:
+- **PERF-7. The long-frame watch.** With `/rm debug on`, play through PERF-1 to PERF-5 and a few pulls
+  → any frame over 100 ms writes `long frame: <ms> ms (last work: <label>, ...)`; record each, with its
+  last work. `/rm debug off` → the watch stops (no more lines). **Fail:** a long-frame line whose last
+  work is one of this addon's labels within a few ms of the frame's end. Result:
 
 ## Degraded
 
@@ -1345,3 +1397,4 @@ set both durations to 1.0 first, and put them back after.
 | ANCHOR-19 | the test-sim re-look (`docs/test-sim/2026-12-14/`, TS-3; Ka0sAddonsCommonTasks `docs/2026-12-14-TEST_SIM_NEW_FEATURES/`), 2026-12-14 | Test mode and the sweep on an ElvUI and a Shadowed Unit Frames container, on the frame and at the screen point while the provider is off, have not been seen in a client yet; whether either addon has a WoW Forever build is unchecked |
 | MODES-17 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-1 and TS-2; the pre-release run), 2026-12-16 | a display that fades out as Test mode or a sweep ends now keeps that preview's strip until its fade-out ends, and a live show mid-fade takes it off at once; an All nameplates stand-in fades out with the others when a preview or the unlock ends; not seen in a client yet, on either client |
 | FADE-10 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-3; the pre-release run), 2026-12-16 | a sweep stopped and started again, and the unlock locked and unlocked again, while the containers fade, and the unlock's own fades, have not been seen in a client yet, on either client |
+| INSTALL-10, PERF-1..7 | the perf loads and windows run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-RangeMaster; LibKa0s v1.137.0, standard v2.136.0 performance-§13), 2026-12-20 | the first-run prompts waiting for idle after login and for the frame after combat ends, the open timers' `[TIMING]` lines on the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics `timing` section and the long-frame watch have not been seen in a client yet, on either client; INSTALL-2's steps are unchanged, but its picker now opens about 5 s after the loading screen |

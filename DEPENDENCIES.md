@@ -35,6 +35,11 @@ marked as such rather than listed as a requirement.
   (`modules/FrameProviders.lua`, RangeMaster#10) look their target, focus and pet frames up by global
   name when asked; `E.db` and `ShadowedUFDB` are never read (`docs/compat-layer.md`).
 
+- **Large data: none** (performance-§14). No LoadOnDemand data addon, no ForeverDB, QuestieDB or
+  other large dependency, and no SavedVariables table large enough to need a stepped build; the
+  vendored LibKa0s `ForeverDB.lua` and `RecipesForever.lua` are parsed at load but never called here
+  (`docs/performance.md` → *Large data*).
+
 ### Vendored libraries and where each came from
 
 | Library | Source | Version | Used for |

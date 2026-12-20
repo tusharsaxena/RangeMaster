@@ -970,7 +970,7 @@ Total.
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
-- Skin picker: it shows at login, from addon:OnEnable
+- Skin picker: it shows after login, from addon:OnEnable's idle job, never in the login frame
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
 - Skin picker: a held start is dropped by HideSkinPicker
 - Skin picker: never while the addon is switched off
@@ -1112,6 +1112,14 @@ Total.
 - diagnostics: an over-cap report ends in the truncated line, then the end marker
 - diagnostics: the chat line is ours to localize and names the line count
 - diagnostics: with the library absent both forms print the one absent line
+
+### test_open_timing.lua (5)
+
+- open timing: the preset picker's open, a pick and its close are each timed
+- open timing: the band set dialog's open is timed
+- open timing: the Containers and Band sets pages time every draw
+- open timing: the first draw is judged as an open, every later one as a transition
+- open timing: diagnostics carry a timing section, and the long-frame watch is armed
 
 ### test_diagnostics_contract.lua (9)
 
@@ -1265,6 +1273,7 @@ Total.
 | test_events.lua | 3 |
 | test_disabled.lua | 21 |
 | test_diagnostics.lua | 9 |
+| test_open_timing.lua | 5 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
@@ -1275,4 +1284,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **993** |
+| **Total** | **998** |

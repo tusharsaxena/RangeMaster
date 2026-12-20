@@ -161,7 +161,15 @@ The ticker itself is a `C_Timer.NewTicker`, not an event; the stand-down cancels
 rebuild, which stays owed: a `Rebuild` asked while stood down arms nothing, and the stand-up runs an
 owed rebuild at once (`NS.Range.RunOwedRebuild`). The skin picker holds one `PLAYER_REGEN_ENABLED`
 target of its own while a first-run show waits out combat, the one-time skin notice holds another
-while it is owed through combat (`core/SkinSetup.lua`), and the first-run preset picker a third while its show waits out combat (`settings/Presets.lua`, `NS.MaybeShowPresetPicker`); each is a tracked `NS.NewBusTarget()`, so the stand-down drops all three.
+while it is owed through combat (`core/SkinSetup.lua`), and the first-run preset picker a third while its show waits out combat (`settings/Presets.lua`, `NS.MaybeShowPresetPicker`); each is a tracked `NS.NewBusTarget()`, so the stand-down drops all three. Each lets go of the edge in its own handler and shows on the frame after it, through a `C_Timer.NewTimer` handle its drop cancels, so no prompt is built in the `PLAYER_REGEN_ENABLED` frame (performance-§13).
+
+At login `addon:OnEnable` does not show the first-run prompts in `PLAYER_LOGIN`'s frame: it queues
+them on LibKa0s-Stepper-1.0's idle queue (`Stepper.WhenIdle`, key `NS.FIRST_RUN_IDLE_KEY`), which runs
+them 5 s after `PLAYER_ENTERING_WORLD`, out of combat, once a session; a profile event still asks at
+once (`docs/performance.md`, *Login, world entry and regen*). The preset picker, a preset pick, the band
+set dialog and the Containers and Band sets pages are bracketed by the debug console's open timer
+(`NS.OpenTimer`, `core/DebugLogSetup.lua`), whose `[TIMING]` lines and `/rm diagnostics` `timing`
+section give their in-game ms (`docs/performance.md`, *Measured in game*).
 
 ## Taint Notes
 
