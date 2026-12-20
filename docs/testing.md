@@ -69,7 +69,7 @@ anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_containe
 `test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
 suites `tests/settings_env.lua`.
 
-**The fade.** The kit (revision 76) sets `LIBKA0S_FADE_MODE = "instant"`, so every show and hide routed
+**The fade.** The kit (revision 78) sets `LIBKA0S_FADE_MODE = "instant"`, so every show and hide routed
 through LibKa0s-Widgets-1.0's fader completes in its call and an end-state assertion needs no change.
 `tests/test_fade.lua` pins the General > Window tab, the registered config and each routed family (the
 screen containers and an All nameplates stand-in as a preview or the unlock ends, Test mode, a sweep
@@ -88,9 +88,9 @@ kit's `vendor_sync.lua` against the tag on `CLAUDE.md`'s Bundles line) and `test
 (slash-commands-§7, the ten steps; its walk also covers the LibRangeCheck `CHECKERS_CHANGED`
 subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diagnostics`). The kit's own suites are wired too: `test_prose`, `test_eol`,
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
-`test_skin_switch`, `test_client_globals` and `test_toc_paths` (every `core\`, `modules\` or
-`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 76, vendored with
-LibKa0s v1.135.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+`test_skin_switch`, `test_client_globals`, `test_foreverdb_loads` (no addon code loads ForeverDB itself, performance-§14) and `test_toc_paths` (every `core\`, `modules\` or
+`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 78, vendored with
+LibKa0s v1.137.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 ## Suite order and `--jobs`
 

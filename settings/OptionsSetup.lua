@@ -147,6 +147,13 @@ if not lib then
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}
     Helpers.SelectTab         = function() end
+    -- ViewSwitch and ForgetTabs, new at LibKa0s v1.137.0 (OptionsTabbed minor 4; its "What a
+    -- consumer owes" puts both on every degraded Options stub). ViewSwitch runs the host's change of
+    -- view as the live one does, with no kept body to spare; ForgetTabs has nothing to forget.
+    Helpers.ViewSwitch        = function(ctx, fn)
+        if type(ctx) == "table" and type(fn) == "function" then fn(ctx) end
+    end
+    Helpers.ForgetTabs        = function() end
     Helpers.NavRail           = function() end
     Helpers.SideTabs          = function() end
     Helpers.KeybindingsTab     = function() return nil end
