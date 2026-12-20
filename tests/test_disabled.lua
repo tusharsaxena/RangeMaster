@@ -150,6 +150,15 @@ local function bringUp()
   NS.SetByPath("enabled", true)
   NS.SyncEnabledHold()
   NS.addon:OnEnable()
+  -- OnEnable queued the first-run prompts for the idle moment (core/RangeMaster.lua). In a real
+  -- session that moment came and went long before a player can switch the addon off, so the job is
+  -- not this baseline's: the queue forgets it, as the boot does (tests/run.lua), and its frame hears
+  -- the world entry again, so it lets go of PLAYER_ENTERING_WORLD as above.
+  local Stepper = M.LibStub("LibKa0s-Stepper-1.0", true)
+  if Stepper and Stepper.__resetIdle then
+    Stepper.__resetIdle()
+    if Stepper.__idleFrame then Stepper.__idleFrame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+  end
   NS.EndModes("test baseline")
   return regSet(), addonTimers(), addonShown()
 end

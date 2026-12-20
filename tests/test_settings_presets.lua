@@ -95,7 +95,11 @@ test("presets: test_first_run_picker_once — the picker shows once per profile,
     assertTrue(NS.PresetPickerHolding())
     M.InCombatLockdown = function() return false end
     M.__fireEvent("PLAYER_REGEN_ENABLED")
-    assertTrue(shownNow(), "combat ending shows it")
+    -- Never in the regen frame (performance-§13): every addon's deferred combat work runs there.
+    assertFalse(shownNow(), "not in the PLAYER_REGEN_ENABLED frame itself")
+    assertTrue(NS.__presetPickerHeld(), "still held until the next frame")
+    M.__fireTimers()
+    assertTrue(shownNow(), "the frame after combat ends shows it")
     assertFalse(NS.__presetPickerHeld())
     assertEqual(p.seeded, true)
   end)

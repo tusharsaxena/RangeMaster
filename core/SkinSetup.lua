@@ -41,7 +41,8 @@ local addonName, NS = ...
 --                           own OnRelease, and this addon sets no OnRelease of its own).
 --   NS.MaybeShowSkinPicker() the first-run skin picker (LibKa0s OptionsSkinPicker 1): the Options
 --                           instance's SkinPicker while the profile's `skin.pickerSeen` is false
---                           and the addon stands up; held to PLAYER_REGEN_ENABLED in combat.
+--                           and the addon stands up; held in combat to the frame after
+--                           PLAYER_REGEN_ENABLED.
 --                           Answers the frame, or nil, "queued" behind another Ka0s addon's picker.
 --   NS.HideSkinPicker()     takes a shown picker down (its pending preview put back) or out of the
 --                           queue WITHOUT marking it seen: the stand-down, and first on every
@@ -163,12 +164,14 @@ end
 
 -- ── the first-run skin picker (LibKa0s OptionsSkinPicker 1) ──────────────────────────────────
 --
--- WHEN. Once per session at login (addon:OnEnable, after the options panel is registered, so the
--- gear has a page to open), and again after every profile event (adoptProfile in
+-- WHEN. Once per session after login (addon:OnEnable queues it, after the options panel is
+-- registered so the gear has a page to open, on LibKa0s-Stepper-1.0's idle queue: never in the login
+-- frame, performance-§13), and again after every profile event (adoptProfile in
 -- core/RangeMaster.lua), because a new, copied or reset profile carries its own `pickerSeen`.
--- Never while the addon stands down, and never in combat: a start in combat is held for the
--- PLAYER_REGEN_ENABLED edge, one target at most (the library's queue waits out combat only for
--- the NEXT owner's picker; a first call with nothing up shows at once, whatever the lockdown).
+-- Never while the addon stands down, and never in combat: a start in combat is held past the
+-- PLAYER_REGEN_ENABLED edge to the frame after it, one target at most (the library's queue waits
+-- out combat only for the NEXT owner's picker; a first call with nothing up shows at once, whatever
+-- the lockdown).
 --
 -- SEEN. The library calls `onClose` once per showing, by any route the player takes (Apply, its
 -- close control, the gear, Escape), and once for a picker still queued behind another Ka0s addon's
@@ -193,6 +196,7 @@ end
 
 local PICKER_PATH = "skin.pickerSeen"
 local pickerTarget       -- the one-shot PLAYER_REGEN_ENABLED target, while a start is held
+local pickerTimer        -- the frame after that edge, where the held start runs (performance-§13)
 local quietClose = false -- true while NS.HideSkinPicker takes the picker down
 
 --- The Options instance (settings/OptionsSetup.lua's NS.Helpers), read at call time: it loads
@@ -234,6 +238,7 @@ function NS.SkinPickerSpec()
 end
 
 local function dropPickerDeferral()
+    if pickerTimer then pickerTimer:Cancel(); pickerTimer = nil end
     if pickerTarget then pickerTarget:UnregisterAllEvents(); pickerTarget = nil end
 end
 
@@ -275,9 +280,16 @@ function NS.MaybeShowSkinPicker()
         if pickerTarget then return nil end
         pickerTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not pickerTarget then return nil end
+        -- A frame after the combat edge, never in it (performance-§13): the regen frame carries every
+        -- addon's deferred combat work. A handle dropPickerDeferral cancels.
         NS.SafeRegisterEvent(pickerTarget, "PLAYER_REGEN_ENABLED", function()
-            dropPickerDeferral()
-            NS.MaybeShowSkinPicker()
+            pickerTarget:UnregisterAllEvents()
+            if pickerTimer then return end
+            pickerTimer = C_Timer.NewTimer(0, function()
+                pickerTimer = nil
+                dropPickerDeferral()
+                NS.MaybeShowSkinPicker()
+            end)
         end, NS.State and NS.State.rejectedEvents)
         return nil
     end
@@ -293,6 +305,7 @@ end
 -- stand-down drops the wait (NS.DropSkinNoticeWait, from core/LifecycleSetup.lua's StandDown), so
 -- nothing stays armed to fire into a stood-down addon (slash-commands-§7).
 local noticeTarget       -- the one-shot PLAYER_REGEN_ENABLED target, while an owed notice waits
+local noticeTimer        -- the frame after that edge, where the notice asks again (performance-§13)
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -306,6 +319,7 @@ local noticeStore = {
 
 --- Drop the notice's combat wait, if one is armed (the stand-down's step).
 function NS.DropSkinNoticeWait()
+    if noticeTimer then noticeTimer:Cancel(); noticeTimer = nil end
     if noticeTarget then noticeTarget:UnregisterAllEvents(); noticeTarget = nil end
 end
 
@@ -314,9 +328,15 @@ local function waitForCombatEnd()
     if noticeTarget or not NS.NewBusTarget then return end
     noticeTarget = NS.NewBusTarget()
     if not noticeTarget then return end
+    -- A frame after the combat edge, never in it (performance-§13); a handle the stand-down cancels.
     NS.SafeRegisterEvent(noticeTarget, "PLAYER_REGEN_ENABLED", function()
-        NS.DropSkinNoticeWait()
-        NS.MaybeShowSkinNotice()
+        noticeTarget:UnregisterAllEvents()
+        if noticeTimer then return end
+        noticeTimer = C_Timer.NewTimer(0, function()
+            noticeTimer = nil
+            NS.DropSkinNoticeWait()
+            NS.MaybeShowSkinNotice()
+        end)
     end, NS.State and NS.State.rejectedEvents)
 end
 

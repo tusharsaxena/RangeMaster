@@ -40,8 +40,8 @@ Loader.loadAll(ADDON_FILES, NS, mocks)
 NS.addon:OnInitialize()
 NS.addon:OnEnable()
 -- The boot profile is brand new, so the load pass seeded it with the Simple preset (core/Database.lua's
--- SeedStarters) and OnEnable showed the first-run preset picker over it (settings/Presets.lua). Close
--- it unanswered, as a player's Escape would. The suites start from an empty registry, as they did
+-- SeedStarters) and OnEnable queued the first-run preset picker for the idle moment (below). Any
+-- picker up is closed unanswered, as a player's Escape would. The suites start from an empty registry, as they did
 -- before the seed: the seeded containers go, and the renderer's instances with them (their units
 -- would stay watched on the ticker). tests/test_seed.lua checks the count this boot seeded.
 --
@@ -56,6 +56,14 @@ local function clearSeed()
   return n
 end
 local bootSeeded = clearSeed()
+-- OnEnable queued the first-run prompts on LibKa0s-Stepper-1.0's idle queue (core/RangeMaster.lua,
+-- performance-§13: never in the login frame). The boot closes them unshown, as it closes the
+-- picker above: the queue forgets the job, so no suite's timer pass runs a picker it did not ask for.
+-- A case that wants the job queues it again through OnEnable and runs it with Stepper.RunIdle.
+do
+  local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+  if Stepper and Stepper.__resetIdle then Stepper.__resetIdle() end
+end
 
 -- The live halves the degradation stubs are compared against: INSTANCES where the host mirrors an
 -- instance, library tables where it wires members one by one.

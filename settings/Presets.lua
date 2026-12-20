@@ -175,8 +175,9 @@ NS.PRESETS_TAB = {
 -- event, AceDB's shutdowns) restore too, offer nothing and leave the skin picker alone.
 --
 -- THE FIRST-RUN SHOWING is one per profile while `profile.seeded` is false (Presets.PickerDue). It
--- is marked seen as it SHOWS, so a /reload, Escape or a crash never offers it twice on one profile;
--- in combat it waits for PLAYER_REGEN_ENABLED. `/rm preset` opens it on demand. Combat starting while
+-- is marked seen as it SHOWS, so a /reload, Escape or a crash never offers it twice on one profile.
+-- At login it waits for the idle moment (core/RangeMaster.lua's queueFirstRunPickers); in combat it
+-- waits for the frame after PLAYER_REGEN_ENABLED. `/rm preset` opens it on demand. Combat starting while
 -- it is up restores a preview (NS.PresetPickerCombat, from core/RangeMaster.lua's combat edge).
 --
 -- BUILT FROM THE LIBRARY'S PIECES, as AuraMaster's: the shell and close through core/CoreSetup.lua's
@@ -212,6 +213,7 @@ local state = { sel = "simple", picked = false, lockedAtOpen = true, lockProfile
     firstRun = false }
 local toSettings = false  -- true while the settings mark closes it: no skin picker over the panel
 local holdTarget          -- the one-shot PLAYER_REGEN_ENABLED target while a showing waits out combat
+local holdTimer           -- the frame after that edge: the showing runs there, never in the edge's frame
 
 NS.PresetPicker = NS.PresetPicker or {}
 local Picker = NS.PresetPicker
@@ -608,6 +610,7 @@ end
 -- ── showing and hiding ───────────────────────────────────────────────────────────────────────
 
 local function dropHold()
+    if holdTimer then holdTimer:Cancel(); holdTimer = nil end
     if not holdTarget then return end
     holdTarget:UnregisterEvent("PLAYER_REGEN_ENABLED")
     holdTarget = nil
@@ -664,9 +667,16 @@ function NS.MaybeShowPresetPicker()
         if holdTarget then return true end
         holdTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not holdTarget then return false end
+        -- The showing runs a frame after the combat edge (performance-§13): PLAYER_REGEN_ENABLED's
+        -- frame carries every addon's deferred combat work. Held until then; a handle dropHold cancels.
         NS.SafeRegisterEvent(holdTarget, "PLAYER_REGEN_ENABLED", function()
-            dropHold()
-            NS.MaybeShowPresetPicker()
+            holdTarget:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            if holdTimer then return end
+            holdTimer = C_Timer.NewTimer(0, function()
+                holdTimer = nil
+                dropHold()
+                NS.MaybeShowPresetPicker()
+            end)
         end, NS.State.rejectedEvents)
         return true
     end
@@ -674,6 +684,11 @@ function NS.MaybeShowPresetPicker()
     NS.Debug("Presets", "first-run picker shown")
     show(true)
     return true
+end
+
+--- Whether the picker is up (its logical state: false from the start of a fade-out).
+function NS.PresetPickerShown()
+    return Picker.frame ~= nil and shown(Picker.frame) and true or false
 end
 
 --- `/rm preset`: the window on demand, whatever the profile has seen. Refused in combat and while the
