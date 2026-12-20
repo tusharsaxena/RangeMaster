@@ -39,6 +39,9 @@ checkpoint: `/dev-copilot:bump-version` cuts the release only when the release r
 shows all four suites at `pass`, `suites.complexity.warnings` at `0` and `blindFiles` at `0`. A
 **skip** there is **not evaluated**, never a pass. The runner's own exit code is unchanged. Recording
 those runs is `docs/automated-tests/README.md`.
+`tests/perf.lua` also holds every window, settings page, report verb and mode start to the frame
+budgets (performance-§13, `docs/performance.md` -> Frame budgets): its widget, frame, API-call, byte
+and report-line ceilings are hard assertions, and a breach exits non-zero.
 
 **The complexity suite is sighted.** lizard loses whole Lua functions over `#` and a handful of bare
 words, so the runner never runs it over the tree: it measures a sanitized shadow built by

@@ -16,6 +16,10 @@
 -- OnUpdate over three cursor containers (modules/Anchors_Cursor.lua, `cursor.follow`).
 --
 -- Its scenarios are not counted in docs/test-cases.md or the README's [tests] badge.
+--
+-- The frame-budget section at the bottom (performance-§13) is the one place wall clock is judged: each
+-- check's largest iteration against the owner's budget times the kit's machine factor, beside the
+-- deterministic ceilings it holds strictly (docs/performance.md -> Frame budgets).
 
 local Loader     = dofile("tests/_kit/loader.lua")
 local buildMocks = dofile("tests/wow_mock.lua")
@@ -40,6 +44,15 @@ end
 -- The same load the suite uses: the library from its XML, the addon from its TOC.
 local mocks = buildMocks()
 local NS = {}
+
+-- Frames created, for the frame-budget checks at the bottom: CreateFrame wrapped before the files
+-- load, so a file that captures it at load time captures the counting one. The wrapper allocates
+-- nothing per call.
+local framesMade = 0
+do
+  local real = mocks.CreateFrame
+  mocks.CreateFrame = function(...) framesMade = framesMade + 1; return real(...) end
+end
 Loader.loadAll(Loader.xmlFiles("libs/LibKa0s/LibKa0s.xml"), NS, mocks)
 -- LibRangeCheck-3.0, by its own TOC line as tests/run.lua loads it, so modules/Range.lua captures
 -- the real library at load.
@@ -368,6 +381,386 @@ if #failures > 0 then
   for _, f in ipairs(failures) do print("  - " .. f) end
 end
 
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────
+--
+-- Every check below goes through the kit's tests/_kit/perf_budget.lua and prints one `budget:` line.
+-- Wall clock (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine
+-- factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic
+-- figures are held strictly to BUDGET_CEIL: bytes allocated (gross, the collector stopped), client
+-- API calls, AceGUI widgets acquired, frames created, and per report the lines it wrote. The AceGUI
+-- is the kit's MOCK, so the ms is the Lua logic alone; the widget counts carry the in-client cost
+-- (the audit's 5-10x estimates rest on them), and a count that grows is the regression this
+-- section exists to catch.
+--
+-- WHAT IS COVERED. The addon has no primary window: its HUD is the containers above. Its own windows
+-- are the preset picker (settings/Presets.lua: first open, re-open, a pick of each of the six
+-- presets, the dismiss) and the band set dialog (settings/BandSetDialogs.lua: New, Copy bands and
+-- Restore preset, each a body built per open). The library windows it configures: the debug
+-- console, the perf panel, the sim step panel and the first-run skin picker (first open and re-open
+-- each). Its settings pages, the Containers and Band sets pages of its own building: first draw,
+-- re-show, the Containers rail to Display, every tab of each entry, the banner's container switch
+-- and a structural write's coalesced refresh; the Band sets set switch, band select and tab switch.
+-- The General page (with the host-drawn Presets tab) and the About page. The report verbs that walk
+-- SavedVariables or the schema: `/rm diagnostics`, `/rm list`, `/rm profile`, `/rm containers` and
+-- `/rm bands`. The two mode starts: `/rm test on` and `/rm sim on`. A transition that queues the
+-- next frame's work (a pick's CONTAINERS_CHANGED, a write's panel refresh) is measured with that
+-- frame's work inside it, so each figure is the two frames together, never less than either. Not
+-- here: the Profiles page (AceDBOptions' rows, not mocked, so it self-skips offline) and the frame
+-- picker overlay (built once; its OnUpdate is a few parent hops). Nothing in the addon is stepped,
+-- so there is no B:stepped check.
+--
+-- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
+-- rounded up (a byte ceiling never below 200, so a 0-byte re-show is not a hair trigger). A count
+-- that has to grow moves its row in the same commit, and the commit says why.
+local BUDGET_CEIL = {
+  debugConsoleFirstOpen          = { bytes = 149100, api = 56, widgets = 0, frames = 18 },
+  debugConsoleReopen             = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+  perfPanelFirstOpen             = { bytes = 111200, api = 63, widgets = 0, frames = 14 },
+  perfPanelReopen                = { bytes = 7300, api = 0, widgets = 0, frames = 0 },
+  simPanelFirstOpen              = { bytes = 494600, api = 227, widgets = 0, frames = 58 },
+  simPanelReopen                 = { bytes = 32500, api = 0, widgets = 0, frames = 0 },
+  skinPickerFirstOpen            = { bytes = 426400, api = 60, widgets = 6, frames = 21 },
+  skinPickerReopen               = { bytes = 77500, api = 23, widgets = 6, frames = 0 },
+  presetPickerFirstOpen          = { bytes = 697900, api = 238, widgets = 0, frames = 49 },
+  presetPickerReopen             = { bytes = 88000, api = 65, widgets = 0, frames = 0 },
+  presetPickSimple               = { bytes = 104000, api = 64, widgets = 0, frames = 0 },
+  presetPickText                 = { bytes = 139400, api = 88, widgets = 0, frames = 5 },
+  presetPickNumbers              = { bytes = 114200, api = 84, widgets = 0, frames = 0 },
+  presetPickAdvanced             = { bytes = 119900, api = 100, widgets = 0, frames = 0 },
+  presetPickExpert               = { bytes = 482300, api = 288, widgets = 0, frames = 33 },
+  presetPickKa0s                 = { bytes = 136300, api = 119, widgets = 0, frames = 0 },
+  presetPickerDismiss            = { bytes = 114400, api = 44, widgets = 6, frames = 0 },
+  aboutPageFirstOpen             = { bytes = 338800, api = 4, widgets = 33, frames = 0 },
+  generalPageFirstOpen           = { bytes = 316800, api = 9, widgets = 26, frames = 7 },
+  generalPageReshow              = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
+  generalTabWindow               = { bytes = 88800, api = 2, widgets = 8, frames = 0 },
+  generalTabPresets              = { bytes = 708800, api = 2, widgets = 70, frames = 0 },
+  generalTabAppearance           = { bytes = 523100, api = 2, widgets = 49, frames = 0 },
+  generalTabMastercontrols       = { bytes = 240900, api = 2, widgets = 24, frames = 0 },
+  containersPageFirstOpen        = { bytes = 567500, api = 10, widgets = 53, frames = 8 },
+  containersPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+  containersGeneralTabPosition   = { bytes = 252400, api = 2, widgets = 24, frames = 0 },
+  containersGeneralTabGeneral    = { bytes = 656300, api = 2, widgets = 50, frames = 0 },
+  containersRailDisplay          = { bytes = 779100, api = 25, widgets = 33, frames = 19 },
+  containersDisplayTabFrame      = { bytes = 397400, api = 6, widgets = 38, frames = 0 },
+  containersDisplayTabNumber     = { bytes = 344100, api = 2, widgets = 32, frames = 0 },
+  containersDisplayTabText       = { bytes = 621600, api = 2, widgets = 62, frames = 0 },
+  containersDisplayTabDot        = { bytes = 298000, api = 2, widgets = 27, frames = 0 },
+  containersDisplayTabSpellchips = { bytes = 524100, api = 11, widgets = 24, frames = 0 },
+  containersDisplayTabLayout     = { bytes = 846400, api = 2, widgets = 33, frames = 0 },
+  containersRailGeneral          = { bytes = 490000, api = 3, widgets = 50, frames = 0 },
+  containersBannerSwitch         = { bytes = 497600, api = 3, widgets = 50, frames = 0 },
+  containersStructuralWrite      = { bytes = 529200, api = 35, widgets = 50, frames = 0 },
+  bandSetsPageFirstOpen          = { bytes = 341700, api = 15, widgets = 26, frames = 5 },
+  bandSetsPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
+  bandSetsTabBands               = { bytes = 414000, api = 15, widgets = 33, frames = 7 },
+  bandSetsTabGeneral             = { bytes = 279800, api = 9, widgets = 24, frames = 0 },
+  bandSetsSwitchSet              = { bytes = 274100, api = 10, widgets = 24, frames = 0 },
+  bandSetsSelectBand             = { bytes = 650100, api = 17, widgets = 40, frames = 7 },
+  bandSetDialogNewFirstOpen      = { bytes = 175300, api = 21, widgets = 11, frames = 6 },
+  bandSetDialogNew               = { bytes = 133800, api = 12, widgets = 11, frames = 0 },
+  bandSetDialogCopy              = { bytes = 103700, api = 8, widgets = 10, frames = 0 },
+  bandSetDialogRestore           = { bytes = 72800, api = 0, widgets = 7, frames = 0 },
+  reportDiagnostics              = { bytes = 108500, api = 61, widgets = 0, frames = 0, lines = 53 },
+  reportList                     = { bytes = 77200, api = 3, widgets = 0, frames = 0, lines = 133 },
+  reportProfile                  = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
+  reportContainers               = { bytes = 4300, api = 0, widgets = 0, frames = 0, lines = 6 },
+  reportBands                    = { bytes = 2900, api = 0, widgets = 0, frames = 0, lines = 4 },
+  testModeStart                  = { bytes = 34000, api = 13, widgets = 0, frames = 0 },
+  simModeStart                   = { bytes = 257400, api = 49, widgets = 0, frames = 6 },
+}
+
+local PB = dofile("tests/_kit/perf_budget.lua")
+local budgetOver
+do
+  -- As OnInitialize and OnEnable do, past the InitDB above: the profile's skin, then the settings
+  -- panel (stashes NS.AceGUI and runs every settings/<page>.lua builder).
+  NS.ApplySkinChoice()
+  NS.CreateOptionsPanel()
+
+  local AceGUI = mocks.LibStub("AceGUI-3.0", true)
+  local H = NS.Helpers
+
+  -- Chat lines, for the verbs that print to chat (the schema CLI, `/rm containers`, `/rm bands`), and
+  -- to keep every verb quiet.
+  local chatLines = 0
+  local cf = mocks.DEFAULT_CHAT_FRAME
+  local savedAdd = rawget(cf, "AddMessage")
+  cf.AddMessage = function() chatLines = chatLines + 1 end
+  -- Report lines: every line a `D:Report` body writes (`/rm profile`), counted on the way.
+  local reportLines = 0
+  do
+    local D = NS.DebugLog
+    local real = D.Report
+    D.Report = function(self, cat, title, fn, ...)
+      return real(self, cat, title, function(out, ...)
+        return fn(function(line, ...) reportLines = reportLines + 1; return out(line, ...) end, ...)
+      end, ...)
+    end
+  end
+
+  local api = PB.countCalls(mocks)
+  local B = PB.new{ counters = {
+    api     = api.count,
+    widgets = function() return #AceGUI.__created end,
+    frames  = function() return framesMade end,
+  } }
+  local function spec(name, t)
+    t = t or {}
+    t.ceilings = BUDGET_CEIL[name]
+    return t
+  end
+  local function slash(line) NS.Slash:OnSlash(line) end
+  -- The panel refresh coalescer (settings/Containers.lua's NS.RequestPanelRefresh), stood in for: the
+  -- HUD scenarios above empty the timer queue while a refresh their band set create asked for is
+  -- pending, so the real one holds a handle that never fires. The stand-in does what it does, one
+  -- RefreshOptionsPanel on the next frame however many asks came first, and every caller reaches it
+  -- through NS at call time.
+  local realRequestRefresh, refreshOwed = NS.RequestPanelRefresh, false
+  NS.RequestPanelRefresh = function() refreshOwed = true end
+  -- The next frame's queued work (a container apply, a coalesced panel refresh), run now.
+  local function nextFrame()
+    NS.CM.FlushPending()
+    mocks.__fireTimers()
+    if refreshOwed then
+      refreshOwed = false
+      NS.RefreshOptionsPanel()
+    end
+  end
+
+  -- ── the library windows this addon configures ──
+  B:open("debugConsoleFirstOpen", function() NS.DebugLog:Show() end, spec("debugConsoleFirstOpen"))
+  NS.DebugLog:Hide()
+  B:frame("debugConsoleReopen", function() NS.DebugLog:Show() end,
+    spec("debugConsoleReopen", { iters = 10, setup = function() NS.DebugLog:Hide() end }))
+  NS.DebugLog:Hide()
+
+  B:open("perfPanelFirstOpen", function() NS.Perf.ShowPanel() end, spec("perfPanelFirstOpen"))
+  NS.Perf.HidePanel()
+  B:frame("perfPanelReopen", function() NS.Perf.ShowPanel() end,
+    spec("perfPanelReopen", { iters = 10, setup = function() NS.Perf.HidePanel() end }))
+  NS.Perf.HidePanel()
+
+  local session = NS.Sim.Session()
+  B:open("simPanelFirstOpen", function() session:ShowPanel() end, spec("simPanelFirstOpen"))
+  session:HidePanel()
+  B:frame("simPanelReopen", function() session:ShowPanel() end,
+    spec("simPanelReopen", { iters = 10, setup = function() session:HidePanel() end }))
+  session:HidePanel()
+
+  -- The first-run skin picker shows only while `skin.pickerSeen` is false; put back after each show.
+  local function showSkinPicker()
+    local seen = NS.db.profile.skin.pickerSeen
+    NS.db.profile.skin.pickerSeen = false
+    NS.MaybeShowSkinPicker()
+    NS.db.profile.skin.pickerSeen = seen
+  end
+  B:open("skinPickerFirstOpen", showSkinPicker, spec("skinPickerFirstOpen"))
+  NS.HideSkinPicker()
+  B:frame("skinPickerReopen", showSkinPicker,
+    spec("skinPickerReopen", { iters = 10, setup = function() NS.HideSkinPicker() end }))
+  NS.HideSkinPicker()
+
+  -- ── the preset picker (settings/Presets.lua) ──
+  -- On an empty profile the open previews Simple at once (the header), and its container apply is the
+  -- next frame's: both are inside the check.
+  local P = NS.PresetPicker.__controls
+  B:open("presetPickerFirstOpen", function() NS.ShowPresetPicker(); nextFrame() end,
+    spec("presetPickerFirstOpen"))
+  NS.HidePresetPicker(); nextFrame()
+  B:frame("presetPickerReopen", function() NS.ShowPresetPicker(); nextFrame() end,
+    spec("presetPickerReopen", { iters = 10, setup = function() NS.HidePresetPicker(); nextFrame() end }))
+  -- Each pick from Simple: the preview restored, the preset built, the HUD re-synced next frame.
+  for _, key in ipairs(NS.Presets.ORDER) do
+    local name = "presetPick" .. key:gsub("^%l", string.upper)
+    B:transition(name, function() P.pick(key); nextFrame() end,
+      spec(name, { iters = 10, setup = function() P.pick("simple"); nextFrame() end }))
+  end
+  -- The dismiss after a pick of the largest preset: the player's set restored and re-synced.
+  B:transition("presetPickerDismiss", function() P.dismiss(); nextFrame() end,
+    spec("presetPickerDismiss", { iters = 10, setup = function()
+      NS.ShowPresetPicker(); nextFrame()
+      P.pick("expert"); nextFrame()
+    end }))
+  NS.HidePresetPicker(); nextFrame()
+
+  -- ── the settings pages ──
+  -- Five containers over every unit kind, so the banner and the band-set pickers have a list.
+  local held = {}
+  for _, unit in ipairs({ "target", "focus", "pet", "mouseover", "nameplates" }) do
+    held[#held + 1] = NS.CM.Create(unit)
+  end
+  NS.CM.FlushPending()
+  NS.SelectContainer(held[1])
+
+  -- Shown the way the client shows one: on screen first, then OnShow (the mock's Show fires none).
+  local function show(panel) panel:Show(); panel:__fire("OnShow") end
+  local function hide(panel) panel:Hide(); panel:__fire("OnHide") end
+  local function pageCtx(pageKey)
+    for _, c in ipairs(H.__panels()) do
+      if c.pageKey == pageKey and c.scroll then return c end
+    end
+  end
+  -- The strip's buttons in tab order (ctx.__tabKids also holds the content Frame). A click is the
+  -- strip's own OnClick, the library's selectTab.
+  local function tabButtons(ctx)
+    local out = {}
+    for _, f in ipairs(ctx.__tabKids or {}) do
+      if f.__frameType == "Button" then out[#out + 1] = f end
+    end
+    return out
+  end
+  -- Each tab of the strip from tab 1, and tab 1 from tab 2; ends on tab 1. A check is named by the
+  -- tab's key, read off the ctx after a click on it (the mock's font strings keep no text).
+  local function eachTab(prefix, ctx)
+    local n = #tabButtons(ctx)
+    local function click(i) return function() tabButtons(ctx)[i]:__fire("OnClick") end end
+    local keys = {}
+    for i = 1, n do
+      click(i)()
+      keys[i] = prefix .. tostring(ctx.activeTab):gsub("%W", "")
+    end
+    click(1)()
+    local function tabName(_, _, i) return keys[i] end
+    for i = 2, n do
+      local name = tabName(prefix, ctx, i)
+      B:transition(name, click(i), spec(name, { iters = 10, setup = click(1) }))
+    end
+    if n >= 2 then
+      local name = tabName(prefix, ctx, 1)
+      B:transition(name, click(1), spec(name, { iters = 10, setup = click(2) }))
+      click(1)()
+    end
+  end
+
+  local mainPanel = mocks.__mainPanel
+  B:open("aboutPageFirstOpen", function() show(mainPanel) end, spec("aboutPageFirstOpen"))
+  hide(mainPanel)
+
+  local general = mocks.__subcategories["General"]
+  B:open("generalPageFirstOpen", function() show(general) end, spec("generalPageFirstOpen"))
+  hide(general)
+  B:repaint("generalPageReshow", function() show(general) end,
+    spec("generalPageReshow", { iters = 10, setup = function() hide(general) end }))
+  eachTab("generalTab", pageCtx("general"))
+  hide(general)
+
+  -- The Containers page: the banner, the rail and the entry's tabs, one full render per transition.
+  local containers = mocks.__subcategories["Containers"]
+  B:open("containersPageFirstOpen", function() show(containers) end, spec("containersPageFirstOpen"))
+  hide(containers)
+  B:repaint("containersPageReshow", function() show(containers) end,
+    spec("containersPageReshow", { iters = 10, setup = function() hide(containers) end }))
+  do
+    local ctx = pageCtx("containers")
+    local function rail(i) return function() ctx.__railKids[i]:__fire("OnClick") end end
+    eachTab("containersGeneralTab", ctx)
+    B:transition("containersRailDisplay", rail(2), spec("containersRailDisplay", { iters = 10, setup = rail(1) }))
+    eachTab("containersDisplayTab", ctx)
+    B:transition("containersRailGeneral", rail(1), spec("containersRailGeneral", { iters = 10, setup = rail(2) }))
+    -- The banner's switch (NS.ShowContainer), and its refresh of every shown page next frame.
+    B:transition("containersBannerSwitch", function() NS.ShowContainer(held[2]); nextFrame() end,
+      spec("containersBannerSwitch", { iters = 10, setup = function() NS.ShowContainer(held[1]); nextFrame() end }))
+    -- A structural write (a rename through the registry) and its coalesced refresh.
+    local n = 0
+    B:repaint("containersStructuralWrite", function()
+      n = n + 1
+      NS.CM.Rename(held[1], "Perf " .. (n % 2))
+      NS.RequestPanelRefresh()
+      nextFrame()
+    end, spec("containersStructuralWrite", { iters = 10 }))
+  end
+  hide(containers)
+
+  -- The Band sets page: the header's picker, the General and Bands tabs, the band rail.
+  local bandsets = mocks.__subcategories["Band sets"]
+  -- A second set beside the class's own, so the header's picker has a switch to make.
+  NS.BandSets.Create(nil, "healer")
+  local sets = NS.BandSets.List()
+  NS.ShowBandSet(sets[1]); nextFrame()
+  B:open("bandSetsPageFirstOpen", function() show(bandsets) end, spec("bandSetsPageFirstOpen"))
+  hide(bandsets)
+  B:repaint("bandSetsPageReshow", function() show(bandsets) end,
+    spec("bandSetsPageReshow", { iters = 10, setup = function() hide(bandsets) end }))
+  do
+    local ctx = pageCtx("bandsets")
+    eachTab("bandSetsTab", ctx)
+    if #sets >= 2 then
+      B:transition("bandSetsSwitchSet", function() NS.ShowBandSet(sets[2]); nextFrame() end,
+        spec("bandSetsSwitchSet", { iters = 10, setup = function() NS.ShowBandSet(sets[1]); nextFrame() end }))
+      NS.ShowBandSet(sets[1]); nextFrame()
+    end
+    -- The Bands tab's side rail: band 2 from band 1.
+    local bandsTab = #tabButtons(ctx)
+    tabButtons(ctx)[bandsTab]:__fire("OnClick")
+    local function band(i) return function() NS.__bandRail()[i]:__fire("OnClick"); nextFrame() end end
+    B:transition("bandSetsSelectBand", band(2), spec("bandSetsSelectBand", { iters = 10, setup = band(1) }))
+    tabButtons(ctx)[1]:__fire("OnClick")
+  end
+
+  -- ── the band set dialog (settings/BandSetDialogs.lua): one window, a body built per open ──
+  B:open("bandSetDialogNewFirstOpen", function() NS.ShowNewBandSetDialog({}) end,
+    spec("bandSetDialogNewFirstOpen"))
+  NS.HideBandSetDialog()
+  B:frame("bandSetDialogNew", function() NS.ShowNewBandSetDialog({}) end,
+    spec("bandSetDialogNew", { iters = 10, setup = NS.HideBandSetDialog }))
+  B:frame("bandSetDialogCopy", function() NS.ShowCopyBandsDialog({ into = sets[1] }) end,
+    spec("bandSetDialogCopy", { iters = 10, setup = NS.HideBandSetDialog }))
+  -- Restore preset needs a set made from a preset with an edit to put back.
+  do
+    local restoreId
+    for _, id in ipairs(sets) do
+      if NS.BandSets.Get(id).origin then restoreId = id; break end
+    end
+    if restoreId then
+      local set = NS.BandSets.Get(restoreId)
+      local savedLabel = set.bands[1].label
+      set.bands[1].label = "PERF"
+      B:frame("bandSetDialogRestore", function() NS.ShowRestoreBandSetDialog(restoreId) end,
+        spec("bandSetDialogRestore", { iters = 10, setup = NS.HideBandSetDialog }))
+      set.bands[1].label = savedLabel
+    end
+  end
+  NS.HideBandSetDialog()
+  hide(bandsets)
+
+  -- ── report verbs ──
+  -- Each into an emptied console, so every iteration is the same report. `lines` is what it wrote.
+  local diagLines = 0
+  B:frame("reportDiagnostics", function()
+    diagLines = diagLines + (NS.DebugLog:RunDiagnostics() or 0)
+  end, spec("reportDiagnostics", { iters = 10, setup = function() NS.DebugLog:Clear() end,
+    counters = { lines = function() return diagLines end } }))
+  NS.DebugLog:Hide()
+  B:frame("reportList", function() slash("list") end, spec("reportList", { iters = 10,
+    counters = { lines = function() return chatLines end } }))
+  B:frame("reportProfile", function() slash("profile") end, spec("reportProfile", {
+    iters = 10, setup = function() NS.DebugLog:Clear() end,
+    counters = { lines = function() return reportLines + chatLines end } }))
+  NS.DebugLog:Hide()
+  B:frame("reportContainers", function() slash("containers") end, spec("reportContainers", { iters = 10,
+    counters = { lines = function() return chatLines end } }))
+  B:frame("reportBands", function() slash("bands") end, spec("reportBands", { iters = 10,
+    counters = { lines = function() return chatLines end } }))
+
+  -- ── mode starts (performance-§13: test and sim starts are transitions) ──
+  -- Test mode: placeholder ranges on the five containers.
+  B:transition("testModeStart", function() slash("test on"); nextFrame() end, spec("testModeStart", {
+    iters = 10, setup = function() slash("test off"); nextFrame() end }))
+  slash("test off"); nextFrame()
+  -- Sim mode: the sweep session starts, opens its step panel and plays step one.
+  B:transition("simModeStart", function() slash("sim on") end, spec("simModeStart", {
+    iters = 10, setup = function() slash("sim off"); session:HidePanel() end }))
+  slash("sim off"); session:HidePanel()
+
+  for _, id in ipairs(held) do NS.CM.Delete(id) end
+  NS.CM.FlushPending()
+  NS.RequestPanelRefresh = realRequestRefresh
+  cf.AddMessage = savedAdd
+  api.restore()
+  budgetOver = B:finish(true)
+end
+
 if opts.out then
   local buckets = {}
   for _, r in ipairs(results) do
@@ -404,4 +797,4 @@ if opts.out then
   print("wrote " .. opts.out)
 end
 
-os.exit(#failures == 0 and 0 or 1)
+os.exit((#failures == 0 and budgetOver == 0) and 0 or 1)

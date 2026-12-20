@@ -59,6 +59,35 @@ dormant bracket costs nothing an armed one does not. LibRangeCheck's own `GetRan
 bracket there: its cost is the library's. Offline numbers are never cited as in-game evidence; in-game captures are their own
 store.
 
+### Frame budgets (performance-§13)
+
+After the scenarios above, the runner holds every surface the addon opens to the owner's frame
+budgets through the kit's `tests/_kit/perf_budget.lua`. Each check prints one `budget:` line, and the
+run exits non-zero on any breach. `ms` is the largest iteration, held to the budget times the kit's
+machine factor (2): a first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The
+deterministic figures are held strictly to `BUDGET_CEIL` in `tests/perf.lua`, the figures measured on
+both kit profiles plus about 2%: bytes allocated, client API calls, AceGUI widgets acquired, frames
+created and, for a report, the lines it wrote. The AceGUI is the kit's mock, so the widget counts are
+what carries the in-client cost. A transition that queues the next frame's work (a preset pick's
+container apply, a write's coalesced panel refresh) is measured with that work inside it.
+
+| Group | Checks |
+|-------|--------|
+| Preset picker (`settings/Presets.lua`) | first open (with its Simple preview), re-open, a pick of each of the six presets, the dismiss after an Expert pick |
+| Band set dialog (`settings/BandSetDialogs.lua`) | first open, then New, Copy bands and Restore preset, each a body built per open |
+| Library windows the addon configures | debug console, perf panel, sim step panel, first-run skin picker: first open and re-open |
+| Containers page | first open, re-show, every tab of the General and Display entries, the rail both ways, the banner's container switch, a structural write's refresh (five containers) |
+| Band sets page | first open, re-show, both tabs, a set switch, a band select on the band rail |
+| Library-drawn pages | About first open; General first open, re-show and each of its four tabs (the host-drawn Presets tab among them) |
+| Report verbs | `/rm diagnostics`, `/rm list`, `/rm profile`, `/rm containers`, `/rm bands` |
+| Mode starts | `/rm test on` and `/rm sim on` |
+
+Not covered offline: the Profiles page (AceDBOptions' rows, not mocked, so the page self-skips) and
+the frame picker overlay (built once; its OnUpdate walks a few parents a frame). Nothing in the addon
+is stepped, so there is no stepped check. The largest figures are on the Containers page (the
+Display entry's Text tab, 60 widgets; a rail or banner switch redraws the whole page, 49), which the
+in-game `[TIMING]` lines settle.
+
 ## What it cannot resolve
 
 On the host the rule path is near-free in allocation on a quiet tick (a few bytes). Its cost against
