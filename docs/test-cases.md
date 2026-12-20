@@ -903,7 +903,7 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
-### test_settings_presets.lua (17)
+### test_settings_presets.lua (19)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
@@ -918,6 +918,8 @@ Total.
 - presets: the close mark closes as Not now does, even on a first run over an empty profile
 - presets: combat starting restores a preview, and a pick in combat is refused
 - presets: a profile change while the picker is up shows only the new profile's preset picker
+- presets: a /rm preset opened and closed before the idle moment is not followed by the first-run picker
+- presets: with no showing before the idle moment, the idle job shows the first-run picker
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
 - presets: the Presets tab has no flush note (each card's last item line over its Apply button)
 - presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them
@@ -1257,7 +1259,7 @@ Total.
 | test_settings_containers.lua | 48 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
-| test_settings_presets.lua | 17 |
+| test_settings_presets.lua | 19 |
 | test_settings_refuse_combat.lua | 5 |
 | test_fade.lua | 17 |
 | test_skinsetup.lua | 12 |
@@ -1284,4 +1286,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **998** |
+| **Total** | **1000** |

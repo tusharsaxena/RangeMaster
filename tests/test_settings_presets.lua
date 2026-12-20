@@ -324,6 +324,49 @@ test("presets: a profile change while the picker is up shows only the new profil
   end)
 end)
 
+test("presets: a /rm preset opened and closed before the idle moment is not followed by the first-run picker", function()
+  -- red under: the idle job asking only whether the picker is up NOW (PL-R-RangeMaster review): the
+  -- player's own showing, closed before the idle moment, came back as the first-run one, unlocking
+  -- and previewing Simple over the answer just given.
+  local Stepper = M.LibStub("LibKa0s-Stepper-1.0", true)
+  withPicker(function(p, C)
+    Stepper.__resetIdle()
+    local ok, err = pcall(function()
+      E.capture(function() NS.addon:OnEnable() end)
+      assertEqual(Stepper.IdleState(NS.FIRST_RUN_IDLE_KEY), "queued", "the first-run prompts wait for idle")
+      assertFalse(shownNow(), "nothing in the login frame")
+      NS.ShowPresetPicker()
+      assertTrue(shownNow(), "/rm preset opens it on demand")
+      E.capture(function() countSkinAsks(function() C.dismiss() end) end)
+      assertFalse(shownNow(), "Not now closes it")
+      assertEqual(p.seeded, false, "an on-demand showing marks nothing seen")
+      local asks = countSkinAsks(function()
+        E.capture(function() assertTrue(Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY)) end)
+      end)
+      assertFalse(shownNow(), "the idle job does not show the picker a second time")
+      assertEqual(asks, 0, "nor the skin picker: the close already offered it")
+    end)
+    Stepper.__resetIdle()
+    if not ok then error(err, 0) end
+  end)
+end)
+
+test("presets: with no showing before the idle moment, the idle job shows the first-run picker", function()
+  local Stepper = M.LibStub("LibKa0s-Stepper-1.0", true)
+  withPicker(function(p)
+    Stepper.__resetIdle()
+    local ok, err = pcall(function()
+      E.capture(function() NS.addon:OnEnable() end)
+      assertFalse(shownNow(), "nothing in the login frame")
+      E.capture(function() assertTrue(Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY)) end)
+      assertTrue(shownNow(), "the idle job shows it")
+      assertEqual(p.seeded, true)
+    end)
+    Stepper.__resetIdle()
+    if not ok then error(err, 0) end
+  end)
+end)
+
 test("presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button", function()
   -- red under: the tab's three cards (Simple, Intermediate, Advanced).
   E.with(function()

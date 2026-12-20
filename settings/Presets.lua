@@ -631,7 +631,10 @@ end
 --- Show the window, fresh when it was down: Simple selected, nothing picked, placed, the containers
 --- unlocked and test mode on. The skin picker goes down first, unmarked; it comes back after the close.
 --- `firstRun` true for the profile's first-run showing (its Apply over the untouched seed asks nothing).
+local showings = 0   -- every show() this session: the idle first-run job asks whether one came since it queued
+
 local function show(firstRun)
+    showings = showings + 1
     -- Timed (performance-§13): the first open builds the window, later ones only repaint it.
     local t = NS.OpenTimer("Preset picker")
     local f = Picker.frame or build()
@@ -690,6 +693,11 @@ end
 function NS.PresetPickerShown()
     return Picker.frame ~= nil and shown(Picker.frame) and true or false
 end
+
+--- How many times the picker has shown this session (any showing: first-run, `/rm preset` or a profile
+--- event). core/RangeMaster.lua's idle first-run job compares it with the count when it queued: a
+--- showing in between, even one already closed, was the player's look at it, so the job does nothing.
+function NS.PresetPickerShowings() return showings end
 
 --- `/rm preset`: the window on demand, whatever the profile has seen. Refused in combat and while the
 --- addon stands down. Answers the window, or nil.

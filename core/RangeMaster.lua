@@ -59,9 +59,12 @@ NS.FIRST_RUN_IDLE_KEY = addonName .. ".firstRunPickers"
 local function queueFirstRunPickers()
     local Stepper = LibStub("LibKa0s-Stepper-1.0", true)
     if not (Stepper and Stepper.WhenIdle) then return showFirstRunPickers() end
+    local showingsAtQueue = NS.PresetPickerShowings and NS.PresetPickerShowings() or 0
     Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function()
-        -- A profile event or `/rm preset` before the idle moment may have put the picker up already.
+        -- A profile event or `/rm preset` before the idle moment put the picker up already: still up,
+        -- or opened and closed (the player answered it, and its close offered the skin picker).
         if NS.PresetPickerShown and NS.PresetPickerShown() then return end
+        if NS.PresetPickerShowings and NS.PresetPickerShowings() ~= showingsAtQueue then return end
         showFirstRunPickers()
     end)
 end
