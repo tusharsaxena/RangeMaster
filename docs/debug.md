@@ -60,6 +60,7 @@ Two forms and no third: `/rm diagnostics` and `/rm debug diagnostics`; the conso
 | `events` | the events the addon object holds, or that it is stood down |
 | `rejected` | the event names this client refused this session |
 | `ui` | whether the settings panel is open; the launcher's registration and shown state; any library that did not load |
+| `timing` | the open timers' kept counts this session (the library's `D.TimingSection`, performance-§13): per label (`Preset picker`, `Preset pick`, `Preset picker close`, `Band set dialog`, `Containers page`, `Band sets page`) how many, the first, the last and the largest ms, kept with logging off too; `no timed opens this session` before any |
 
 - **What it does not read or call.** It reads state only: no event, timer, hold, stand-up or write,
   no settings panel open and no Clear. It asks the client for no range and no unit (the `ticker`

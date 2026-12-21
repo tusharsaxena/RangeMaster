@@ -933,6 +933,9 @@ local VIEW_OPTS = {
 }
 
 function render(ctx)
+    -- Timed (performance-§13): the first draw against the open budget, a set switch, band select or
+    -- band edit's redraw against the transition budget (01_AUDIT.md §5, RangeMaster row 5).
+    local t = NS.OpenTimer("Band sets page")
     H.ClearScroll(ctx)
     local scroll = H.EnsureScroll(ctx)
     local _, viewId = viewedSet()
@@ -944,6 +947,7 @@ function render(ctx)
         H.RenderTabbedSchema(ctx, PAGE, nil, nil, OPTS)
     end
     if scroll and scroll.DoLayout then scroll:DoLayout() end
+    t:Done()
 end
 NS.__renderBandSetsPage = function(ctx) return render(ctx) end
 NS.__bandSetHeader = function(ctx) return ctx and ctx.rmHeader end

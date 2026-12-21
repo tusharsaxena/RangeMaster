@@ -116,12 +116,20 @@ test("Skin picker: an unseen profile shows it; a seen one does not", clean(funct
   end)
 end))
 
-test("Skin picker: it shows at login, from addon:OnEnable", clean(function()
-  -- red under: dropping the call from OnEnable (no profile would ever see it).
-  spying(function(calls)
+test("Skin picker: it shows after login, from addon:OnEnable's idle job, never in the login frame", clean(function()
+  -- red under: dropping the call from OnEnable (no profile would ever see it), or showing it in
+  -- OnEnable's own frame, PLAYER_LOGIN's (performance-§13: nothing unasked in the login frame).
+  local Stepper = mocks.LibStub("LibKa0s-Stepper-1.0", true)
+  Stepper.__resetIdle()
+  local ok, err = pcall(spying, function(calls)
     quietly(function() NS.addon:OnEnable() end)
-    assertEqual(#calls, 1, "OnEnable shows the picker on an unseen profile")
+    assertEqual(#calls, 0, "nothing shows in OnEnable's frame")
+    assertEqual(Stepper.IdleState(NS.FIRST_RUN_IDLE_KEY), "queued", "the first-run prompts wait for idle")
+    quietly(function() assertTrue(Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY)) end)
+    assertEqual(#calls, 1, "the idle job shows the picker on an unseen profile")
   end)
+  Stepper.__resetIdle()
+  if not ok then error(err, 0) end
 end))
 
 test("Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", clean(function()
@@ -134,8 +142,11 @@ test("Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once", clea
       assertEqual(#calls, 0, "nothing shows in combat")
       mocks.InCombatLockdown = function() return false end
       mocks.__fireEvent("PLAYER_REGEN_ENABLED")
-      assertEqual(#calls, 1, "the combat edge shows it, once for two held starts")
+      assertEqual(#calls, 0, "never in the PLAYER_REGEN_ENABLED frame itself (performance-§13)")
+      mocks.__fireTimers()
+      assertEqual(#calls, 1, "the frame after the combat edge shows it, once for two held starts")
       mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+      mocks.__fireTimers()
       assertEqual(#calls, 1, "the one-shot target is gone")
     end)
   end)
@@ -152,7 +163,16 @@ test("Skin picker: a held start is dropped by HideSkinPicker", clean(function()
       NS.HideSkinPicker()
       mocks.InCombatLockdown = function() return false end
       mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+      mocks.__fireTimers()
       assertEqual(#calls, 0, "a dropped start must not fire on the combat edge")
+      -- Dropped between the edge and the frame after it: the queued show goes too.
+      mocks.InCombatLockdown = function() return true end
+      NS.MaybeShowSkinPicker()
+      mocks.InCombatLockdown = function() return false end
+      mocks.__fireEvent("PLAYER_REGEN_ENABLED")
+      NS.HideSkinPicker()
+      mocks.__fireTimers()
+      assertEqual(#calls, 0, "a start dropped after the edge must not fire the frame after")
     end)
   end)
   mocks.InCombatLockdown = real

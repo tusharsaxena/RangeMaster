@@ -48,6 +48,27 @@ local function showFirstRunPickers()
     if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
 end
 
+-- AT LOGIN THE PROMPTS WAIT FOR IDLE (performance-§13, *Never stacked on the login, world-entry or
+-- regen frame*). OnEnable runs in PLAYER_LOGIN's frame, which every addon's own setup already fills;
+-- the first-run picker builds a window and previews Simple on the HUD (7.2-7.8 ms of OnEnable's
+-- frame offline, PL-AUD-RangeMaster), and no player action asked for it. LibKa0s-Stepper-1.0's idle
+-- queue runs it IDLE_DELAY seconds after PLAYER_ENTERING_WORLD, out of combat, once a session. A
+-- profile event (adoptProfile, below) is the player's own act and still asks at once. Without the
+-- library the prompts show in OnEnable's frame, as before.
+NS.FIRST_RUN_IDLE_KEY = addonName .. ".firstRunPickers"
+local function queueFirstRunPickers()
+    local Stepper = LibStub("LibKa0s-Stepper-1.0", true)
+    if not (Stepper and Stepper.WhenIdle) then return showFirstRunPickers() end
+    local showingsAtQueue = NS.PresetPickerShowings and NS.PresetPickerShowings() or 0
+    Stepper.WhenIdle(NS.FIRST_RUN_IDLE_KEY, function()
+        -- A profile event or `/rm preset` before the idle moment put the picker up already: still up,
+        -- or opened and closed (the player answered it, and its close offered the skin picker).
+        if NS.PresetPickerShown and NS.PresetPickerShown() then return end
+        if NS.PresetPickerShowings and NS.PresetPickerShowings() ~= showingsAtQueue then return end
+        showFirstRunPickers()
+    end)
+end
+
 function addon:OnEnable()
     NS.ClearLSMCache()
     NS.GetLSM()
@@ -61,7 +82,7 @@ function addon:OnEnable()
     -- for the first apply. Stood down, this only marks the apply owed; the stand-up's CM.StandUp runs it.
     NS.CM.RequestApply()
     if NS.CreateOptionsPanel then NS.CreateOptionsPanel() end
-    showFirstRunPickers()
+    queueFirstRunPickers()
 end
 
 --- Every event the addon itself registers, and the method each calls. ONE list, read by both the

@@ -616,6 +616,9 @@ end
 --- Draw the page: the band, the rail, then the selected entry's strip and tab (the library's draw
 --- order: PageBanner, NavRail, TabStrip; options-ui-§13, §14).
 function render(ctx)
+    -- Timed (performance-§13): the first draw against the open budget, every rail, tab, banner and
+    -- structural redraw against the transition budget (01_AUDIT.md §5, RangeMaster rows 1-3).
+    local t = NS.OpenTimer("Containers page")
     ctx.sectionTabs = ctx.sectionTabs or {}
     -- Before the clear, never after (options-ui-§18): the Display entry's drag lists (the element
     -- order, the spell list) and its Dot tab's style tiles hold frames on AceGUI widgets the clear
@@ -642,9 +645,11 @@ function render(ctx)
             H.RefreshPanel(ctx, true)
         end,
     })
+    t:Mark("banner and rail")
     H.RenderTabbedSchema(ctx, section.key, c and section.spec.afterGroup or nil, nil, sectionOpts(section, c))
     ctx.sectionTabs[section.key] = ctx.activeTab
     if scroll and scroll.DoLayout then scroll:DoLayout() end
+    t:Done(section.key)
 end
 NS.__renderContainersPage = function(ctx) return render(ctx) end
 

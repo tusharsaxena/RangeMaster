@@ -121,6 +121,9 @@ local SECTIONS = {
     { "events",    eventsSection },
     { "rejected",  rejectedSection },
     { "ui",        uiSection },
+    -- The open timers' kept counts (performance-§13; LibKa0s DebugLogTiming 1): per window and page,
+    -- how many, the first, the last and the largest ms this session. Read at call time.
+    { "timing",    function(out) return NS.DebugLog.TimingSection(out) end },
 }
 
 --- The sections, as `{ name, fn }` pairs, a fresh list per run.

@@ -13,6 +13,21 @@ local addonName, NS = ...
 
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+-- The open timer (performance-§13, *Measured in game*; LibKa0s DebugLogTiming 1), wrapped so every
+-- caller judges a surface the same way: its first draw in the session against the open budget, every
+-- later one against the transition budget, unless the caller names the kind (a pick is always a
+-- transition). NS.DebugLog is read at CALL time, so the degradation stub's timer (which measures
+-- nothing) answers when the library is absent. The labels are the [TIMING] lines the owner reads.
+local timedOnce = {}
+function NS.OpenTimer(label, kind)
+    if not kind then
+        kind = timedOnce[label] and "transition" or "open"
+        timedOnce[label] = true
+    end
+    return NS.DebugLog:OpenTimer(label, kind)
+end
+
+
 if not lib then
     -- A missing vendored lib must degrade, not error at load. The stub covers EVERY member the
     -- addon calls — settings/Slash.lua's `/rm debug`, settings/General.lua's console checkbox and
@@ -96,6 +111,17 @@ if not lib then
         Serialize = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }
         end,
+        -- LibKa0s v1.137.0 (DebugLog minor 26, DebugLogTiming minor 1), the library's suggested
+        -- stub: CancelReport answers 0 (no stepped report to cancel); the timer is a timer that
+        -- measures nothing, so an open bracket runs unchanged with no console.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         -- The live routing: `diagnostics`, `on` and `off` answer true; anything else is the host's.
         DebugVerb = function(self, rest)
             local word = type(rest) == "string" and rest:lower():match("^%s*(%S+)") or nil
@@ -212,3 +238,7 @@ NS.Debug = NS.DebugLog.Debug
 NS.DebugOnce     = NS.DebugLog.DebugOnce
 NS.DebugChanged  = NS.DebugLog.DebugChanged
 NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
+
+-- The long-frame watch (DebugLogTiming 1): wanted from setup, it runs only while logging is on, and
+-- names any frame past 100 ms with the last timed work.
+NS.DebugLog:WatchLongFrames(true)

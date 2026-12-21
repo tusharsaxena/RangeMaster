@@ -171,6 +171,8 @@ end
 --- AceGUI is missing.
 local function open(kind, title, fill)
     if not NS.AceGUI then return nil end
+    -- Timed (performance-§13): the frame is built once, the body afresh on every open.
+    local t = NS.OpenTimer("Band set dialog")
     local f = D.frame or buildFrame()
     releaseBody()
     local block = NS.AceGUI:Create("SimpleGroup")
@@ -184,6 +186,7 @@ local function open(kind, title, fill)
     D.block, D.kind, D.title = block, kind, title
     f.title:SetText(title)
     fill(block, D.w)
+    t:Mark("body")
     if not shown(f) then
         f:ClearAllPoints()
         f:SetPoint("CENTER", UIParent, "CENTER", 0, 80)
@@ -194,6 +197,7 @@ local function open(kind, title, fill)
     if KC and type(KC.RaiseStaticPopups) == "function" then KC.RaiseStaticPopups() end
     hookSettings()
     NS.Debug("BandSets", "dialog %s shown", kind)
+    t:Done(kind)
     return D
 end
 

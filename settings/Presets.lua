@@ -175,8 +175,9 @@ NS.PRESETS_TAB = {
 -- event, AceDB's shutdowns) restore too, offer nothing and leave the skin picker alone.
 --
 -- THE FIRST-RUN SHOWING is one per profile while `profile.seeded` is false (Presets.PickerDue). It
--- is marked seen as it SHOWS, so a /reload, Escape or a crash never offers it twice on one profile;
--- in combat it waits for PLAYER_REGEN_ENABLED. `/rm preset` opens it on demand. Combat starting while
+-- is marked seen as it SHOWS, so a /reload, Escape or a crash never offers it twice on one profile.
+-- At login it waits for the idle moment (core/RangeMaster.lua's queueFirstRunPickers); in combat it
+-- waits for the frame after PLAYER_REGEN_ENABLED. `/rm preset` opens it on demand. Combat starting while
 -- it is up restores a preview (NS.PresetPickerCombat, from core/RangeMaster.lua's combat edge).
 --
 -- BUILT FROM THE LIBRARY'S PIECES, as AuraMaster's: the shell and close through core/CoreSetup.lua's
@@ -212,6 +213,7 @@ local state = { sel = "simple", picked = false, lockedAtOpen = true, lockProfile
     firstRun = false }
 local toSettings = false  -- true while the settings mark closes it: no skin picker over the panel
 local holdTarget          -- the one-shot PLAYER_REGEN_ENABLED target while a showing waits out combat
+local holdTimer           -- the frame after that edge: the showing runs there, never in the edge's frame
 
 NS.PresetPicker = NS.PresetPicker or {}
 local Picker = NS.PresetPicker
@@ -324,6 +326,9 @@ local function pick(key)
         sayGray(L["cannot preview a preset during combat; pick again once combat ends"])
         return refresh()
     end
+    -- Timed (performance-§13): the preview's HUD rebuild is the row the audit estimated nearest the
+    -- 16 ms transition budget. The container apply it asks for runs on the next frame, its own.
+    local t = NS.OpenTimer("Preset pick", "transition")
     state.sel = key
     if Presets.BeginPreview(key) then
         state.picked = true
@@ -331,7 +336,9 @@ local function pick(key)
         testMode(true)
         if NS.GetSetting("locked") then setLock(false) end
     end
+    t:Mark("preview")
     refresh()
+    t:Done(key)
 end
 
 --- The player's close of any kind: the window down with its confirm, test mode off and the lock set
@@ -351,12 +358,15 @@ end
 --- (a press during the fade-out).
 local function dismiss()
     if not state.open then return end
+    local t = NS.OpenTimer("Preset picker close", "transition")
     if Presets.IsPreviewing() then
         Presets.EndPreview(false)
         NS.SelectContainer(nil)
         NS.RequestPanelRefresh()
     end
+    t:Mark("restore")
     finish(state.lockedAtOpen)
+    t:Done()
 end
 
 --- Keep preset `key`, decided when the answer is given: the preview when it is still `key`, else
@@ -600,6 +610,7 @@ end
 -- ── showing and hiding ───────────────────────────────────────────────────────────────────────
 
 local function dropHold()
+    if holdTimer then holdTimer:Cancel(); holdTimer = nil end
     if not holdTarget then return end
     holdTarget:UnregisterEvent("PLAYER_REGEN_ENABLED")
     holdTarget = nil
@@ -620,8 +631,14 @@ end
 --- Show the window, fresh when it was down: Simple selected, nothing picked, placed, the containers
 --- unlocked and test mode on. The skin picker goes down first, unmarked; it comes back after the close.
 --- `firstRun` true for the profile's first-run showing (its Apply over the untouched seed asks nothing).
+local showings = 0   -- every show() this session: the idle first-run job asks whether one came since it queued
+
 local function show(firstRun)
+    showings = showings + 1
+    -- Timed (performance-§13): the first open builds the window, later ones only repaint it.
+    local t = NS.OpenTimer("Preset picker")
     local f = Picker.frame or build()
+    t:Mark("build")
     local fresh = not shown(f)
     if fresh then
         state.sel, state.picked, state.open = "simple", false, true
@@ -631,12 +648,14 @@ local function show(firstRun)
     end
     -- A profile with nothing of its own previews the selection at once (the header).
     if fresh and Presets.OwnContainerCount() == 0 and not InCombatLockdown() then pick(state.sel) end
+    t:Mark("preview")
     if NS.HideSkinPicker then NS.HideSkinPicker() end
     fadeShow(f)
     refresh()
     if f.Raise then f:Raise() end
     -- A confirm shown before this window stays above it (frame-layering-§4).
     if KC and type(KC.RaiseStaticPopups) == "function" then KC.RaiseStaticPopups() end
+    t:Done()
     return f
 end
 
@@ -651,9 +670,16 @@ function NS.MaybeShowPresetPicker()
         if holdTarget then return true end
         holdTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not holdTarget then return false end
+        -- The showing runs a frame after the combat edge (performance-§13): PLAYER_REGEN_ENABLED's
+        -- frame carries every addon's deferred combat work. Held until then; a handle dropHold cancels.
         NS.SafeRegisterEvent(holdTarget, "PLAYER_REGEN_ENABLED", function()
-            dropHold()
-            NS.MaybeShowPresetPicker()
+            holdTarget:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            if holdTimer then return end
+            holdTimer = C_Timer.NewTimer(0, function()
+                holdTimer = nil
+                dropHold()
+                NS.MaybeShowPresetPicker()
+            end)
         end, NS.State.rejectedEvents)
         return true
     end
@@ -662,6 +688,16 @@ function NS.MaybeShowPresetPicker()
     show(true)
     return true
 end
+
+--- Whether the picker is up (its logical state: false from the start of a fade-out).
+function NS.PresetPickerShown()
+    return Picker.frame ~= nil and shown(Picker.frame) and true or false
+end
+
+--- How many times the picker has shown this session (any showing: first-run, `/rm preset` or a profile
+--- event). core/RangeMaster.lua's idle first-run job compares it with the count when it queued: a
+--- showing in between, even one already closed, was the player's look at it, so the job does nothing.
+function NS.PresetPickerShowings() return showings end
 
 --- `/rm preset`: the window on demand, whatever the profile has seen. Refused in combat and while the
 --- addon stands down. Answers the window, or nil.

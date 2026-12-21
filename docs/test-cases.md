@@ -903,7 +903,7 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
-### test_settings_presets.lua (17)
+### test_settings_presets.lua (19)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
@@ -918,6 +918,8 @@ Total.
 - presets: the close mark closes as Not now does, even on a first run over an empty profile
 - presets: combat starting restores a preview, and a pick in combat is refused
 - presets: a profile change while the picker is up shows only the new profile's preset picker
+- presets: a /rm preset opened and closed before the idle moment is not followed by the first-run picker
+- presets: with no showing before the idle moment, the idle job shows the first-run picker
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
 - presets: the Presets tab has no flush note (each card's last item line over its Apply button)
 - presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them
@@ -970,7 +972,7 @@ Total.
 
 - Skin picker: the spec names this owner, its seams, General's Skin tab, and the unlock eye
 - Skin picker: an unseen profile shows it; a seen one does not
-- Skin picker: it shows at login, from addon:OnEnable
+- Skin picker: it shows after login, from addon:OnEnable's idle job, never in the login frame
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
 - Skin picker: a held start is dropped by HideSkinPicker
 - Skin picker: never while the addon is switched off
@@ -1113,6 +1115,14 @@ Total.
 - diagnostics: the chat line is ours to localize and names the line count
 - diagnostics: with the library absent both forms print the one absent line
 
+### test_open_timing.lua (5)
+
+- open timing: the preset picker's open, a pick and its close are each timed
+- open timing: the band set dialog's open is timed
+- open timing: the Containers and Band sets pages time every draw
+- open timing: the first draw is judged as an open, every later one as a transition
+- open timing: diagnostics carry a timing section, and the long-frame watch is armed
+
 ### test_diagnostics_contract.lua (9)
 
 - diagnostics contract: both forms run the report
@@ -1197,6 +1207,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -1243,7 +1259,7 @@ Total.
 | test_settings_containers.lua | 48 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
-| test_settings_presets.lua | 17 |
+| test_settings_presets.lua | 19 |
 | test_settings_refuse_combat.lua | 5 |
 | test_fade.lua | 17 |
 | test_skinsetup.lua | 12 |
@@ -1259,6 +1275,7 @@ Total.
 | test_events.lua | 3 |
 | test_disabled.lua | 21 |
 | test_diagnostics.lua | 9 |
+| test_open_timing.lua | 5 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
@@ -1267,5 +1284,6 @@ Total.
 | test_skin_switch.lua | 20 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **990** |
+| **Total** | **1000** |

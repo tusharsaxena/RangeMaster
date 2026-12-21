@@ -136,9 +136,29 @@ local function bringUp()
   local skinLib = M.LibStub("LibKa0s-Skin-1.0", true)
   local retry = skinLib and skinLib.__euiEventFrame
   if retry then retry:__fire("OnEvent", "PLAYER_LOGIN") end
+  -- THE SAME FOR THE LIBRARY'S IDLE FRAMES (LibKa0s v1.137.0). LibKa0s-Stepper-1.0's idle queue
+  -- (`__idleFrame`, made on the first WhenIdle job) and LibKa0s-ForeverDB-1.0's load scheduler
+  -- (`__loadFrame`, made at file load) hear PLAYER_ENTERING_WORLD until it first fires, then let go
+  -- of it. Every real session has fired it long before a player can switch the addon off, so it is
+  -- delivered once here.
+  for major, field in pairs({ ["LibKa0s-Stepper-1.0"] = "__idleFrame",
+                              ["LibKa0s-ForeverDB-1.0"] = "__loadFrame" }) do
+    local lib = M.LibStub(major, true)
+    local frame = lib and lib[field]
+    if frame then frame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+  end
   NS.SetByPath("enabled", true)
   NS.SyncEnabledHold()
   NS.addon:OnEnable()
+  -- OnEnable queued the first-run prompts for the idle moment (core/RangeMaster.lua). In a real
+  -- session that moment came and went long before a player can switch the addon off, so the job is
+  -- not this baseline's: the queue forgets it, as the boot does (tests/run.lua), and its frame hears
+  -- the world entry again, so it lets go of PLAYER_ENTERING_WORLD as above.
+  local Stepper = M.LibStub("LibKa0s-Stepper-1.0", true)
+  if Stepper and Stepper.__resetIdle then
+    Stepper.__resetIdle()
+    if Stepper.__idleFrame then Stepper.__idleFrame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+  end
   NS.EndModes("test baseline")
   return regSet(), addonTimers(), addonShown()
 end
