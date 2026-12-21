@@ -415,6 +415,9 @@ end
 -- 2026-12-20, the open timers (PL-R-RangeMaster MEASURE): each timed surface reads the clock at its
 -- start, at each named part and at Done, so its `api` count grew by 2 to 4; the diagnostics report
 -- gains its timing section (6 lines) and, the first time logging turns on, the long-frame watch's one frame.
+-- 2026-12-22, LibKa0s v1.138.0 (IR-RV-RangeMaster): the General page's Window tab measures 89514 bytes on
+-- both profiles (OptionsTabbed 5's kept-body bookkeeping and first-visit draw), so its byte ceiling
+-- moves 88800 -> 91400 (the measure plus about 2%).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 149100, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -436,7 +439,7 @@ local BUDGET_CEIL = {
   aboutPageFirstOpen             = { bytes = 338800, api = 4, widgets = 33, frames = 0 },
   generalPageFirstOpen           = { bytes = 316800, api = 9, widgets = 26, frames = 7 },
   generalPageReshow              = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
-  generalTabWindow               = { bytes = 88800, api = 2, widgets = 8, frames = 0 },
+  generalTabWindow               = { bytes = 91400, api = 2, widgets = 8, frames = 0 },
   generalTabPresets              = { bytes = 708800, api = 2, widgets = 70, frames = 0 },
   generalTabAppearance           = { bytes = 523100, api = 2, widgets = 49, frames = 0 },
   generalTabMastercontrols       = { bytes = 240900, api = 2, widgets = 24, frames = 0 },
