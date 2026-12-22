@@ -157,6 +157,12 @@ if not lib then
     -- KeepProbe, new at LibKa0s v1.138.0 (OptionsTabbed minor 5): with nothing kept there is no
     -- body to probe, so the probe is a no-op, as the live one is outside a kept draw.
     Helpers.KeepProbe         = function() end
+    -- KeepOwn and KeepDefer, new at LibKa0s v1.139.0 (OptionsTabbed minor 6): with no body recorded
+    -- the live KeepOwn answers false and records nothing, and KeepDefer's part just runs the fill.
+    Helpers.KeepOwn           = function() return false end
+    Helpers.KeepDefer         = function()
+        return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end
     Helpers.NavRail          = function() end
     Helpers.SideTabs          = function() end
     Helpers.KeybindingsTab     = function() return nil end
