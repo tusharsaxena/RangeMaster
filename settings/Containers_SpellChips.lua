@@ -29,9 +29,10 @@ local addonName, NS = ...
 -- `/rm set container.elements.spells.list 116,118` works and `default` (or the reset) returns the
 -- class to its seeds. Its read is what the chips show, the seeds included.
 --
--- THE ROWS ARE the element order's (settings/Containers_Display.lua): raw frames on AceGUI slots the
--- scroll lays out, dragged by LibKa0s-Widgets' ReorderList, pooled, and taken off their slots before
--- the Containers page clears its scroll (NS.CancelSpellChipList, called by settings/Containers.lua).
+-- THE ROWS ARE the element order's (settings/Containers_Display.lua): LibKa0s-Widgets' ReorderPool
+-- (LibKa0s#161), built once and bound again on every render, on one AceGUI slot as tall as its rows,
+-- its frame taken off the slot before the Containers page clears its scroll (NS.CancelSpellChipList,
+-- called by settings/Containers.lua).
 
 local L = NS.L
 local H = NS.Helpers
@@ -183,11 +184,14 @@ local ICON_X, ICON_SIZE = 42, 20
 local HANDLE_ICON = "segment"
 local PANEL_TEXT = { panel = true }
 
-local rowPool, rowAttic = {}, nil
+local rowAttic = nil
+-- The spell list's pooled list (LibKa0s#161): built on the first render that lists a spell, then kept
+-- and only bound again. `shownIds` is what its rows bind, written by the render before each Refresh.
+local chipList, shownIds = nil, {}
 
 local function widgets()
     local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
-    return (W and W.ReorderList) and W or nil
+    return (W and W.ReorderPool) and W or nil
 end
 
 local function attic()
@@ -198,23 +202,19 @@ local function attic()
     return rowAttic
 end
 
---- Stop the last render's drag, give its handles and boxes back, and take this file's rows off the
---- AceGUI frames they sat on. Called before the Containers page clears its scroll.
+--- End the last render's drag and take the list's frame off the AceGUI slot it sat on, onto the
+--- attic, the list itself kept for the next render. Called before the Containers page clears its
+--- scroll.
 function NS.CancelSpellChipList(ctx)
     if not ctx then return end
-    if ctx.rmChipList then
-        ctx.rmChipList:Cancel()
-        ctx.rmChipList = nil
+    if chipList then
+        chipList:Cancel()
+        local f = chipList.frame
+        f:Hide()
+        f:ClearAllPoints()
+        f:SetParent(attic())
     end
-    for i = #(ctx.rmChipRows or {}), 1, -1 do
-        local row = ctx.rmChipRows[i]
-        ctx.rmChipRows[i] = nil
-        row.rmIndex, row.rmSpell, row.rmText, row.rmArt = nil, nil, nil, nil
-        row:Hide()
-        row:ClearAllPoints()
-        row:SetParent(attic())
-        rowPool[#rowPool + 1] = row
-    end
+    ctx.rmChipList, ctx.rmChipRows = nil, nil
 end
 
 --- Spell `id`'s name and icon, or the unknown words and the question mark for an ID this client
@@ -241,42 +241,32 @@ local function removeTipHide(button)
     if Tip and Tip.HideFor then Tip.HideFor(GameTooltip, button) end
 end
 
---- A row frame, from the free list or newly built, filling `parent`'s top.
-local function acquireRow(parent)
-    local row = table.remove(rowPool)
-    if not row then
-        row = CreateFrame("Frame", nil, parent)
-        row:SetHeight(ROW_H)
-        row.rmIcon = row:CreateTexture(nil, "ARTWORK")
-        row.rmIcon:SetSize(ICON_SIZE, ICON_SIZE)
-        row.rmIcon:SetPoint("LEFT", row, "LEFT", ICON_X, 0)
-        -- A spell icon: the library's crop, 0.08 a side (skinning-§11), set by NS.SetIcon in drawRow.
-        row.rmLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        row.rmLabel:SetPoint("LEFT", row.rmIcon, "RIGHT", 8, 0)
-        row.rmLabel:SetJustifyH("LEFT")
-        local remove = CreateFrame("Button", nil, row)
-        remove:SetSize(16, 16)
-        remove:SetPoint("RIGHT", row, "RIGHT", -12, 0)
-        remove:EnableMouse(true)
-        -- The index is read off the row at click time: a pooled row is re-pointed every render.
-        remove.rmRow = row
-        remove:SetScript("OnClick", function(self)
-            local index = self.rmRow.rmIndex
-            if index then removeChip(index) end
-        end)
-        remove:SetScript("OnEnter", removeTip)
-        remove:SetScript("OnLeave", removeTipHide)
-        row.rmRemove = remove
-        row.rmId = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        row.rmId:SetPoint("RIGHT", remove, "LEFT", -10, 0)
-        row.rmId:SetJustifyH("RIGHT")
-    end
-    row:SetParent(parent)
-    row:ClearAllPoints()
-    row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
-    row:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
-    row:Show()
-    return row
+--- The list's `create`: one row's icon, name, ID and remove mark, built once when the pool grows.
+--- Its handle and box are the library's.
+local function createRow(row)
+    row.rmIcon = row:CreateTexture(nil, "ARTWORK")
+    row.rmIcon:SetSize(ICON_SIZE, ICON_SIZE)
+    row.rmIcon:SetPoint("LEFT", row, "LEFT", ICON_X, 0)
+    -- A spell icon: the library's crop, 0.08 a side (skinning-§11), set by NS.SetIcon in bindRow.
+    row.rmLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    row.rmLabel:SetPoint("LEFT", row.rmIcon, "RIGHT", 8, 0)
+    row.rmLabel:SetJustifyH("LEFT")
+    local remove = CreateFrame("Button", nil, row)
+    remove:SetSize(16, 16)
+    remove:SetPoint("RIGHT", row, "RIGHT", -12, 0)
+    remove:EnableMouse(true)
+    -- The index is read off the row at click time: a pooled row is bound again every render.
+    remove.rmRow = row
+    remove:SetScript("OnClick", function(self)
+        local index = self.rmRow.rmIndex
+        if index then removeChip(index) end
+    end)
+    remove:SetScript("OnEnter", removeTip)
+    remove:SetScript("OnLeave", removeTipHide)
+    row.rmRemove = remove
+    row.rmId = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    row.rmId:SetPoint("RIGHT", remove, "LEFT", -10, 0)
+    row.rmId:SetJustifyH("RIGHT")
 end
 
 --- The remove mark: the Ka0s `close` art in the skin's bad color, the client's while the skin gives
@@ -291,23 +281,10 @@ local function paintRemove(row)
     end
 end
 
-local function newList(count)
-    local W = widgets()
-    if not W then return nil end
-    return W.ReorderList({
-        stride = ROW_STRIDE, boundary = count, onMove = moveChip, owner = NS.name,
-        handleIcon = NS.Icon(HANDLE_ICON), handleTooltip = L["Drag to reorder"],
-    })
-end
-
---- One spell's row: an AceGUI slot the scroll lays out, holding a raw frame the list drags.
-local function drawRow(ctx, scroll, list, index, id)
-    local slot = NS.AceGUI:Create("SimpleGroup")
-    slot:SetLayout(nil)
-    slot:SetFullWidth(true)
-    slot:SetHeight(ROW_STRIDE)
-    scroll:AddChild(slot)
-    local row = acquireRow(slot.frame or slot.content)
+--- The list's `bind`: data row `index`, spell `shownIds[index]`, its icon, name and ID, and the
+--- drag's spec (every spell drags).
+local function bindRow(row, index)
+    local id = shownIds[index]
     local name, icon, known = spellFace(id)
     -- The spell, its words and its art are kept on the row too: what a test (and /dump) reads back.
     row.rmIndex, row.rmSpell, row.rmText, row.rmArt = index, id, name, icon
@@ -319,10 +296,44 @@ local function drawRow(ctx, scroll, list, index, id)
         NS.Skin.Text(row.rmId, "disabled", PANEL_TEXT)
     end
     paintRemove(row)
-    ctx.rmChipRows[#ctx.rmChipRows + 1] = row
-    if list then
-        list:AddRow(row, { draggable = true, ghostText = name, height = ROW_H, ghostIcon = icon })
-    end
+    return { draggable = true, ghostText = name, ghostIcon = icon }
+end
+
+--- The list, built once on `parent` (LibKa0s#161: a pool that owns its rows and binds them again).
+local function ensureList(W, parent)
+    if chipList then return chipList end
+    chipList = W.ReorderPool(parent, {
+        stride = ROW_STRIDE, rowHeight = ROW_H, owner = NS.name,
+        count = function() return #shownIds end,
+        boundary = function() return #shownIds end,
+        create = createRow, bind = bindRow, onMove = moveChip,
+        handleIcon = NS.Icon(HANDLE_ICON), handleTooltip = L["Drag to reorder"],
+    })
+    return chipList
+end
+
+--- The spells as a drag list on one AceGUI slot as tall as its rows (and the gap the last row's
+--- stride kept below it). Nothing is drawn for an empty list, or without LibKa0s-Widgets.
+local function drawList(ctx, scroll, shown)
+    local W = widgets()
+    if #shown == 0 or not W then return end
+    shownIds = shown
+    local slot = NS.AceGUI:Create("SimpleGroup")
+    slot:SetLayout(nil)
+    slot:SetFullWidth(true)
+    scroll:AddChild(slot)
+    local parent = slot.content or slot.frame
+    local list = ensureList(W, parent)
+    local f = list.frame
+    f:SetParent(parent)
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
+    f:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
+    f:Show()
+    list:Refresh()
+    slot:SetHeight(list:Height() + (ROW_STRIDE - ROW_H))
+    ctx.rmChipList = list
+    for i = 1, list.count do ctx.rmChipRows[i] = list.frames[i] end
 end
 
 --- The note over the list: whose spells these are, and what an edit does.
@@ -347,10 +358,8 @@ function NS.RenderSpellChipList(ctx)
     end
     H.TextRow(ctx, listNote(c), { fontObject = "GameFontDisableSmall", gapBelow = true })
     local shown = CM.SpellChips(c)
-    local list = #shown > 0 and newList(#shown) or nil
-    ctx.rmChipList, ctx.rmChipRows = list, {}
-    for i, id in ipairs(shown) do drawRow(ctx, scroll, list, i, id) end
-    if list then list:Finish(scroll.content or scroll.frame) end
+    ctx.rmChipRows = {}
+    drawList(ctx, scroll, shown)
     if #shown == 0 then H.TextRow(ctx, L["No spells yet: add one below."], { gapBelow = true }) end
     H.IdInput(ctx, nil, {
         kind = "spell",

@@ -429,23 +429,35 @@ test("settings: test_element_tick — the tick turns an element on at the end of
   end)
 end)
 
-test("settings: the element order list is canceled before the next render draws anything (options-ui-§18)", function()
+test("settings: the element order list leaves its slot before the next render clears it, and is bound again, not rebuilt (options-ui-§18, LibKa0s#161)", function()
+  -- red under: a list whose frame rides its AceGUI slot back into the pool on the clear, or one
+  -- rebuilt (a new ReorderList and new rows) on every render rather than the pool bound again.
   E.with(function()
     NS.SelectContainer(CM.Create("target"))
     local ctx = layoutTab()
     local first = ctx.rmOrderList
-    local cleared = false
+    assertTrue(type(first.Stats) == "function", "the list is LibKa0s-Widgets' ReorderPool")
+    local built = first:Stats().built
+    -- Where the list's frame is put, in order (the settings mock's frames keep no parent).
+    local parents, cleared = {}, false
+    rawset(first.frame, "SetParent", function(_, p) parents[#parents + 1] = { p = p, cleared = cleared } end)
     local savedClear = NS.Helpers.ClearScroll
     NS.Helpers.ClearScroll = function(...)
       cleared = true
-      assertTrue(first.dead, "the old controller is canceled before the scroll is cleared")
+      assertTrue(parents[1] ~= nil, "the list's frame left its slot before the scroll is cleared")
+      assertFalse(first:IsDragging(), "and no drag is in flight")
       return savedClear(...)
     end
     local ok, err = pcall(NS.__renderContainersPage, ctx)
     NS.Helpers.ClearScroll = savedClear
+    rawset(first.frame, "SetParent", nil)
+    assertTrue(#parents == 2 and parents[2].cleared and parents[2].p ~= parents[1].p,
+      "parked before the clear, then put on the new slot")
     if not ok then error(err, 0) end
     assertTrue(cleared, "the render cleared the scroll")
-    assertTrue(ctx.rmOrderList ~= first, "and built a new controller")
+    assertTrue(ctx.rmOrderList == first, "the same list is drawn again")
+    assertEqual(first:Stats().built, built, "and no row was made for it")
+    assertEqual(#ctx.rmOrderRows, 4, "every element still listed")
     ctx.activeSection, ctx.sectionTabs = "containers", {}
     NS.__renderContainersPage(ctx)
     assertTrue(ctx.rmOrderList == nil, "another tab leaves no live controller")
@@ -1255,6 +1267,24 @@ test("settings: test_spell_list_editor — the Spell chips tab lists the class's
       "the seeds were copied, then the dragged spell landed where it was dropped")
     assertNil(CM.Get(id).elements.spells.list.PRIEST, "no other class gained a list")
     assertEqual(table.concat(CM.SpellChips(CM.Get(id)), ","), table.concat(want, ","), "and the chips follow")
+  end)
+end)
+
+test("settings: test_spell_list_pool — the spell list is LibKa0s-Widgets' ReorderPool, bound again on a repaint, never rebuilt (LibKa0s#161)", function()
+  -- red under: the old ReorderList (a new controller and new rows on every render), or a repaint
+  -- that makes a row for a list no longer than the last.
+  E.with(function()
+    M.__context.classToken = "MAGE"
+    NS.SelectContainer(CM.Create("target"))
+    local ctx = spellsTab()
+    local list = ctx.rmChipList
+    assertTrue(list ~= nil and type(list.Stats) == "function", "the list is a ReorderPool")
+    local built = list:Stats().built
+    ctx = spellsTab()
+    assertTrue(ctx.rmChipList == list, "the same list is drawn again")
+    assertEqual(list:Stats().built, built, "and no row was made for it")
+    assertFalse(list:IsDragging(), "no drag in flight after a repaint")
+    assertEqual(#ctx.rmChipRows, list:Stats().count, "one row per spell")
   end)
 end)
 
