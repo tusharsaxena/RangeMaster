@@ -415,6 +415,16 @@ end
 -- 2026-12-20, the open timers (PL-R-RangeMaster MEASURE): each timed surface reads the clock at its
 -- start, at each named part and at Done, so its `api` count grew by 2 to 4; the diagnostics report
 -- gains its timing section (6 lines) and, the first time logging turns on, the long-frame watch's one frame.
+-- 2026-12-22, LibKa0s v1.138.0 (IR-RV-RangeMaster): the General page's Window tab measures 89514 bytes on
+-- both profiles (OptionsTabbed 5's kept-body bookkeeping and first-visit draw), so its byte ceiling
+-- moves 88800 -> 91400 (the measure plus about 2%).
+-- 2026-12-22, LibKa0s#161 (IR-R-RangeMaster): the element order and the spell list move from
+-- ReorderList to the pooled ReorderPool, built once and bound again. The first visit builds the pool
+-- (the list's frame, and each row's frame, handle and pixel-edged box): containersRailDisplay (the
+-- first Layout draw) measures api 32 and frames 22 on both profiles, so its ceiling moves api 29 -> 33
+-- and frames 19 -> 23; containersDisplayTabSpellchips (the spell list's first draw) measures 573051
+-- bytes, so 524100 -> 584600. A repaint makes no row: containersDisplayTabLayout falls from about
+-- 830000 to 317350 bytes, and its ceiling is held down to 323700 (the measure plus about 2%).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 149100, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 200, api = 0, widgets = 0, frames = 0 },
@@ -436,7 +446,7 @@ local BUDGET_CEIL = {
   aboutPageFirstOpen             = { bytes = 338800, api = 4, widgets = 33, frames = 0 },
   generalPageFirstOpen           = { bytes = 316800, api = 9, widgets = 26, frames = 7 },
   generalPageReshow              = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
-  generalTabWindow               = { bytes = 88800, api = 2, widgets = 8, frames = 0 },
+  generalTabWindow               = { bytes = 91400, api = 2, widgets = 8, frames = 0 },
   generalTabPresets              = { bytes = 708800, api = 2, widgets = 70, frames = 0 },
   generalTabAppearance           = { bytes = 523100, api = 2, widgets = 49, frames = 0 },
   generalTabMastercontrols       = { bytes = 240900, api = 2, widgets = 24, frames = 0 },
@@ -444,13 +454,13 @@ local BUDGET_CEIL = {
   containersPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   containersGeneralTabPosition   = { bytes = 252400, api = 6, widgets = 24, frames = 0 },
   containersGeneralTabGeneral    = { bytes = 656300, api = 6, widgets = 50, frames = 0 },
-  containersRailDisplay          = { bytes = 779100, api = 29, widgets = 33, frames = 19 },
+  containersRailDisplay          = { bytes = 779100, api = 33, widgets = 33, frames = 23 },
   containersDisplayTabFrame      = { bytes = 397400, api = 10, widgets = 38, frames = 0 },
   containersDisplayTabNumber     = { bytes = 344100, api = 6, widgets = 32, frames = 0 },
   containersDisplayTabText       = { bytes = 621600, api = 6, widgets = 62, frames = 0 },
   containersDisplayTabDot        = { bytes = 298000, api = 6, widgets = 27, frames = 0 },
-  containersDisplayTabSpellchips = { bytes = 524100, api = 15, widgets = 24, frames = 0 },
-  containersDisplayTabLayout     = { bytes = 846400, api = 6, widgets = 33, frames = 0 },
+  containersDisplayTabSpellchips = { bytes = 584600, api = 15, widgets = 24, frames = 0 },
+  containersDisplayTabLayout     = { bytes = 323700, api = 6, widgets = 33, frames = 0 },
   containersRailGeneral          = { bytes = 490000, api = 7, widgets = 50, frames = 0 },
   containersBannerSwitch         = { bytes = 497600, api = 7, widgets = 50, frames = 0 },
   containersStructuralWrite      = { bytes = 529200, api = 39, widgets = 50, frames = 0 },

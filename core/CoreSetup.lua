@@ -14,6 +14,33 @@ NS.LIBKA0S_MISSING = NS.L["The LibKa0s library is missing from this installation
 
 local lib = LibStub and LibStub("LibKa0s-Core-1.0", true)
 
+-- THE ICON CROP (skinning-§11, anti-pattern #140; R10 and R11 of Ka0sAddonsCommonTasks
+-- docs/2026-12-21-IS_REDESIGN_LK140). Every game icon this addon draws (the HUD's spell chips, the
+-- indicator's icon shape, the Spells tab's rows) is cropped the library's ICON_CROP, 0.08 a side,
+-- through Core's CropIcon and SetIcon, never a number of this addon's own. A degraded install gets
+-- the same two shapes with the same 0.08, so a spell icon still draws past its bevel. This addon has
+-- no player zoom setting, so Core's IconFloor has no reader here.
+if lib and lib.CropIcon and lib.SetIcon then
+    NS.ICON_CROP, NS.CropIcon, NS.SetIcon = lib.ICON_CROP, lib.CropIcon, lib.SetIcon
+else
+    NS.ICON_CROP = 0.08
+    function NS.CropIcon(tex, z)
+        if type(tex) ~= "table" or type(tex.SetTexCoord) ~= "function" then return false end
+        z = tonumber(z) or NS.ICON_CROP
+        tex:SetTexCoord(z, 1 - z, z, 1 - z)
+        return true
+    end
+    function NS.SetIcon(tex, icon, z)
+        if type(tex) ~= "table" or type(tex.SetTexture) ~= "function" then return false end
+        tex:SetTexture(icon)
+        local art = type(icon) == "number"
+            or (type(icon) == "string" and icon:lower():find("^interface[\\/]icons[\\/]") ~= nil)
+        if art then return NS.CropIcon(tex, z) end
+        tex:SetTexCoord(0, 1, 0, 1)
+        return false
+    end
+end
+
 if not lib then
     -- Degrade, never error. Settings files do `local print = NS.Print` at load, so a nil printer
     -- would take the settings UI with it and a no-op one would make /rm answer nothing. These are

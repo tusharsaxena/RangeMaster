@@ -894,3 +894,29 @@ test("render: test_unknown_chip_spell — a listed spell this client cannot name
     if not ok then error(err, 0) end
   end)
 end)
+
+test("render: test_hud_icons_cropped — the spell chips and the indicator's icon shape crop 0.08 a side, the shapes draw whole", function()
+  -- red under: a chip or an icon-shape indicator drawn uncropped (the bevel shows on the HUD), or a
+  -- shape glyph that keeps the icon's crop after a switch back from the icon shape (IR-R-RangeMaster).
+  withRenderer(function()
+    local id, _, inst = newContainer({ elements = {
+      spells = { enabled = true, list = { [NS.Compat.PlayerClass()] = { 999999 } } },
+      indicator = { enabled = true, shape = "icon" } } })
+    local chip = inst.elements.spells.chips[1]
+    local l, t, _, b = chip.icon:GetTexCoord()
+    assertEqual(l, 0.08, "the chip's left")
+    assertEqual(t, 0.08, "the chip's top")
+    assertTrue(math.abs(b - 0.92) < 1e-9, "the chip's bottom: " .. tostring(b))
+    local tex = inst.elements.indicator.tex
+    l, t = tex:GetTexCoord()
+    assertEqual(l, 0.08, "the icon shape's left")
+    assertEqual(t, 0.08, "the icon shape's top")
+    local cfg = CM.Get(id).elements.indicator
+    cfg.shape = "dot"
+    CM.RequestApply()
+    CM.FlushPending()
+    l, t = tex:GetTexCoord()
+    assertEqual(l, 0, "a shape glyph is drawn whole")
+    assertEqual(t, 0)
+  end)
+end)

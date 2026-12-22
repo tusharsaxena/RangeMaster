@@ -13,7 +13,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 |---|---|---|
 | INSTALL-1..10 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it, the first-run prompts waiting for idle after login |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
-| PANEL-1..5 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed |
+| PANEL-1..6 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0 |
 | PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..17 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out |
@@ -23,8 +23,8 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
-| DRAW-1..12 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow |
-| CONT-1..21 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode |
+| DRAW-1..13 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08 |
+| CONT-1..23 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08 |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
 | PRESET-1..6 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
@@ -156,6 +156,14 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   first-run skin picker you have closed, open General, change **Font outline** on the Skin tab and
   press the header **Defaults** → Font outline is back to its default; `/reload` → the skin picker does
   not open. **Fail:** the Choose a skin window opening after the reload. Result: pass (owner-marked 2026-12-16)
+- **PANEL-6. Window titles and kept tab bodies (IR-R-RangeMaster, LibKa0s v1.138.0: #140, #160).**
+  Open the preset picker (`/rm preset`), a band set dialog (Band sets → New…), `/rm debug` and the sim
+  step panel (`/rm sim panel`) → each title is centered while it fits and never runs under the marks at
+  its right; drag a window narrower where it allows → a title that no longer fits slides left and ends
+  in an ellipsis. In General, visit Master controls, Window, Presets and Skin, then go back to each →
+  each tab shows its rows at once, as you left them; change the profile (Profiles) or the skin and go
+  back → the tab shows the new values. **Fail:** a title clipped under a mark or off-center while it
+  fits, a tab drawn blank or stale after a profile or skin change. Result:
 
 ## Profiles
 
@@ -572,6 +580,13 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   Switch to High Contrast → the number, text and caption wear a black shadow one pixel down and right,
   as under Azeroth, not a heavy two-pixel block. **Fail:** a doubled, two-pixel shadow under High
   Contrast. Result:
+- **DRAW-13. Spell icons cropped (IR-R-RangeMaster; the owner's R10 of 2026-12-21, 0.08 a side).**
+  A container with Show spell chips on, and a second with Show dot on and its Shape **Spell icon**,
+  on a target → every chip and the dot's spell icon show no gray bevel at their edges (cropped 8% a
+  side, a hair tighter than before on the dot, which drew the whole icon), the chip edges still drawn.
+  Switch the dot's Shape back to Dot, then Bar → the dot draws whole, the bar a full flat strip, with
+  nothing cut from either. Both clients. **Fail:** a bevel line at an icon's edge, a dot or ring with
+  its rim cut off, a bar thinner than its frame. Result:
 
 ## Containers page
 
@@ -704,6 +719,20 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   character knows as in range; /rm sim walks a target out and back, so you see each one lit, dimmed and with no
   answer.* (TS-4). **Fail:** a chip row that waits for a target, a `/reload` or a Test mode toggle to
   follow an edit, a second row, the strip narrower than the chips, or no note naming `/rm sim`. Result: pass (owner-marked 2026-12-16)
+- **CONT-22. Both drag lists on the pooled list (IR-R-RangeMaster, LibKa0s#161).** Display → Layout →
+  Element order: drag an element turned on below another, tick one on and cross one off → each lands
+  where the list shows, the dimmed ones below with no handle, and the gap under the list as before.
+  Start a drag and, holding it, switch to the Frame tab → the drag ends with no move; back on Layout
+  → the list draws at once with no row missing. Switch the container in the banner and the skin
+  (General → Skin) → the list repaints in place. Display → Spell chips: drag a spell, remove one and
+  add one → the chips follow; select a container whose list is shorter, then longer → the rows match
+  the list each time, with no stray row below. **Fail:** a row drawn twice or left over from another
+  container, a handle on a dimmed element, a drag that survives a tab switch, a list overlapping the
+  add box. Result:
+- **CONT-23. The Spell list's icons cropped (IR-R-RangeMaster; the owner's R10 of 2026-12-21).**
+  Display → Spell chips → each row's spell icon (and the question mark of an unknown spell) shows no
+  gray bevel at its edge, cropped 8% a side as the HUD chips are. **Fail:** a bevel line at an icon's
+  edge. Result:
 
 ## Band sets page
 
@@ -1398,3 +1427,4 @@ set both durations to 1.0 first, and put them back after.
 | MODES-17 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-1 and TS-2; the pre-release run), 2026-12-16 | a display that fades out as Test mode or a sweep ends now keeps that preview's strip until its fade-out ends, and a live show mid-fade takes it off at once; an All nameplates stand-in fades out with the others when a preview or the unlock ends; not seen in a client yet, on either client |
 | FADE-10 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-3; the pre-release run), 2026-12-16 | a sweep stopped and started again, and the unlock locked and unlocked again, while the containers fade, and the unlock's own fades, have not been seen in a client yet, on either client |
 | INSTALL-10, PERF-1..7 | the perf loads and windows run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-RangeMaster; LibKa0s v1.137.0, standard v2.136.0 performance-§13), 2026-12-20 | the first-run prompts waiting for idle after login and for the frame after combat ends, the open timers' `[TIMING]` lines on the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics `timing` section and the long-frame watch have not been seen in a client yet, on either client; INSTALL-2's steps are unchanged, but its picker now opens about 5 s after the loading screen |
+| PANEL-6, DRAW-13, CONT-22, CONT-23 | the Item Search redesign and LibKa0s #140+ rollout (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-RangeMaster; LibKa0s v1.138.0), 2026-12-22 | window titles bounded (#140) and kept tab bodies (#160) on the library, the HUD's spell chips and the dot's Spell icon shape cropped 0.08 (drawn whole before), the Spell list's icons moved from 0.07 to 0.08, and both Display drag lists moved to the pooled `ReorderPool` (#161) have not been seen in a client yet, on either client |

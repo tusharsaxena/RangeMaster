@@ -48,9 +48,15 @@ How each one works, its seams and its edge cases: `docs/data-flow.md`, *Componen
 ### Libraries
 
 Everything is vendored under `libs/`: LibStub and CallbackHandler, the Ace3 stack, LibSharedMedia,
-LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.137.0 (whole, its icons and sounds pruned to
-`CLAUDE.md`'s declarations) and LibRangeCheck-3.0 MINOR 39 (commit and source in root
+LibDataBroker and LibDBIcon (the launcher), LibKa0s v1.138.0 (whole, its icons and sounds pruned to
+`CLAUDE.md`'s declarations, its Forever data files left out: `LibKa0s forever: no.`) and LibRangeCheck-3.0 MINOR 39 (commit and source in root
 `DEPENDENCIES.md`). Which LibKa0s modules are wired, one setup file each: `docs/module-map.md`.
+
+Every game icon the addon draws (the HUD's spell chips, the dot's Spell icon shape and the Spell
+list's rows) is cropped 0.08 a side through Core's `SetIcon`, bound as `NS.SetIcon` in
+`core/CoreSetup.lua` (skinning-§11, the owner's R10 of 2026-12-21); the shape glyphs and the flat bar
+go through the same call and draw whole. There is no player icon zoom setting, so nothing reads
+`IconFloor`. `tests/test_icon_rule.lua` guards against a hand-written crop.
 
 ## Module Map
 

@@ -61,14 +61,14 @@ local addonName, NS = ...
 -- allows a face in place of one. defaults/Profile.lua's template holds every companion false (the owner, 2026-11-23, over R-2).
 --
 -- THE ELEMENT ORDER IS DRAGGED (options-ui-§18): its order is the setting, so the Layout tab draws it
--- as LibKa0s-Widgets' ReorderList, one row per element, and a drop writes the new order through the
--- row `container.elements.order`. That row is skipRender (the list is its surface) and reads and
+-- as LibKa0s-Widgets' ReorderPool (LibKa0s#161), one row per element, and a drop writes the new order
+-- through the row `container.elements.order`. That row is skipRender (the list is its surface) and reads and
 -- takes the order as names, comma-separated, so `/rm set container.elements.order number,text` works:
 -- the names given go first, in that order, and the rest keep theirs. The stored value is an array,
 -- which NS.CM.SetField accepts only as an arrangement of the four elements (NS.CM.IsElementOrder).
--- The list's controller is canceled at the top of every Containers render, before the scroll is
--- cleared (NS.CancelElementOrder, called by settings/Containers.lua), because its handles and row
--- boxes sit on frames the clear hands back to AceGUI's pool.
+-- The list is built once and only bound again on each render. Its frame is taken off its AceGUI slot
+-- at the top of every Containers render, before the scroll is cleared (NS.CancelElementOrder, called
+-- by settings/Containers.lua), so the clear never hands it back to AceGUI's pool with the slot.
 --
 -- THE DOT'S STYLE IS PICKED FROM TILES, the same way: the row `container.elements.indicator.style`
 -- is skipRender (the tiles are its surface, drawn after its `Style` subgroup's heading) and stays a
@@ -423,11 +423,15 @@ local HANDLE_ICON = "segment"
 local ON_TEX, OFF_TEX = "Interface\\RaidFrame\\ReadyCheck-Ready", "Interface\\RaidFrame\\ReadyCheck-NotReady"
 local PANEL_TEXT = { panel = true }
 
-local rowPool, rowAttic = {}, nil
+local rowAttic = nil
+-- The element order's pooled list (LibKa0s-Widgets' ReorderPool, LibKa0s#161): built on the first
+-- render, then kept and only bound again. `shownNames` is what its rows bind: the names as the list
+-- shows them, written by renderOrder before each Refresh.
+local orderList, shownNames = nil, {}
 
 local function widgets()
     local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
-    return (W and W.ReorderList) and W or nil
+    return (W and W.ReorderPool) and W or nil
 end
 
 local function attic()
@@ -438,23 +442,19 @@ local function attic()
     return rowAttic
 end
 
---- Stop the last render's drag, give its handles and boxes back, and take this file's rows off the
---- AceGUI frames they sat on. Called before the Containers page clears its scroll.
+--- End the last render's drag and take the list's frame off the AceGUI slot it sat on, onto the
+--- attic, the list itself kept for the next render. Called before the Containers page clears its
+--- scroll.
 function NS.CancelElementOrder(ctx)
     if not ctx then return end
-    if ctx.rmOrderList then
-        ctx.rmOrderList:Cancel()
-        ctx.rmOrderList = nil
+    if orderList then
+        orderList:Cancel()
+        local f = orderList.frame
+        f:Hide()
+        f:ClearAllPoints()
+        f:SetParent(attic())
     end
-    for i = #(ctx.rmOrderRows or {}), 1, -1 do
-        local row = ctx.rmOrderRows[i]
-        ctx.rmOrderRows[i] = nil
-        row.rmName = nil
-        row:Hide()
-        row:ClearAllPoints()
-        row:SetParent(attic())
-        rowPool[#rowPool + 1] = row
-    end
+    ctx.rmOrderList, ctx.rmOrderRows = nil, nil
 end
 
 --- Whether element `name` of the selected container is turned on.
@@ -519,35 +519,25 @@ local function glyphTipHide(glyph)
     if Tip and Tip.HideFor then Tip.HideFor(GameTooltip, glyph) end
 end
 
---- A row frame, from the free list or newly built, filling `parent`'s top.
-local function acquireRow(parent)
-    local row = table.remove(rowPool)
-    if not row then
-        row = CreateFrame("Frame", nil, parent)
-        row:SetHeight(ROW_H)
-        local glyph = CreateFrame("Button", nil, row)
-        glyph:SetSize(18, 18)
-        glyph:SetPoint("LEFT", row, "LEFT", GLYPH_X, 0)
-        glyph:EnableMouse(true)
-        -- The name is read off the row at click time: a pooled row is re-pointed every render.
-        glyph.rmRow = row
-        glyph:SetScript("OnClick", function(self)
-            local name = self.rmRow.rmName
-            if name then toggleElement(name) end
-        end)
-        glyph:SetScript("OnEnter", glyphTip)
-        glyph:SetScript("OnLeave", glyphTipHide)
-        row.rmGlyph = glyph
-        row.rmLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        row.rmLabel:SetPoint("RIGHT", row, "RIGHT", -12, 0)
-        row.rmLabel:SetJustifyH("RIGHT")
-    end
-    row:SetParent(parent)
-    row:ClearAllPoints()
-    row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
-    row:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
-    row:Show()
-    return row
+--- The list's `create`: one row's tick and name, built once when the pool grows. Its handle and box
+--- are the library's.
+local function createRow(row)
+    local glyph = CreateFrame("Button", nil, row)
+    glyph:SetSize(18, 18)
+    glyph:SetPoint("LEFT", row, "LEFT", GLYPH_X, 0)
+    glyph:EnableMouse(true)
+    -- The name is read off the row at click time: a pooled row is bound again every render.
+    glyph.rmRow = row
+    glyph:SetScript("OnClick", function(self)
+        local name = self.rmRow.rmName
+        if name then toggleElement(name) end
+    end)
+    glyph:SetScript("OnEnter", glyphTip)
+    glyph:SetScript("OnLeave", glyphTipHide)
+    row.rmGlyph = glyph
+    row.rmLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    row.rmLabel:SetPoint("RIGHT", row, "RIGHT", -12, 0)
+    row.rmLabel:SetJustifyH("RIGHT")
 end
 
 --- The tick or the cross on `row`: the Ka0s mark in the skin's good or bad color, the client's art
@@ -563,37 +553,34 @@ local function paintGlyph(row, on)
     end
 end
 
-local function newList(boundary)
-    local W = widgets()
-    if not W then return nil end
-    return W.ReorderList({
-        stride = ROW_STRIDE, boundary = boundary, onMove = moveElement, owner = NS.name,
-        handleIcon = NS.Icon(HANDLE_ICON), handleTooltip = L["Drag to reorder"],
-    })
-end
-
---- One element's row: an AceGUI slot the scroll lays out, holding a raw frame the list drags.
-local function drawRow(ctx, scroll, list, name)
-    local slot = NS.AceGUI:Create("SimpleGroup")
-    slot:SetLayout(nil)
-    slot:SetFullWidth(true)
-    slot:SetHeight(ROW_STRIDE)
-    scroll:AddChild(slot)
-    local row = acquireRow(slot.frame or slot.content)
+--- The list's `bind`: data row `index` of the shown order, its tick, its name and the drag's spec
+--- (only the elements turned on drag; the others are dimmed).
+local function bindRow(row, index)
+    local name = shownNames[index]
     local on = isOn(name)
     row.rmName = name
     paintGlyph(row, on)
     local text = ELEMENT_NAMES[name]
     row.rmLabel:SetText(text)
     if NS.Skin and NS.Skin.Text then NS.Skin.Text(row.rmLabel, on and "accent" or "disabled", PANEL_TEXT) end
-    ctx.rmOrderRows[#ctx.rmOrderRows + 1] = row
-    if list then
-        list:AddRow(row, { draggable = on, dimmed = not on, ghostText = text, height = ROW_H,
-            ghostIcon = NS.Icon(on and "confirm" or "close") })
-    end
+    return { draggable = on, dimmed = not on, ghostText = text, ghostIcon = NS.Icon(on and "confirm" or "close") }
 end
 
---- The Layout tab's foot: the element order as a drag list.
+--- The list, built once on `parent` (LibKa0s#161: a pool that owns its rows and binds them again).
+local function ensureList(W, parent)
+    if orderList then return orderList end
+    orderList = W.ReorderPool(parent, {
+        stride = ROW_STRIDE, rowHeight = ROW_H, owner = NS.name,
+        count = function() return #shownNames end,
+        boundary = function(rl) return rl.rmBoundary end,
+        create = createRow, bind = bindRow, onMove = moveElement,
+        handleIcon = NS.Icon(HANDLE_ICON), handleTooltip = L["Drag to reorder"],
+    })
+    return orderList
+end
+
+--- The Layout tab's foot: the element order as a drag list, on one AceGUI slot as tall as its rows
+--- (and the gap the last row's stride kept below it).
 local function renderOrder(ctx)
     local c = NS.SelectedContainer()
     local scroll = H.EnsureScroll(ctx)
@@ -601,11 +588,27 @@ local function renderOrder(ctx)
     H.Section(ctx, ORDER_LABEL)
     H.TextRow(ctx, L["Drag an element by its handle to change where it is drawn. Click the tick or the cross to turn an element on or off."],
         { fontObject = "GameFontDisableSmall", gapBelow = true })   -- over the drag list (LibKa0s#127)
+    local W = widgets()
+    if not W then return end
     local order, boundary = shownOrder()
-    local list = newList(boundary)
+    shownNames = order
+    local slot = NS.AceGUI:Create("SimpleGroup")
+    slot:SetLayout(nil)
+    slot:SetFullWidth(true)
+    scroll:AddChild(slot)
+    local parent = slot.content or slot.frame
+    local list = ensureList(W, parent)
+    local f = list.frame
+    f:SetParent(parent)
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
+    f:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
+    f:Show()
+    list.rmBoundary = boundary
+    list:Refresh()
+    slot:SetHeight(list:Height() + (ROW_STRIDE - ROW_H))
     ctx.rmOrderList, ctx.rmOrderRows = list, {}
-    for _, name in ipairs(order) do drawRow(ctx, scroll, list, name) end
-    if list then list:Finish(scroll.content or scroll.frame) end
+    for i = 1, list.count do ctx.rmOrderRows[i] = list.frames[i] end
 end
 
 -- ── the style tiles ─────────────────────────────────────────────────────────────────────────

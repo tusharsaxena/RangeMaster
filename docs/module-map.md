@@ -22,7 +22,7 @@ runner's load list to the TOC.
 | `core/MediaSetup.lua` | `LibKa0s-Media-1.0`: `NS.Icon`, `NS.MediaFont`, the one `RegisterLSM`. LOAD-BEARING: before Constants |
 | `core/Constants.lua` | Fallback media, `FONT_MONO`, the logo paths, `BRAND`, `MINIMAP_PATH`, `INDICATOR_PATH`, the band color ramp and `HexColor`, `LAYERS` (the HUD and the picker strata, the level ladder with `ELEMENT`, the per-instance `BASE` / `STRIDE` / `SLOTS` and the Frame level `FLOOR`) |
 | `core/State.lua` | Session-only state: `debug`, `testMode`, `simMode`, `rejectedEvents` |
-| `core/CoreSetup.lua` | `LibKa0s-Core-1.0`: `NS.Print` / `NS.Printf`, `SafeToString`, `ResolveColor`, `SafeRegister*`, `SKIN`, the one `NS.MakeCloseButton` wrapper. LOAD-BEARING |
+| `core/CoreSetup.lua` | `LibKa0s-Core-1.0`: `NS.Print` / `NS.Printf`, `SafeToString`, `ResolveColor`, `SafeRegister*`, `SKIN`, the one `NS.MakeCloseButton` wrapper, and the icon crop (`NS.ICON_CROP`, `NS.CropIcon`, `NS.SetIcon`: Core's own, 0.08 a side, skinning-§11). LOAD-BEARING |
 | `core/SkinSetup.lua` | `LibKa0s-Skin-1.0`: the owner registered at load, the skin choice seam, the first-run picker (preview in Test mode) and `/rm skin`. LOAD-BEARING |
 | `core/Bus.lua` | `LibKa0s-Bus-1.0`: `NS.bus`, the strict `NS.MSG` catalog, tracked `NS.NewBusTarget()`. LOAD-BEARING |
 | `core/LifecycleSetup.lua` | `LibKa0s-Lifecycle-1.0`: the one latch, `StandDown` / `StandUp`, `NS.SyncEnabledHold`. LOAD-BEARING: before PerfSetup |
@@ -73,7 +73,7 @@ runner's load list to the TOC.
 | `settings/General.lua` | The General page: Master controls (composed; the `locked` row shows the screen drag strips), the Window tab (the library's `FadeRows`, `general.*`), the Presets tab and the Skin tab |
 | `settings/Containers.lua` | The Containers page: the banner (picker, New container), the nav rail (`NS.RegisterContainerSection`), the General entry's rows (Enable, Name and what it tracks, Visibility, Sounds, Position) and acts (Duplicate, Delete, Copy settings from, Pick on screen); `NS.ContainerValues`, `NS.RequestPanelRefresh`, `NS.ShowContainer`, `NS.NewContainer`, `NS.DeleteContainer`, `NS.PickFrameForSelected`, `NS.BandRibbon` (the `/rm bands` chat line). LOAD-BEARING: before `settings/Containers_Display.lua` |
 | `settings/Containers_Display.lua` | The Display entry: Layout (Arrangement, Size and opacity, and the Element order drag list, `NS.CancelElementOrder`), Frame (the composed border block with Border opacity, the background pair), Number (Reading, with Number and text on one line, and the composed Font block), Text (the composed Font block, then Caption: the `container.label.*` caption rows and their composed Font block), Dot (Shape and size, the Style tiles, `NS.ReleaseStyleTiles`, and its composed color pair) and Spell chips (its three rows; the Spell list below them is `settings/Containers_SpellChips.lua`'s) |
-| `settings/Containers_SpellChips.lua` | The Spell chips tab's Spell list (RangeMaster#14): the `container.elements.spells.list` row (skipRender; IDs as text on the CLI, `default` back to the seeds) and the editor under the tab's rows: a `ReorderList` of the logged-in class's spells (seeds until a list is stored), a remove mark per row, the library's `IdInput` add box and Use class defaults; `NS.RenderSpellChipList`, `NS.CancelSpellChipList`. After `settings/Containers_Display.lua`, which reaches it at render time |
+| `settings/Containers_SpellChips.lua` | The Spell chips tab's Spell list (RangeMaster#14): the `container.elements.spells.list` row (skipRender; IDs as text on the CLI, `default` back to the seeds) and the editor under the tab's rows: a `ReorderPool` of the logged-in class's spells (seeds until a list is stored), a remove mark per row, the library's `IdInput` add box and Use class defaults; `NS.RenderSpellChipList`, `NS.CancelSpellChipList`. After `settings/Containers_Display.lua`, which reaches it at render time |
 | `settings/BandSetDialogs.lua` | The Band sets page's three dialogs in one companion window (MODAL, toplevel, close mark only): New… (`NS.ShowNewBandSetDialog`), Copy bands from… (`NS.ShowCopyBandsDialog`) and Restore <Preset> preset… (`NS.ShowRestoreBandSetDialog`), and the one-level Undo after a copy or a restore (`NS.UndoBandSets`, `/rm bands undo`) |
 | `settings/BandSets.lua` | The Band sets page: the header (the grouped picker of your sets and every shipped preset, New…, Duplicate, Copy bands from…, Delete…, and the origin line with Restore preset… or, on a preset viewed read-only, Use this preset… and Copy into a set of mine…), General (`bandSet.*` rows, with Used by under Name and matching) and the Bands tab (a side rail of one entry per band with Add band and Remove band side by side under it, the selected band's host editor beside it); `NS.ShowBandSet`, `NS.DeleteBandSet`, `NS.BandSetsPage` |
 | `settings/Presets.lua` | The General page's Presets tab (`NS.PRESETS_TAB`), `NS.ConfirmPreset`, `NS.ApplyPresetNow`, `NS.UndoPreset`, the preset picker window (`NS.MaybeShowPresetPicker`, `NS.ShowPresetPicker`, `NS.HidePresetPicker`, `NS.PresetPickerCombat`) and `NS.OpenGeneralTab` |
@@ -87,7 +87,7 @@ instances and the spell chips). Widgets is read where it is drawn, as the librar
 widgets are: `W.Bar` for the bar indicator (`modules/Elements_Indicator.lua`, a flat strip without
 it), the drag strip on unlocked containers, placed by its place spec (`modules/Anchors_Screen.lua`),
 the TestStrip a container wears in Test mode and Sim mode (`modules/Container.lua`), the Element
-order `ReorderList` (`settings/Containers_Display.lua`) and the spell list's (`settings/Containers_SpellChips.lua`, with the Options `IdInput` add box), the preset picker's `Dropdown`
+order `ReorderPool` (`settings/Containers_Display.lua`; LibKa0s#161, built once and bound again on each render) and the spell list's (`settings/Containers_SpellChips.lua`, with the Options `IdInput` add box), the preset picker's `Dropdown`
 (`settings/Presets.lua`) and the title marks (`HeaderButtons`) of the preset picker and the Band sets
 dialogs (`settings/BandSetDialogs.lua`), and the fader (`WidgetsFade`, LibKa0s v1.134.0): its config
 registered in `core/RangeMaster.lua`, the screen containers (`modules/Container.lua`), the preset
@@ -95,7 +95,8 @@ picker and the band set dialog routed through it. Tooltip is read
 the same way: `ShowLines` and `HideFor` draw and hide the element tick's tooltip
 (`settings/Containers_Display.lua`). Sim is wired in `modules/Sim.lua` (Sim mode's sweep, on an
 empty seam). Vendored but not yet wired (normal: adoption is per module): Role, Item, Glow, Callout,
-Charts, IconBrowser, Toast, WaypointArrow, Feed, ForeverDB, TooltipBlock, Verdict, Export and Recipes.
+Charts, IconBrowser, Toast, WaypointArrow, Feed, TooltipBlock, Verdict and Export (the Forever data
+files, ForeverDB and Recipes among them, are not vendored: `LibKa0s forever: no.`, LibKa0s#153).
 
 ## Media
 

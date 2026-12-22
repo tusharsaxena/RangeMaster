@@ -154,7 +154,10 @@ if not lib then
         if type(ctx) == "table" and type(fn) == "function" then fn(ctx) end
     end
     Helpers.ForgetTabs        = function() end
-    Helpers.NavRail           = function() end
+    -- KeepProbe, new at LibKa0s v1.138.0 (OptionsTabbed minor 5): with nothing kept there is no
+    -- body to probe, so the probe is a no-op, as the live one is outside a kept draw.
+    Helpers.KeepProbe         = function() end
+    Helpers.NavRail          = function() end
     Helpers.SideTabs          = function() end
     Helpers.KeybindingsTab     = function() return nil end
     Helpers.KeybindRows        = function() return nil end

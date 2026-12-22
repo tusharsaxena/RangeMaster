@@ -242,7 +242,7 @@ Total.
 - number: a known state with no far bound and no near bound reads unknown, not 0
 - number: every format writes the bracket trimmed to the drawn band's span (the owner, 2026-11-24)
 
-### test_container_render.lua (44)
+### test_container_render.lua (45)
 
 - render: an enabled container gets one pooled instance, watching its unit, drawn at once
 - render: Release returns the frame to the pool cleanly, and the next Acquire reuses it
@@ -288,6 +288,7 @@ Total.
 - render: a stored container draws at login, whatever the skin settings are
 - render: a container with no stored chip list draws the logged-in character's class chips
 - render: test_unknown_chip_spell — a listed spell this client cannot name draws the question mark and reads as unknown
+- render: test_hud_icons_cropped — the spell chips and the indicator's icon shape crop 0.08 a side, the shapes draw whole
 
 ### test_container_art.lua (2)
 
@@ -801,7 +802,7 @@ Total.
 - the General page draws Master controls first, then Window, Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (48)
+### test_settings_containers.lua (49)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -820,7 +821,7 @@ Total.
 - settings: test_element_order_paths_get_set — /rm get|set container.elements.order reads and moves the selected container's elements
 - settings: the Display entry's Layout tab draws the element order as a drag list, and a drop writes through the writer
 - settings: test_element_tick — the tick turns an element on at the end of the drawn ones, the cross off at the head of the rest
-- settings: the element order list is canceled before the next render draws anything (options-ui-§18)
+- settings: the element order list leaves its slot before the next render clears it, and is bound again, not rebuilt (options-ui-§18, LibKa0s#161)
 - settings: test_position_rows — each attach mode reads as AuraMaster's: its anchor point, this container's, then X and Y
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
 - settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
@@ -847,6 +848,7 @@ Total.
 - settings: the Layout tab has no flush note (the element order's note over its drag list)
 - settings: the General tab has no flush note (the Sounds note over the acts)
 - settings: test_spell_list_editor — the Spell chips tab lists the class's seeds, and a drag stores the class's own list through the writer
+- settings: test_spell_list_pool — the spell list is LibKa0s-Widgets' ReorderPool, bound again on a repaint, never rebuilt (LibKa0s#161)
 - settings: test_spell_list_remove_add_defaults — remove, add by ID, and Use class defaults return to the seeds
 - settings: test_spell_chips_tab_names_the_sweep — the Spell chips tab draws a note naming /rm sim, above the Spell list
 - settings: test_spell_list_unknown_row — a stored spell this client cannot name is listed as unknown, with its ID
@@ -1004,6 +1006,12 @@ Total.
 ### test_glyphs.lua (1)
 
 - glyphs: display strings use only characters every shipped skin face draws
+
+### test_icon_rule.lua (3)
+
+- icon: the crop seam is Core's own, 0.08 a side
+- icon: a degraded install crops game icon art 0.08 and draws the rest whole
+- icon: no hand-written crop is left in the addon's own Lua
 
 ### test_locale.lua (4)
 
@@ -1226,7 +1234,7 @@ Total.
 | test_presets.lua | 17 |
 | test_seed.lua | 12 |
 | test_number_format.lua | 6 |
-| test_container_render.lua | 44 |
+| test_container_render.lua | 45 |
 | test_container_art.lua | 2 |
 | test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
@@ -1256,7 +1264,7 @@ Total.
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
-| test_settings_containers.lua | 48 |
+| test_settings_containers.lua | 49 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 19 |
@@ -1266,6 +1274,7 @@ Total.
 | test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
 | test_glyphs.lua | 1 |
+| test_icon_rule.lua | 3 |
 | test_locale.lua | 4 |
 | test_docs.lua | 8 |
 | test_prose.lua | 16 |
@@ -1286,4 +1295,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1000** |
+| **Total** | **1005** |

@@ -429,23 +429,35 @@ test("settings: test_element_tick — the tick turns an element on at the end of
   end)
 end)
 
-test("settings: the element order list is canceled before the next render draws anything (options-ui-§18)", function()
+test("settings: the element order list leaves its slot before the next render clears it, and is bound again, not rebuilt (options-ui-§18, LibKa0s#161)", function()
+  -- red under: a list whose frame rides its AceGUI slot back into the pool on the clear, or one
+  -- rebuilt (a new ReorderList and new rows) on every render rather than the pool bound again.
   E.with(function()
     NS.SelectContainer(CM.Create("target"))
     local ctx = layoutTab()
     local first = ctx.rmOrderList
-    local cleared = false
+    assertTrue(type(first.Stats) == "function", "the list is LibKa0s-Widgets' ReorderPool")
+    local built = first:Stats().built
+    -- Where the list's frame is put, in order (the settings mock's frames keep no parent).
+    local parents, cleared = {}, false
+    rawset(first.frame, "SetParent", function(_, p) parents[#parents + 1] = { p = p, cleared = cleared } end)
     local savedClear = NS.Helpers.ClearScroll
     NS.Helpers.ClearScroll = function(...)
       cleared = true
-      assertTrue(first.dead, "the old controller is canceled before the scroll is cleared")
+      assertTrue(parents[1] ~= nil, "the list's frame left its slot before the scroll is cleared")
+      assertFalse(first:IsDragging(), "and no drag is in flight")
       return savedClear(...)
     end
     local ok, err = pcall(NS.__renderContainersPage, ctx)
     NS.Helpers.ClearScroll = savedClear
+    rawset(first.frame, "SetParent", nil)
+    assertTrue(#parents == 2 and parents[2].cleared and parents[2].p ~= parents[1].p,
+      "parked before the clear, then put on the new slot")
     if not ok then error(err, 0) end
     assertTrue(cleared, "the render cleared the scroll")
-    assertTrue(ctx.rmOrderList ~= first, "and built a new controller")
+    assertTrue(ctx.rmOrderList == first, "the same list is drawn again")
+    assertEqual(first:Stats().built, built, "and no row was made for it")
+    assertEqual(#ctx.rmOrderRows, 4, "every element still listed")
     ctx.activeSection, ctx.sectionTabs = "containers", {}
     NS.__renderContainersPage(ctx)
     assertTrue(ctx.rmOrderList == nil, "another tab leaves no live controller")
@@ -1258,6 +1270,24 @@ test("settings: test_spell_list_editor — the Spell chips tab lists the class's
   end)
 end)
 
+test("settings: test_spell_list_pool — the spell list is LibKa0s-Widgets' ReorderPool, bound again on a repaint, never rebuilt (LibKa0s#161)", function()
+  -- red under: the old ReorderList (a new controller and new rows on every render), or a repaint
+  -- that makes a row for a list no longer than the last.
+  E.with(function()
+    M.__context.classToken = "MAGE"
+    NS.SelectContainer(CM.Create("target"))
+    local ctx = spellsTab()
+    local list = ctx.rmChipList
+    assertTrue(list ~= nil and type(list.Stats) == "function", "the list is a ReorderPool")
+    local built = list:Stats().built
+    ctx = spellsTab()
+    assertTrue(ctx.rmChipList == list, "the same list is drawn again")
+    assertEqual(list:Stats().built, built, "and no row was made for it")
+    assertFalse(list:IsDragging(), "no drag in flight after a repaint")
+    assertEqual(#ctx.rmChipRows, list:Stats().count, "one row per spell")
+  end)
+end)
+
 test("settings: test_spell_list_remove_add_defaults — remove, add by ID, and Use class defaults return to the seeds", function()
   E.with(function()
     M.__context.classToken = "MAGE"
@@ -1333,11 +1363,27 @@ test("settings: test_spell_list_unknown_row — a stored spell this client canno
     local id = CM.Create("target")
     NS.SelectContainer(id)
     CM.SetField(id, "elements.spells.list.MAGE", { 999999 })
-    local ctx = spellsTab()
+    -- The row icon's coords, as the seam set them (the settings mock's regions record nothing).
+    local real, coords = NS.SetIcon, nil
+    NS.SetIcon = function(tex, icon, z)
+      rawset(tex, "SetTexCoord", function(_, l, r, t, b) coords = { l, r, t, b } end)
+      local ok, out = pcall(real, tex, icon, z)
+      rawset(tex, "SetTexCoord", nil)
+      if not ok then error(out, 0) end
+      return out
+    end
+    local drew, ctx = pcall(spellsTab)
+    NS.SetIcon = real
+    if not drew then error(ctx, 0) end
     local row = ctx.rmChipRows[1]
     assertEqual(row.rmSpell, 999999)
     assertEqual(row.rmText, "Unknown spell", "named as unknown")
     assertEqual(row.rmArt, "Interface\\Icons\\INV_Misc_QuestionMark", "drawn with the question mark")
+    -- IR-R-RangeMaster: the row's spell icon takes the library's crop, 0.08 a side, not the old
+    -- private 0.07. red under: a row icon cropped by a hand-written number.
+    assertTrue(coords ~= nil, "the row icon went through NS.SetIcon")
+    assertEqual(coords[1], 0.08, "the row icon is cropped 0.08 on the left")
+    assertEqual(coords[3], 0.08, "and on the top")
   end)
 end)
 
