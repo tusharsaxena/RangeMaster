@@ -86,7 +86,10 @@ Not covered offline: the Profiles page (AceDBOptions' rows, not mocked, so the p
 the frame picker overlay (built once; its OnUpdate walks a few parents a frame). Nothing in the addon
 is stepped, so there is no stepped check. The largest figures are on the Containers page (the
 Display entry's Text tab, 60 widgets; a rail or banner switch redraws the whole page, 49), which the
-in-game `[TIMING]` lines settle.
+in-game `[TIMING]` lines settle. The Display entry's two drag lists (the element order and the spell
+list) are LibKa0s-Widgets' `ReorderPool` (LibKa0s#161, 2026-12-22): the first draw builds the pool
+(the Display rail's first Layout draw, 22 frames; the spell list's first draw, about 573 KB), and a
+repaint makes no row, so the Layout tab's repaint fell from about 830 KB to about 317 KB.
 
 ### Measured in game: the open timers (performance-§13)
 
@@ -136,9 +139,9 @@ does not include; the long-frame watch names that frame if it runs long.
 None. RangeMaster loads no LoadOnDemand addon and calls no ForeverDB, ForeverDB_Full, Locales or
 QuestieDB function (`tests/_kit/test_foreverdb_loads.lua` is wired in `tests/run.lua`). Its own data
 files (`defaults/BandSetPresets.lua`, `SpellSeeds.lua`, `Profile.lua`; 36 KB) and `RangeMasterDB` are
-small. The vendored LibKa0s `ForeverDB.lua` (47 KB) and `RecipesForever.lua` (251 KB) are parsed at
-file load through the library XML and never called here; that parse is the library's concern (X-12
-of the 2026-12-19 audit), not this addon's. With no large load there is no load line in diagnostics.
+small. Since LibKa0s v1.138.0 (LibKa0s#153) the library's Forever data files (`ForeverDB.lua`,
+`RecipesForever.lua` and the rest of `LibKa0sForever.xml`) are opt-in, and this addon declares
+`LibKa0s forever: no.`, so they are neither vendored nor parsed at load (2026-12-22). With no large load there is no load line in diagnostics.
 
 ### Report verbs
 
