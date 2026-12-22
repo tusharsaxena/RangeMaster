@@ -58,7 +58,8 @@ end
 
 local function dress(chip, parent, id, size, x, edged)
     local icon = id and select(2, NS.Compat.GetSpellInfo(id))
-    chip.icon:SetTexture(icon or NO_ICON)
+    -- A spell icon, cropped the library's 0.08 a side (skinning-§11, core/CoreSetup.lua).
+    NS.SetIcon(chip.icon, icon or NO_ICON)
     chip.icon:SetVertexColor(1, 1, 1, 1)
     chip:SetSize(size, size)
     chip:ClearAllPoints()

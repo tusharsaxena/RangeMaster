@@ -1333,11 +1333,27 @@ test("settings: test_spell_list_unknown_row — a stored spell this client canno
     local id = CM.Create("target")
     NS.SelectContainer(id)
     CM.SetField(id, "elements.spells.list.MAGE", { 999999 })
-    local ctx = spellsTab()
+    -- The row icon's coords, as the seam set them (the settings mock's regions record nothing).
+    local real, coords = NS.SetIcon, nil
+    NS.SetIcon = function(tex, icon, z)
+      rawset(tex, "SetTexCoord", function(_, l, r, t, b) coords = { l, r, t, b } end)
+      local ok, out = pcall(real, tex, icon, z)
+      rawset(tex, "SetTexCoord", nil)
+      if not ok then error(out, 0) end
+      return out
+    end
+    local drew, ctx = pcall(spellsTab)
+    NS.SetIcon = real
+    if not drew then error(ctx, 0) end
     local row = ctx.rmChipRows[1]
     assertEqual(row.rmSpell, 999999)
     assertEqual(row.rmText, "Unknown spell", "named as unknown")
     assertEqual(row.rmArt, "Interface\\Icons\\INV_Misc_QuestionMark", "drawn with the question mark")
+    -- IR-R-RangeMaster: the row's spell icon takes the library's crop, 0.08 a side, not the old
+    -- private 0.07. red under: a row icon cropped by a hand-written number.
+    assertTrue(coords ~= nil, "the row icon went through NS.SetIcon")
+    assertEqual(coords[1], 0.08, "the row icon is cropped 0.08 on the left")
+    assertEqual(coords[3], 0.08, "and on the top")
   end)
 end)
 

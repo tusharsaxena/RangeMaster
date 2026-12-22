@@ -250,7 +250,7 @@ local function acquireRow(parent)
         row.rmIcon = row:CreateTexture(nil, "ARTWORK")
         row.rmIcon:SetSize(ICON_SIZE, ICON_SIZE)
         row.rmIcon:SetPoint("LEFT", row, "LEFT", ICON_X, 0)
-        row.rmIcon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+        -- A spell icon: the library's crop, 0.08 a side (skinning-§11), set by NS.SetIcon in drawRow.
         row.rmLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         row.rmLabel:SetPoint("LEFT", row.rmIcon, "RIGHT", 8, 0)
         row.rmLabel:SetJustifyH("LEFT")
@@ -311,7 +311,7 @@ local function drawRow(ctx, scroll, list, index, id)
     local name, icon, known = spellFace(id)
     -- The spell, its words and its art are kept on the row too: what a test (and /dump) reads back.
     row.rmIndex, row.rmSpell, row.rmText, row.rmArt = index, id, name, icon
-    row.rmIcon:SetTexture(icon)
+    NS.SetIcon(row.rmIcon, icon)
     row.rmLabel:SetText(name)
     row.rmId:SetText(tostring(id))
     if NS.Skin and NS.Skin.Text then

@@ -347,6 +347,7 @@ Kit.run{
     "test_skin_picker",
     "test_skin_picker_preview",
     "test_glyphs",
+    "test_icon_rule",
     "test_locale",
     "test_docs",
     { name = "test_prose", dir = "tests/_kit/" },

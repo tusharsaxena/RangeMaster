@@ -68,7 +68,7 @@ local function styleBar(el, size)
         bar:Show()
         return
     end
-    el.tex:SetTexture(FLAT)
+    NS.SetIcon(el.tex, FLAT)
     el.tex:Show()
 end
 
@@ -80,9 +80,12 @@ function Indicator.Style(el, cfg, container)
     el.w, el.h = size, size
     el.tex:Show()
     if cfg.shape == "icon" then
-        el.tex:SetTexture(iconOf(cfg, container))
+        -- The spell icon is cropped the library's 0.08 (skinning-§11); the shape glyphs, the flat
+        -- bar and every other art this pooled texture draws go back to the whole texture, NS.SetIcon
+        -- deciding which by the path (core/CoreSetup.lua).
+        NS.SetIcon(el.tex, iconOf(cfg, container))
     else
-        el.tex:SetTexture(C.INDICATOR_PATH .. (SHAPES[cfg.shape] and cfg.shape or "dot") .. "_"
+        NS.SetIcon(el.tex, C.INDICATOR_PATH .. (SHAPES[cfg.shape] and cfg.shape or "dot") .. "_"
             .. (STYLES[cfg.style] and cfg.style or "matte"))
     end
 end
