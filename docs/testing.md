@@ -93,7 +93,7 @@ subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diag
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
 `test_skin_switch`, `test_client_globals`, `test_foreverdb_loads` (no addon code loads ForeverDB itself, performance-§14) and `test_toc_paths` (every `core\`, `modules\` or
 `settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 81, vendored with
-LibKa0s v1.139.1 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+LibKa0s v1.141.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 ## Suite order and `--jobs`
 
