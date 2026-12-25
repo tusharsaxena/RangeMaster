@@ -24,6 +24,7 @@ What the addon logs, one gated line each:
 | `[Combat]` | `core/RangeMaster.lua` | the combat edge |
 | `[World]` | `core/RangeMaster.lua` | the world entry |
 | `[Containers]` | `modules/ContainerManager.lua` | a container created, moved, deleted, duplicated or copied onto, a snapshot restored, and an apply held for combat |
+| `[BandSets]` | `modules/BandSetChoice.lua`, `settings/BandSetDialogs.lua` | a band set assigned to this character (its first load on a profile, or **Use for this character**), a spec-deferred seed turned into its preset, a container's Band set or Friendly band set picked, and each band set dialog shown, a set made, copied into or restored, and an undo |
 | `[Presets]` | `modules/Presets.lua`, `settings/Presets.lua` | a preset applied, an undo (or the slot dropped by a profile change), the first-run picker shown and marked seen |
 | `[Position]` | `core/RangeMaster.lua` | Reset position, with how many displays moved |
 | `[Anchor]` | `modules/Anchors_Frame.lua`, `modules/FramePicker.lua` | a unit-frame anchor held for combat, a frame missing (the container hidden until it appears) or found, and each frame pick started, refused, picked or canceled |

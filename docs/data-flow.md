@@ -300,7 +300,7 @@ element's frame (`ELEMENT` over the overlay) and the drag strip (`ApplyLevel`).
 `NS.Anchors.Apply(inst, container)` (`modules/Anchors.lua`) picks the mode and hands the instance to
 that mode's file, detaching the old one first; a mode may hide the instance while what it belongs on
 is missing (`inst:SetAnchorHidden`), and the renderer tells the anchors each show and hide
-(`ShownChanged`). The five modes:
+(`ShownChanged`). The six modes:
 
 - **screen** (`modules/Anchors_Screen.lua`): the stored point on `UIParent`. While `locked` is false
   each screen container wears LibKa0s-Widgets' drag strip (`RefreshLock`, from the Master controls'

@@ -83,7 +83,8 @@ runner's load list to the TOC.
 
 Wired, one setup file each: Core, Env, Compat, Media, Skin, Bus, Lifecycle, Perf, DebugLog, Launcher,
 Schema (in `settings/Schema.lua`), Slash, Options, Pool (`core/PoolSetup.lua`: the container
-instances and the spell chips). Widgets is read where it is drawn, as the library's optional
+instances and the spell chips). Stepper is read at call time: its idle queue (`Stepper.WhenIdle`)
+holds the first-run preset and skin pickers past the login frame (`core/RangeMaster.lua`). Widgets is read where it is drawn, as the library's optional
 widgets are: `W.Bar` for the bar indicator (`modules/Elements_Indicator.lua`, a flat strip without
 it), the drag strip on unlocked containers, placed by its place spec (`modules/Anchors_Screen.lua`),
 the TestStrip a container wears in Test mode and Sim mode (`modules/Container.lua`), the Element
@@ -93,7 +94,8 @@ dialogs (`settings/BandSetDialogs.lua`), and the fader (`WidgetsFade`, LibKa0s v
 registered in `core/RangeMaster.lua`, the screen containers (`modules/Container.lua`), the preset
 picker and the band set dialog routed through it. Tooltip is read
 the same way: `ShowLines` and `HideFor` draw and hide the element tick's tooltip
-(`settings/Containers_Display.lua`). Sim is wired in `modules/Sim.lua` (Sim mode's sweep, on an
+(`settings/Containers_Display.lua`) and the spell list's remove mark tooltip
+(`settings/Containers_SpellChips.lua`). Sim is wired in `modules/Sim.lua` (Sim mode's sweep, on an
 empty seam). Vendored but not yet wired (normal: adoption is per module): Role, Item, Glow, Callout,
 Charts, IconBrowser, Toast, WaypointArrow, Feed, TooltipBlock, Verdict and Export (the Forever data
 files, ForeverDB and Recipes among them, are not vendored: `LibKa0s forever: no.`, LibKa0s#153).

@@ -7,8 +7,9 @@ AceDBOptions' table, and `/rm profile [name]` lists profiles or switches to an e
 
 - **Per profile:** everything under `db.profile` (`docs/schema.md`): the Master controls, the skin
   choice, both registries (the containers and the band sets) and the first-run sentinel `seeded`. A
-  new profile starts with no container and one band set, its creator's class (or spec) preset, and is
-  offered the first-run preset picker. Other sets join it as characters load on it or the player
+  new profile starts with the Simple preset's four containers (the starter seed, `docs/schema.md`)
+  and one band set, its creator's class (or spec) preset, and is offered the first-run preset picker
+  over them. Other sets join it as characters load on it or the player
   makes them (R4-RM-02); a profile made before that keeps every set it has.
 - **Per character, within each profile:** `db.char.bandSetAssigned`, the band set each character is
   assigned on each profile (written at its first load there, changed only by **Use for this

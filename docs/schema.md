@@ -42,7 +42,7 @@ addresses them, and an AceDB default with no row is a setting nobody can reach (
 |---|---|---|---|
 | `bandSets` | one set: the creating character's class (or spec) preset (R4-RM-02), Melee / Ranged for an unreadable class or one this client has no preset for, Caster 40 for a Devourer (spec 1480). Other sets join as characters are assigned or pick them (The character store, below); a profile seeded before R4-RM-02 keeps the five the older seed gave | `modules/BandSets.lua` | `[id] = NS.BANDSET_TEMPLATE` shape: `name`, `matchBy` (`"max"`/`"min"`), `unknown = { label = "?", color }`, `bands = { { from, to, label, frameColor, textColor, indicatorColor, sound, rule }, ... }` (`rule`: below), and `origin` (schema v4: below) |
 | `bandSetOrder` | `{ 1 }` | `modules/BandSets.lua` | the first id is the **default set**; the seed puts the class default (or the spec's override) first |
-| `nextBandSetId` | `6` (`5` in the four-set cases) | `modules/BandSets.lua` | the id counter, bumped past the highest stored id on load |
+| `nextBandSetId` | `2` | `modules/BandSets.lua` | the id counter, bumped past the highest stored id on load |
 | `containers` | the Simple preset's four (target, focus, pet, mouseover), seeded once (below) | `modules/ContainerManager.lua` (`NS.CM`) | `[id] = NS.CONTAINER_TEMPLATE` shape (design spec 5.2) |
 | `containerOrder` | `{ 1, 2, 3, 4 }` | likewise | rebuilt on load to hold exactly the stored ids |
 | `nextContainerId` | `5` | likewise | |
@@ -232,8 +232,8 @@ stale one reads the first container, or the default band set. `NS.ValidateSchema
 path against its template. The template gained `elements.number.shadow` and `elements.text.shadow`
 (`false`) for the composed Font block's Font shadow, and the `label` section (the caption naming the
 container, plan 2026-11-19 M7): `enabled = false`, `text = ""` (the container's name), `position =
-"top"`, `align = "center"`, `gap = 2`, `font = ""`, `size = 12`, `outline = "OUTLINE"` (`"@skin"` from
-LibKa0s v1.108.0, below), `shadow = false`, `colorMode = "fixed"`, `color` white. The load pass
+"top"`, `align = "center"`, `gap = 2`, `font = ""`, `size = 12`, `outline = "OUTLINE"` (From skin,
+`"@skin"`, is a value to pick, below), `shadow = false`, `colorMode = "fixed"`, `color` white. The load pass
 backfills them; the caption is off, so a
 stored container draws as before and no migration step is needed. `label.position` (M11) takes eight
 values: `top`, `bottom`, `left`, `right` are INSIDE the container (what M7 stored, so a stored value
@@ -248,11 +248,11 @@ backfill), `layout.align = "center"` (`left`, `center`, `right`), and `nameplate
 (`plate`, `castbar`, `castbarWhenCasting`). `unit` also takes `nameplatesExceptTarget`, and
 `elements.number.format` takes `band` (the drawn band's span).
 
-**Every look starts on the skin** (LibKa0s v1.108.0; skinning-§9, *Every option default follows the
-skin*, the owner's R-2 of 2026-11-20). The Font flags of `label`, `elements.number` and
-`elements.text` default to `"@skin"` (the From skin value, drawn through `S.FontFlags`: the skin's
-Font outline), and the template carries a `<key>FromSkin` companion for every swatch, shadow and
-border style, each `true`:
+**Every look starts as its own** (the owner, 2026-11-23, over R-2 of 2026-11-20; `docs/ARCHITECTURE.md`,
+*Documented deviations*). The Font flags of `label`, `elements.number` and `elements.text` default to
+`"OUTLINE"`; From skin (`"@skin"`, drawn through `S.FontFlags`: the skin's Font outline) is a value
+the player may pick (LibKa0s v1.108.0). The template carries a `<key>FromSkin` companion for every
+swatch, shadow and border style, each `false`, and each draws the skin's look once ticked:
 
 | Field | Draws while on |
 |---|---|
@@ -265,7 +265,8 @@ border style, each `true`:
 
 Band color and Class color come ahead of every color companion: the band color is the range's
 meaning (the owner's U-30 of 2026-11-20) and a class color is the unit's. The faces take no
-companion: `font = ""` is already the skin's face. A stored container moves once (Migrations, below).
+companion: `font = ""` is already the skin's face. Step 3 (Migrations, below) took back what the
+unreleased R-2 step had written.
 
 ## The character store (`db.char`)
 
