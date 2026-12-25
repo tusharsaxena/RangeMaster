@@ -82,12 +82,12 @@ with its own tabs:
 - Display sets the look. Layout sets direction, spacing, size and the order of the four elements, which you drag. Frame sets the border and background. Number picks how the distance reads ("20–25", "25", "~22", "25 yd" and more). Text holds the band's name and an optional **Caption** naming the display, inside or outside its border. Dot picks a shape (dot, ring, square, diamond, triangle, hexagon, star, a filling bar, or a spell icon) and, for drawn shapes, one of six styles from plain to gem. Spell chips shows your class's spells, lit while each would reach: add one by ID, link or name, drag to reorder, remove one, or go back to your class's defaults. Each class keeps its own list, so your alts on the same profile see their own spells.
 
 The **Band sets** page holds the bands every display colors by. Each band has a name, three colors and
-an optional sound, and is decided by a distance, by one of your spells, by "past every spell" or, for a
-WoW Forever hunter, by the dead zone between melee and Auto Shot. Every class ships a set with a band
+an optional sound, and is decided by a distance, by one of your spells, by "past every spell" or by the
+dead zone between melee and your ranged spell (a WoW Forever hunter's gap before Auto Shot). Every class ships a set with a band
 at each range its abilities really have, such as a paladin's 10 yard Hammer of Justice or a warrior's
 Charge. The picker at the top lists your own sets, then every class's shipped set and the general ones
-(Melee / Ranged, Caster 40, Healer).
-A shipped set is read-only; **Use this preset…** makes your own copy. Beside the picker, **New…** starts
+(Melee / Ranged, Caster 40, Healer). A set's General tab picks which end of a range reading matches a
+band and what an unknown range shows. A shipped set is read-only; **Use this preset…** makes your own copy. Beside the picker, **New…** starts
 a set from a shipped one, one of yours or blank, **Duplicate** copies the one shown, **Copy bands
 from…** swaps in another set's bands, and **Delete…** removes it. A set made from a shipped one marks
 itself modified once you change it, and its Restore button (**Restore Paladin preset…** on a paladin's
@@ -107,15 +107,17 @@ one, the handle name says so). Neither starts in combat, and combat ends both.
 
 `/rm skin` opens the skin picker, which sets how Range Master's windows, settings pages and displays
 look. While it's open your displays show sample ranges, and its eye button turns them off and on.
-**Apply** keeps your choice; closing without it puts the old look back. Left-click the minimap button
+**Apply** keeps your choice; closing without it puts the old look back. General → Skin holds the same choice, plus your own font,
+texture and outline, or hands the look to EllesmereUI. Left-click the minimap button
 for the settings, or right-click it to turn the addon on or off, lock the displays, start Test or Sim
 mode, or open the skin picker. `/rm disable` and `/rm enable` do the same from chat.
 
 Displays and windows fade in and out. General → Window sets how long each way takes (0.2 seconds to
 start, 0 for none), and unticking **Fade windows and displays** makes them appear and vanish at once.
 
-Everything else is on the addon's page under Settings → AddOns (`/rm` on its own opens it), and
-`/rm help` (or `/rangemaster help`) lists every command.
+Everything else is on the addon's page under Settings → AddOns (`/rm` on its own opens it), where
+the Profiles page shares or copies a setup between characters. `/rm help` (or `/rangemaster help`)
+lists every command.
 
 ## How the range reading works
 
