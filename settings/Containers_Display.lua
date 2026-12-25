@@ -51,14 +51,16 @@ local addonName, NS = ...
 -- emits becomes this addon's three-value color mode (band / fixed / class), which options-ui-§17
 -- names as the richer form of the same companion (NS.ContainerValues.ColorModeCompanion).
 --
--- EVERY BLOCK STARTS ON THE SKIN (LibKa0s v1.108.0, OptionsCompose minor 20; skinning-§9, *Every
--- option default follows the skin*, the owner's R-2): Font flags lead with From skin; each swatch is
+-- EVERY BLOCK OFFERS THE SKIN (LibKa0s v1.108.0, OptionsCompose minor 20; skinning-§9, *Every
+-- option default follows the skin*, the owner's R-2): Font flags offer From skin; each swatch is
 -- followed by its *Use the skin's color* companion (`colorFromSkin`, read in Fixed mode only: Band
 -- and Class come first, the band color being the range's meaning, owner U-30), Font shadow by *Use
 -- the skin's shadow* (`shadowFromSkin`), and the border's style by `textureFromSkin` (`fromSkin =
 -- "bar"`: the skin's bar border style and thickness). The face takes no companion (`omit`): its own
 -- first value, "Skin's font" (stored ""), is already the skin's face, the From skin value the standard
--- allows a face in place of one. defaults/Profile.lua's template holds every companion false (the owner, 2026-11-23, over R-2).
+-- allows a face in place of one. The composer's own defaults (Font flags From skin, every companion
+-- on) are replaced by the template's: defaults/Profile.lua's template holds every companion false
+-- (the owner, 2026-11-23, over R-2), and add(), below, reads each such row's default from it.
 --
 -- THE ELEMENT ORDER IS DRAGGED (options-ui-§18): its order is the setting, so the Layout tab draws it
 -- as LibKa0s-Widgets' ReorderPool (LibKa0s#161), one row per element, and a drop writes the new order
