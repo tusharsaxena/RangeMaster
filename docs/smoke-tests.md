@@ -107,7 +107,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   combat ends, not in the same instant. Switch profile to a new one (Profiles page) → its picker
   opens at once (the player's own act). Retail and WoW Forever. **Fail:** the picker during the
   loading screen or the first second in the world, a picker in combat, two pickers, or no picker at
-  all. Result:
+  all. Result: owner reported pass (2026-12-25)
 
 ## Slash
 
@@ -163,7 +163,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   in an ellipsis. In General, visit Master controls, Window, Presets and Skin, then go back to each →
   each tab shows its rows at once, as you left them; change the profile (Profiles) or the skin and go
   back → the tab shows the new values. **Fail:** a title clipped under a mark or off-center while it
-  fits, a tab drawn blank or stale after a profile or skin change. Result:
+  fits, a tab drawn blank or stale after a profile or skin change. Result: owner reported pass (2026-12-25)
 
 ## Profiles
 
@@ -217,7 +217,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   panel's own **Start** row → every time the `Range Master - SIM` step panel opens with the sweep
   running, and it carries no close mark (Escape leaves it up). Mid-run, `/rm sim restart` → the
   panel is still up and the sweep starts over. **Fail:** a sweep running with no step panel, or a
-  close mark on it while it runs. Result:
+  close mark on it while it runs. Result: owner reported pass (2026-12-25)
 - **MODES-9. The step panel is pinned only while a session runs (LibKa0s v1.130.0, Sim minor 8's
   `panel.close = "session"`; until v1.129.0 it was pinned idle too).** Let a sweep end, then
   `/rm sim panel` → the idle `Range Master - SIM` step panel opens with its close mark; Escape closes
@@ -308,20 +308,20 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   *A companion window carries no settings mark*, standard v2.119.0).** `/rm debug`, then its Copy mark
   → the copy window's title bar carries the close mark alone, no gear; the console behind it still
   carries its gear. The close mark closes the copy window and leaves the console up. **Fail:** a gear on
-  the copy window, a blank mark, or a Lua error naming a file under `libs/LibKa0s/`. Result:
+  the copy window, a blank mark, or a Lua error naming a file under `libs/LibKa0s/`. Result: owner reported pass (2026-12-25)
 - **DIAG-5. A feature verb under a capture (LibKa0s v1.129.0, Slash minor 24's `isPerfHeld`;
   slash-commands-§7, *Which refusal, by hold*).** `/rm debug` with logging on, `/rm perf` and start a
   capture, then `/rm unlock` → one chat line, `Not available during a performance capture.`, nothing
   unlocks, and the console gains `[Cmd] refused unlock: perf`. Cancel the capture, `/rm unlock` → it
   unlocks. **Fail:** the frames unlocking under the capture, the disabled line (`... enable it with
-  /rm enable`), or two chat lines. Result:
+  /rm enable`), or two chat lines. Result: owner reported pass (2026-12-25)
 - **DIAG-6. The ticker section (PF-RM-02; Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/`).**
   With one Target container shown and a target selected, `/rm diagnostics` → a `ticker` section after
   lifecycle: `running=true interval=0.1` (0.05 in combat), `watched units (1): target x1`, and a
   `since login:` line with ticks, forced refreshes and forced unit reads. Retarget a few times and run it
   again → the forced refreshes rose by about one per retarget, the ticks by about ten a second.
   **Fail:** no `[Ticker]` lines, a `section ticker failed` line, or a watch list missing the target.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **DIAG-7. The console folds to its title bar (RV133-RM, LibKa0s v1.133.0, DebugLogWindow minor 6,
   LK-139; standalone-windows, ruling D9 of Ka0sAddonsCommonTasks
   `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`).** `/rm debug` → the title bar's right end reads
@@ -347,34 +347,34 @@ Result, with the client, whether it passed or not: the figures decide the deferr
 - **PERF-1. The preset picker opens in budget.** `/rm preset` → `[TIMING] Preset picker (first):` under
   50 ms, its parts `build` and `preview`; close with **Not now** → `Preset picker close:` under 16 ms;
   `/rm preset` again → `Preset picker:` under 16 ms. **Fail:** `over the 50 ms budget` on the first
-  line or `over the 16 ms budget` on a later one. Result:
+  line or `over the 16 ms budget` on a later one. Result: owner reported pass (2026-12-25)
 - **PERF-2. Each preset pick in budget.** With the picker open, pick each of the six presets in turn,
   Expert and Ka0s included, with a target selected and nameplates showing → one `Preset pick:` line per
   pick, each under 16 ms, the preset's key at its end; no `long frame:` line after a pick (the next
   frame's container rebuild). **Fail:** any pick over 16 ms, or a long-frame line naming `Preset pick`.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **PERF-3. The band set dialog opens in budget.** Settings → Range Master → Band sets → **New…** →
   `Band set dialog (first):` under 50 ms with its `body` part; Cancel, then **Copy bands from…** and
-  **Restore … preset…** → each `Band set dialog:` under 16 ms. Result:
+  **Restore … preset…** → each `Band set dialog:` under 16 ms. Result: owner reported pass (2026-12-25)
 - **PERF-4. The Containers page in budget.** With five containers (apply the Expert preset), `/reload`,
   `/rm debug on`, open Settings → Range Master → Containers → `Containers page (first):` under 50 ms.
   Then each of these → one `Containers page:` line under 16 ms: the rail to Display, the Text tab, the
   Layout tab, the banner's switch to another container, the rail back to General, and **New container**
   (the structural refresh on the next frame). **Fail:** any line over its budget; record which, as it
-  decides the partial redraw. Result:
+  decides the partial redraw. Result: owner reported pass (2026-12-25)
 - **PERF-5. The Band sets page in budget.** Open Band sets → `Band sets page (first):` under 50 ms;
   switch the picker to another set, select a band on the band rail, change a band's range → each
-  `Band sets page:` line under 16 ms. Result:
+  `Band sets page:` line under 16 ms. Result: owner reported pass (2026-12-25)
 - **PERF-6. The diagnostics timing section.** After PERF-1 to PERF-5, `/rm debug off`, open the preset
   picker once more and close it, then `/rm diagnostics` → a `timing` section after `ui`, one
   `[TIMING]` line per label (`Band set dialog`, `Band sets page`, `Containers page`, `Preset pick`,
   `Preset picker`, `Preset picker close`) reading `<n>x, first <ms> ms, last <ms> ms, largest <ms>
   ms`, the picker's count including the open made with logging off. **Fail:** no `timing` section, or
-  a `section timing failed` line. Result:
+  a `section timing failed` line. Result: owner reported pass (2026-12-25)
 - **PERF-7. The long-frame watch.** With `/rm debug on`, play through PERF-1 to PERF-5 and a few pulls
   → any frame over 100 ms writes `long frame: <ms> ms (last work: <label>, ...)`; record each, with its
   last work. `/rm debug off` → the watch stops (no more lines). **Fail:** a long-frame line whose last
-  work is one of this addon's labels within a few ms of the frame's end. Result:
+  work is one of this addon's labels within a few ms of the frame's end. Result: owner reported pass (2026-12-25)
 
 ## Degraded
 
@@ -555,18 +555,18 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   **HUD text only** → it comes back. Pick a Font flags value (Thick outline) → that draws under every
   outline mode. Under a skin with a HUD shadow, a new container's text wears it; Font shadow is grayed
   while Use the skin's shadow is ticked; untick it and tick Font shadow → a black shadow one pixel down
-  and right, under every skin (SD-SK-RM.1, RM.2). Result:
+  and right, under every skin (SD-SK-RM.1, RM.2). Result: owner reported pass (2026-12-25)
 - **DRAW-9. The container border follows the skin's bar border.** A new container under Ka0s Default
   draws its Solid 1 px border as before. Switch to Azeroth, High Contrast, WoW Default and WoW Midnight
   → the border takes that skin's style and thickness (WoW Default the tooltip edge, 2 px), in the band
   color, at Border opacity; Display → Frame → Border style, thickness and Show border gray meanwhile.
   Untick Show border, still under Azeroth → the border stays (a skin's real border wins); untick Use
   the skin's border → the stored style draws again and Show border is the player's (SD-SK-RM.5).
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **DRAW-10. Spell chips wear the skin's meaning colors.** Show spell chips and target a dummy: a
   chip in range draws the skin's green, out of range its red, no answer its gray. Switch the skin →
   the chips repaint in the new skin's three on the next update, with no reload (SD-SK-RM.10).
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **DRAW-11. Class mode shows a class in test mode (FB-RM-01; options-ui-§17 *A preview shows a
   class*, standard v2.119.0).** A target container whose Number and Frame border read Color mode
   **Class**, the swatch set to something unlike your class (a dark blue). Clear your target and
@@ -574,19 +574,19 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   not the swatch. Still in test mode, target a player of another class → that class's color; target an
   NPC → the swatch. `/rm test` again to end it. Repeat with `/rm unlock` and no target → the unlocked
   placeholder draws your class too. **Fail:** the swatch with no target, or a color that does not
-  follow the retarget. Result:
+  follow the retarget. Result: owner reported pass (2026-12-25)
 - **DRAW-12. High Contrast's HUD shadow is one pixel (FB-RM-01, LibKa0s v1.112.0, SkinDefsOthers
   minor 11).** A container with Use the skin's shadow ticked and Font outline on **HUD text only**.
   Switch to High Contrast → the number, text and caption wear a black shadow one pixel down and right,
   as under Azeroth, not a heavy two-pixel block. **Fail:** a doubled, two-pixel shadow under High
-  Contrast. Result:
+  Contrast. Result: owner reported pass (2026-12-25)
 - **DRAW-13. Spell icons cropped (IR-R-RangeMaster; the owner's R10 of 2026-12-21, 0.08 a side).**
   A container with Show spell chips on, and a second with Show dot on and its Shape **Spell icon**,
   on a target → every chip and the dot's spell icon show no gray bevel at their edges (cropped 8% a
   side, a hair tighter than before on the dot, which drew the whole icon), the chip edges still drawn.
   Switch the dot's Shape back to Dot, then Bar → the dot draws whole, the bar a full flat strip, with
   nothing cut from either. Both clients. **Fail:** a bevel line at an icon's edge, a dot or ring with
-  its rim cut off, a bar thinner than its frame. Result:
+  its rim cut off, a bar thinner than its frame. Result: owner reported pass (2026-12-25)
 
 ## Containers page
 
@@ -670,21 +670,21 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   ticked (the default), open Display → Dot: the Style tiles draw the stock dark fill and brown edges,
   as the stock labels beside them. Untick it → the tiles take the skin's input fill and edge at once,
   the picked one edged in the accent; switch the skin → they repaint; tick it again → stock, live
-  (SD-SK-RM.12). Result:
+  (SD-SK-RM.12). Result: owner reported pass (2026-12-25)
 - **CONT-14. The frame picker's label.** Position → On the unit frame → Unit frames from Custom →
   **Pick on screen**: the hint by the pointer draws in the skin's accent color and the skin's body
-  face (WoW Default's, Azeroth's Open Sans), not the client's large gold font (SD-SK-RM.9). Result:
+  face (WoW Default's, Azeroth's Open Sans), not the client's large gold font (SD-SK-RM.9). Result: owner reported pass (2026-12-25)
 - **CONT-15. Frame name only on a custom unit frame.** A target container: Position → Attach to
   On the unit frame, Unit frames from Custom frame (by name) → Frame name is drawn under On the unit
   frame. Switch Attach to On screen, then At the cursor, then On the nameplate (Custom stays stored)
   → no Frame name box is drawn under any of them, and On the unit frame shows no lone row. Back to
   On the unit frame → Frame name is drawn again with the name kept; Unit frames from Blizzard → it
-  goes (RV124A-RM). Result:
+  goes (RV124A-RM). Result: owner reported pass (2026-12-25)
 - **CONT-16. The element tick's tooltip.** Display → Layout → Element order: hover a drawn element's
   tick → one line, "Click to turn this element off", in the skin's tooltip value color, beside the
   settings window as before; an element turned off says "Click to turn this element on". Move off
   the tick → the tooltip goes. Hover a tick, then sweep quickly onto another control that shows its
-  own tooltip → that tooltip stays up (RV124A-RM). Result:
+  own tooltip → that tooltip stays up (RV124A-RM). Result: owner reported pass (2026-12-25)
 - **CONT-17. The spell list (RM-14, RangeMaster#14).** On both clients, a container with Show spell
   chips on: Display → Spell chips shows **Spell list** under Size (px), a note naming your class's
   default spells, one row per seed spell (handle, icon, name, gray ID, a red X), the **Add a spell**
@@ -728,11 +728,11 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   add one → the chips follow; select a container whose list is shorter, then longer → the rows match
   the list each time, with no stray row below. **Fail:** a row drawn twice or left over from another
   container, a handle on a dimmed element, a drag that survives a tab switch, a list overlapping the
-  add box. Result:
+  add box. Result: owner reported pass (2026-12-25)
 - **CONT-23. The Spell list's icons cropped (IR-R-RangeMaster; the owner's R10 of 2026-12-21).**
   Display → Spell chips → each row's spell icon (and the question mark of an unknown spell) shows no
   gray bevel at its edge, cropped 8% a side as the HUD chips are. **Fail:** a bevel line at an icon's
-  edge. Result:
+  edge. Result: owner reported pass (2026-12-25)
 
 ## Band sets page
 
@@ -944,16 +944,16 @@ paladin and a hunter, as BANDS-26, on a NEW profile made for the run unless a ch
   should show up in 'Your band sets'"). On the paladin, Profiles → New profile `SmokeR4` → Band sets →
   the picker opens on **Paladin (default)**, and **Your band sets** lists Paladin alone. **Shipped
   presets · Classes** and **Shipped presets · General** still list every preset. Under the picker the
-  last button reads **This character's band set**, disabled. Result:
+  last button reads **This character's band set**, disabled. Result: owner reported pass (2026-12-25)
 - **BANDS-32. The hunter is assigned its own set, and the page shows it** ("the right class specific
   bandset should be assigned to that character"). Log onto the hunter, Profiles → **SmokeR4** → Band
   sets → the picker opens on **Hunter (default)**, not Paladin, and **Your band sets** lists Paladin,
   Hunter. Containers → a container → General → **Band set** reads **Default band set (Hunter)**, and
-  the display draws the Hunter set's bands. `/rm get container.bandSet` reads 0 (no pick). Result:
+  the display draws the Hunter set's bands. `/rm get container.bandSet` reads 0 (no pick). Result: owner reported pass (2026-12-25)
 - **BANDS-33. Swaps and a /reload change nothing.** On the hunter, switch Profiles to another profile
   and back to **SmokeR4**, `/reload`, log onto the paladin and back onto the hunter → each time the
   hunter opens on **Hunter (default)** and the paladin on **Paladin (default)**, and no set is added to
-  **Your band sets**. On Retail, change the hunter's specialization → still Hunter. Result:
+  **Your band sets**. On Retail, change the hunter's specialization → still Hunter. Result: owner reported pass (2026-12-25)
 - **BANDS-34. A manual pick persists** (the owner: "One per character"). On the hunter, pick
   **Shipped presets · General → Caster 40** → **Use this preset…** → Create → under the picker click
   **Use for this character** → chat prints `'Caster 40' is now this character's band set on this
@@ -961,7 +961,7 @@ paladin and a hunter, as BANDS-26, on a NEW profile made for the run unless a ch
   set** (disabled), and every container with **Band set** on **Default band set (…)** now reads
   **Default band set (Caster 40)** and draws its bands. A container whose **Band set** you chose by
   hand keeps it. `/reload`, swap characters and back → still Caster 40 on the hunter; the paladin still
-  reads Paladin. Result:
+  reads Paladin. Result: owner reported pass (2026-12-25)
 - **BANDS-35. Deleting an assigned set reassigns it, never re-creates it.** On the paladin, Band sets →
   **Caster 40** → the General tab's Used by line ends **1 other character(s)** (the hunter's
   assignment) → **Delete…** → Yes. Log onto the hunter → its containers read **Default band set
@@ -970,32 +970,32 @@ paladin and a hunter, as BANDS-26, on a NEW profile made for the run unless a ch
   hunter reads Hunter again. Still on the hunter, make **Melee / Ranged** yours (Shipped presets ·
   General → **Use this preset…** → Create), then Band sets → **Hunter** → **Delete…** → Yes → the
   hunter's containers read **Default band set (Melee / Ranged)**, never Paladin (a character deleting
-  its own set never lands on another class's). Result:
+  its own set never lands on another class's). Result: owner reported pass (2026-12-25)
 - **BANDS-36. The Ka0s preset uses the character's set.** On the hunter, rename the Hunter set `My
   bands` (Band sets → General → Name), then General → Presets → **Ka0s** → Apply → the four displays and
   the target plate use `My bands`, no second Hunter set appears, and **Your band sets** gains Healer
-  (the friendly set). Result:
+  (the friendly set). Result: owner reported pass (2026-12-25)
 - **BANDS-37. An existing profile is kept** (the owner: "New profiles only"). Log in on a profile made
   before this build (SmokeTest4) → **Your band sets** still lists every set it had (Paladin, Melee /
   Ranged, Caster 40, Healer, Hunter), in the same order, none removed. On the hunter the picker opens
   on **Hunter (default)**. A third class (a rogue or a mage) logging in there gets its own class set
-  added and marked `(default)`, never Melee / Ranged. Result:
+  added and marked `(default)`, never Melee / Ranged. Result: owner reported pass (2026-12-25)
 - **BANDS-38. A Devourer (Retail, Demon Hunter in the Devourer spec; skip without one).** Log in as the
   Devourer on a new profile → **Your band sets** lists Caster 40 alone, marked `(default)`. On a
   profile a paladin made, its first load adds Caster 40 and assigns it, not the Demon Hunter set.
-  Respec to Havoc → still Caster 40. Result:
+  Respec to Havoc → still Caster 40. Result: owner reported pass (2026-12-25)
 - **BANDS-39. A profile copy carries the assignments; a reset forgets them.** On the hunter (assigned
   Caster 40 or Hunter on SmokeR4), Profiles → new profile `SmokeR4b` → Copy from **SmokeR4** → the Band
   sets page opens on the same set, marked `(default)`. Reset `SmokeR4b` → **Your band sets** holds the
   hunter's class set alone, `(default)`, and the paladin, switching to `SmokeR4b`, gets its own Paladin
-  set assigned on its load. Result:
+  set assigned on its load. Result: owner reported pass (2026-12-25)
 - **BANDS-40. Use for this character on a profile older than the band set per character.** Log in on a
   profile made before the band set per character (SmokeTest4, or your main profile), on the character
   that loaded it first after that upgrade → Containers → a container on the profile's old set → **Band
   set** names that set (the upgrade pinned it as this character's pick). Band sets → pick another set
   of yours → **Use for this character** → that container, and every other one that was on the old set,
   now reads **Default band set (<the new set>)** and draws its bands. A container on any other set keeps
-  it. Log onto a second character → its containers are unchanged. Result:
+  it. Log onto a second character → its containers are unchanged. Result: owner reported pass (2026-12-25)
 
 BANDS-41 to BANDS-44 are the band set picker's looks and the one auto-created set (the owner's round 5
 of 2026-11-26; Ka0sAddonsCommonTasks `docs/2026-11-26-OWNER_FEEDBACK_ROUND5/`, R5-RM-01 to R5-RM-04).
@@ -1008,18 +1008,18 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   of 2026-11-27: "remove that yellow band from headers, looks ugly"), and clicking one changes nothing.
   **New…**, **Copy bands from…** and **Restore** → their preset dropdowns show their group rows the
   same way, with no band. Close the panel, open another addon's settings dropdown (any AceGUI one) →
-  its rows are the normal size. Result:
+  its rows are the normal size. Result: owner reported pass (2026-12-25)
 - **BANDS-42. Your class sets wear their class color** ("Color code your band sets which are spawned
   from a class reset by that class color"). On the paladin, Band sets → the picker → under **Your band
   sets**, **Paladin (default)** is in the paladin's pink, as **Paladin (your class)** is under the
   classes. Pick **Shipped presets · Classes → Warrior** → **Use this preset…** → Create → the new
   Warrior set is in the warrior's tan; rename it (General → Name) and change a band's label → still
   tan, now tagged `· modified`. Make **Caster 40** yours the same way → it stays plain white. The
-  closed picker shows the chosen set in its color too. Result:
+  closed picker shows the chosen set in its color too. Result: owner reported pass (2026-12-25)
 - **BANDS-43. The general presets have colors of their own** ("Give unique non class colors for
   Shipped Presets"). The picker → **Shipped presets · General** → Melee / Ranged reads lime, Caster 40
   rose and Healer aqua: none looks like any class color above it, and no two match. **New…** → its
-  preset dropdown shows them the same. Result:
+  preset dropdown shows them the same. Result: owner reported pass (2026-12-25)
 - **BANDS-44. Only the class's set is made for you** ("Why is Healer a 'your bandset' preset for my
   level 11 retribution paladin? it should only be there if i create it - only that should get auto
   created is the class one"). On the paladin, Profiles → New profile `SmokeR5` → the first-run preset
@@ -1030,7 +1030,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   **Ka0s** again → Target, Focus and Mouseover read **Healer** for friends, Pet does not, and no second
   Healer set appears. On **SmokeTest5** (the profile from the report) the old Healer set is still
   there: no update removes it (it cannot be told from one you made); delete it by hand if you want it
-  gone, and the three displays read Same as Band set for friends after. Result:
+  gone, and the three displays read Same as Band set for friends after. Result: owner reported pass (2026-12-25)
 
 ## Presets
 
@@ -1082,7 +1082,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   not the skin's accent and unlike the other rows. On WoW Forever, under the default **WoW Forever**
   skin → the selected row is gold too, not the skin's tan accent. Put the skin back when done.
   **Fail:** a selected row the same color as the rows around it, or in a skin's accent rather than
-  gold. Result:
+  gold. Result: owner reported pass (2026-12-25)
 - **PRESET-6. No note sits flush on the control under it (LibKa0s#127, v1.129.0's `TextRow{gapBelow}`).**
   General > **Presets** → each card's last item line has the same 8 px gap above its **Apply …** button
   that a settings row has above the next one. Containers > Display > **Layout** → the element order's
@@ -1204,7 +1204,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   exactly where a left click on its gear lands. Close the panel and right-click the strip's `?`, then
   the gear, then the X → each opens the same page on the same display, and the X's right-click
   disables nothing. Repeat on the first container's strip → it is the one selected. Fail: a right-click
-  that opens another page or display, opens nothing, or disables the display. Result:
+  that opens another page or display, opens nothing, or disables the display. Result: owner reported pass (2026-12-25)
 - **ANCHOR-14. The drag strip is placed by the library (PS-RM, LibKa0s#120 place spec).** A screen
   container and a target container on Nameplate, `/rm unlock`, out of combat. Each strip (name, ?,
   gear, X) sits centered 2 px above its display, as wide as the display, or as its own name and
@@ -1216,7 +1216,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   → each is where it was dropped (the save is unchanged), and the gear and a right-click still open
   the Containers page on that display (ANCHOR-13). `/rm resetposition` and switching profile move the
   displays and each strip goes with its display. Fail: a strip off-center, narrower than its display,
-  over a caption or the preview plate, left behind after a move, or a drop that does not stick. Result:
+  over a caption or the preview plate, left behind after a move, or a drop that does not stick. Result: owner reported pass (2026-12-25)
 - **ANCHOR-15. The strip flips under the display at the screen's top (PS-RM).** `/rm unlock`, drag a
   screen container until its strip touches the screen's top edge and release → the strip now sits 2
   px under the display, not off the screen. Drag it back to mid-screen → the strip is on top again.
@@ -1225,7 +1225,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   under it (Nameplate point Bottom, relative point Top), unlocked at the screen's top → the flipped
   strip sits under the preview plate. `/rm lock`, then Test mode on with the display still at the top
   → the amber TEST strip sits under the display too. Fail: a strip clipped by the screen's top, a
-  flipped strip over the caption or the plate, or one that stays under the display mid-screen. Result:
+  flipped strip over the caption or the plate, or one that stays under the display mid-screen. Result: owner reported pass (2026-12-25)
 - **ANCHOR-16. The TestStrip docks beyond the drag strip (PS-RM, `dock = "anchor"`).** Test mode on,
   locked: every container's amber TEST strip sits centered 2 px above its display (over an
   outside-top caption where it has one; a hair higher than before, which sat flush). It is as wide as
@@ -1237,7 +1237,7 @@ it), or from chat with `/rm set container.anchor.mode frame` (`screen`, `frame`,
   SIM and the cyan strip. An All nameplates container in Test mode, locked, with a pack in view: each
   real plate's instance wears its amber strip on its own top edge, as before. Fail: an amber strip
   over the display, beside the tagged drag strip, missing after a lock, off a plate's instance, or
-  wider after an unlock and a lock than before it. Result:
+  wider after an unlock and a lock than before it. Result: owner reported pass (2026-12-25)
 - **ANCHOR-17. ElvUI unit frames (RM-10, RangeMaster#10).** With ElvUI's UnitFrames module on and
   its target, focus and pet frames enabled: target, focus and pet containers on Unit frames from
   ElvUI → each sits on ElvUI's frame (`ElvUF_Target`, `ElvUF_Focus`, `ElvUF_Pet`) from login, with
@@ -1428,3 +1428,11 @@ set both durations to 1.0 first, and put them back after.
 | FADE-10 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-3; the pre-release run), 2026-12-16 | a sweep stopped and started again, and the unlock locked and unlocked again, while the containers fade, and the unlock's own fades, have not been seen in a client yet, on either client |
 | INSTALL-10, PERF-1..7 | the perf loads and windows run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-RangeMaster; LibKa0s v1.137.0, standard v2.136.0 performance-§13), 2026-12-20 | the first-run prompts waiting for idle after login and for the frame after combat ends, the open timers' `[TIMING]` lines on the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics `timing` section and the long-frame watch have not been seen in a client yet, on either client; INSTALL-2's steps are unchanged, but its picker now opens about 5 s after the loading screen |
 | PANEL-6, DRAW-13, CONT-22, CONT-23 | the Item Search redesign and LibKa0s #140+ rollout (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-RangeMaster; LibKa0s v1.138.0), 2026-12-22 | window titles bounded (#140) and kept tab bodies (#160) on the library, the HUD's spell chips and the dot's Spell icon shape cropped 0.08 (drawn whole before), the Spell list's icons moved from 0.07 to 0.08, and both Display drag lists moved to the pooled `ReorderPool` (#161) have not been seen in a client yet, on either client |
+
+## Release load check
+
+- **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
+  (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
+  Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
+  any Lua error naming this addon or LibKa0s, at login or after the reload.
+  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
