@@ -137,7 +137,7 @@ mode, or open the skin picker. `/rm disable` and `/rm enable` do the same from c
 Displays and windows fade in and out. General → Window sets how long each way takes (0.2 seconds to
 start, 0 for none), and unticking **Fade windows and displays** makes them appear and vanish at once.
 
-Everything else is on the addon's page under Settings → AddOns, which `/rm` on its own opens, and
+Everything else is on the addon's page under Settings → AddOns, which `/rm` on its own (or `/rm config`) opens, and
 `/rm help` (or `/rangemaster help`) lists every command.
 
 ## How the range reading works
