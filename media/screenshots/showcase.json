@@ -380,49 +380,49 @@
   "published": {
     "curseforge": {
       "projectId": 1864883,
-      "date": "2026-12-13",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2388083,
-          "file": "showcase.gif",
+          "id": 2505609,
+          "file": "showcase.webp",
           "title": "Range Master: See your range at a glance",
-          "url": "https://media.forgecdn.net/attachments/2388/83/rangemaster-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/609/rangemaster-showcase-webp.webp"
         },
         {
-          "id": 2388085,
+          "id": 2505610,
           "file": "01-hero.jpg",
           "title": "Know if it will reach",
-          "url": "https://media.forgecdn.net/attachments/2388/85/rangemaster-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/610/rangemaster-showcase-01-jpg.jpg"
         },
         {
-          "id": 2388087,
+          "id": 2505611,
           "file": "02-presets.jpg",
           "title": "A full setup in one click",
-          "url": "https://media.forgecdn.net/attachments/2388/87/rangemaster-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/611/rangemaster-showcase-02-jpg.jpg"
         },
         {
-          "id": 2388088,
+          "id": 2505612,
           "file": "03-containers.jpg",
           "title": "One display per unit",
-          "url": "https://media.forgecdn.net/attachments/2388/88/rangemaster-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/612/rangemaster-showcase-03-jpg.jpg"
         },
         {
-          "id": 2388090,
+          "id": 2505613,
           "file": "04-bands.jpg",
           "title": "Bands built around your spells",
-          "url": "https://media.forgecdn.net/attachments/2388/90/rangemaster-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/613/rangemaster-showcase-04-jpg.jpg"
         },
         {
-          "id": 2388091,
+          "id": 2505614,
           "file": "05-unlocked.jpg",
           "title": "Anywhere you want it",
-          "url": "https://media.forgecdn.net/attachments/2388/91/rangemaster-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/614/rangemaster-showcase-05-jpg.jpg"
         },
         {
-          "id": 2388092,
+          "id": 2505615,
           "file": "06-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2388/92/rangemaster-showcase-06-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/615/rangemaster-showcase-06-jpg.jpg"
         }
       ]
     }
