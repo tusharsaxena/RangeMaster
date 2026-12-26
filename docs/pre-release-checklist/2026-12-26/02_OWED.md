@@ -4,7 +4,7 @@ No blocker is open: every blocker is pass or n/a.
 
 ## The owner, a decision
 
-- The tag: `2.1.1-release` on master's head, only on the owner's ask (releasing-§4 step 8), after this record commit
+- The tag: `2.2.0-release` on master's head, only on the owner's ask (releasing-§4 step 8), after this record commit
   is pushed on the owner's ask.
 - Read the warnings: W1 (18 older smoke checks not cleared, listed in 01_CHECKLIST.md), W2 (3 open enhancements:
   #23, #11, #9), W3 (screenshots from 2026-12-13, older than 7cbf533f and 4a1c043c).
