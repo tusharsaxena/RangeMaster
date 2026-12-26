@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/RangeMaster",
   "addon": "RangeMaster",
-  "head": "c102b253abcc52c5dc09bc90fed86da71d40eee2",
+  "head": "7fe3166851a5c1828f6dd48403d2b08da6df81e8",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -13,7 +13,7 @@
     "dirty": [],
     "record": [],
     "upstream": "origin/master",
-    "ahead": 2,
+    "ahead": 0,
     "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 38,
+  "commits_since_tag": 40,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 208,
@@ -320,10 +320,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.1.1",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.1.1",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -338,6 +338,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "7fe3166851",
+        "subject": "REL: 2.1.1 row names only the picker bug players had",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "2bf0a346dc",
+        "subject": "Release 2.1.1",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "c102b253ab",
         "subject": "REL: perf gate (B4): the preset picker reads Test mode after the skin picker is down",
@@ -592,6 +604,13 @@
         "path": "core/DebugLogSetup.lua",
         "vendored": false,
         "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
         "markers_in_diff": [],
         "markers_in_file": []
       },
@@ -1118,6 +1137,16 @@
     "last_commit_date": "2026-12-13",
     "visual_candidates": [
       {
+        "sha": "7fe3166851",
+        "date": "2026-12-26",
+        "subject": "REL: 2.1.1 row names only the picker bug players had"
+      },
+      {
+        "sha": "2bf0a346dc",
+        "date": "2026-12-26",
+        "subject": "Release 2.1.1"
+      },
+      {
         "sha": "c102b253ab",
         "date": "2026-12-26",
         "subject": "REL: perf gate (B4): the preset picker reads Test mode after the skin picker is down"
@@ -1242,6 +1271,7 @@
       "RangeMaster.toc",
       "core/CoreSetup.lua",
       "core/DebugLogSetup.lua",
+      "core/Namespace.lua",
       "core/RangeMaster.lua",
       "core/SkinSetup.lua",
       "libs/LibKa0s/Callout.lua",
