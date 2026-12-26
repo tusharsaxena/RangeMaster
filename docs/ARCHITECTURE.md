@@ -11,7 +11,7 @@ indicator and a row of spell chips, with an optional caption naming it, colored 
 record are `docs/superpowers/specs/2026-11-18-rangemaster-design.md` and
 `docs/superpowers/plans/2026-11-18-rangemaster-v0.1.0.md`.
 
-**State of the tree: 2.1.1, released 2026-12-26, grown from the v0.1.0 plan's Tasks 1 to 8.** The born-compliant shell every Ka0s
+**State of the tree: 2.2.0, released 2026-12-26, grown from the v0.1.0 plan's Tasks 1 to 8.** The born-compliant shell every Ka0s
 addon shares (the Ace3 addon object, AceDB with its migration runner, the LibKa0s setup files, the
 slash surface, the launcher, the stand-down latch and the diagnostics report), and on it the range
 engine, the band sets, the container registry and its presets, the renderer, the four anchor modes,
@@ -22,7 +22,7 @@ tick by the class's anchor spells, with its yards as the fallback, and schema v2
 stored set. The owner ran the v0.1.0 in-game checks on both clients on 2026-11-24; what each later
 change still owes a client is the *Pending sign-off* table in `docs/smoke-tests.md`. 2.1.0
 added, since the 2.0.0 tag: the ElvUI and Shadowed Unit Frames frame providers (RangeMaster#10), a spell chip
-list per class (RangeMaster#14) and the window and display fade (General > Window, LibKa0s#98). 2.1.1 is a
+list per class (RangeMaster#14) and the window and display fade (General > Window, LibKa0s#98). 2.2.0 is a
 fix and performance release: the first-run pickers wait for an idle moment, the drag lists moved to the
 pooled ReorderPool, and the preset picker is refused while Sim mode runs and leaves Test mode as it found it.
 
