@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1008%2F1008_passing-green)
 
-![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2388/83/rangemaster-showcase-gif.gif)
+![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2505/609/rangemaster-showcase-webp.webp)
 
 Range Master lets you build your own range displays. Each one is a
 container that watches one unit: your target, your focus, your pet, whatever is under your mouse, or
@@ -31,27 +31,27 @@ Supports Retail and WoW Forever.
 
 **_Know if it will reach_**
 
-![Know if it will reach](https://media.forgecdn.net/attachments/2388/85/rangemaster-showcase-01-jpg.jpg)
+![Know if it will reach](https://media.forgecdn.net/attachments/2505/610/rangemaster-showcase-01-jpg.jpg)
 
 **_A full setup in one click_**
 
-![A full setup in one click](https://media.forgecdn.net/attachments/2388/87/rangemaster-showcase-02-jpg.jpg)
+![A full setup in one click](https://media.forgecdn.net/attachments/2505/611/rangemaster-showcase-02-jpg.jpg)
 
 **_One display per unit_**
 
-![One display per unit](https://media.forgecdn.net/attachments/2388/88/rangemaster-showcase-03-jpg.jpg)
+![One display per unit](https://media.forgecdn.net/attachments/2505/612/rangemaster-showcase-03-jpg.jpg)
 
 **_Bands built around your spells_**
 
-![Bands built around your spells](https://media.forgecdn.net/attachments/2388/90/rangemaster-showcase-04-jpg.jpg)
+![Bands built around your spells](https://media.forgecdn.net/attachments/2505/613/rangemaster-showcase-04-jpg.jpg)
 
 **_Anywhere you want it_**
 
-![Anywhere you want it](https://media.forgecdn.net/attachments/2388/91/rangemaster-showcase-05-jpg.jpg)
+![Anywhere you want it](https://media.forgecdn.net/attachments/2505/614/rangemaster-showcase-05-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2388/92/rangemaster-showcase-06-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/615/rangemaster-showcase-06-jpg.jpg)
 
 ## Usage
 
