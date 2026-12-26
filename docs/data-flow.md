@@ -236,7 +236,7 @@ picker and marks it seen as it shows). The picker's picks preview through `Begin
 before it builds, so what one preview added to the band sets never outlives it), restored on Not now, combat,
 the take-down and AceDB's shutdowns, or made the Undo slot when Apply keeps it. Its own take-down
 (`NS.HidePresetPicker`: the stand-down, every profile event, the shutdowns) closes it quietly and
-offers no skin picker; the player's close does, and a profile event asks for both prompts afresh, the skin picker still behind.
+offers no skin picker; the player's close does, and a profile event asks for both prompts afresh, the skin picker still behind. A running sweep holds the picker: `/rm preset` is refused with one gray line, and a first-run showing (the idle job or a profile event) waits for the sweep's stop (`MODE_CHANGED` sim off) and shows the frame after it. The picker turns Test mode on as it opens and puts it back at its close as it found it, so a Test mode the player had on stays on.
 
 ### Rendering
 

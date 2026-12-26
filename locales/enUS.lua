@@ -724,6 +724,7 @@ L["Change it later on the General page > Presets."] = "Change it later on the Ge
 L["Type /rm unlock to move your range displays."] = "Type /rm unlock to move your range displays."
 L["cannot preview a preset during combat; pick again once combat ends"] = "cannot preview a preset during combat; pick again once combat ends"
 L["cannot open the preset picker during combat; a preview rebuilds your range displays"] = "cannot open the preset picker during combat; a preview rebuilds your range displays"
+L["cannot open the preset picker while Sim mode runs; /rm sim off ends it"] = "cannot open the preset picker while Sim mode runs; /rm sim off ends it"
 L["Choose a preset"] = "Choose a preset"
 L["Not now"] = "Not now"
 L["Reload your interface (/reload) to finish changing the skin."] = "Reload your interface (/reload) to finish changing the skin."

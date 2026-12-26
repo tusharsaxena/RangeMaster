@@ -209,10 +209,12 @@ local BLURBS = {
 -- anything since it opened, `lockedAtOpen` the lock it found and `lockProfile` the profile it found
 -- it in (nil while down), `open` whether this showing has not closed yet.
 -- `firstRun` whether this showing is the profile's first-run one (MaybeShowPresetPicker), not `/rm preset`.
+-- `testAtOpen` whether Test mode was already on when it opened: its close leaves the mode as it found it.
 local state = { sel = "simple", picked = false, lockedAtOpen = true, lockProfile = nil, open = false,
-    firstRun = false }
+    firstRun = false, testAtOpen = false }
 local toSettings = false  -- true while the settings mark closes it: no skin picker over the panel
 local holdTarget          -- the one-shot PLAYER_REGEN_ENABLED target while a showing waits out combat
+local simHoldTarget       -- the one-shot MODE_CHANGED target while a showing waits for a sweep's stop
 local holdTimer           -- the frame after that edge: the showing runs there, never in the edge's frame
 
 NS.PresetPicker = NS.PresetPicker or {}
@@ -273,19 +275,22 @@ local function testMode(on)
     if NS.IsTestMode() ~= on then NS.SetTestMode(on, "preset picker") end
 end
 
---- Record the lock the window opens on, then unlock and turn test mode on.
+--- Record the lock and the Test mode the window opens on, then unlock and turn test mode on.
 local function openUnlocked()
     state.lockedAtOpen = NS.GetSetting("locked") and true or false
+    state.testAtOpen = NS.IsTestMode()
     state.lockProfile = NS.db and NS.db.profile
     setLock(false)
     testMode(true)
 end
 
---- What every close ends with: test mode off, then the lock set to `locked`, in the profile the
---- window opened on only. `replaced` (a reset or a copy) writes no lock: the profile is not the one
---- the window found.
+--- What every close ends with: test mode put back as the window found it (off, unless the player had
+--- it on already; skinning-§10's skin picker does the same), then the lock set to `locked`, in the
+--- profile the window opened on only. `replaced` (a reset or a copy) writes no lock: the profile is not
+--- the one the window found.
 local function settle(locked, replaced)
-    testMode(false)
+    testMode(state.testAtOpen == true)
+    state.testAtOpen = false
     local same = state.lockProfile ~= nil and NS.db and NS.db.profile == state.lockProfile
     state.lockProfile = nil
     if same and not replaced then setLock(locked) end
@@ -611,6 +616,10 @@ end
 
 local function dropHold()
     if holdTimer then holdTimer:Cancel(); holdTimer = nil end
+    if simHoldTarget then
+        simHoldTarget:UnregisterMessage(NS.MSG.MODE_CHANGED)
+        simHoldTarget = nil
+    end
     if not holdTarget then return end
     holdTarget:UnregisterEvent("PLAYER_REGEN_ENABLED")
     holdTarget = nil
@@ -683,6 +692,27 @@ function NS.MaybeShowPresetPicker()
         end, NS.State.rejectedEvents)
         return true
     end
+    -- A SWEEP RUNNING (test-sim 2026-12-26 TS-1): the picker's preview would build Simple into the
+    -- profile under the sweep's strip, and Test mode is refused beside Sim mode. The idle first-run job
+    -- can land inside a sweep the player started in the seconds after login, so the showing waits for
+    -- the sweep's stop (MODE_CHANGED sim off), then runs a frame later, never inside the stop's own
+    -- dispatch. Held, so the skin picker waits too.
+    if NS.IsSimMode and NS.IsSimMode() then
+        if simHoldTarget then return true end
+        simHoldTarget = NS.NewBusTarget and NS.NewBusTarget()
+        if not simHoldTarget then return false end
+        simHoldTarget:RegisterMessage(NS.MSG.MODE_CHANGED, function(_, mode, on)
+            if mode ~= "sim" or on then return end
+            simHoldTarget:UnregisterMessage(NS.MSG.MODE_CHANGED)
+            if holdTimer then return end
+            holdTimer = C_Timer.NewTimer(0, function()
+                holdTimer = nil
+                dropHold()
+                NS.MaybeShowPresetPicker()
+            end)
+        end)
+        return true
+    end
     Presets.MarkPickerSeen()
     NS.Debug("Presets", "first-run picker shown")
     show(true)
@@ -706,6 +736,10 @@ function NS.ShowPresetPicker()
         return sayGray(L["cannot open the preset picker during combat; a preview rebuilds your range displays"])
     end
     if NS.IsStoodDown() then return print(L["Range Master disabled \226\128\148 /rm enable turns it back on"]) end
+    -- Beside a running sweep, as Test mode is (core/RangeMaster.lua's startRefusal; test-sim TS-1).
+    if NS.IsSimMode and NS.IsSimMode() then
+        return sayGray(L["cannot open the preset picker while Sim mode runs; /rm sim off ends it"])
+    end
     return show()
 end
 
@@ -740,7 +774,7 @@ end
 --- True while the window is up or a showing is held: the skin picker waits behind it.
 function NS.PresetPickerHolding()
     local f = Picker.frame
-    return holdTarget ~= nil or (f ~= nil and shown(f))
+    return holdTarget ~= nil or simHoldTarget ~= nil or (f ~= nil and shown(f))
 end
 
 --- Open the General page on tab `tabKey`. Refused in combat by the open itself (options-ui-§2).
@@ -756,7 +790,7 @@ end
 
 -- Suite seams (tests/test_settings_presets.lua): the hold, and the window's controls as its buttons
 -- and its dropdown call them.
-function NS.__presetPickerHeld() return holdTarget ~= nil end
+function NS.__presetPickerHeld() return holdTarget ~= nil or simHoldTarget ~= nil end
 Picker.__controls = { pick = function(k) pick(k) end, apply = function() apply() end,
     dismiss = function() dismiss() end, close = function() dismiss() end, settings = function() openSettings() end,
     toggleLock = function() toggleLock() end, toggleTest = function() toggleTest() end }

@@ -26,7 +26,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | DRAW-1..13 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08 |
 | CONT-1..23 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08 |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
-| PRESET-1..6 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control |
+| PRESET-1..7 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep and over Test mode |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
@@ -1090,6 +1090,16 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   container, the Sounds note has it above Duplicate container (the Dot tab's no-style note is gone: the
   2026-12-09 settings rework hides the Style subsection for Bar and Spell icon). **Fail:** a line of
   text touching the button, the list or the acts. Result: pass (owner-marked 2026-12-10)
+- **PRESET-7. The picker never opens under a sweep, and leaves Test mode as it found it (test-sim
+  2026-12-26, TS-1 and TS-2).** Retail, then WoW Forever. On a new character (so the first-run picker is
+  owed after login; a new profile on an old character asks at once instead), type `/rm sim` within 5 s
+  of the world loading → the sweep plays and no preset picker appears over it; `/rm sim off` → the
+  picker appears a moment later, once. With the sweep running again, `/rm preset` → one gray line
+  (cannot open the preset picker while Sim mode runs) and nothing previewed or changed on screen. Then
+  on another new character tick Test mode within 5 s of login; when the picker comes, close it with
+  **Not now** → Test mode stays on (its amber strip and the placeholder ranges stay). **Fail:** a picker
+  over the sweep's cyan strip, a first-run picker that never comes after the stop, or Test mode off after
+  Not now when you had turned it on. Result: ruled passed (owner, 2026-12-26)
 
 ## Anchors
 
@@ -1428,6 +1438,7 @@ set both durations to 1.0 first, and put them back after.
 | FADE-10 | the test-sim re-look (`docs/test-sim/2026-12-16/`, TS-3; the pre-release run), 2026-12-16 | a sweep stopped and started again, and the unlock locked and unlocked again, while the containers fade, and the unlock's own fades, have not been seen in a client yet, on either client |
 | INSTALL-10, PERF-1..7 | the perf loads and windows run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-RangeMaster; LibKa0s v1.137.0, standard v2.136.0 performance-§13), 2026-12-20 | the first-run prompts waiting for idle after login and for the frame after combat ends, the open timers' `[TIMING]` lines on the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics `timing` section and the long-frame watch have not been seen in a client yet, on either client; INSTALL-2's steps are unchanged, but its picker now opens about 5 s after the loading screen |
 | PANEL-6, DRAW-13, CONT-22, CONT-23 | the Item Search redesign and LibKa0s #140+ rollout (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-RangeMaster; LibKa0s v1.138.0), 2026-12-22 | window titles bounded (#140) and kept tab bodies (#160) on the library, the HUD's spell chips and the dot's Spell icon shape cropped 0.08 (drawn whole before), the Spell list's icons moved from 0.07 to 0.08, and both Display drag lists moved to the pooled `ReorderPool` (#161) have not been seen in a client yet, on either client |
+| PRESET-7 | the test-sim re-look (`docs/test-sim/2026-12-26/`, TS-1 and TS-2; the 2026-12-26 release run), 2026-12-26 | the preset picker refused while a sweep runs, the first-run picker waiting for the sweep's stop, and a picker opened over Test mode leaving it on at its close have not been seen in a client yet, on either client |
 
 ## Release load check
 
