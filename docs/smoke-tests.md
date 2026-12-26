@@ -1099,7 +1099,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   on another new character tick Test mode within 5 s of login; when the picker comes, close it with
   **Not now** → Test mode stays on (its amber strip and the placeholder ranges stay). **Fail:** a picker
   over the sweep's cyan strip, a first-run picker that never comes after the stop, or Test mode off after
-  Not now when you had turned it on. Result:
+  Not now when you had turned it on. Result: ruled passed (owner, 2026-12-26)
 
 ## Anchors
 
