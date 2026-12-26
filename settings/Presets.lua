@@ -649,6 +649,9 @@ local function show(firstRun)
     local f = Picker.frame or build()
     t:Mark("build")
     local fresh = not shown(f)
+    -- The skin picker goes down first: it previews in Test mode (core/SkinSetup.lua, THE EYE), and its
+    -- close puts the player's Test mode back, which openUnlocked must read, never the picker's.
+    if NS.HideSkinPicker then NS.HideSkinPicker() end
     if fresh then
         state.sel, state.picked, state.open = "simple", false, true
         state.firstRun = firstRun == true
@@ -658,7 +661,6 @@ local function show(firstRun)
     -- A profile with nothing of its own previews the selection at once (the header).
     if fresh and Presets.OwnContainerCount() == 0 and not InCombatLockdown() then pick(state.sel) end
     t:Mark("preview")
-    if NS.HideSkinPicker then NS.HideSkinPicker() end
     fadeShow(f)
     refresh()
     if f.Raise then f:Raise() end

@@ -428,6 +428,25 @@ test("presets: [TS-2] a picker opened over Test mode leaves it on at its close",
   end)
 end)
 
+test("presets: [TS-2] a picker opened over the skin picker's preview turns Test mode off at its close", function()
+  -- red under: show() recording the Test mode it opens on before it takes the skin picker down. The
+  -- skin picker previews in Test mode (core/SkinSetup.lua, THE EYE), so the preset picker took the
+  -- skin picker's Test mode for the player's and left it on at its close (the release battery's
+  -- presetPickerDismiss scenario, 2026-12-26).
+  withPicker(function(_, C)
+    local skin
+    E.capture(function() skin = NS.MaybeShowSkinPicker() end)
+    assertTrue(skin ~= nil and skin:IsShown(), "the skin picker shows")
+    assertTrue(NS.IsTestMode(), "and previews in Test mode")
+    E.capture(function() NS.ShowPresetPicker() end)
+    assertTrue(shownNow())
+    assertFalse(skin:IsShown(), "the preset picker takes the skin picker down")
+    E.capture(function() countSkinAsks(function() C.dismiss() end) end)
+    assertFalse(shownNow(), "Not now closes it")
+    assertFalse(NS.IsTestMode(), "Test mode is off: the player never had it on")
+  end)
+end)
+
 test("presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button", function()
   -- red under: the tab's three cards (Simple, Intermediate, Advanced).
   E.with(function()
