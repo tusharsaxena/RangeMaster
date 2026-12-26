@@ -242,7 +242,8 @@ Every `.md` under `docs/` appears in exactly one table below (documentation-§3)
 generated directories are named once and never enumerated: `docs/audits/`, `docs/reviews/`,
 `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`,
 `docs/test-sim/<date>/` (the test and sim mode re-looks), `docs/settings-rework/<date>/` (the settings
-reworks), `docs/superpowers/`. The kit's US-English gate skips the test-sim, settings-rework and
+reworks), `docs/pre-release-checklist/<date>/` (the pre-release check's record, frozen once a release
+tag carries it), `docs/superpowers/`. The kit's US-English gate skips the test-sim, settings-rework and
 seed-research stores itself (kit revision 73).
 
 ### Required (documentation-§3, Tier 1)
