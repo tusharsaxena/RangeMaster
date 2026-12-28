@@ -2,7 +2,7 @@
 """tools/seeds/seeds.py — re-validate Range Master's spell seeds against one wago.tools build.
 
 WHAT THIS IS
-    The contract `/dev-copilot:validate-seeds RangeMaster <flavor>` runs (docs/validate-seeds.md).
+    The contract `/dev-copilot:wow-validate-seeds RangeMaster <flavor>` runs (docs/validate-seeds.md).
     Range Master ships one seed file that mirrors the client's own DB2 data:
 
     defaults/SpellSeeds.lua   NS.SpellSeeds[client][classFile] = { chips, ladder, anchors =
