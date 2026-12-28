@@ -1,6 +1,6 @@
 # Seed validation — Range Master
 
-The seed-validation contract `/dev-copilot:validate-seeds RangeMaster <flavor>` runs. The command
+The seed-validation contract `/dev-copilot:wow-validate-seeds RangeMaster <flavor>` runs. The command
 supplies the loop (clean tree, one date, status, derive, rule, apply, gate, hand-back) and its
 standing rules. This file supplies Range Master's procedure: the tool, the files it writes, the
 precedent a ruling follows and the nuances of each client. The headings below are the interface the

@@ -84,7 +84,7 @@ items and interact distances; spells on both) and the spell seeds (`defaults/Spe
 **How the seed lists are maintained (clients-§10).** Both per-client lists in
 `defaults/SpellSeeds.lua` are hand-kept, a short list per class of long-stable spell IDs (rank 1 on
 Forever), and **re-validated** against each client's own DB2 on wago.tools by `tools/seeds/seeds.py`,
-the contract `docs/validate-seeds.md` (`/dev-copilot:validate-seeds RangeMaster retail|forever`). A
+the contract `docs/validate-seeds.md` (`/dev-copilot:wow-validate-seeds RangeMaster retail|forever`). A
 run pins one `wow` or `wowf` build and checks every shipped id's name, class, rank (Forever) and
 range (SpellMisc `RangeIndex` into SpellRange) against what the code asks of its list: a ladder rung
 has no min range, a melee anchor reaches no farther than `MELEE_REACH_YD`, a role's longest reach
@@ -290,7 +290,7 @@ seed-research stores itself (kit revision 73).
 
 | Doc | Covers |
 |---|---|
-| `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds RangeMaster <flavor>` runs: the tool, its checks and the code each stands for, the ruling precedent, the steps and the gate |
+| `validate-seeds.md` | The seed-validation contract `/dev-copilot:wow-validate-seeds RangeMaster <flavor>` runs: the tool, its checks and the code each stands for, the ruling precedent, the steps and the gate |
 | `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 | `seed-research/` | Frozen per-build bundles written by `tools/seeds/seeds.py` (`SOURCES.md`, `candidates.json`, `DIFF.md`, `RULINGS.md`, a hand-written `ANALYSIS.md`, gzipped `raw/` tables); the dated bundles are not enumerated |
 
