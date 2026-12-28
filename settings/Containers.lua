@@ -118,6 +118,7 @@ function V.ColorModeCompanion(rows)
             row.type, row.values, row.sorting = "string", V.COLOR_MODES, V.COLOR_MODES_SORT
             row.label = L["Color from"]
             row.tooltip = L["Where the color comes from: the current band's, the swatch beside this, or the tracked unit's class (the swatch's opacity always applies)."]
+            row.defaultAfter = row.tooltip -- the library's default sentence goes after these words (LibKa0s#168)
         end
     end
     return rows

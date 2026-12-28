@@ -1385,7 +1385,7 @@ set both durations to 1.0 first, and put them back after.
 - **FADE-12. A composed row's tooltip says its default (RV-RM, LibKa0s#168).** Hover General → Master
   controls → **Master scale**, then General → Window → **Fade-in duration (s)** and **Tool window scale**.
   Each tooltip gives the default once (`Default: 1.`, `Default: 0.2 seconds.` and `Default: 1.`), before
-  any "Needs ..." line. **Fail:** no default, the default twice, or a Lua error. Result:
+  any "Needs ..." line. Then a container's *Color from* for its number → `Default: Band color.` **Fail:** no default, the default twice, or a Lua error. Result:
 
 ## Pending sign-off
 

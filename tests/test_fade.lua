@@ -168,7 +168,10 @@ test("window tab: a composed row's tooltip says its default once", function()
   for _, row in ipairs(NS.Schema) do byPath[row.path] = row end
   local ctx, tip = H.__panelFor("general"), M.GameTooltip
   for path, want in pairs({ scale = "Default: 1.", ["general.fadeIn"] = "Default: 0.2 seconds.",
-                            ["general.toolScale"] = "Default: 1." }) do
+                            ["general.toolScale"] = "Default: 1.",
+                            -- the color companions, reworded after the composer (V.ColorModeCompanion)
+                            ["container.elements.number.colorMode"] = "Default: Band color.",
+                            ["container.label.colorMode"] = "Default: Fixed color." }) do
     local widget, body = H.RenderField(ctx, byPath[path], H.EnsureScroll(ctx)), ""
     local saved = rawget(tip, "AddLine")
     tip.AddLine = function(_, text) body = body .. tostring(text) end
