@@ -124,11 +124,13 @@ NS.RegisterSchemaRows(masterRows)
 -- The window fade (options-ui-§24; LibKa0s#98, LibKa0s v1.134.0): Fade windows and displays, and the
 -- fade-in and fade-out durations, COMPOSED by the library in its own words, never typed out. Stored
 -- on the profile under `general` (defaults/Profile.lua); core/RangeMaster.lua registers that table
--- with the fader, which reads it at every show and hide, so no row needs a reaction. `owner` is the
+-- with the fader, which reads it at every show and hide, so no fade row needs a reaction. The fourth
+-- row, Tool window scale (LibKa0s#167, v1.148.0), sizes the library's own windows and carries the
+-- library's onChange, which resizes the open ones: the loop below keeps it. `owner` is the
 -- instance's (the descriptor's addonName), so the two sliders gray while the fade is off. A
 -- schema-drawn tab, so it follows Master controls and comes before the host tabs, Presets and Skin
 -- (options-ui-§24).
-local windowRows = H.FadeRows({ base = "general" })
+local windowRows = H.FadeRows({ base = "general", toolScale = true })
 for _, row in ipairs(windowRows) do
     row.onChange = row.onChange or function() end
 end

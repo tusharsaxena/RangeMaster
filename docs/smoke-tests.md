@@ -30,7 +30,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
-| FADE-1..10 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out; a sweep and the unlock reversed mid-fade |
+| FADE-1..12 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out; a sweep and the unlock reversed mid-fade; Tool window scale and a composed row's default sentence |
 
 ## Before you start
 
@@ -1375,6 +1375,17 @@ set both durations to 1.0 first, and put them back after.
   container fades in with its drag strip. `/rm lock`, then `/rm unlock` while they fade → the same.
   Put the durations back. **Fail:** a display hiding and popping back, or restarting from nothing.
   Result: pass (owner-marked 2026-12-17)
+- **FADE-11. Tool window scale (RV-RM, LibKa0s#167).** General → **Window** → a fourth row, **Tool
+  window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/rm debug`) → the console
+  grows around its own center. Open the copy window (the console's **Copy**), the simulator's step panel
+  (`/rm sim panel`), the performance panel (`/rm perf`) and the skin picker (`/rm skin`) → each is larger,
+  and each opens where it did before. No range display changes size, nor does the preset picker. Set the
+  row back to 1 → every open window returns to its size. **Fail:** a window that jumps, one that opens
+  somewhere else or off screen, a range display that changes size, or a Lua error. Result:
+- **FADE-12. A composed row's tooltip says its default (RV-RM, LibKa0s#168).** Hover General → Master
+  controls → **Master scale**, then General → Window → **Fade-in duration (s)** and **Tool window scale**.
+  Each tooltip gives the default once (`Default: 1.`, `Default: 0.2 seconds.` and `Default: 1.`), before
+  any "Needs ..." line. **Fail:** no default, the default twice, or a Lua error. Result:
 
 ## Pending sign-off
 
@@ -1439,6 +1450,7 @@ set both durations to 1.0 first, and put them back after.
 | INSTALL-10, PERF-1..7 | the perf loads and windows run (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-RangeMaster; LibKa0s v1.137.0, standard v2.136.0 performance-§13), 2026-12-20 | the first-run prompts waiting for idle after login and for the frame after combat ends, the open timers' `[TIMING]` lines on the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics `timing` section and the long-frame watch have not been seen in a client yet, on either client; INSTALL-2's steps are unchanged, but its picker now opens about 5 s after the loading screen |
 | PANEL-6, DRAW-13, CONT-22, CONT-23 | the Item Search redesign and LibKa0s #140+ rollout (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-RangeMaster; LibKa0s v1.138.0), 2026-12-22 | window titles bounded (#140) and kept tab bodies (#160) on the library, the HUD's spell chips and the dot's Spell icon shape cropped 0.08 (drawn whole before), the Spell list's icons moved from 0.07 to 0.08, and both Display drag lists moved to the pooled `ReorderPool` (#161) have not been seen in a client yet, on either client |
 | PRESET-7 | the test-sim re-look (`docs/test-sim/2026-12-26/`, TS-1 and TS-2; the 2026-12-26 release run), 2026-12-26 | the preset picker refused while a sweep runs, the first-run picker waiting for the sweep's stop, and a picker opened over Test mode leaving it on at its close have not been seen in a client yet, on either client |
+| FADE-11, FADE-12 | the LibKa0s v1.148.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, RV-RM; `docs/revendor/2026-12-28-v1.148.0/`; LibKa0s#167, #168), 2026-12-28 | the Tool window scale row, the library's windows resizing while open, and a composed row's tooltip giving its default have not been seen in a client yet, on either client |
 
 ## Release load check
 

@@ -48,14 +48,15 @@ The header **Defaults** button is a page reset, not the global one: it restores 
 
 ### Window
 
-The window fade (options-ui-§24; LibKa0s#98, LibKa0s v1.134.0), the second tab: three rows composed by
-the library's `O.FadeRows{ base = "general" }`, in its words, stored on the profile.
+The window fade (options-ui-§24; LibKa0s#98, LibKa0s v1.134.0) and Tool window scale (LibKa0s#167,
+v1.148.0), the second tab: four rows composed by the library's `O.FadeRows{ base = "general", toolScale = true }`, in its words, stored on the profile.
 
 | Row | Schema key | Behavior |
 |---|---|---|
 | Fade windows and displays | `general.fade` | on by default; off, every window and range display below shows and hides at once |
 | Fade-in duration (s) | `general.fadeIn` | 0 to 1 in 0.05 steps, default 0.2; 0 is no fade; grayed while the fade is off |
 | Fade-out duration (s) | `general.fadeOut` | likewise |
+| Tool window scale | `general.toolScale` | 0.5 to 2 in 0.05 steps, default 1; the size of the debug console, copy, simulator, performance and skin picker windows, separate from Master scale; a change resizes the open ones at once, each around its own center |
 
 `core/RangeMaster.lua` registers `profile.general` with LibKa0s-Widgets-1.0's fader in `OnInitialize`
 (`W.RegisterFade`), which reads it at every show and hide, so a write or a profile switch needs no

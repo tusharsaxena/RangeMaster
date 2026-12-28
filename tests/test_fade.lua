@@ -1,6 +1,6 @@
 -- tests/test_fade.lua — the window fade (LibKa0s#98, LibKa0s v1.134.0 WidgetsFade minor 1;
 -- Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER, FF-2, calls C1-C5 and C8): the
--- General > Window tab's three rows, the config the addon registers with the fader, and every window
+-- General > Window tab's rows (Tool window scale too, LibKa0s#167), the config the addon registers with the fader, and every window
 -- and HUD display this addon builds routed through it (the screen containers, the preset picker and
 -- the band set dialog). A per-plate instance is a pooled frame that follows its plate and is left out.
 --
@@ -41,10 +41,10 @@ end
 
 -- ── the Window tab and the config ────────────────────────────────────────────────────────────
 
-test("fade: the General page's Window tab carries the library's three rows, on the profile at 0.2 s", function()
+test("fade: the General page's Window tab carries the library's fade rows, on the profile at 0.2 s", function()
   -- red under: no O.FadeRows call in settings/General.lua (no Window group on the page).
   local rows = rowsOf("Window")
-  assertEqual(#rows, 3, "Fade windows and displays, Fade-in duration (s), Fade-out duration (s)")
+  assertEqual(#rows, 4, "Fade windows and displays, Fade-in duration (s), Fade-out duration (s), Tool window scale")
   assertEqual(rows[1].path, "general.fade")
   assertEqual(rows[2].path, "general.fadeIn")
   assertEqual(rows[3].path, "general.fadeOut")
@@ -88,7 +88,8 @@ test("fade: the Window tab is the strip's second, after Master controls and befo
   end
   walk(ctx.scroll)
   assertTrue(labels["Fade windows and displays"] and labels["Fade-in duration (s)"]
-    and labels["Fade-out duration (s)"], "its three rows are drawn")
+    and labels["Fade-out duration (s)"], "its fade rows are drawn")
+  assertTrue(labels["Tool window scale"], "and the scale row (LibKa0s#167)")
   NS.Helpers.SelectTab("general", "Master controls")
   -- Off screen again, so the library lets go of its combat events (tests/test_disabled.lua counts them).
   panel:Hide()
@@ -116,6 +117,67 @@ test("fade: /rm set general.fadeOut writes the profile, and holds it within the 
     local v = p.general.fadeOut
     assertTrue(near(v, 0.5) or near(v, 1), "a value past the range is refused or held at 1 s, never stored")
   end)
+end)
+
+-- ── Tool window scale and the composed tooltips (LibKa0s v1.148.0, RV-RM) ─────────────────────
+
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+  -- red under: FadeRows without `toolScale = true` (three rows), or no `general.toolScale` default.
+  local row = rowsOf("Window")[4]
+  assertTrue(row ~= nil, "a fourth row")
+  assertEqual(row.path, "general.toolScale"); assertEqual(row.type, "number")
+  assertEqual(row.label, "Tool window scale")
+  assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2)
+  assertTrue(near(row.step, 0.05))
+  assertNil(row.disabledIf, "the fade switch does not dim it")
+  assertEqual(NS.defaults.profile.general.toolScale, 1, "the profile default")
+  E.with(function(p)
+    E.capture(function() NS.Slash:OnSlash("set general.toolScale 1.5") end)
+    assertTrue(near(p.general and p.general.toolScale, 1.5), "written through the single write seam")
+    assertTrue(near(W.ToolScale(NS.name), 1.5), "the library reads the profile")
+    E.capture(function() NS.Slash:OnSlash("set general.toolScale 5") end)
+    local v = p.general.toolScale
+    assertTrue(near(v, 1.5) or near(v, 2), "a value past the range is refused or held at 2, never stored")
+  end)
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+  -- red under: a host onChange put over the library's (the console keeps its size until reopened).
+  E.with(function()
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local setScale, getScale, got = rawget(f, "SetScale"), rawget(f, "GetScale"), {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    E.capture(function()
+      NS.Slash:OnSlash("set general.toolScale 1.5")
+      NS.Slash:OnSlash("set general.toolScale 1")
+    end)
+    f.SetScale, f.GetScale = setScale, getScale
+    NS.DebugLog:Hide()
+    assertEqual(#got, 2, "resized on each write, while open")
+    assertTrue(near(got[1], 1.5) and near(got[2], 1), table.concat(got, ","))
+  end)
+end)
+
+-- LibKa0s#168: the library adds "Default: <value>." to a composed row's tooltip at the hover.
+test("window tab: a composed row's tooltip says its default once", function()
+  -- red under: a row rebuilt without the library's stamp, or words that already say the default.
+  local H, byPath = NS.Helpers, {}
+  for _, row in ipairs(NS.Schema) do byPath[row.path] = row end
+  local ctx, tip = H.__panelFor("general"), M.GameTooltip
+  for path, want in pairs({ scale = "Default: 1.", ["general.fadeIn"] = "Default: 0.2 seconds.",
+                            ["general.toolScale"] = "Default: 1." }) do
+    local widget, body = H.RenderField(ctx, byPath[path], H.EnsureScroll(ctx)), ""
+    local saved = rawget(tip, "AddLine")
+    tip.AddLine = function(_, text) body = body .. tostring(text) end
+    widget:__fire("OnEnter")
+    tip.AddLine = saved
+    local _, n = body:gsub("Default: ", "")
+    assertEqual(n, 1, path .. ": " .. body)
+    assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
+  end
 end)
 
 -- ── the screen containers (HUD displays) ─────────────────────────────────────────────────────
