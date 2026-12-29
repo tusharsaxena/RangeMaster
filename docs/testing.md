@@ -107,7 +107,9 @@ behind, and it must not leave behind state a later one would trip on. The boot a
 rest is each suite's own job. A case that renders a settings page shows it first (`panel:Show()`,
 then `OnShow`), as the client does: the boot leaves the pages hidden, and LibKa0s-Options re-renders
 only a page on screen (`SelectTab` on a hidden page just marks it dirty). `tests/test_fade.lua`'s
-Window-tab case once passed only because an earlier suite had left General on screen.
+Window-tab case once passed only because an earlier suite had left General on screen, and
+`tests/test_skin_picker.lua`'s login case only because an earlier suite's profile switch had shown the
+first-run preset picker, which goes before the skin picker (RM-24): its `clean` marks that one seen.
 
 To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
 number of entries in the `suites` list and I the suite's place in it (and again with
