@@ -30,7 +30,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
-| FADE-1..12 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out; a sweep and the unlock reversed mid-fade; Tool window scale and a composed row's default sentence |
+| FADE-1..13 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out; a sweep and the unlock reversed mid-fade; Tool window scale, a composed row's default sentence and the windows the scale's tooltip names |
 
 ## Before you start
 
@@ -1386,6 +1386,11 @@ set both durations to 1.0 first, and put them back after.
   controls → **Master scale**, then General → Window → **Fade-in duration (s)** and **Tool window scale**.
   Each tooltip gives the default once (`Default: 1.`, `Default: 0.2 seconds.` and `Default: 1.`), before
   any "Needs ..." line. Then a container's *Color from* for its number → `Default: Band color.` **Fail:** no default, the default twice, or a Lua error. Result: pass (owner-marked 2026-12-29)
+- **FADE-13. Tool window scale names this addon's windows (R2-RM, LibKa0s#179).** General → **Window** → hover
+  **Tool window scale** → "Scales this addon's debug console, copy, simulator, performance and skin picker
+  windows. Separate from Master scale.", then "Default: 1." Open each: `/rm debug`, the console's **Copy**,
+  `/rm sim panel`, `/rm perf` and `/rm skin`. **Fail:** an export or icon window named, one of the five
+  missing, or a Lua error. Result:
 
 ## Pending sign-off
 
@@ -1451,6 +1456,7 @@ set both durations to 1.0 first, and put them back after.
 | PANEL-6, DRAW-13, CONT-22, CONT-23 | the Item Search redesign and LibKa0s #140+ rollout (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-RangeMaster; LibKa0s v1.138.0), 2026-12-22 | window titles bounded (#140) and kept tab bodies (#160) on the library, the HUD's spell chips and the dot's Spell icon shape cropped 0.08 (drawn whole before), the Spell list's icons moved from 0.07 to 0.08, and both Display drag lists moved to the pooled `ReorderPool` (#161) have not been seen in a client yet, on either client |
 | PRESET-7 | the test-sim re-look (`docs/test-sim/2026-12-26/`, TS-1 and TS-2; the 2026-12-26 release run), 2026-12-26 | the preset picker refused while a sweep runs, the first-run picker waiting for the sweep's stop, and a picker opened over Test mode leaving it on at its close have not been seen in a client yet, on either client |
 | FADE-11, FADE-12 | the LibKa0s v1.148.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, RV-RM; `docs/revendor/2026-12-28-v1.148.0/`; LibKa0s#167, #168), 2026-12-28 | the Tool window scale row, the library's windows resizing while open, and a composed row's tooltip giving its default have not been seen in a client yet, on either client |
+| FADE-13 | the LibKa0s v1.149.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, R2-RM; `docs/revendor/2026-12-29-v1.149.0/`; LibKa0s#179), 2026-12-29 | the scale row's tooltip naming this addon's own five tool windows has not been seen in a client yet, on either client |
 
 ## Release load check
 

@@ -49,7 +49,9 @@ The header **Defaults** button is a page reset, not the global one: it restores 
 ### Window
 
 The window fade (options-ui-§24; LibKa0s#98, LibKa0s v1.134.0) and Tool window scale (LibKa0s#167,
-v1.148.0), the second tab: four rows composed by the library's `O.FadeRows{ base = "general", toolScale = true }`, in its words, stored on the profile.
+v1.148.0), the second tab: four rows composed by the library's `O.FadeRows{ base = "general", toolScale = { windows, masterScale } }`, in its
+words, stored on the profile. The scale row's tooltip names the windows `settings/General.lua`'s `TOOL_SCALE` lists (LibKa0s#179):
+"Scales this addon's debug console, copy, simulator, performance and skin picker windows. Separate from Master scale."
 
 | Row | Schema key | Behavior |
 |---|---|---|
