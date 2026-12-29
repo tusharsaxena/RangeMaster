@@ -1381,11 +1381,11 @@ set both durations to 1.0 first, and put them back after.
   (`/rm sim panel`), the performance panel (`/rm perf`) and the skin picker (`/rm skin`) → each is larger,
   and each opens where it did before. No range display changes size, nor does the preset picker. Set the
   row back to 1 → every open window returns to its size. **Fail:** a window that jumps, one that opens
-  somewhere else or off screen, a range display that changes size, or a Lua error. Result:
+  somewhere else or off screen, a range display that changes size, or a Lua error. Result: pass (owner-marked 2026-12-29)
 - **FADE-12. A composed row's tooltip says its default (RV-RM, LibKa0s#168).** Hover General → Master
   controls → **Master scale**, then General → Window → **Fade-in duration (s)** and **Tool window scale**.
   Each tooltip gives the default once (`Default: 1.`, `Default: 0.2 seconds.` and `Default: 1.`), before
-  any "Needs ..." line. Then a container's *Color from* for its number → `Default: Band color.` **Fail:** no default, the default twice, or a Lua error. Result:
+  any "Needs ..." line. Then a container's *Color from* for its number → `Default: Band color.` **Fail:** no default, the default twice, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 ## Pending sign-off
 
