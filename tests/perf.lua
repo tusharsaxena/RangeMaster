@@ -425,9 +425,15 @@ end
 -- and frames 19 -> 23; containersDisplayTabSpellchips (the spell list's first draw) measures 573051
 -- bytes, so 524100 -> 584600. A repaint makes no row: containersDisplayTabLayout falls from about
 -- 830000 to 317350 bytes, and its ceiling is held down to 323700 (the measure plus about 2%).
+--
+-- LibKa0s v1.148.0 (RV-RM, 2026-12-28). The payload alone moves three: showing the console applies the
+-- Tool window scale (debugConsoleReopen 192 -> 336), a composed row carries the default sentence's
+-- stamp (containersDisplayTabFrame 391725 -> 414605) and the diagnostics report is about 4.5 KB larger
+-- (reportDiagnostics 120316 -> 124894, the same 56 lines). generalTabWindow draws a fourth row, Tool
+-- window scale (89514 -> 105154, 7 -> 8 widgets).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 149100, api = 56, widgets = 0, frames = 18 },
-  debugConsoleReopen             = { bytes = 200, api = 0, widgets = 0, frames = 0 },
+  debugConsoleReopen             = { bytes = 350, api = 0, widgets = 0, frames = 0 },
   perfPanelFirstOpen             = { bytes = 111200, api = 63, widgets = 0, frames = 14 },
   perfPanelReopen                = { bytes = 7300, api = 0, widgets = 0, frames = 0 },
   simPanelFirstOpen              = { bytes = 494600, api = 227, widgets = 0, frames = 58 },
@@ -446,7 +452,7 @@ local BUDGET_CEIL = {
   aboutPageFirstOpen             = { bytes = 338800, api = 4, widgets = 33, frames = 0 },
   generalPageFirstOpen           = { bytes = 316800, api = 9, widgets = 26, frames = 7 },
   generalPageReshow              = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
-  generalTabWindow               = { bytes = 91400, api = 2, widgets = 8, frames = 0 },
+  generalTabWindow               = { bytes = 107300, api = 2, widgets = 9, frames = 0 },
   generalTabPresets              = { bytes = 708800, api = 2, widgets = 70, frames = 0 },
   generalTabAppearance           = { bytes = 523100, api = 2, widgets = 49, frames = 0 },
   generalTabMastercontrols       = { bytes = 240900, api = 2, widgets = 24, frames = 0 },
@@ -455,7 +461,7 @@ local BUDGET_CEIL = {
   containersGeneralTabPosition   = { bytes = 252400, api = 6, widgets = 24, frames = 0 },
   containersGeneralTabGeneral    = { bytes = 656300, api = 6, widgets = 50, frames = 0 },
   containersRailDisplay          = { bytes = 779100, api = 33, widgets = 33, frames = 23 },
-  containersDisplayTabFrame      = { bytes = 397400, api = 10, widgets = 38, frames = 0 },
+  containersDisplayTabFrame      = { bytes = 422900, api = 10, widgets = 38, frames = 0 },
   containersDisplayTabNumber     = { bytes = 344100, api = 6, widgets = 32, frames = 0 },
   containersDisplayTabText       = { bytes = 621600, api = 6, widgets = 62, frames = 0 },
   containersDisplayTabDot        = { bytes = 298000, api = 6, widgets = 27, frames = 0 },
@@ -474,7 +480,7 @@ local BUDGET_CEIL = {
   bandSetDialogNew               = { bytes = 133800, api = 16, widgets = 11, frames = 0 },
   bandSetDialogCopy              = { bytes = 103700, api = 12, widgets = 10, frames = 0 },
   bandSetDialogRestore           = { bytes = 72800, api = 5, widgets = 7, frames = 0 },
-  reportDiagnostics              = { bytes = 124700, api = 68, widgets = 0, frames = 2, lines = 59 },
+  reportDiagnostics              = { bytes = 127400, api = 68, widgets = 0, frames = 2, lines = 59 },
   reportList                     = { bytes = 77200, api = 3, widgets = 0, frames = 0, lines = 133 },
   reportProfile                  = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
   reportContainers               = { bytes = 4300, api = 0, widgets = 0, frames = 0, lines = 6 },

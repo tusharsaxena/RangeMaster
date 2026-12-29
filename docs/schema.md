@@ -31,6 +31,7 @@ Two globals, both declared in `RangeMaster.toc` and `.luacheckrc`:
 | `general.fade` | `true` | Fade windows and displays | General > Window (options-ui-§24, LibKa0s v1.134.0); read by the fader at every show and hide (`W.RegisterFade` in `core/RangeMaster.lua`) |
 | `general.fadeIn` | `0.2` | Fade-in duration (s) | 0–1 in 0.05 steps; 0 is no fade |
 | `general.fadeOut` | `0.2` | Fade-out duration (s) | 0–1 in 0.05 steps; 0 is no fade |
+| `general.toolScale` | `1` | Tool window scale | 0.5–2 in 0.05 steps (LibKa0s#167, v1.148.0); the size of the library's own windows, resized at once when it changes |
 
 ## The registries (`db.profile`, not AceDB defaults)
 

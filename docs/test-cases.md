@@ -938,12 +938,15 @@ Total.
 - refuse combat: Reset all settings' Yes in combat resets nothing
 - refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
 
-### test_fade.lua (17)
+### test_fade.lua (20)
 
-- fade: the General page's Window tab carries the library's three rows, on the profile at 0.2 s
+- fade: the General page's Window tab carries the library's fade rows, on the profile at 0.2 s
 - fade: the Window tab is the strip's second, after Master controls and before the host tabs
 - fade: the addon registers its profile with the fader, read at every show and hide
 - fade: /rm set general.fadeOut writes the profile, and holds it within the slider's 0 to 1 s
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
+- window tab: a composed row's tooltip says its default once
 - fade: a screen container shows and hides through the fader, at its resting opacity
 - fade: a container fades out and in over the configured time, and a show mid-fade reverses it
 - fade: Fade windows and displays off, or a 0 s duration, shows and hides at once
@@ -1167,12 +1170,13 @@ Total.
 - layoutcap self-test: a census that states nothing is told apart from one that states none
 - layoutcap self-test: the exempt set takes folders as well as paths
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -1272,7 +1276,7 @@ Total.
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_presets.lua | 22 |
 | test_settings_refuse_combat.lua | 5 |
-| test_fade.lua | 17 |
+| test_fade.lua | 20 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
@@ -1291,11 +1295,11 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 20 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1008** |
+| **Total** | **1012** |
