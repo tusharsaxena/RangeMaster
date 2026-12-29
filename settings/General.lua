@@ -130,7 +130,15 @@ NS.RegisterSchemaRows(masterRows)
 -- instance's (the descriptor's addonName), so the two sliders gray while the fade is off. A
 -- schema-drawn tab, so it follows Master controls and comes before the host tabs, Presets and Skin
 -- (options-ui-§24).
-local windowRows = H.FadeRows({ base = "general", toolScale = true })
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens and
+-- no others, so one added here one day joins the list. masterScale because Master controls hold a Master
+-- scale row.
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "simulator", "performance", "skinPicker" },
+    masterScale = true,
+}
+local windowRows = H.FadeRows({ base = "general", toolScale = TOOL_SCALE })
 for _, row in ipairs(windowRows) do
     row.onChange = row.onChange or function() end
 end

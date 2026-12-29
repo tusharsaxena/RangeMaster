@@ -68,10 +68,16 @@ local function spying(fn)
 end
 
 --- The picker down (quietly), the profile back on Default with its key false and its skin Ka0s
---- Default, stored and worn, whatever `fn` raised.
+--- Default, stored and worn, whatever `fn` raised. The first-run PRESET picker goes before the skin
+--- picker and holds it back while it is owed (profile.seeded false, as the boot leaves it), so each
+--- case starts with it seen, and the flag goes back as it was found. red under: this suite first in
+--- its shard (`--jobs 3`); an earlier suite's switch back to Default (test_skinsetup's, test_slashgate's)
+--- shows that picker and marks the profile seen, which hid the need (RM-24).
 local function clean(fn)
   return function()
+    local seededBefore = NS.db.profile.seeded
     NS.HideSkinPicker()
+    NS.db.profile.seeded = true
     quietly(function() NS.SetByPath(PATH, false) end)
     local ok, err = pcall(fn)
     NS.HideSkinPicker()
@@ -80,6 +86,7 @@ local function clean(fn)
       NS.SetByPath(PATH, false)
       NS.WriteSkinChoice("ka0s", "ka0s")
     end)
+    NS.db.profile.seeded = seededBefore
     Skin:SetChoice(OWNER, "ka0s", "ka0s")
     mocks.__fireTimers()
     if not ok then error(err, 0) end
