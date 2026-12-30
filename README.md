@@ -14,16 +14,15 @@ Range Master lets you build your own range displays. Each one is a
 container that watches one unit: your target, your focus, your pet, whatever is under your mouse, or
 every enemy nameplate on screen. You pick what it shows: the distance as a number, a word such as
 "Melee" or "Out of range", a colored dot or shape, and a row of your own spells that light up when
-each one would reach.
+each one would reach. A display can sit anywhere on screen, hang off a unit frame (Blizzard's,
+EllesmereUI's, ElvUI's, Shadowed Unit Frames' or any frame you name), ride on a nameplate or its cast
+bar, or follow your cursor.
 
 The distance is split into bands, and each band has its own colors and, if you want one, a sound, so
 a glance tells you whether you can hit the thing in front of you. A band can follow one of your
 spells instead of a fixed number of yards, so a range talent or gear that adds range moves it
 with nothing to change. Every class starts with a band set built around its own abilities.
 Band sets are shared, so one change to your caster bands updates every display that uses them.
-
-A display can sit anywhere on screen, hang off a unit frame (Blizzard's, EllesmereUI's, ElvUI's,
-Shadowed Unit Frames' or any frame you name), ride on a nameplate or its cast bar, or follow your cursor.
 
 Supports Retail and WoW Forever.
 
@@ -71,9 +70,9 @@ starting sets, each placing displays for those four units free on screen:
 Picking one previews it on your screen with sample ranges. **Apply** keeps it; **Not now**, Escape
 or the close button puts your own displays back. The skin picker comes up next. `/rm preset` opens the
 window again, `/rm preset simple` applies one by name (`text`, `numbers`, `advanced`, `expert` and
-`ka0s` work too), and General → Presets has a card for each. If you have displays of your own,
-applying a preset asks first (an untouched Simple start doesn't), and **Undo last preset** (or
-`/rm preset undo`) brings them back. The Profiles page shares or copies a setup between characters,
+`ka0s` work too), and General → Presets has a card for each. Applying a preset
+asks first when it would replace displays you have, except in that first-run window while the Simple
+start is untouched. **Undo last preset** (or `/rm preset undo`) brings the old ones back. The Profiles page shares or copies a setup between characters,
 and `/rm profile` lists your profiles or switches to one by name.
 
 ### Containers

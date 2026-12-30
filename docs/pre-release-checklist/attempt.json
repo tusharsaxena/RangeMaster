@@ -880,6 +880,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Shall the README mention the Tool window scale setting, which is new since 2.2.0?",
+      "evidence": "README.md:136",
+      "before": "General -> Window is described with its fade settings only; Tool window scale (settings/General.lua:137, 0.5 to 2, default 1) is named nowhere.",
+      "after": "One sentence after the fade settings: \"**Tool window scale**, on the same tab, resizes the skin picker, the debug window and the Sim mode panel without touching your displays.\"",
+      "recommendation": "Yes: it is new in this release, and the section stays within its word limit.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "README:Devourer band set",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Shall the FAQ say that a Devourer Demon Hunter starts on the Caster 40 band set, not the Demon Hunter one?",
+      "evidence": "README.md:168",
+      "before": "The README says each character is given its own class's band set. A Devourer is the one exception (defaults/BandSetPresets.lua:280), and open issue #25 says neither set matches its 25 yard spells.",
+      "after": "The answer gains, after the Hunter and Paladin example: \"A Devourer Demon Hunter is the exception and starts on Caster 40.\" If #25 is fixed first, the sentence names whatever set that fix gives.",
+      "recommendation": "Yes if #25 is not fixed in this release; otherwise leave it, because the fix will change the answer.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
