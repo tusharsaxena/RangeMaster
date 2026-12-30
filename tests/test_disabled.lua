@@ -405,6 +405,38 @@ test("disabled 6: the one-way hooks, fired while disabled, write, print and show
   end)
 end)
 
+test("disabled 6: the first-run job, run at its idle moment while disabled, writes, prints and shows nothing", function()
+  -- OnEnable queues the first-run prompts in either state (core/RangeMaster.lua) and the job runs off
+  -- a game event, some seconds after PLAYER_ENTERING_WORLD. Another Ka0s addon that already claimed
+  -- the skin notice this session is the one case where the library would record it for this addon.
+  -- red under: O.SkinNotice(nil, noticeStore, true) back in the stood-down branch of
+  -- NS.MaybeShowSkinNotice (core/SkinSetup.lua): it writes db.global.skinNotice.
+  local Stepper = M.LibStub("LibKa0s-Stepper-1.0", true)
+  local picker = M.LibStub("LibKa0s-Options-1.0", true)
+  local g = NS.db.global
+  local savedNotice, savedClaim = g.skinNotice, picker.__noticeClaimed
+  bringUp()
+  local ok, err = pcall(function()
+    disable()
+    NS.addon:OnEnable()
+    g.skinNotice, picker.__noticeClaimed = nil, picker.SKIN_NOTICE_VERSION
+    M.__resetSvWrites()
+    M.__resetPrinted()
+    -- The queue's own idle timer is the library's and is armed by OnEnable; the job may add none.
+    local shown, timers = M.__shownFrames(), #addonTimers()
+    assertTrue(Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY), "precondition: the first-run job was queued")
+    assertEqual(g.skinNotice, nil, "the disabled addon recorded the skin notice")
+    assertEqual(#M.__svWrites(), 0, "SavedVariables writes from the idle job")
+    assertEqual(#M.__printed(), 0, "lines printed from the idle job: " .. joined(M.__printed()))
+    assertEqual(newlyShown(shown), 0, "a frame was shown by the idle job while disabled")
+    assertEqual(#addonTimers(), timers, "the idle job armed a timer on a stood-down addon")
+  end)
+  Stepper.__resetIdle()
+  g.skinNotice, picker.__noticeClaimed = savedNotice, savedClaim
+  enable()
+  assertTrue(ok, tostring(err))
+end)
+
 test("disabled 7: every reserved verb answers, and only a feature verb refuses", function()
   local LIVE = {
     help = true, config = true, version = true, enable = true, disable = true,

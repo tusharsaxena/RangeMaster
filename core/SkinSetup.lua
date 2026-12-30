@@ -344,8 +344,9 @@ function NS.MaybeShowSkinNotice()
     local O = options()
     if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
     if NS.IsStoodDown and NS.IsStoodDown() then
-        -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
-        O.SkinNotice(nil, noticeStore, true)
+        -- Nothing shown and the library not asked: even its record-only call writes the record when
+        -- another addon has claimed the notice, and this runs off a game event (slash-commands-§7).
+        -- A later session with the addon enabled records it then.
         return nil, "standdown"
     end
     local spec = NS.SkinPickerSpec()

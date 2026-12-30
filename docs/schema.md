@@ -208,7 +208,7 @@ The member shapes are `NS.CONTAINER_TEMPLATE`, `NS.BANDSET_TEMPLATE` and `NS.BAN
 angle); the owner is `core/LauncherSetup.lua`, and its writers are LibDBIcon itself and
 `NS.SetMinimapShown` (`core/Data.lua`), which the `global.minimap.shown` row's `set` calls.
 `global.skinNotice` is the one-time skin notice's record, written by `NS.MaybeShowSkinNotice`
-(`core/SkinSetup.lua`) through the library's store. Session-only state (`NS.State.debug`,
+(`core/SkinSetup.lua`) through the library's store, and never while the addon is stood down. Session-only state (`NS.State.debug`,
 `testMode`, `simMode`, `rejectedEvents`) is never persisted (`core/State.lua`).
 
 ## The selection-relative rows (`container.<field>`, `bandSet.<field>`)
