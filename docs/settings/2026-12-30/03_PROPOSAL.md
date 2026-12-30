@@ -208,7 +208,7 @@ caption, *Default band set* and *Same as Band set* for the two band set pickers.
 | `container.elements.spells.size` | Size (px) | same | Width and height of each chip, in pixels. |
 | a band's *Label* | Label | same | The band's name, which Show band label draws. |
 
-## Mockups
+## The changed tabs, drawn
 
 General > Window (D-5) and General > Simulator (D-3):
 
