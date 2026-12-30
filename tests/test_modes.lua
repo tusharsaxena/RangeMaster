@@ -1081,6 +1081,61 @@ test("modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band
   off()
 end)
 
+--- The reach each of `set`'s band rules asks for, as its anchor would report it: a tier its number, melee
+--- 5 yd, any other role its band's far edge; from 8 yd where the set has a dead zone.
+local function reachOf(set)
+  local gap, reach = false, {}
+  for _, b in ipairs(set.bands) do gap = gap or (b.rule and b.rule.type == "gap") end
+  for _, b in ipairs(set.bands) do
+    local role = b.rule and b.rule.role
+    if role then
+      reach[role] = { id = 1, minRange = role ~= "melee" and gap and 8 or 0,
+        maxRange = tonumber(role:match("^tier(%d+)$")) or (role == "melee" and 5) or b.to }
+    end
+  end
+  return reach
+end
+
+test("modes: test_sim_draws_every_shipped_band — the sweep draws every band of every shipped band set, by rule and by yards", function()
+  -- red under: a shipped band the sweep's steps jump (EXTRA_YD without 7 loses the 5-8 bands), so a
+  -- preset added or re-cut later owes the sweep a yard inside its bands.
+  off()
+  local realAnchor = NS.Range.Anchor
+  local keys, missed = {}, {}
+  for key, v in pairs(NS.BandSetPresets) do
+    if type(v) == "table" and v.bands then keys[#keys + 1] = key end
+  end
+  table.sort(keys)
+  local ok, err = pcall(withEnv, function()
+    for _, key in ipairs(keys) do
+      local setId = NS.BandSets.Create("Every band " .. key, key)
+      local set = NS.BandSets.Get(setId)
+      local id, inst = H.container("target", { bandSet = setId })
+      for _, how in ipairs({ "rule", "yards" }) do
+        local reach = how == "rule" and reachOf(set) or {}
+        NS.Range.Anchor = function(role) return reach[role] end
+        assertTrue(NS.SetSimMode(true, "test"))
+        local session, seen = NS.Sim.Session(), {}
+        for _ = 1, 60 do
+          seen[inst.bandIndex or "none"] = true
+          session:Step()
+          if not session:IsActive() then break end
+        end
+        for i, b in ipairs(set.bands) do
+          if not seen[i] then missed[#missed + 1] = ("%s by %s: %s"):format(key, how, b.label) end
+        end
+      end
+      NS.CM.Delete(id)
+      NS.CM.FlushPending()
+    end
+  end)
+  NS.Range.Anchor = realAnchor
+  off()
+  if not ok then error(err, 0) end
+  assertTrue(#keys >= #NS.BandSetPresets.CLASS_KEYS + 3, "this client's class sets and the general ones: " .. #keys)
+  assertEqual(table.concat(missed, "; "), "", "bands the sweep never draws")
+end)
+
 test("modes: Test mode draws its placeholder band on a set of band rules", function()
   -- red under: a Test-mode rule read through its every-spell-in-range chip answer (MELEE at 20-25).
   off()

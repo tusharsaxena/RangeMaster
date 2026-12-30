@@ -26,7 +26,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | DRAW-1..13 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08 |
 | CONT-1..23 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08 |
 | BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
-| PRESET-1..7 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep and over Test mode |
+| PRESET-1..8 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
@@ -1100,6 +1100,13 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   **Not now** → Test mode stays on (its amber strip and the placeholder ranges stay). **Fail:** a picker
   over the sweep's cyan strip, a first-run picker that never comes after the stop, or Test mode off after
   Not now when you had turned it on. Result: ruled passed (owner, 2026-12-26)
+- **PRESET-8. The preset picker over the skin picker turns Test mode off at its close (test-sim
+  2026-12-30, TS-2; fixed in c102b25).** On a profile you have used before, with Test mode off, `/rm skin`
+  → the skin picker opens and every display shows its placeholder under the amber strip. `/rm preset` →
+  the skin picker goes away and the preset picker shows, the displays still in test mode. **Not now** →
+  the preset picker closes, Test mode is off (the Master controls box is clear, no amber strip) and your
+  displays read live ranges. **Fail:** Test mode still on after **Not now**, both pickers on screen at
+  once, or a Lua error. Result:
 
 ## Anchors
 
@@ -1457,6 +1464,7 @@ set both durations to 1.0 first, and put them back after.
 | PRESET-7 | the test-sim re-look (`docs/test-sim/2026-12-26/`, TS-1 and TS-2; the 2026-12-26 release run), 2026-12-26 | the preset picker refused while a sweep runs, the first-run picker waiting for the sweep's stop, and a picker opened over Test mode leaving it on at its close have not been seen in a client yet, on either client |
 | FADE-11, FADE-12 | the LibKa0s v1.148.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, RV-RM; `docs/revendor/2026-12-28-v1.148.0/`; LibKa0s#167, #168), 2026-12-28 | the Tool window scale row, the library's windows resizing while open, and a composed row's tooltip giving its default have not been seen in a client yet, on either client |
 | FADE-13 | the LibKa0s v1.149.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, R2-RM; `docs/revendor/2026-12-29-v1.149.0/`; LibKa0s#179), 2026-12-29 | the scale row's tooltip naming this addon's own five tool windows has not been seen in a client yet, on either client |
+| PRESET-8 | the test-sim re-look (`docs/test-sim/2026-12-30/`, TS-2; the pre-release run), 2026-12-30 | the preset picker opened over the skin picker putting Test mode back to the player's own state at its close (c102b25, in 2.2.0) has a headless case and has not been seen in a client yet, on either client |
 
 ## Release load check
 
