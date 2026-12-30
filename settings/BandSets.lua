@@ -397,9 +397,19 @@ local function roleItem(id, i)
     }
 end
 
+--- A band's text row keeps its unsaved text for the BAND it was typed for (LibKa0s v1.151.0's save
+--- box, `draftKey`): the row has no path, and band `i` is another band once one is added or removed.
+local function bandDraftKey(id, i)
+    return function()
+        local set = setOf(id)
+        return NS.BandSets.BandKey(set and set.bands[i])
+    end
+end
+
 local function spellIdsItem(id, i)
     return {
         type = "string", dialogControl = "EditBox", maxLetters = 80, label = L["Spell IDs"],
+        draftKey = bandDraftKey(id, i),
         tooltip = L["Spells this band asks in place of your class's, by ID, separated by commas; the first one you know is used. Empty: your class's spells for the role. Press Enter to apply."],
         get = function()
             local spells = setOf(id).bands[i].rule.spells
@@ -410,9 +420,12 @@ local function spellIdsItem(id, i)
         end,
         set = function(v)
             local ids = parseIds(v)
-            if ids == false then return print(L["Spell IDs are whole numbers, separated by commas."]) end
+            if ids == false then
+                print(L["Spell IDs are whole numbers, separated by commas."])
+                return false   -- refused: the text stays in the box, unsaved
+            end
             local r = setOf(id).bands[i].rule
-            NS.BandSets.SetBandRule(id, i, { type = "spell", role = r.role, spells = ids })
+            return NS.BandSets.SetBandRule(id, i, { type = "spell", role = r.role, spells = ids })
         end,
     }
 end
@@ -426,9 +439,10 @@ end
 local function bandTail(id, i)
     return {
         { type = "string", dialogControl = "EditBox", maxLetters = 12, label = L["Label"],
+          draftKey = bandDraftKey(id, i),
           tooltip = L["The band's name, which the text label shows."],
           get = function() return setOf(id).bands[i].label end,
-          set = function(v) NS.BandSets.SetBand(id, i, "label", v) end },
+          set = function(v) return NS.BandSets.SetBand(id, i, "label", v) end },
         colorItem(id, i, "frameColor", L["Frame color"], L["The border and background color in this band, while Color from is Band color."]),
         colorItem(id, i, "textColor", L["Text color"], L["The number and label color in this band, while Color from is Band color."]),
         colorItem(id, i, "indicatorColor", L["Dot color"], L["The dot and spell chip color in this band, while Color from is Band color."]),
@@ -903,7 +917,7 @@ local function presetRows(rows, set)
         local copy = {}
         for k, v in pairs(row) do copy[k] = v end
         local field = tostring(row.path):match("^bandSet%.(.+)$") or ""
-        copy.path, copy.validate, copy.onChange = nil, nil, nil
+        copy.path, copy.validate, copy.onChange, copy.draftKey = nil, nil, nil, nil
         copy.get = function()
             local v = set
             for part in field:gmatch("[^%.]+") do v = type(v) == "table" and v[part] or nil end

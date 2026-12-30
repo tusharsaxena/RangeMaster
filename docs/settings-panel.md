@@ -122,6 +122,23 @@ The library's `O.AppearanceTab` (skinning-§3), drawn over the `skin.*` skip-ren
 the Scope's Ignore settings panel and Ignore fonts, the Font and Texture overrides and the Font outline.
 A pick lands through `NS.WriteSkinChoice` and the write seam.
 
+## Text boxes
+
+Every text row (Name, Frame name, Caption text, Unknown label, and a band's Label and Spell IDs) is the
+library's save box (LibKa0s v1.151.0, `OptionsSaveBox.lua`). It stores on Enter or a click on the
+**Save** button inside it, never on losing focus; its edge is orange while the text is not stored, and
+Escape puts the stored text back. The library keeps unsaved text for the session, by what it was typed
+for, which this addon names in each row's `draftKey`:
+
+- a `container.*` or `bandSet.*` row, the container or band set selected (stamped by
+  `NS.StampSelectionRows`);
+- a band's Label and Spell IDs, the band itself (`NS.BandSets.BandKey`). These rows have no path, and a
+  band's place moves when a band is added or removed, so neither could name it.
+
+A profile change, copy or reset forgets all of it (`docs/profiles.md`). A list of Spell IDs that is
+refused stays in its box, unsaved. The band set dialogs' boxes are plain ones: they have their own
+buttons.
+
 ## Containers
 
 The band carries the page's only picker and **New container** (`O.PageBanner` with `action`). The nav

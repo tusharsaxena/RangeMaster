@@ -340,6 +340,7 @@ Kit.run{
     "test_settings_containers",
     "test_settings_bandsets",
     "test_settings_bandset_dialogs",
+    "test_settings_save_boxes",
     "test_settings_presets",
     "test_settings_refuse_combat",
     "test_fade",

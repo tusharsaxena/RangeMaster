@@ -102,6 +102,23 @@ local function yard(v)
     return v
 end
 
+-- A BAND'S KEY names the band for the session: a table of its own, never stored. A band has no id, its
+-- place in the set moves when a band is added or removed, and the repair below replaces its table, so
+-- the key is carried from the band repaired to its repair. A copy (Duplicate, CopyFrom) is another band.
+local bandKeys = setmetatable({}, { __mode = "k" })
+
+--- What `band` is called while the session lasts (the Band sets page keeps a band's unsaved text by
+--- it), or nil for no band.
+function BandSets.BandKey(band)
+    if type(band) ~= "table" then return nil end
+    local key = bandKeys[band]
+    if not key then
+        key = {}
+        bandKeys[band] = key
+    end
+    return key
+end
+
 --- One stored band, repaired: edges read as yards (a reversed pair swapped, `from` clamped to 0), the
 --- template's fields filled. Answers nil for an entry that is not a band or has no width.
 local function sanitizeBand(b, index)
@@ -111,6 +128,7 @@ local function sanitizeBand(b, index)
     if from < 0 then from = 0 end
     if to and to <= from then return nil end
     local out = copy(b)
+    bandKeys[out] = bandKeys[b]
     NS.Database.Backfill(out, NS.BAND_TEMPLATE, true)
     out.from, out.to = from, to
     if type(out.label) ~= "string" then out.label = tostring(out.label or "") end

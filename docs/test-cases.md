@@ -906,6 +906,17 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
+### test_settings_save_boxes.lua (8)
+
+- save boxes: a band's unsaved label never shows on another band, and comes back on its own
+- save boxes: unsaved text follows its band when a band is added, removed or widened
+- save boxes: a box still on screen when its band goes shows the band now in its place
+- save boxes: a band's key is its own: a copy of the set has other bands
+- save boxes: Label and Spell IDs of one band keep apart, and each stores on Enter
+- save boxes: a band set's and a container's unsaved name stay with the one they were typed for
+- save boxes: a viewed preset's boxes show the preset, never what was typed for a set of yours
+- save boxes: a profile change, copy and reset each forget unsaved text
+
 ### test_settings_presets.lua (22)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
@@ -1276,6 +1287,7 @@ Total.
 | test_settings_containers.lua | 49 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
+| test_settings_save_boxes.lua | 8 |
 | test_settings_presets.lua | 22 |
 | test_settings_refuse_combat.lua | 5 |
 | test_fade.lua | 21 |
@@ -1304,4 +1316,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1014** |
+| **Total** | **1022** |

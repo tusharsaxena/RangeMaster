@@ -135,6 +135,9 @@ test("parity: the Options stub carries every helper the degraded build can reach
     -- and the degraded build never reaches them.
     "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
     "IconChooserIsStoodDown",
+    -- New at LibKa0s v1.151.0 (libs/LibKa0s/OptionsSaveBox.lua, minor 1), exempt under the same
+    -- no-caller rule: the text rows are save boxes without a call, and the page makes no box of its own.
+    "SaveBox", "SaveBoxState",
     -- New at LibKa0s v1.24.0 (OptionsWidgets 13 / OptionsCompose 1), and exempt under the
     -- no-caller rule the Slash case states. The five COMPOSERS this addon does call are in the stub,
     -- hollow, because they must be for the page files to finish loading; these are the members it

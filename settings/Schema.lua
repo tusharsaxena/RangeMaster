@@ -38,6 +38,8 @@ local _, NS = ...
 --     sessionOnly = true,                             -- value is NOT in the profile; see
 --                                                     -- the row carries its own get / set
 --     skipRender  = true,                             -- keep it in the schema; the host draws it
+--     draftKey    = function(row) ... end,            -- panel only: what a text row's unsaved text was
+--                                                     -- typed for (stamped on container.* / bandSet.*)
 --   }
 --
 -- NO COLOR ROW CARRIES `disabledIf`, and none ever may (options-ui-§17, anti-pattern #74): a
@@ -729,6 +731,9 @@ function NS.StampSelectionRows(rows)
             row.default = copyValue(v)
             row.get, row.set = stampGet(row, sel, field), stampSet(row, sel, field)
             row.validate = stampValidate(row, sel)
+            -- Unsaved text in the row's box is kept for the item it was typed for (LibKa0s v1.151.0's
+            -- save box): `container` and `bandSet` are no stored table a path could name.
+            row.draftKey = function() return (sel.selected()) end
             row.onChange = row.onChange or noop
         end
     end
