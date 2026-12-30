@@ -182,7 +182,20 @@ section give their in-game ms (`docs/performance.md`, *Measured in game*).
 
 ## Taint Notes
 
-The addon's one hook is a `HookScript` on a nameplate cast bar's `OnShow` and `OnHide` (`modules/Anchors_Nameplate.lua`, once per bar, under `pcall`, for *Cast bar while casting*), and its handler only re-anchors this addon's own frames. Every frame it draws is its own, plain and unprotected: the renderer's
+The addon hooks three things, each with `HookScript` and each once; it replaces no script and hooks no
+global function:
+
+- **A nameplate cast bar's `OnShow` and `OnHide`** (`modules/Anchors_Nameplate.lua`, `watchBar`; once per
+  bar, under `pcall`, for *Cast bar while casting*). The body re-anchors this addon's own containers, and
+  does nothing while the addon is stood down.
+- **Blizzard's `SettingsPanel`, its `OnHide`** (`settings/BandSetDialogs.lua`, `hookSettings`; installed by
+  the first band set dialog opened). The body hides this addon's own dialog and touches nothing of the
+  panel's.
+- **A container's own root, its `OnHide`** (`modules/Container.lua`, `leave`; once per pooled root, for an
+  All nameplates stand-in that fades out). The body gives the instance back to the pool; no client frame
+  is involved.
+
+Every frame the addon draws is its own, plain and unprotected: the renderer's
 container instances are `CreateFrame("Frame")` children of `UIParent`, built only on an apply, which
 the container registry holds through combat (`NS.CM.FlushPending` runs it on `PLAYER_REGEN_ENABLED`;
 the skin's re-apply goes through `NS.CM.RequestApply` too); a render inside combat only recolors and
