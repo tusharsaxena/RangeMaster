@@ -144,7 +144,7 @@ file's CRLF and every other byte, and a second `apply` changes nothing.
   *Judgment calls applied* section naming every shipped-data change with its evidence. A run that
   changes nothing still says so.
 - For each shipped-data change, add a smoke check to `docs/smoke-tests.md`'s *Range engine* theme
-  (the next free `RANGE-<n>`, after RANGE-18), with its *Pending sign-off* row. A run that changes
+  (the next free `RANGE-<n>`, after the highest one in its index row), with its *Pending sign-off* row. A run that changes
   nothing adds none.
 
 ### Stage

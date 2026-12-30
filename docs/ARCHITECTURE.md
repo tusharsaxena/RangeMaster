@@ -123,7 +123,7 @@ stand-down takes every subscription down and a stand-up replays it.
 | `CONTAINERS_CHANGED` | `Ka0s_RangeMaster_ContainersChanged` | `modules/ContainerManager.lua` (`FlushPending`, coalesced to the next frame, held in combat) | none | the renderer (`NS.Container.Sync`) |
 | `BANDSETS_CHANGED` | `Ka0s_RangeMaster_BandSetsChanged` | `modules/BandSets.lua` (every writer: `Create`, `Delete`, `Duplicate`, `Rename`, `Normalize`, `SetField`, `SetBand`, `AddBand`, `RemoveBand`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`, `ReplaceWithPreset`, `RestoreSnapshot`; never the load pass) | none | the renderer (`Repaint`) and `settings/BandSets.lua` (a redraw of the pages, coalesced to the next frame) |
 | `ANCHORS_CHANGED` | `Ka0s_RangeMaster_AnchorsChanged` | `modules/Range.lua` (the debounced rebuild, only when a band rule's resolved anchor spell, its reported range, or the anchor a druid's form puts in use moved) | none | the renderer (`Repaint`); the Band sets page (`settings/BandSets.lua`, a redraw for the spell bands' read-out) |
-| `MODE_CHANGED` | `Ka0s_RangeMaster_ModeChanged` | `core/RangeMaster.lua` (`NS.SetTestMode`, `NS.SetSimMode`) | `mode` (`"test"` or `"sim"`), `on`, `why` | `modules/Preview.lua` (what the displays draw), `modules/Sim.lua` (starts or stops the sweep) and `settings/Presets.lua` (the preset picker repaints its Test mode buttons while shown) |
+| `MODE_CHANGED` | `Ka0s_RangeMaster_ModeChanged` | `core/RangeMaster.lua` (`NS.SetTestMode`, `NS.SetSimMode`) | `mode` (`"test"` or `"sim"`), `on`, `why` | `modules/Preview.lua` (what the displays draw), `modules/Sim.lua` (starts or stops the sweep) and `settings/Presets.lua` (the preset picker repaints its Test mode buttons while shown, and a first-run showing held by a running sweep waits here for the sweep's stop) |
 
 Ten or fewer messages, so `docs/message-bus.md` is not required; this table is the register.
 
@@ -170,7 +170,7 @@ The ticker itself is a `C_Timer.NewTicker`, not an event; the stand-down cancels
 rebuild, which stays owed: a `Rebuild` asked while stood down arms nothing, and the stand-up runs an
 owed rebuild at once (`NS.Range.RunOwedRebuild`). The skin picker holds one `PLAYER_REGEN_ENABLED`
 target of its own while a first-run show waits out combat, the one-time skin notice holds another
-while it is owed through combat (`core/SkinSetup.lua`), and the first-run preset picker a third while its show waits out combat (`settings/Presets.lua`, `NS.MaybeShowPresetPicker`); each is a tracked `NS.NewBusTarget()`, so the stand-down drops all three. Each lets go of the edge in its own handler and shows on the frame after it, through a `C_Timer.NewTimer` handle its drop cancels, so no prompt is built in the `PLAYER_REGEN_ENABLED` frame (performance-§13).
+while it is owed through combat (`core/SkinSetup.lua`), and the first-run preset picker a third while its show waits out combat (`settings/Presets.lua`, `NS.MaybeShowPresetPicker`); each is a tracked `NS.NewBusTarget()`, so the stand-down drops all three. The preset picker's first-run show also waits out a running sweep, on a fourth such target that hears `MODE_CHANGED`. Each lets go of the edge in its own handler and shows on the frame after it, through a `C_Timer.NewTimer` handle its drop cancels, so no prompt is built in the `PLAYER_REGEN_ENABLED` frame (performance-§13).
 
 At login `addon:OnEnable` does not show the first-run prompts in `PLAYER_LOGIN`'s frame: it queues
 them on LibKa0s-Stepper-1.0's idle queue (`Stepper.WhenIdle`, key `NS.FIRST_RUN_IDLE_KEY`), which runs

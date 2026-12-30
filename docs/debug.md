@@ -31,11 +31,14 @@ What the addon logs, one gated line each:
 | `[Bus]` | `core/Bus.lua` | a subscription the stand-up could not restore |
 | `[Events]` | `core/RangeMaster.lua` | each event the client refused, once a session |
 | `[Migrate]` | `core/Database.lua` | each migration step |
+| `[Cmd]` | `settings/Slash.lua` | `/rm reset` of a band set path refused while a shipped preset is viewed (every other refusal is the dispatcher's own line, below) |
 | `[Launcher]` | `core/LauncherSetup.lua` | a launcher menu entry whose `/rm` verb has no handler |
 
 The range engine, the ticker and the renderer log nothing per tick: a line per read at 20 Hz would
 bury everything else, and the perf harness (`docs/performance.md`) is how their cost is seen. The library writes its own lines through the same sink: the
 dispatcher's refusals (`[Cmd]`), the options combat lock (`[Cfg]`) and every stand-down and stand-up edge (`[Lifecycle]`).
+The open timers' `[TIMING]` lines are the library's too (`docs/performance.md`), and a perf run's own output
+goes to the console as `[Perf]` with logging off as well (`core/PerfSetup.lua`), because a run is the player's act.
 
 ## The diagnostics report (debug-logging-§14)
 

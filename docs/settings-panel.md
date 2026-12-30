@@ -92,8 +92,8 @@ locked/unlocked**, **Test mode: on/off**), **Apply** and **Not now**, and the fo
 on the General page > Presets.* Opening records the lock, unlocks and turns test mode on. A pick previews the
 preset on the real screen (`NS.Presets.BeginPreview`: the player's set snapshotted once, at the first
 pick). **Apply** keeps it, behind the confirm when the player has containers of their own (the Undo
-slot is then the set from before the picker), locks and turns test mode off; with nothing picked it
-keeps what is there. A new profile already holds **Simple**, seeded by the load pass
+slot is then the set from before the picker), locks and puts test mode back as the window found it (off,
+unless the player already had it on; so does every other close); with nothing picked it keeps what is there. A new profile already holds **Simple**, seeded by the load pass
 (`core/Database.lua`'s `SeedStarters`; spec `docs/superpowers/specs/2026-12-10-seed-simple-design.md`),
 so the window opens over it and previews nothing until a pick; on the first-run showing, Apply over
 that untouched seed (`NS.Presets.SeedUntouched`) replaces it with no confirm, while a seed the player

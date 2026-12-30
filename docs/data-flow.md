@@ -113,7 +113,9 @@ login ─► OnInitialize: InitDB → RunMigrations → ApplySkinChoice → slas
                    ─► if up: RegisterLifecycleEvents
                    ─► NS.CM.RequestApply (the first draw of the stored containers, next frame;
                       stood down, it is owed to the stand-up), whatever the skin did
-                   ─► CreateOptionsPanel (eager category) ─► MaybeShowSkinPicker
+                   ─► CreateOptionsPanel (eager category)
+                   ─► queueFirstRunPickers (Stepper.WhenIdle: 5 s after PLAYER_ENTERING_WORLD, out of
+                      combat) ─► MaybeShowPresetPicker, else MaybeShowSkinPicker
 ```
 
 - **Settings.** Every write, from the panel or `/rm set`, goes through `NS.SetByPath`: validate,
@@ -227,7 +229,7 @@ friendly override on target, focus and mouseover (the set named Healer, else the
 `NS.BandSets.SetBandSound` when it has no sound), plus target on its own nameplate (diamond + number)
 and every other nameplate, friendly ones too (`nameplatesExceptTarget` with `includeFriendly`, dot + the `max` number), both
 shown whenever their unit is there. Ka0s (five containers, every one frameless: no border, no background): the four with the number
-above the band name (`layout.direction = "column"`, `joinText` off) on the class's own band set (by name, else created), the player's Healer set (as Expert's) on friendly target, focus and
+above the band name (`layout.direction = "column"`, `joinText` off) on this character's assigned band set (with none assigned, its class default by name, else created), the player's Healer set (as Expert's) on friendly target, focus and
 mouseover, and the target's own plate with the number alone; no every-plate container and no sound. `Describe(key)` feeds the
 preset cards on General › Presets. `PickerDue` / `MarkPickerSeen` are the one runtime reader and
 writer of `profile.seeded`, the first-run preset picker's sentinel (`settings/Presets.lua` shows the
@@ -316,7 +318,7 @@ is missing (`inst:SetAnchorHidden`), and the renderer tells the anchors each sho
   the unit frame. A missing frame hides the container at its screen point with
   one debug line, and is looked for again on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`. No anchor
   write onto a unit frame happens in combat: it is held and runs on `PLAYER_REGEN_ENABLED`
-  (`FlushDeferred`). Mouseover has no frame from either addon, so a mouseover container with no custom
+  (`FlushDeferred`). Mouseover has no frame from any provider, so a mouseover container with no custom
   frame follows the cursor instead.
 - **nameplate** (`modules/Anchors_Nameplate.lua`): on the unit's own plate
   (`NS.Plates.Get(unit)`), at the container's `nameplate` point, re-placed on a unit change and on a

@@ -145,7 +145,7 @@ small. Since LibKa0s v1.138.0 (LibKa0s#153) the library's Forever data files (`F
 
 ### Report verbs
 
-No console report passes the library's `REPORT_SYNC_LINES` (100): `/rm diagnostics` writes 57 lines
+No console report passes the library's `REPORT_SYNC_LINES` (100): `/rm diagnostics` writes 56 lines
 offline, so the DebugLog descriptor does not opt into `stepReports`. `/rm list` prints about 130
 lines, but to chat, where the report-routing ruling of 2026-11-08 keeps `/x list`; it measures 1.3 ms
 offline.

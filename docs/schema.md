@@ -167,7 +167,7 @@ containers, the Simple preset, through `NS.CM.Create` (The starter seed, above).
   `NS.BandSets.ForUnit(container, unit, id)` reads them (The character store, below).
 - **Band sets**: `bandSets`, `bandSetOrder`, `nextBandSetId`. Runtime writer `modules/BandSets.lua`
   (`Create`, `Delete`, `Duplicate`, `Rename`, `Normalize`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`,
-  `RestoreSnapshot`); its
+  `ReplaceWithPreset`, `SetField`, `SetBand`, `AddBand`, `RemoveBand`, `RestoreSnapshot`); its
   seed routine `BandSets.Seed` and its
   per-set repair `BandSets.NormalizeSet` are shared with the load pass, and its v1 -> v2 conversion
   `BandSets.ConvertSet` with the migration ladder (Migrations, below). `Delete` also moves the
