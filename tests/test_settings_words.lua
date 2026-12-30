@@ -69,6 +69,8 @@ test("settings words: the tails follow the default, and a blank default is said 
   -- red under: the tail typed inside the words, which put the default after it.
   for path, want in pairs({
     ["container.sounds.channel"] = "The game's volume slider the sounds follow. Default: Master. Needs Play band sounds.",
+    ["container.sounds.interval"] = "The shortest time between two of this container's sounds. A sound that "
+      .. "comes sooner is skipped. Default: 1 second. Needs Play band sounds.",
     ["container.visibility.oocAlpha"] = "Opacity of this container while you are out of combat. Default: 100%. "
       .. "Multiplied by Master opacity on the General page > Master controls.",
     ["container.bandSet"] = "The bands this container colors by. Band sets are shared and edited on the Band sets page. "
@@ -89,9 +91,10 @@ test("settings words: Hide with no unit shows for a single unit only", function(
   assertTrue(row.shownWhen == NS.FindSchemaRow("container.sounds.enabled").shownWhen, "the Sounds rows' own")
 end)
 
-test("settings words: Sound channel grays while Play band sounds is off", function()
+test("settings words: Sound channel, delay and interval gray while Play band sounds is off", function()
   -- red under: the row with no disabledIf.
-  followsSwitch("container.sounds.enabled", { "container.sounds.channel" })
+  followsSwitch("container.sounds.enabled", { "container.sounds.channel", "container.sounds.delay",
+    "container.sounds.interval" })
   assertFalse(grayed("container.sounds.enabled"), "the switch itself never grays")
 end)
 

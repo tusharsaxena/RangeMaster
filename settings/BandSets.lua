@@ -526,7 +526,7 @@ local function renderBands(ctx)
     -- Remove band is disabled while the set has one band (a viewed preset's page is drawn disabled whole).
     local remove = pair and pair.children and pair.children[2]
     if remove and #set.bands <= 1 then remove:SetDisabled(true) end
-    H.TextRow(ctx, L["Sounds play on entering a band, after it has held for 0.2 seconds, at most once a second, and never on the first band after the unit changes."],
+    H.TextRow(ctx, L["A sound plays on entering a band, never on the first band after the unit changes. How long the band must hold, and the time between two sounds, are set on Containers > General > General, under Sounds."],
         { fontObject = "GameFontDisableSmall" })
 end
 

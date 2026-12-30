@@ -29,7 +29,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PRESET-1..9 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker; the cards' lines and Undo with no heading |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
-| SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
+| SOUND-1..3 | Sounds | the debounced band sound, none on nameplates, its delay and interval |
 | FADE-1..13 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out; a sweep and the unlock reversed mid-fade; Tool window scale, a composed row's default sentence and the windows the scale's tooltip names |
 
 ## Before you start
@@ -1381,6 +1381,13 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
   chain chimes (at most one a second); retargeting while out of range is silent. Result: PASS (owner, 2026-11-24, both clients)
 - **SOUND-2. None on nameplates.** Put a sound on every band of the all-nameplates container's set and
   pull a pack → no sound plays from it. Result: PASS (owner, 2026-11-24, both clients)
+- **SOUND-3. Sound delay and Sound interval (settings review 2026-12-30, D-2).** With Expert applied,
+  select Target → General → **Sounds** → **Sound delay (seconds)** reads 0.2 and **Sound interval
+  (seconds, 0 = no limit)** reads 1. Walk out past 40 yd → the chime sounds as before. Set the delay to
+  2 and walk out again → it comes two seconds after the crossing; step out and back within two seconds →
+  silence. Give two neighboring bands a sound, set the delay to 0 and the interval to 0, and cross both
+  quickly → each sounds at once; set the interval to 10 → the second is skipped. **Fail:** a chime at
+  the old timing after a change, or the labels cut off. Result:
 
 ## Fade
 
@@ -1528,6 +1535,7 @@ set both durations to 1.0 first, and put them back after.
 | PANEL-8, PRESET-9 | the settings review (`docs/settings/2026-12-30/`, D-5 and D-6; the pre-release run), 2026-12-31 | the Window tab's rows right way up, the Undo heading gone and the two reworded card lines have not been seen in a client yet, on either client |
 | CONT-25, CONT-26 | the settings review (`docs/settings/2026-12-30/`, D-7 to D-14; the pre-release run), 2026-12-31 | the grayed rows under each switch, the style tiles gray with the dot off, the hidden Hide with no unit and Band tint opacity, and the tooltips' defaults have not been seen in a client yet, on either client |
 | DRAW-14 | the settings review (`docs/settings/2026-12-30/`, D-1; the pre-release run), 2026-12-31 | the spell chips' own Spacing slider has not been seen in a client yet, on either client |
+| SOUND-3 | the settings review (`docs/settings/2026-12-30/`, D-2; the pre-release run), 2026-12-31 | the two timing sliders have not been seen, nor other timings heard, in a client yet, on either client |
 
 ## Release load check
 

@@ -12,6 +12,7 @@ local _, NS = ...
 --                            [Hide with no unit]  [Out of combat opacity]
 --                            -- Sounds --                               <- not for a nameplates container
 --                            [Play band sounds]   [Sound channel]
+--                            [Sound delay (seconds)]  [Sound interval (seconds, 0 = no limit)]
 --                            Each band's own sound is chosen on Band sets > Bands.
 --                            [Duplicate container] [Delete container…]
 --                            -- Copy settings from --  [Source v] [Copy onto this container]
@@ -259,14 +260,24 @@ local ROWS = {
       type = "number", min = 0, max = 1, step = 0.05, isPercent = true, label = L["Out of combat opacity"],
       desc = L["Opacity of this container while you are out of combat."],
       tail = L["Multiplied by Master opacity on the General page > Master controls."] },
-    -- ── Sounds: whether the selected container plays its bands' sounds, and on which channel
-    -- (modules/Sounds.lua).
+    -- ── Sounds: whether the selected container plays its bands' sounds, on which channel, and how soon
+    -- and how often (modules/Sounds.lua).
     { path = SOUNDS_ON, page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 100,
       type = "bool", shownWhen = SINGLE_UNIT, label = L["Play band sounds"],
       desc = L["Play a band's sound when the unit enters it. Never plays for the first band after the unit changes."] },
     { path = "container.sounds.channel", page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 110,
       type = "string", shownWhen = SINGLE_UNIT, values = CHANNELS, sorting = CHANNELS_SORT,
       label = L["Sound channel"], desc = L["The game's volume slider the sounds follow."], tail = NEEDS_SOUNDS },
+    { path = "container.sounds.delay", page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 120,
+      type = "number", shownWhen = SINGLE_UNIT, startsLine = true, min = 0, max = 2, step = 0.1,
+      label = L["Sound delay (seconds)"],
+      desc = L["How long the unit must stay in a band before its sound. A longer delay skips a band the unit only passes through."],
+      tail = NEEDS_SOUNDS },
+    { path = "container.sounds.interval", page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 130,
+      type = "number", shownWhen = SINGLE_UNIT, min = 0, max = 10, step = 0.5,
+      label = L["Sound interval (seconds, 0 = no limit)"],
+      desc = L["The shortest time between two of this container's sounds. A sound that comes sooner is skipped."],
+      tail = NEEDS_SOUNDS },
 }
 for _, row in ipairs(ROWS) do
     if row.subgroup == S_SOUNDS and row.path ~= SOUNDS_ON then V.GrayWhileOff({ row }, SOUNDS_ON) end

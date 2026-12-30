@@ -448,7 +448,7 @@ Total.
 - visibility: writing General visibility or Master opacity re-evaluates every container
 - visibility: Master scale multiplies each container's own scale on the next apply
 
-### test_sounds.lua (13)
+### test_sounds.lua (15)
 
 - sounds: test_settle_200ms — a band's sound waits out the settle, then plays once
 - sounds: a band left inside the settle never plays, and coming back to the settled one is quiet
@@ -461,6 +461,8 @@ Total.
 - sounds: a key LibSharedMedia does not know plays nothing, and a raising client is contained
 - sounds: through the render path, a band change plays after the next steady read
 - sounds: a hidden container plays nothing
+- sounds: test_delay_and_interval — the container's own Sound delay and Sound interval time its sounds
+- sounds: the Sound delay and Sound interval rows, in range, and backfilled into a stored container
 - sounds: the out-of-range key the Expert preset uses is built in
 - sounds: an unlocked placeholder's steady reads touch no band sound state
 
@@ -866,7 +868,7 @@ Total.
 - settings words: every drawn Containers and Band sets row says its default once
 - settings words: the tails follow the default, and a blank default is said in words
 - settings words: Hide with no unit shows for a single unit only
-- settings words: Sound channel grays while Play band sounds is off
+- settings words: Sound channel, delay and interval gray while Play band sounds is off
 - settings words: each Display element's rows gray while its own switch is off, swatches aside
 - settings words: Font shadow keeps its own gray under Use the skin's shadow
 - settings words: Number and text on one line grays until both elements are on
@@ -1286,7 +1288,7 @@ Total.
 | test_anchors_cursor.lua | 7 |
 | test_anchors_mockplate.lua | 6 |
 | test_visibility.lua | 11 |
-| test_sounds.lua | 13 |
+| test_sounds.lua | 15 |
 | test_compat.lua | 14 |
 | test_range.lua | 60 |
 | test_ticker.lua | 13 |
@@ -1340,4 +1342,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1038** |
+| **Total** | **1040** |

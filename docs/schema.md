@@ -247,7 +247,8 @@ Later template fields, backfilled by the load pass with no migration step: `anch
 line, so a stored container showing both Number and Text draws them as one line after the
 backfill), `layout.align = "center"` (`left`, `center`, `right`), and `nameplate.attachTo = "plate"`
 (`plate`, `castbar`, `castbarWhenCasting`), and `elements.spells.spacing = 2` (px between two
-spell chips, 0 to 20; `docs/settings/2026-12-30/`, D-1). `unit` also takes `nameplatesExceptTarget`, and
+spell chips, 0 to 20; `docs/settings/2026-12-30/`, D-1), and `sounds.delay = 0.2` and `sounds.interval = 1` (seconds a
+band holds before its sound, 0 to 2; the shortest time between two sounds, 0 to 10, 0 is no limit; D-2 there). `unit` also takes `nameplatesExceptTarget`, and
 `elements.number.format` takes `band` (the drawn band's span).
 
 **Every look starts as its own** (the owner, 2026-11-23, over R-2 of 2026-11-20; `docs/ARCHITECTURE.md`,

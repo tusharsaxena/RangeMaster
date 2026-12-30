@@ -231,7 +231,7 @@ test("settings: test_general_tab_order — Enable leads alone, then Name and wha
     end
   end
   assertEqual(table.concat(got, ","), "enabled,name,unit,bandSet,bandSetFriendly,visibility.combat,"
-    .. "visibility.reaction,visibility.hideNoUnit,visibility.oocAlpha,sounds.enabled,sounds.channel",
+    .. "visibility.reaction,visibility.hideNoUnit,visibility.oocAlpha,sounds.enabled,sounds.channel,sounds.delay,sounds.interval",
     "the General tab's rows, in strip order")
   assertEqual(table.concat(subs, ","), table.concat({ L["Name and what it tracks"], L["Visibility"],
     L["Sounds"] }, ","), "three headings, each once")

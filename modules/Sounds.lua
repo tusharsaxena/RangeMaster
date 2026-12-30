@@ -7,14 +7,20 @@ local _, NS = ...
 --   NS.Sounds.Reset(inst)               a different unit sits behind the instance: forget its bands
 --                                       (the next one settles silently), keep the gap
 --   NS.Sounds.Wants(inst) -> boolean    a container with sounds on, and never a `nameplates` one
---   NS.Sounds.SETTLE, GAP, BUILTIN      0.2 s, 1 s, and the sound keys this addon ships
+--   NS.Sounds.BUILTIN                   the sound keys this addon ships
+--
+-- THE TWO TIMINGS ARE THE CONTAINER'S (`sounds.delay` and `sounds.interval`, Containers > General >
+-- General > Sounds; docs/settings/2026-12-30/, D-2): how long a band must hold before its sound, and
+-- the shortest time between two sounds, 0 for no limit. 0.2 s and 1 s by default, which is what every
+-- container had while they were typed in here. Read off the container record at each report, beside
+-- `sounds.enabled`, so every write reaches them with nothing to clear.
 --
 -- THE STATE LIVES ON THE RENDER INSTANCE, `inst.sound = { band, since, settled, lastPlay, first }`
 -- (one instance per container; a `nameplates` container's per-plate instances never get one). A band
 -- reported for the first time starts its settle (`band`, `since`). Once the same band is reported
--- SETTLE or more after `since` it has settled: if it is not the band that settled last (`settled`), its
+-- the delay or more after `since` it has settled: if it is not the band that settled last (`settled`), its
 -- sound plays, unless it is the first band since the unit changed (`first`, set by Reset and by the
--- unit going away) or the last sound played less than GAP ago (`lastPlay`, per container: Reset keeps
+-- unit going away) or the last sound played less than the interval ago (`lastPlay`, per container: Reset keeps
 -- it, so a retarget, a faction change or a preview starting or ending never opens the gap). A band left
 -- inside its settle never plays, and a flicker out of a band and back is quiet, because coming back
 -- settles the band that had settled already. An unknown range settles nothing and resets nothing.
@@ -30,9 +36,6 @@ local _, NS = ...
 
 NS.Sounds = NS.Sounds or {}
 local Sounds = NS.Sounds
-
-Sounds.SETTLE = 0.2
-Sounds.GAP = 1
 
 -- The keys this addon ships, each a stock game sound's file id (no audio file is bundled). The
 -- out-of-range warning is the raid warning chime (sound/interface/raidwarning.ogg), present on both
@@ -93,7 +96,7 @@ local function settle(inst, s, band, now)
         s.first = false
         return false
     end
-    if s.lastPlay and now - s.lastPlay < Sounds.GAP - 1e-9 then return false end
+    if s.lastPlay and now - s.lastPlay < (inst.container.sounds.interval or 1) - 1e-9 then return false end
     if not play(inst, band) then return false end
     s.lastPlay = now
     return true
@@ -108,10 +111,9 @@ function Sounds.OnBand(inst, band, now)
         inst.sound = s
     end
     if band ~= s.band then
-        s.band, s.since, s.done = band, now, false
-        return false
+        s.band, s.since, s.done = band, now, false   -- falls through: a delay of 0 settles at once
     end
-    if s.done or now - s.since < Sounds.SETTLE - 1e-9 then return false end
+    if s.done or now - s.since < (inst.container.sounds.delay or 0.2) - 1e-9 then return false end
     s.done = true
     return settle(inst, s, band, now)
 end

@@ -129,7 +129,9 @@ NS.CONTAINER_TEMPLATE = {
         spells = { enabled = false, list = {}, style = "chip", size = 20, spacing = 2 },
     },
     visibility = { combat = "any", reaction = "any", hideNoUnit = true, oocAlpha = 1 },
-    sounds = { enabled = false, channel = "Master" },
+    -- delay: the seconds a band must hold before its sound; interval: the shortest seconds between two
+    -- sounds, 0 for no limit (modules/Sounds.lua; SETTINGS D-2, docs/settings/2026-12-30/).
+    sounds = { enabled = false, channel = "Master", delay = 0.2, interval = 1 },
     -- attachTo: "plate"|"castbar"|"castbarWhenCasting", what on the plate the point and offsets pin
     -- to: the plate, its cast bar (EllesmereUI's, else the client's own; the plate while it has
     -- none), or the cast bar only while the plate's unit casts.

@@ -389,10 +389,11 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   render and every steady read (`NS.Ticker.OnSteady`) to `NS.Sounds.OnBand(inst, band, now)`, except
   the unlocked placeholder (`inst.stand`), which is no real read and reports on neither path. State
   lives on the render instance (`inst.sound`): a band plays its LibSharedMedia sound once it has held
-  0.2 s, not within 1 s of the container's last sound, never for the first band after the unit
+  the container's `sounds.delay` (0.2 s), not within its `sounds.interval` (1 s; 0 is no limit) of the
+  last sound, never for the first band after the unit
   changed (`NS.Container.UnitChanged`, or the unit going away), and a flicker back into the band that
   had settled is quiet. `NS.Sounds.Reset` (a unit change, a faction change, a preview starting or
-  ending) forgets the bands but keeps the last sound's time, so the 1 s gap is the container's and
+  ending) forgets the bands but keeps the last sound's time, so the interval is the container's and
   survives a retarget. A `nameplates` container never sounds: its per-plate instances keep no state,
   and its Test or Sim mode stand-in is turned down by `NS.Sounds.Wants`. The Expert preset's out-of-range key is built in (`NS.Sounds.BUILTIN`: the raid warning
   chime, file id 567397) and registered with LibSharedMedia at load.
