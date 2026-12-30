@@ -605,16 +605,25 @@ test("disabled 8: the left click opens the panel; the menu grays the rest and st
     assertEqual(#M.__svWrites(), 0, "opening the menu wrote SavedVariables")
     assertEqual(newlyShown(before), 0, "opening the menu showed a frame")
     assertTrue(menu:Find("Enabled").enabled, "Enabled is live while disabled")
-    for _, entry in ipairs({ "Locked", "Test mode", "Sim mode" }) do
-      assertFalse(menu:Find(entry).enabled, entry .. " is grayed while disabled")
+    -- red under: the library's Open skin selector row drawn ungated (Launcher.lua's
+    -- `actionRow(root, text("MENU_SKIN"), true, ...)` with its gate off).
+    for _, entry in ipairs({ "Locked", "Test mode", "Sim mode", "Open skin selector" }) do
+      local row = menu:Find(entry)
+      assertTrue(row ~= nil, entry .. " is on the menu")
+      assertFalse(row.enabled, entry .. " is grayed while disabled")
     end
     menu:Click("Test mode")
     assertFalse(NS.IsTestMode(), "a grayed Test mode started nothing")
+    local beforeSkin = M.__shownFrames()
+    menu:Click("Open skin selector")
+    assertEqual(newlyShown(beforeSkin), 0, "a grayed Open skin selector showed a frame")
     assertEqual(#M.__svWrites(), 0, "a grayed entry wrote SavedVariables")
 
     object.OnClick(object, "RightButton")
     Menu.last:Click("Enabled")
     assertTrue(NS.GetSetting("enabled") ~= false, "the menu's Enabled re-enabled the addon")
+    object.OnClick(object, "RightButton")
+    assertTrue(Menu.last:Find("Open skin selector").enabled, "and Open skin selector is live again")
   end)
   Menu.remove()
   enable()

@@ -5,6 +5,9 @@
 -- handed a root description and builds the menu on it: `root:CreateTitle(text)` and
 -- `root:CreateCheckbox(text, isSelected, setSelected, data)`, the second answering an element whose
 -- `SetEnabled(false)` grays the entry. Clicking an enabled checkbox calls `setSelected(data)`.
+-- `root:CreateButton(text, onClick)` is the plain row the library draws for Open settings and Open skin
+-- selector; its click calls `onClick()`. Buttons are kept beside the checkboxes (`menu.buttons`), so
+-- `Texts` still lists the toggles alone.
 --
 -- Modeled on LibKa0s's own tests/mock_menu.lua, which is repo-local there and not in the kit, so a
 -- consumer keeps its own (the library's docs/api/Launcher/version-4-docs.md, "Testing a host").
@@ -24,7 +27,7 @@ return function(mocks)
   local RESPONSE = { Close = 1, Refresh = 2, Open = 3 }
 
   local function newRoot(owner)
-    local menu = { owner = owner, titles = {}, entries = {} }
+    local menu = { owner = owner, titles = {}, entries = {}, buttons = {} }
     local root = {}
     function root.CreateTitle(_, text)
       menu.titles[#menu.titles + 1] = text
@@ -39,6 +42,14 @@ return function(mocks)
       menu.entries[#menu.entries + 1] = entry
       return element
     end
+    function root.CreateButton(_, text, onClick)
+      local entry = { text = text, setSelected = function() return onClick() end, enabled = true }
+      local element = {}
+      function element.SetEnabled(_, on) entry.enabled = on and true or false end
+      function element.IsEnabled() return entry.enabled end
+      menu.buttons[#menu.buttons + 1] = entry
+      return element
+    end
 
     --- The entries' texts, in order.
     function menu:Texts()
@@ -46,10 +57,12 @@ return function(mocks)
       for i, e in ipairs(self.entries) do out[i] = e.text end
       return out
     end
-    --- The entry whose text starts with `prefix`, or nil.
+    --- The entry, checkbox or button, whose text starts with `prefix`, or nil.
     function menu:Find(prefix)
-      for _, e in ipairs(self.entries) do
-        if e.text:sub(1, #prefix) == prefix then return e end
+      for _, list in ipairs({ self.entries, self.buttons }) do
+        for _, e in ipairs(list) do
+          if e.text:sub(1, #prefix) == prefix then return e end
+        end
       end
     end
     --- Whether an entry draws checked, as the client asks it.
