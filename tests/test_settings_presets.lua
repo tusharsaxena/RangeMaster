@@ -92,7 +92,7 @@ test("presets: test_first_run_picker_once — the picker shows once per profile,
     assertTrue(NS.MaybeShowPresetPicker(), "in combat it is held, which keeps the skin picker back too")
     assertFalse(shownNow(), "nothing shows in combat")
     assertTrue(NS.__presetPickerHeld())
-    assertTrue(NS.PresetPickerHolding())
+    assertFalse(NS.PresetPickerShown(), "held, not up")
     M.InCombatLockdown = function() return false end
     M.__fireEvent("PLAYER_REGEN_ENABLED")
     -- Never in the regen frame (performance-§13): every addon's deferred combat work runs there.
@@ -416,7 +416,7 @@ test("presets: [TS-1] the preset picker never opens under a running sweep; the f
       assertFalse(shownNow(), "the idle job shows no picker under the sweep")
       assertEqual(asks, 0, "nor the skin picker: it waits behind the held preset picker")
       assertEqual(p.seeded, false, "the first run is still owed")
-      assertTrue(NS.PresetPickerHolding(), "the showing is held")
+      assertTrue(NS.__presetPickerHeld(), "the showing is held")
       E.capture(function() NS.SetSimMode(false, "suite") end)
       assertFalse(shownNow(), "not in the stop's own frame")
       E.capture(function() M.__fireTimers() end)

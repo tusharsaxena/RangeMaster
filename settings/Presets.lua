@@ -773,12 +773,6 @@ function NS.PresetPickerCombat()
     refresh()
 end
 
---- True while the window is up or a showing is held: the skin picker waits behind it.
-function NS.PresetPickerHolding()
-    local f = Picker.frame
-    return holdTarget ~= nil or simHoldTarget ~= nil or (f ~= nil and shown(f))
-end
-
 --- Open the General page on tab `tabKey`. Refused in combat by the open itself (options-ui-§2).
 function NS.OpenGeneralTab(tabKey)
     NS.__generalTab = tabKey
