@@ -77,7 +77,7 @@ their display; StaticPopup confirmations (the client's frame). Escape closes a w
 
 A host tab (options-ui-§13) after Window and before Skin (`before = "Appearance"`): one card per preset (Simple,
 Intermediate (Range Text), Intermediate (Range Numbers), Advanced, Expert, Ka0s), each its `NS.Presets.Describe` lines and an **Apply <name>…** button, then
-**Undo last preset**. Apply goes through `NS.ConfirmPreset`: a profile with containers is asked first
+**Undo last preset**, with no heading of its own (options-ui-§7, §34). Apply goes through `NS.ConfirmPreset`: a profile with containers is asked first
 (the popup names the preset and the count it replaces); an empty one applies at once. `/rm preset`
 takes the same route.
 

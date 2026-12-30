@@ -476,12 +476,12 @@ local DESCRIBE = {
         ON_SCREEN, L["The range number"], ONE_SET, NO_SOUNDS,
     } },
     advanced = { name = L["Advanced"], count = 4, items = {
-        ON_SCREEN, L["Dot + range number + text label"], ONE_SET, NO_SOUNDS,
+        ON_SCREEN, L["Dot, range number and band label"], ONE_SET, NO_SOUNDS,
     } },
     expert = { name = L["Expert"], count = 6, items = {
         L["Everything in Advanced, with spell-range chips (class spells)"],
         L["Your Healer band set, if you have one, for friendly target, focus and mouseover"],
-        L["Target on its own nameplate + dot on every other plate, friend or foe"],
+        L["Target on its own nameplate, and a dot on every other plate, friend or foe"],
         L["Band-change sound on target (out-of-range warning)"],
         L["Visibility rules: any unit, friend or foe"],
     } },

@@ -921,7 +921,7 @@ Total.
 - save boxes: a viewed preset's boxes show the preset, never what was typed for a set of yours
 - save boxes: a profile change, copy and reset each forget unsaved text
 
-### test_settings_presets.lua (23)
+### test_settings_presets.lua (24)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
@@ -943,6 +943,7 @@ Total.
 - presets: [TS-2] a picker opened over Test mode leaves it on at its close
 - presets: [TS-2] a picker opened over the skin picker's preview turns Test mode off at its close
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
+- presets: SETTINGS:move:general/presets — the tab draws six headings, the cards', and none over Undo
 - presets: the Presets tab has no flush note (each card's last item line over its Apply button)
 - presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them
 - presets: the picker dropdown's selected row stands off its plain rows, under every skin walked
@@ -955,10 +956,11 @@ Total.
 - refuse combat: Reset all settings' Yes in combat resets nothing
 - refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
 
-### test_fade.lua (21)
+### test_fade.lua (22)
 
 - fade: the General page's Window tab carries the library's fade rows, on the profile at 0.2 s
 - fade: the Window tab is the strip's second, after Master controls and before the host tabs
+- window tab: SETTINGS:move:general/window — Fade windows and displays leads, then the durations, then the scale
 - fade: the addon registers its profile with the fader, read at every show and hide
 - fade: /rm set general.fadeOut writes the profile, and holds it within the slider's 0 to 1 s
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
@@ -1295,9 +1297,9 @@ Total.
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_save_boxes.lua | 8 |
-| test_settings_presets.lua | 23 |
+| test_settings_presets.lua | 24 |
 | test_settings_refuse_combat.lua | 5 |
-| test_fade.lua | 21 |
+| test_fade.lua | 22 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
@@ -1323,4 +1325,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1025** |
+| **Total** | **1027** |

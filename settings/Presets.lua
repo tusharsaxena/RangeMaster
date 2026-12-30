@@ -125,7 +125,7 @@ local function renderTab(ctx)
     H.TextRow(ctx, L["Start from a preset. Applying one replaces this profile's containers (you are asked first; Undo restores the previous set). Every container uses your class's default band set."],
         { fontObject = "GameFontHighlightSmall" })
     for _, key in ipairs(Presets.ORDER) do renderCard(ctx, key) end
-    H.Section(ctx, L["Undo"])
+    -- No heading over it: the button names its own object (options-ui-§7), and six cards are §34's six sections.
     H.InlineButtonPair(ctx, {
         text = L["Undo last preset"],
         tooltip = Presets.CanUndo() and L["Put back the containers and band sets the last preset replaced."]

@@ -96,6 +96,16 @@ test("fade: the Window tab is the strip's second, after Master controls and befo
   panel:__fire("OnHide")
 end)
 
+test("window tab: SETTINGS:move:general/window — Fade windows and displays leads, then the durations, then the scale", function()
+  -- red under: NS.SchemaForPage's sort with no tie-break, which drew the library's four rows (none
+  -- carries an `order`) as the scale, the two durations and the switch last.
+  local paths = {}
+  for _, row in ipairs(NS.SchemaForPage("general")) do
+    if row.group == "Window" then paths[#paths + 1] = row.path end
+  end
+  assertEqual(table.concat(paths, " "), "general.fade general.fadeIn general.fadeOut general.toolScale")
+end)
+
 test("fade: the addon registers its profile with the fader, read at every show and hide", function()
   -- red under: no W.RegisterFade(addonName, ...) in core/RangeMaster.lua's OnInitialize (the
   -- library's defaults answer whatever the profile holds).

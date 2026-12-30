@@ -13,7 +13,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 |---|---|---|
 | INSTALL-1..10 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it, the first-run prompts waiting for idle after login |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
-| PANEL-1..7 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0, what each window title says |
+| PANEL-1..8 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0, what each window title says, the Window tab's order |
 | PROFILE-1..4 | Profiles | the Profiles page, `/rm profile`, a profile's own containers, unsaved text forgotten |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..17 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out |
@@ -26,7 +26,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | DRAW-1..13 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08 |
 | CONT-1..24 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; an unsaved name kept for its container |
 | BANDS-1..45 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; unsaved text kept for its band |
-| PRESET-1..8 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker |
+| PRESET-1..9 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker; the cards' lines and Undo with no heading |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
 | SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
@@ -172,6 +172,10 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   (Band sets) → `New band set`, `Copy bands from` and `Restore <name> preset`. **Fail:** `Ka0s` in any
   title bar (the preset picker's line under its title is not one, and does read Ka0s Range Master).
   Result:
+- **PANEL-8. General > Window, top to bottom (settings review 2026-12-30, D-5).** General → **Window** →
+  the tab reads, left to right and down: **Fade windows and displays**, **Fade-in duration (s)**,
+  **Fade-out duration (s)**, **Tool window scale**. `/rm list` prints the four in the same order.
+  **Fail:** the scale first, or the fade switch last. Result:
 
 ## Profiles
 
@@ -1133,6 +1137,11 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   the preset picker closes, Test mode is off (the Master controls box is clear, no amber strip) and your
   displays read live ranges. **Fail:** Test mode still on after **Not now**, both pickers on screen at
   once, or a Lua error. Result:
+- **PRESET-9. The cards' lines, and Undo with no heading (settings review 2026-12-30, D-6).** General →
+  **Presets** → six headings, one per card; **Undo last preset** stands last with no *Undo* heading over
+  it. The Advanced card reads `Dot, range number and band label`, and the Expert card `Target on its own
+  nameplate, and a dot on every other plate, friend or foe`. **Fail:** a seventh heading, or a plus sign
+  in a card's lines. Result:
 
 ## Anchors
 
@@ -1493,6 +1502,7 @@ set both durations to 1.0 first, and put them back after.
 | PRESET-8 | the test-sim re-look (`docs/test-sim/2026-12-30/`, TS-2; the pre-release run), 2026-12-30 | the preset picker opened over the skin picker putting Test mode back to the player's own state at its close (c102b25, in 2.2.0) has a headless case and has not been seen in a client yet, on either client |
 | BANDS-45, CONT-24, PROFILE-4 | the LibKa0s v1.151.0 re-vendor (`docs/revendor/2026-12-31-v1.151.0/`; the pre-release run), 2026-12-31 | the save boxes (the Save button, the orange and green edges, Escape), unsaved text staying with its band, band set or container, and a profile change forgetting it have not been seen in a client yet, on either client |
 | PANEL-7 | the window titles read from one constant (the 2026-12-30 audit, RM-30; the pre-release run), 2026-12-31 | no row read what each window's title says before this one; the words did not change, and have not been checked in a client since, on either client |
+| PANEL-8, PRESET-9 | the settings review (`docs/settings/2026-12-30/`, D-5 and D-6; the pre-release run), 2026-12-31 | the Window tab's rows right way up, the Undo heading gone and the two reworded card lines have not been seen in a client yet, on either client |
 
 ## Release load check
 

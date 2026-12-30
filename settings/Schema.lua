@@ -469,9 +469,13 @@ function NS.SchemaForPage(pageKey, unit)
     -- were registered. Sorting purely on row.order would interleave groups (every group's
     -- order=10 row clustering before any order=20 row), which breaks the section-header layout.
     local groupIndex = {}
+    -- Where each row was registered: rows with the same `order` (or none) keep that order. The library's
+    -- Window rows carry none, and table.sort alone drew them upside down (options-ui-§24).
+    local at = {}
     for _, row in ipairs(NS.Schema) do
         if row.page == pageKey and (unit == nil or not row.unit or row.unit == unit) then
             out[#out + 1] = row
+            at[row] = #out
             local g = row.group or ""
             if groupIndex[g] == nil then
                 groupIndex[g] = #out
@@ -481,7 +485,9 @@ function NS.SchemaForPage(pageKey, unit)
     table.sort(out, function(a, b)
         local ga, gb = groupIndex[a.group or ""], groupIndex[b.group or ""]
         if ga ~= gb then return ga < gb end
-        return (a.order or 100) < (b.order or 100)
+        local oa, ob = a.order or 100, b.order or 100
+        if oa ~= ob then return oa < ob end
+        return at[a] < at[b]
     end)
     return out
 end

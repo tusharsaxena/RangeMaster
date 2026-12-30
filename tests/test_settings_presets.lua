@@ -482,6 +482,29 @@ test("presets: test_presets_tab_five — the Presets tab draws the five cards wi
   end)
 end)
 
+test("presets: SETTINGS:move:general/presets — the tab draws six headings, the cards', and none over Undo", function()
+  -- red under: H.Section(ctx, L["Undo"]) over the one button that names its own object (a seventh
+  -- section, past options-ui-§34's six), and card lines joined with a plus sign.
+  E.with(function()
+    local ctx = E.page("general", "General")
+    if ctx.panel and ctx.panel.Show then ctx.panel:Show() end
+    ctx.activeTab = "Presets"
+    NS.Helpers.RefreshPanel(ctx, true)
+    local headings, labels = {}, E.labels(ctx)
+    for _, child in ipairs(ctx.scroll.children) do
+      if child.type == "Heading" then headings[#headings + 1] = tostring(child.text) end
+    end
+    ctx.activeTab = "Master controls"
+    NS.Helpers.RefreshPanel(ctx, true)
+    assertEqual(#headings, 6, "one heading a card: " .. table.concat(headings, "; "))
+    assertTrue(labels["Undo last preset"], "the button is still drawn")
+    for text in pairs(labels) do
+      assertTrue(not tostring(text):find(" + ", 1, true), "no plus sign in the player's words: " .. tostring(text))
+    end
+    assertTrue(labels["  Dot, range number and band label"], "the Advanced card's line")
+  end)
+end)
+
 test("presets: the Presets tab has no flush note (each card's last item line over its Apply button)", function()
   -- red under: the card's item lines without gapBelow on the last one (settings/Presets.lua
   -- renderCard): LibKa0s#127, a TextRow note flush on the host-drawn InlineButtonPair under it.
