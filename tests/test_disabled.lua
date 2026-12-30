@@ -521,7 +521,7 @@ test("disabled 7: under the perf hold alone a feature verb answers the capture l
   NS.SetByPath("locked", true)
   NS.Perf.Suspend()
   local ok, err = pcall(function()
-    assertTrue(NS.IsStoodDown() and not NS.IsDisabled(), "precondition: the perf hold alone")
+    assertTrue(NS.IsStoodDown() and not NS.lifecycle:IsHeld(NS.HOLD_DISABLED), "precondition: the perf hold alone")
     T.assertLibraryConstant(PERF_LINE, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
     local refusal = NS.Slash:DisabledLine()
     for _, verb in ipairs({ "unlock", "test", "skin" }) do

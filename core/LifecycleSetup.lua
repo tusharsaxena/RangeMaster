@@ -133,12 +133,6 @@ function NS.IsStoodDown()
     return NS.lifecycle:IsDown()
 end
 
---- Is the addon inert because the PLAYER switched it off. Only this hold may print the refusal that
---- names `/rm enable`: a perf capture is not something `/rm enable` fixes.
-function NS.IsDisabled()
-    return NS.lifecycle:IsHeld(NS.HOLD_DISABLED)
-end
-
 --- Is the addon enabled, from the stored path? EXPLICITLY false only: before core/Database.lua
 --- builds NS.db the read answers the shipped default. settings/Slash.lua hands this same function to
 --- the dispatcher as its `isEnabled`, so the gate and the stand-down read one predicate.
