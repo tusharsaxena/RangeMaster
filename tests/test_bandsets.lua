@@ -186,7 +186,7 @@ test("bandsets: normalize turns an empty set into one band over everything", fun
     assertEqual(#B.Get(id).bands, 1)
     assertWellFormed(id)
     B.Get(id).bands = { "junk", { from = "x", to = {} } }
-    B.Normalize(id)
+    B.NormalizeSet(B.Get(id))
     assertWellFormed(id)
   end)
 end)
@@ -197,7 +197,7 @@ test("bandsets: normalize fills a band's colors and repairs matchBy and the unkn
     local set = B.Get(id)
     set.matchBy, set.unknown = "nearest", nil
     set.bands[1].frameColor = nil
-    B.Normalize(id)
+    B.NormalizeSet(B.Get(id))
     assertEqual(set.matchBy, "max", "an unknown matchBy reads max")
     assertEqual(set.unknown.label, "?")
     assertEqual(type(set.bands[1].frameColor), "table", "a missing color is filled")

@@ -7,7 +7,7 @@ local _, NS = ...
 --   NS.BandSets.Delete(id, reassignTo?) -> boolean        never the last set
 --   NS.BandSets.Duplicate(id) -> id, Rename(id, name) -> boolean
 --   NS.BandSets.UniqueName(base, exceptId?) -> name   every writer's name: unique, case-blind
---   NS.BandSets.List() -> { id, ... }, Get(id) -> set, DefaultId() -> id, Normalize(id) -> boolean
+--   NS.BandSets.List() -> { id, ... }, Get(id) -> set, DefaultId() -> id
 --   NS.BandSets.SetBandSound(id, bandIndex, sound?) -> boolean   one band's LSM sound key (nil clears)
 --   NS.BandSets.SetField(id, field, value) -> boolean    matchBy, unknown.label, unknown.color
 --   NS.BandSets.SetBand(id, bandIndex, field, value) -> boolean   to, label, frameColor, textColor, indicatorColor
@@ -42,7 +42,7 @@ local _, NS = ...
 -- EVERY STORED SET IS NORMALIZED: bands sorted by edge, contiguous from 0 (band n's `from` is band
 -- n-1's `to`), the last one open-ended, none of zero width, at least one. That is what makes Resolve
 -- total over [0, infinity) whatever the editor or a hand-edited SavedVariables file handed in. Create,
--- Duplicate, Normalize and RestoreSnapshot normalize on write; core/Database.lua's load pass normalizes
+-- Duplicate and RestoreSnapshot normalize on write; core/Database.lua's load pass normalizes
 -- every stored set. SetBandSound and SetBandRule touch no edge, so they have nothing to normalize; SetBand, AddBand
 -- and RemoveBand, which can, normalize after the write.
 --
@@ -538,15 +538,6 @@ function BandSets.Rename(id, name)
     name = cleanName(name)
     if not (set and name) then return false end
     set.name = BandSets.UniqueName(name, id)
-    announce()
-    return true
-end
-
---- Re-normalize set `id` after an edit to its bands.
-function BandSets.Normalize(id)
-    local set = BandSets.Get(id)
-    if not set then return false end
-    BandSets.NormalizeSet(set)
     announce()
     return true
 end
