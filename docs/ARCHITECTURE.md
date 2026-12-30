@@ -92,7 +92,8 @@ meets its preset band's far edge, a `tier<N>` anchor reaches N yd (the class pre
 RangeMaster#20), the Forever hunter's anchors fit the dead zone. Rulings are data
 (`tools/seeds/<flavor>_rulings.json`), and each run is a frozen bundle under `docs/seed-research/`;
 the first, 2026-11-25 (wow 12.1.5.70961, wowf 1.60.1.71091), took Throw and Heroic Throw out of the
-ladders, where neither could ever be a rung. `docs/smoke-tests.md` RANGE-5 still checks every seed resolves in a
+ladders, where neither could ever be a rung. The newest Retail run is 2026-12-30 (wow 12.1.7.71586),
+which changed no id. `docs/smoke-tests.md` RANGE-5 still checks every seed resolves in a
 client. A stale ID cannot report a wrong range: the range engine trusts a spell only while it is
 known and usable, so an ID the client does not know is skipped.
 

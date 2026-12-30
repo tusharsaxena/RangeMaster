@@ -42,10 +42,10 @@ local _, NS = ...
 -- ones; docs/smoke-tests.md carries the in-game check that each one resolves on both clients.
 --
 -- RE-VALIDATED against each client's own DB2 (clients-§10) by tools/seeds/seeds.py, the contract
--- docs/validate-seeds.md: retail on wow 12.1.5.70961 and forever on wowf 1.60.1.71091, 2026-11-25
--- (docs/seed-research/2026-11-25-retail/ and 2026-11-25-forever/). The tool writes the lists'
--- ids; this header is rolled by hand. The tier lists (RangeMaster#20, 2026-11-25) were read off the same
--- two builds' tables and are checked by the same tool (`tier-reach`, `band-reach`).
+-- docs/validate-seeds.md: retail on wow 12.1.7.71586, 2026-12-30
+-- (docs/seed-research/2026-12-30-retail/), and forever on wowf 1.60.1.71091, 2026-11-25
+-- (docs/seed-research/2026-11-25-forever/). The tool writes the lists' ids; this header is rolled by
+-- hand. The tier lists (RangeMaster#20) are checked by the same tool (`tier-reach`, `band-reach`).
 
 NS.SpellSeeds = {
     retail = {
