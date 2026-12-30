@@ -159,7 +159,6 @@ local function railSections()
     for _, key in ipairs(sectionOrder) do out[#out + 1] = sections[key] end
     return out
 end
-NS.__containerRail = railSections
 
 -- ---------------------------------------------------------------------------
 -- The General entry's rows
