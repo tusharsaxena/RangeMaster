@@ -256,7 +256,7 @@ seed-research stores itself (kit revision 73).
 | `scope.md` | What the addon does, and what it deliberately does not |
 | `module-map.md` | Every non-vendored file, its one-line responsibility, and the TOC load order and why; the vendored libraries and which LibKa0s modules are wired |
 | `schema.md` | The profile and global SavedVariables shape, every default, the migration path |
-| `settings-panel.md` | The `Page \| Covers` table, the page → tab → row tree, per-option behavior and schema keys; the launcher |
+| `settings-panel.md` | The `Page \| Covers` table, the page → tab → row tree, per-option behavior and schema keys; the launcher; what stays fixed by design |
 | `data-flow.md` | The pipeline: events and settings in, the latch and the modes, what the player sees |
 | `common-tasks.md` | Recipes for the changes made most often here, naming real files |
 

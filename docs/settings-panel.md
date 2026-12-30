@@ -284,3 +284,12 @@ One LibDataBroker launcher object registered with LibDBIcon (`core/LauncherSetup
 **Enabled**, **Locked**, **Test mode**, **Sim mode** (ticked while a sweep runs or the sim window shows, the box's own pair), each the matching slash verb's own handler, and
 the library's *Open skin selector*. While disabled, every entry but Enabled is grayed. There is no
 Show window entry and no key binding: the addon has no primary window.
+
+## Fixed by design
+
+What a player might expect a setting for and has none, by the owner's ruling (options-ui-§27). One row
+per element or value, edited in place; the dated `docs/settings/<YYYY-MM-DD>/` bundles hold the drafts
+and the rulings. Only what the owner has ruled fixed goes in, and a row leaves with its element.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
