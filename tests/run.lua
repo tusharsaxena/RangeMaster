@@ -338,6 +338,7 @@ Kit.run{
     "test_optionssetup",
     "test_realpages",
     "test_settings_containers",
+    "test_settings_containers_display",
     "test_settings_bandsets",
     "test_settings_bandset_dialogs",
     "test_settings_save_boxes",

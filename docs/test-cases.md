@@ -805,7 +805,7 @@ Total.
 - the General page draws Master controls first, then Window, Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (49)
+### test_settings_containers.lua (27)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -826,11 +826,21 @@ Total.
 - settings: test_element_tick — the tick turns an element on at the end of the drawn ones, the cross off at the head of the rest
 - settings: the element order list leaves its slot before the next render clears it, and is bound again, not rebuilt (options-ui-§18, LibKa0s#161)
 - settings: test_position_rows — each attach mode reads as AuraMaster's: its anchor point, this container's, then X and Y
+- settings: test_element_order_dot — the element order list calls the indicator Dot
+- settings: test_plate_part_and_level_rows — Attach to part opens On the nameplate wherever it shows; Frame level sits under Attach to in every mode
+- settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
+- settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
+- settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
+- settings: test_layout_tab_order — Arrangement, then Size and opacity, then the element order; Width and Height only for Fixed size
+- settings: the Layout tab has no flush note (the element order's note over its drag list)
+- settings: the General tab has no flush note (the Sounds note over the acts)
+
+### test_settings_containers_display.lua (22)
+
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
 - settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
 - settings: test_label_tab — the Text tab's Caption block, in order: show, text, position, align, gap, the Caption font block
 - settings: test_label_tab_rows — the Caption rows' controls, Align's shownWhen and the /rm set round trip
-- settings: test_element_order_dot — the element order list calls the indicator Dot
 - settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, hidden for Bar and Spell icon
 - settings: test_dot_style_tiles — the Dot tab draws a tile per style in the stored shape, and a click writes the style
 - settings: test_dot_style_tiles_off — for Bar and Spell icon the Style subsection is not drawn
@@ -840,16 +850,9 @@ Total.
 - settings: test_dot_style_tiles_refresh — a Shape or color write repaints the tiles in place, a move to or from Bar redraws the tab
 - settings: test_dot_style_tiles_onrelease — a release the page does not see still takes the tiles off their slot
 - settings: test_dot_shape_row — the Shape row offers the seven shapes, Bar and Spell icon, and /rm set takes the new ones
-- settings: test_plate_part_and_level_rows — Attach to part opens On the nameplate wherever it shows; Frame level sits under Attach to in every mode
-- settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
-- settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
-- settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
-- settings: test_layout_tab_order — Arrangement, then Size and opacity, then the element order; Width and Height only for Fixed size
 - settings: test_number_text_tab_order — Show number leads, Reading holds the join; Uppercase closes the band label's Font run
 - settings: test_display_order_unique — no two rows of a Display tab share an order (S-3)
 - settings: test_dot_tab_order — Show dot leads, then Shape and size, Style, Color
-- settings: the Layout tab has no flush note (the element order's note over its drag list)
-- settings: the General tab has no flush note (the Sounds note over the acts)
 - settings: test_spell_list_editor — the Spell chips tab lists the class's seeds, and a drag stores the class's own list through the writer
 - settings: test_spell_list_pool — the spell list is LibKa0s-Widgets' ReorderPool, bound again on a repaint, never rebuilt (LibKa0s#161)
 - settings: test_spell_list_remove_add_defaults — remove, add by ID, and Use class defaults return to the seeds
@@ -1288,7 +1291,8 @@ Total.
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
-| test_settings_containers.lua | 49 |
+| test_settings_containers.lua | 27 |
+| test_settings_containers_display.lua | 22 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_save_boxes.lua | 8 |

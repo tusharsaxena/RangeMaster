@@ -5,7 +5,7 @@
 -- Spells tab's rows) is cropped the library's ICON_CROP, 0.08 a side, through NS.CropIcon and
 -- NS.SetIcon, which core/CoreSetup.lua binds to LibKa0s-Core-1.0's own. No number of this addon's
 -- own is left. The per-site cases live with their surfaces (tests/test_container_render.lua and
--- tests/test_settings_containers.lua); this suite holds the seam and the source guard.
+-- tests/test_settings_containers_display.lua); this suite holds the seam and the source guard.
 
 local T = _G.RM_TEST
 local NS = T.NS
