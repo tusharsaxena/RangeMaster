@@ -249,24 +249,6 @@ test("plates: test_forbidden_plate_skipped — a forbidden plate gets no instanc
   end)
 end)
 
-test("plates: ForEachHostile walks the hostile plates, and every plate with includeFriendly", function()
-  H.with(function()
-    H.plate("nameplate1", true)
-    H.plate("nameplate2", false)
-    H.added("nameplate1")
-    H.added("nameplate2")
-    local seen = {}
-    NS.Plates.ForEachHostile(function(token, plate)
-      seen[#seen + 1] = token
-      assertTrue(plate == M.__plates[token])
-    end)
-    assertEqual(table.concat(seen, ","), "nameplate1")
-    local all = 0
-    NS.Plates.ForEachHostile(function() all = all + 1 end, true)
-    assertEqual(all, 2)
-  end)
-end)
-
 test("plates: deleting the nameplates container releases every plate instance", function()
   H.with(function()
     H.plate("nameplate1", true)

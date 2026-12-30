@@ -3,8 +3,6 @@ local _, NS = ...
 --
 --   NS.Plates.Get(unit) -> plate|nil         the plate behind a token (a tracked plate token, else
 --                                            the client's answer for "target", "focus", ...)
---   NS.Plates.ForEachHostile(fn(token, plate), includeFriendly?)   every tracked hostile plate (every
---                                            tracked plate with includeFriendly)
 --   NS.Plates.Added(token), Removed(token)   NAME_PLATE_UNIT_ADDED / _REMOVED (core/RangeMaster.lua)
 --   NS.Plates.SyncAll()                      every `nameplates` container's per-plate instances, from
 --                                            the renderer's Sync (modules/Container.lua)
@@ -215,12 +213,6 @@ end
 
 local function hostile(token)
     return NS.Compat.CanAttack(token) == true
-end
-
-function Plates.ForEachHostile(fn, includeFriendly)
-    for token, plate in pairs(tokens) do
-        if includeFriendly or hostile(token) then fn(token, plate) end
-    end
 end
 
 local function isPlates(c)

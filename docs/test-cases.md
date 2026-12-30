@@ -379,7 +379,7 @@ Total.
 - picker: Escape cancels
 - frame picker: test_picker_label_skin — the label draws in the skin's accent and the skin's body face
 
-### test_anchors_nameplate.lua (33)
+### test_anchors_nameplate.lua (32)
 
 - plates: test_nameplate_own_plate_follows_target_change — the target container moves to the new target's plate
 - plates: test_expert_plates_out_of_combat — Expert's plate containers show out of combat
@@ -393,7 +393,6 @@ Total.
 - plates: test_nameplate_recycle — REMOVED releases the plate's instance, and the stale token errs nowhere
 - plates: a plate not populated at ADDED is picked up by the next frame's re-check
 - plates: test_forbidden_plate_skipped — a forbidden plate gets no instance and no anchor
-- plates: ForEachHostile walks the hostile plates, and every plate with includeFriendly
 - plates: deleting the nameplates container releases every plate instance
 - plates: the stand-down releases every plate instance and leaves no re-check armed; the stand-up rescans
 - plates: test_except_target_skips_the_target_plate — no instance on the target's plate, one on every other
@@ -1267,7 +1266,7 @@ Total.
 | test_container_layout.lua | 1 |
 | test_anchors_screen.lua | 26 |
 | test_anchors_frame.lua | 25 |
-| test_anchors_nameplate.lua | 33 |
+| test_anchors_nameplate.lua | 32 |
 | test_anchors_cursor.lua | 7 |
 | test_anchors_mockplate.lua | 6 |
 | test_visibility.lua | 11 |
@@ -1324,4 +1323,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1026** |
+| **Total** | **1025** |
