@@ -22,7 +22,7 @@ local addonName, NS = ...
 --              -- Style --  a tile per style, each drawn in the stored shape (the subsection is
 --                           drawn only for an art shape: Bar and Spell icon take no style)
 --              -- Color --  [Dot color] [Color from] / [Use the skin's color]
---     Spell chips  [Show spell chips] [Style] / [Size (px)]
+--     Spell chips  [Show spell chips] [Style] / [Size (px)] [Spacing (px)]
 --              -- Spell list --  the list editor (settings/Containers_SpellChips.lua): a drag list of
 --                                the class's spells, an add box, and Use class defaults
 --
@@ -375,6 +375,9 @@ add(V.GrayWhileOff({
       tail = L["Needs Show spell chips."] },
     { path = "container.elements.spells.size", page = PAGE, group = SPELLS, order = 30, type = "number",
       min = 10, max = 48, step = 1, label = L["Size (px)"], desc = L["Width and height of each chip, in pixels."],
+      tail = L["Needs Show spell chips."] },
+    { path = "container.elements.spells.spacing", page = PAGE, group = SPELLS, order = 35, type = "number",
+      min = 0, max = 20, step = 1, label = L["Spacing (px)"], desc = L["Gap between two spell chips, in pixels."],
       tail = L["Needs Show spell chips."] },
 }, CHIPS_ON))
 

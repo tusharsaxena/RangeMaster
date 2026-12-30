@@ -242,7 +242,7 @@ Total.
 - number: a known state with no far bound and no near bound reads unknown, not 0
 - number: every format writes the bracket trimmed to the drawn band's span (the owner, 2026-11-24)
 
-### test_container_render.lua (45)
+### test_container_render.lua (46)
 
 - render: an enabled container gets one pooled instance, watching its unit, drawn at once
 - render: Release returns the frame to the pool cleanly, and the next Acquire reuses it
@@ -287,6 +287,7 @@ Total.
 - render: a LibSharedMedia border draws on a backdrop of its own, band-colored, its tiling tracked
 - render: a stored container draws at login, whatever the skin settings are
 - render: a container with no stored chip list draws the logged-in character's class chips
+- render: test_chip_spacing — the chips stand `spells.spacing` px apart, 2 by default, and the row's width follows
 - render: test_unknown_chip_spell — a listed spell this client cannot name draws the question mark and reads as unknown
 - render: test_hud_icons_cropped — the spell chips and the indicator's icon shape crop 0.08 a side, the shapes draw whole
 
@@ -1275,7 +1276,7 @@ Total.
 | test_presets.lua | 17 |
 | test_seed.lua | 12 |
 | test_number_format.lua | 6 |
-| test_container_render.lua | 45 |
+| test_container_render.lua | 46 |
 | test_container_art.lua | 2 |
 | test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
@@ -1339,4 +1340,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1037** |
+| **Total** | **1038** |

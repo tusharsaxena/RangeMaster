@@ -509,6 +509,7 @@ L["Draw a chip per spell in the list below, its edge lit while the unit is in th
 L["Style"] = "Style"
 L["A chip with a colored edge, or the icon alone, dimmed while out of range."] = "A chip with a colored edge, or the icon alone, dimmed while out of range."
 L["Width and height of each chip, in pixels."] = "Width and height of each chip, in pixels."
+L["Gap between two spell chips, in pixels."] = "Gap between two spell chips, in pixels."
 L["Needs Show spell chips."] = "Needs Show spell chips."
 L["Plain"] = "Plain"
 L["Matte"] = "Matte"

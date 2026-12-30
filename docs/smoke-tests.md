@@ -23,7 +23,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
-| DRAW-1..13 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08 |
+| DRAW-1..14 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08, the gap between them |
 | CONT-1..26 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; an unsaved name kept for its container; the rows under an off switch, what the tooltips say |
 | BANDS-1..45 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; unsaved text kept for its band |
 | PRESET-1..9 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker; the cards' lines and Undo with no heading |
@@ -603,6 +603,11 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   Switch the dot's Shape back to Dot, then Bar → the dot draws whole, the bar a full flat strip, with
   nothing cut from either. Both clients. **Fail:** a bevel line at an icon's edge, a dot or ring with
   its rim cut off, a bar thinner than its frame. Result: owner reported pass (2026-12-25)
+- **DRAW-14. The gap between spell chips (settings review 2026-12-30, D-1).** On a container with **Show
+  spell chips** ticked and three spells or more → the chips stand 2 px apart, as before this build.
+  Display → Spell chips → **Spacing (px)** to 0 → they touch; to 20 → they spread, and the container's
+  border and background widen with them; `/rm set container.elements.spells.spacing 2` → back. **Fail:**
+  a stored container looking different after the update, or chips past the border. Result:
 
 ## Containers page
 
@@ -1522,6 +1527,7 @@ set both durations to 1.0 first, and put them back after.
 | PANEL-7 | the window titles read from one constant (the 2026-12-30 audit, RM-30; the pre-release run), 2026-12-31 | no row read what each window's title says before this one; the words did not change, and have not been checked in a client since, on either client |
 | PANEL-8, PRESET-9 | the settings review (`docs/settings/2026-12-30/`, D-5 and D-6; the pre-release run), 2026-12-31 | the Window tab's rows right way up, the Undo heading gone and the two reworded card lines have not been seen in a client yet, on either client |
 | CONT-25, CONT-26 | the settings review (`docs/settings/2026-12-30/`, D-7 to D-14; the pre-release run), 2026-12-31 | the grayed rows under each switch, the style tiles gray with the dot off, the hidden Hide with no unit and Band tint opacity, and the tooltips' defaults have not been seen in a client yet, on either client |
+| DRAW-14 | the settings review (`docs/settings/2026-12-30/`, D-1; the pre-release run), 2026-12-31 | the spell chips' own Spacing slider has not been seen in a client yet, on either client |
 
 ## Release load check
 

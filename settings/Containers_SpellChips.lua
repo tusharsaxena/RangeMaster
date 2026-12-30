@@ -1,8 +1,8 @@
 local addonName, NS = ...
--- settings/Containers_SpellChips.lua — the Display entry's Spell chips tab, below its three rows: the
+-- settings/Containers_SpellChips.lua — the Display entry's Spell chips tab, below its four rows: the
 -- list editor for which spells the selected container's chips show (RangeMaster#14).
 --
---     Spell chips  [Show spell chips] [Style] / [Size (px)]
+--     Spell chips  [Show spell chips] [Style] / [Size (px)] [Spacing (px)]
 --                  a note naming /rm sim, the one preview that draws a chip out of range or
 --                  lit then dimmed (test-sim re-look 2026-12-14, TS-4)
 --                  -- Spell list --  a note naming whose list it is, then a drag list, one row per

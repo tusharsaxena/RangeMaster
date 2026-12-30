@@ -113,7 +113,7 @@ test("settings words: each Display element's rows gray while its own switch is o
   followsSwitch("container.elements.indicator.enabled", { "container.elements.indicator.shape",
     "container.elements.indicator.size", "container.elements.indicator.colorFromSkin" })
   followsSwitch("container.elements.spells.enabled",
-    { "container.elements.spells.style", "container.elements.spells.size" })
+    { "container.elements.spells.style", "container.elements.spells.size", "container.elements.spells.spacing" })
   followsSwitch("container.frame.background.enabled", { "container.frame.background.bandAlpha" })
 end)
 

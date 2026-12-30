@@ -124,8 +124,9 @@ NS.CONTAINER_TEMPLATE = {
                       color = white(), spellID = nil, colorFromSkin = false },
         -- `list` is the player's own chips, keyed by class token: `list.MAGE = { spellID, ... }`
         -- (RangeMaster#14). A class with no list shows its seeds for this client (NS.CM.SpellChips),
-        -- so it is empty here and the load pass has nothing to fill into it.
-        spells = { enabled = false, list = {}, style = "chip", size = 20 },
+        -- so it is empty here and the load pass has nothing to fill into it. `spacing`: the px between
+        -- two chips (SETTINGS D-1, docs/settings/2026-12-30/; 2 was typed into the renderer before).
+        spells = { enabled = false, list = {}, style = "chip", size = 20, spacing = 2 },
     },
     visibility = { combat = "any", reaction = "any", hideNoUnit = true, oocAlpha = 1 },
     sounds = { enabled = false, channel = "Master" },

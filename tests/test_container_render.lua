@@ -876,6 +876,38 @@ test("render: a container with no stored chip list draws the logged-in character
   end, "MAGE")
 end)
 
+test("render: test_chip_spacing — the chips stand `spells.spacing` px apart, 2 by default, and the row's width follows", function()
+  -- red under: the renderer's typed-in gap of 2 px (SC-1 of docs/settings/2026-12-30/).
+  withRenderer(function()
+    local list = { [NS.Compat.PlayerClass()] = { 100, 200, 300 } }
+    local id, _, inst = newContainer({ elements = { spells = { enabled = true, list = list } } })
+    -- A chip is a frame, which the paint recorder keeps no points for; the pool hands each back in place.
+    local x = {}
+    for i, chip in ipairs(inst.elements.spells.chips) do
+      rawset(chip, "SetPoint", function(_, _, _, _, dx) x[i] = dx end)
+    end
+    local function at(i) return x[i] end
+    CM.RequestApply(id)
+    CM.FlushPending()
+    assertEqual(at(2), 22, "the default keeps today's look: size 20 and 2")
+    assertEqual(inst.elements.spells.w, 64)
+    NS.SelectContainer(id)
+    for _, case in ipairs({ { 0, 20, 60 }, { 20, 40, 100 } }) do
+      assertTrue(NS.SetByPath("container.elements.spells.spacing", case[1]), "the row writes it")
+      CM.FlushPending()
+      assertEqual(at(2), case[2], "chip 2 at spacing " .. case[1])
+      assertEqual(at(3), case[2] * 2, "chip 3")
+      assertEqual(inst.elements.spells.w, case[3], "the row's width")
+    end
+    -- A container stored before the setting: the load pass fills it, so it draws as it did.
+    CM.Get(id).elements.spells.spacing = nil
+    NS.Database.PrepareProfile(NS.db.profile)
+    assertEqual(CM.Get(id).elements.spells.spacing, 2, "backfilled from the template")
+    local row = NS.FindSchemaRow("container.elements.spells.spacing")
+    assertEqual(row.min .. "/" .. row.max .. "/" .. row.step, "0/20/1")
+  end)
+end)
+
 test("render: test_unknown_chip_spell — a listed spell this client cannot name draws the question mark and reads as unknown", function()
   -- red under: a chip list editor that let an unknown ID through to a chip with no icon (a blank
   -- square), or a chip that colors an unknown spell as in or out of range.
