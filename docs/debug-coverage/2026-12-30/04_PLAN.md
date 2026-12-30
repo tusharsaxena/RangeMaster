@@ -1,0 +1,43 @@
+# Range Master: debug coverage, plan, 2026-12-30
+
+Status: awaiting rulings
+
+## The rulings
+
+None yet. The 20 questions, and the one for LibKa0s, are in `docs/pre-release-checklist/attempt.json`, under the `debug` step,
+with these ids.
+
+## The ledger
+
+| Row | Id | Blocks | Ruling | Test | Smoke row | Commit |
+|---|---|---|---|---|---|---|
+| DC-1 | `DEBUG:missing:modules/Container.lua:resolveBand` | yes | | | | |
+| DC-2 | `DEBUG:missing:modules/Container.lua:present` | yes | | | | |
+| DC-3 | `DEBUG:missing:modules/Range.lua:rebuildNow` | yes | | | | |
+| DC-4 | `DEBUG:missing:core/Database.lua:climbLadder` | yes | | | | |
+| DC-5 | `DEBUG:missing:modules/BandSets.lua:announce` | yes | | | | |
+| DC-6 | `DEBUG:missing:modules/BandSetChoice.lua:EnsureAssigned` | yes | | | | |
+| DC-7 | `DEBUG:missing:modules/Anchors_Nameplate.lua:placeOn` | yes | | | | |
+| DC-8 | `DEBUG:missing:modules/Anchors_Screen.lua:disable` | yes | | | | |
+| DC-9 | `DEBUG:unsafe:core/RangeMaster.lua:setMode` | yes | | | | |
+| DC-10 | `DEBUG:missing:modules/ContainerManager.lua:FlushPending` | no | | | | |
+| DC-11 | `DEBUG:missing:diagnostics:displays` | no | | | | |
+| DC-12 | `DEBUG:missing:diagnostics:bandsets` | no | | | | |
+| DC-13 | `DEBUG:missing:settings/Presets.lua:MaybeShowPresetPicker` | no | | | | |
+| DC-14 | `DEBUG:missing:settings/Slash.lua:runNew` | no | | | | |
+| DC-15 | `DEBUG:missing:core/RangeMaster.lua:NS.OnProfileDeleted` | no | | | | |
+| DC-16 | `DEBUG:missing:settings/BandSetDialogs.lua:buttons` | no | | | | |
+| DC-17 | `DEBUG:missing:modules/Sounds.lua:play` | no | | | | |
+| DC-18 | `DEBUG:noise:modules/ContainerManager.lua:Create` | no | | | | |
+| DC-19 | `DEBUG:noise:modules/Preview.lua:Preview.Refresh` | no | | | | |
+| DC-20 | `DEBUG:missing:modules/Ticker.lua:Ticker.SetCombat` | no | | | | |
+
+## The counts
+
+| | Before | After |
+|---|---|---|
+| Lines in a normal session | 160 | |
+| Lines in a steady state of 100 passes | 0 | |
+| Lines in the report, running | 63 | |
+| Lines written with logging off | 0 | |
+| Calls made on the way to a debug call with logging off | 33 | |
