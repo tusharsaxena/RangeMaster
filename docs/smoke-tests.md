@@ -24,7 +24,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
 | DRAW-1..13 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08 |
-| CONT-1..24 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; an unsaved name kept for its container |
+| CONT-1..26 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; an unsaved name kept for its container; the rows under an off switch, what the tooltips say |
 | BANDS-1..45 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; unsaved text kept for its band |
 | PRESET-1..9 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker; the cards' lines and Undo with no heading |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
@@ -645,17 +645,17 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   mode. Result: PASS (owner, 2026-11-24, both clients)
 - **CONT-9. The caption's text and positions.** Display → Text: Show band label leads alone, then
   the band label's **Font** block ending with Uppercase, then **Caption**: Show caption, Caption text,
-  Position, Align, Gap (px), then the **Caption font** block; a new container has Show caption off and
+  Position, Align, Spacing (px), then the **Caption font** block; a new container has Show caption off and
   draws no caption. Tick **Show caption** → a caption reading the container's name shows above its
   elements, inside its border; rename the container on General → the caption follows. Type a Caption text and
   press Enter → the caption reads it; clear it → the name again. Position Bottom, Left, Right → the
   caption moves to that side and the container grows to hold it, the elements and the caption
   centered on each other; Align shows only for Top and Bottom, where Left / Center / Right moves the
-  caption along the edge. Raise Gap (px) → the space between the caption and the elements widens.
+  caption along the edge. Raise Spacing (px) → the space between the caption and the elements widens.
   `/rm unlock` with the caption on Top → the drag strip sits above the border, clear of the caption.
   Turn every element off → the caption alone, with no gap. Set Layout's Size to Fixed size → the box
   keeps its width and height, the caption inside it. Position lists Inside and Outside for each side:
-  Outside top / bottom / left / right → the caption sits beyond the border, Gap (px) off the edge, and
+  Outside top / bottom / left / right → the caption sits beyond the border, Spacing (px) off the edge, and
   the container shrinks to its elements; Align moves an outside top or bottom caption along the edge.
   `/rm unlock` with Outside top → the drag strip sits above the caption, not over it; `/rm test` while
   locked → the TEST strip sits above it too. Untick Show caption → the caption goes and the
@@ -754,6 +754,24 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   band → its own name shows. Pick the first → your text is back. Press Enter → it is stored, with a
   check mark and **Saved**, and the picker reads the new name. The box and its **Save** button read
   well under each skin, and with **Ignore settings panel** on and off. Result:
+- **CONT-25. Rows under an off switch (settings review 2026-12-30, D-7, D-10 to D-14).** Pick a Target
+  container. For each switch below, untick it → the rows named gray at once, and wake when it is ticked
+  again; color swatches and **Color from** stay live throughout. General: **Play band sounds** → Sound
+  channel. Display > Frame: **Show background** → Band tint opacity (set **Color from** to Fixed color →
+  that row is gone; back to Band color → it returns). Number: **Show number** → Format and the Font
+  rows. Text: **Show band label** → its Font rows and Uppercase; **Show caption** → the Caption and
+  Caption font rows. Dot: **Show dot** → Shape, Size and the style tiles, which take no click. Spell
+  chips: **Show spell chips** → Style and Size, while the Spell list still takes a drag. **Number and
+  text on one line** is gray until the number and the band label are both on. On an All nameplates
+  container, General shows no **Hide with no unit**. **Fail:** a row that stays gray after its switch is
+  on, or a gray swatch. Result:
+- **CONT-26. What the tooltips say (settings review 2026-12-30, D-7 to D-14).** Hover five rows on
+  Containers, among them **Band set**, **Frame level (0 = automatic)**, Display > Layout > **Container
+  scale**, Frame > **Border style** and Text > Caption > **Spacing (px)** → each says what it changes,
+  then its default once (`Default: Default band set.`, `Default: 0.`, `Default: 1.`, `Default: Solid.`,
+  `Default: 2 px.`), then any **Needs** or **Multiplied by** sentence last. Layout > Element order names
+  **Band label**, as its switch does. **Fail:** a default said twice, missing, or after a Needs
+  sentence. Result:
 
 ## Band sets page
 
@@ -1503,6 +1521,7 @@ set both durations to 1.0 first, and put them back after.
 | BANDS-45, CONT-24, PROFILE-4 | the LibKa0s v1.151.0 re-vendor (`docs/revendor/2026-12-31-v1.151.0/`; the pre-release run), 2026-12-31 | the save boxes (the Save button, the orange and green edges, Escape), unsaved text staying with its band, band set or container, and a profile change forgetting it have not been seen in a client yet, on either client |
 | PANEL-7 | the window titles read from one constant (the 2026-12-30 audit, RM-30; the pre-release run), 2026-12-31 | no row read what each window's title says before this one; the words did not change, and have not been checked in a client since, on either client |
 | PANEL-8, PRESET-9 | the settings review (`docs/settings/2026-12-30/`, D-5 and D-6; the pre-release run), 2026-12-31 | the Window tab's rows right way up, the Undo heading gone and the two reworded card lines have not been seen in a client yet, on either client |
+| CONT-25, CONT-26 | the settings review (`docs/settings/2026-12-30/`, D-7 to D-14; the pre-release run), 2026-12-31 | the grayed rows under each switch, the style tiles gray with the dot off, the hidden Hide with no unit and Band tint opacity, and the tooltips' defaults have not been seen in a client yet, on either client |
 
 ## Release load check
 

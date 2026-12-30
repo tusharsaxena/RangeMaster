@@ -523,7 +523,7 @@ test("settings: test_plate_part_and_level_rows — Attach to part opens On the n
   assertEqual(table.concat(part.sorting, ","), "plate,castbar,castbarWhenCasting")
   local level, strata = byPath["container.anchor.level"], byPath["container.anchor.strata"]
   assertTrue(level ~= nil, "container.anchor.level is a row")
-  assertEqual(level.label, L["Frame level"])
+  assertEqual(level.label, L["Frame level (0 = automatic)"])
   assertNil(level.shownWhen, "every mode draws it")
   assertEqual(level.subgroup, strata.subgroup, "under Attach to, beside Frame strata")
   assertTrue(level.order > strata.order)

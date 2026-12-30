@@ -40,13 +40,18 @@ local _, NS = ...
 --     skipRender  = true,                             -- keep it in the schema; the host draws it
 --     draftKey    = function(row) ... end,            -- panel only: what a text row's unsaved text was
 --                                                     -- typed for (stamped on container.* / bandSet.*)
+--     defaultAfter = "words",                         -- panel only: the tooltip's words the library's
+--                                                     -- "Default: ..." sentence goes after (stamped too)
+--     defaultText = "Solid",                          -- the default in words, where the value reads blank
+--     tail        = "Needs Play band sounds.",        -- container.* / bandSet.*: the tooltip's sentence
+--                                                     -- after the default (options-ui-§32's order)
 --   }
 --
 -- NO COLOR ROW CARRIES `disabledIf`, and none ever may (options-ui-§17, anti-pattern #74): a
 -- swatch is still read for its ALPHA while its class-color companion is on, so graying it would
--- tell the player something untrue. The rows that do carry it are the Display entry's: Width and
--- Height, grayed while Size fits the content, and the Dot tab's Style, grayed while the shape is Bar
--- or Spell icon; nothing reads them then.
+-- tell the player something untrue. The rows that do carry it are the ones under a switch of their
+-- own section (NS.ContainerValues.GrayWhileOff: a sound's, a number's, a caption's, ...), whose
+-- tooltip ends "Needs <the switch>.", and the composers' rows under a skin companion.
 
 NS.Schema = NS.Schema or {}
 
@@ -721,6 +726,17 @@ local function stampValidate(row, sel)
     end
 end
 
+--- Finish `row`'s tooltip in options-ui-§32's order: its words, the default (the library puts it after
+--- `defaultAfter` at the hover, from the live default, so it cannot go stale), then `row.tail`. A row
+--- a composer stamped keeps its stamp.
+local function stampTooltip(row)
+    local key = row.tooltip ~= nil and "tooltip" or "desc"
+    local words = row[key]
+    if type(words) ~= "string" then return end
+    row.defaultAfter = row.defaultAfter or words
+    if row.tail then row[key] = words .. " " .. row.tail end
+end
+
 --- Make `rows` selection-relative: each row's get, set and validate as above, its default from the
 --- registry's template (the row's own only where the template holds nil), and a declared no-op reaction where it has none (the
 --- writer asks for the apply itself). Answers `rows`, for NS.RegisterSchemaRows.
@@ -740,6 +756,7 @@ function NS.StampSelectionRows(rows)
             -- Unsaved text in the row's box is kept for the item it was typed for (LibKa0s v1.151.0's
             -- save box): `container` and `bandSet` are no stored table a path could name.
             row.draftKey = function() return (sel.selected()) end
+            stampTooltip(row)
             row.onChange = row.onChange or noop
         end
     end

@@ -242,7 +242,7 @@ keeps its meaning) and `outsideTop`, `outsideBottom`, `outsideLeft`, `outsideRig
 border; an unknown value reads as inside top (`NS.Container.CaptionSide`).
 
 Later template fields, backfilled by the load pass with no migration step: `anchor.level = 0`
-(Frame level; 0 is Auto, 1..100 a fixed place in the strata), `layout.sizing = "fit"` with
+(Frame level (0 = automatic); 1..100 a fixed place in the strata), `layout.sizing = "fit"` with
 `width = 120` and `height = 28`, `layout.joinText = true` (the number writes the band's label on its
 line, so a stored container showing both Number and Text draws them as one line after the
 backfill), `layout.align = "center"` (`left`, `center`, `right`), and `nameplate.attachTo = "plate"`

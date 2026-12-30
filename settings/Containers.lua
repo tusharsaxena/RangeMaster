@@ -115,10 +115,41 @@ end
 function V.ColorModeCompanion(rows)
     for _, row in ipairs(rows) do
         if type(row.path) == "string" and row.path:match("%.colorMode$") then
+            -- The composer's own ` Needs <label>.` tail stays after this addon's words.
+            local tail = row.defaultAfter and row.tooltip and row.tooltip:sub(#row.defaultAfter + 1) or ""
             row.type, row.values, row.sorting = "string", V.COLOR_MODES, V.COLOR_MODES_SORT
             row.label = L["Color from"]
             row.tooltip = L["Where the color comes from: the current band's, the swatch beside this, or the tracked unit's class (the swatch's opacity always applies)."]
             row.defaultAfter = row.tooltip -- the library's default sentence goes after these words (LibKa0s#168)
+            row.tooltip = row.tooltip .. tail
+        end
+    end
+    return rows
+end
+
+--- Whether the switch at `path` is stored off. No container selected is not "off".
+local function switchedOff(path) return NS.GetSetting(path) == false end
+
+--- Whether a row's own `disabledIf` (a path or a predicate, as the library reads it) holds.
+local function ownDisabled(own, row)
+    if type(own) == "function" then return own(row) and true or false end
+    return own ~= nil and NS.GetSetting(own) and true or false
+end
+
+--- Gray each of `rows` while any switch in `...` (the paths of bool rows) is off, beside whatever its
+--- composer already grays it for (Font shadow under Use the skin's shadow). A swatch and its Color
+--- from stay live (options-ui-§17, tests/test_schema.lua). Answers `rows`.
+function V.GrayWhileOff(rows, ...)
+    local switches = { ... }
+    for _, row in ipairs(rows) do
+        if row.type ~= "color" and not row.path:match("%.colorMode$") then
+            local own = row.disabledIf
+            row.disabledIf = function(r)
+                for _, path in ipairs(switches) do
+                    if switchedOff(path) then return true end
+                end
+                return ownDisabled(own, r)
+            end
         end
     end
     return rows
@@ -177,6 +208,8 @@ local CHANNELS = { Master = L["Master"], SFX = L["Effects"], Dialog = L["Dialog"
 local CHANNELS_SORT = { "Master", "SFX", "Dialog", "Music", "Ambience" }
 -- The Sounds rows are drawn for a single-unit container only (design spec 5.5, above).
 local SINGLE_UNIT = { path = "container.unit", equals = V.SINGLE_UNITS }
+local SOUNDS_ON = "container.sounds.enabled"
+local NEEDS_SOUNDS = L["Needs Play band sounds."]
 
 --- The set a selected container with no pick uses on this character, or nil without a store.
 local function characterFallback()
@@ -203,10 +236,12 @@ local ROWS = {
     { path = "container.bandSet", page = PAGE, group = GENERAL, subgroup = S_TRACKS, order = 40,
       type = "number", min = 0, max = 1000000, nilAs = 0, default = 0,
       values = bandSetValues(L["Default band set"], characterFallback), sorting = bandSetSort, label = L["Band set"],
+      defaultText = L["Default band set"],
       desc = L["The bands this container colors by. Band sets are shared and edited on the Band sets page."] },
     { path = "container.bandSetFriendly", page = PAGE, group = GENERAL, subgroup = S_TRACKS, order = 50,
       type = "number", min = 0, max = 1000000, nilAs = 0, default = 0,
       values = bandSetValues(L["Same as Band set"]), sorting = bandSetSort, label = L["Friendly band set"],
+      defaultText = L["Same as Band set"],
       desc = L["The bands used while the unit is friendly, for healing ranges. Same as Band set uses one set for every unit."] },
     -- ── Visibility: when the selected container shows (modules/Visibility.lua evaluates these on
     -- every unit, combat and reaction change), inside General visibility, which wraps every container.
@@ -216,22 +251,26 @@ local ROWS = {
     { path = "container.visibility.reaction", page = PAGE, group = GENERAL, subgroup = S_VISIBILITY, order = 70,
       type = "string", values = REACTION, sorting = REACTION_SORT, label = L["Reaction"],
       desc = L["Show this container only for a hostile unit, only for a friendly one, or for any."] },
+    -- Not for the nameplate units: their displays exist only on a plate that is there.
     { path = "container.visibility.hideNoUnit", page = PAGE, group = GENERAL, subgroup = S_VISIBILITY, order = 80,
-      type = "bool", label = L["Hide with no unit"],
+      type = "bool", shownWhen = SINGLE_UNIT, label = L["Hide with no unit"],
       desc = L["Hide this container while its unit does not exist, instead of showing the unknown label."] },
     { path = "container.visibility.oocAlpha", page = PAGE, group = GENERAL, subgroup = S_VISIBILITY, order = 90,
       type = "number", min = 0, max = 1, step = 0.05, isPercent = true, label = L["Out of combat opacity"],
-      desc = L["How opaque this container is out of combat."] .. " "
-          .. L["Multiplied by Master opacity on the General page > Master controls."] },
+      desc = L["Opacity of this container while you are out of combat."],
+      tail = L["Multiplied by Master opacity on the General page > Master controls."] },
     -- ── Sounds: whether the selected container plays its bands' sounds, and on which channel
     -- (modules/Sounds.lua).
-    { path = "container.sounds.enabled", page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 100,
+    { path = SOUNDS_ON, page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 100,
       type = "bool", shownWhen = SINGLE_UNIT, label = L["Play band sounds"],
-      desc = L["Play a band's sound when the unit enters it, after it has held for 0.2 seconds, at most once a second, and never on the first band after the unit changes."] },
+      desc = L["Play a band's sound when the unit enters it. Never plays for the first band after the unit changes."] },
     { path = "container.sounds.channel", page = PAGE, group = GENERAL, subgroup = S_SOUNDS, order = 110,
       type = "string", shownWhen = SINGLE_UNIT, values = CHANNELS, sorting = CHANNELS_SORT,
-      label = L["Sound channel"], desc = L["The game's volume channel the sounds play on."] },
+      label = L["Sound channel"], desc = L["The game's volume slider the sounds follow."], tail = NEEDS_SOUNDS },
 }
+for _, row in ipairs(ROWS) do
+    if row.subgroup == S_SOUNDS and row.path ~= SOUNDS_ON then V.GrayWhileOff({ row }, SOUNDS_ON) end
+end
 
 -- ── the Position tab ────────────────────────────────────────────────────────────────────────
 --
@@ -305,8 +344,8 @@ local POSITION_ROWS = {
       label = L["Frame strata"], tooltip = H.StrataTooltip(V.STRATA) },
     { path = "container.anchor.level", page = PAGE, group = POSITION, subgroup = S_ANCHOR, order = 17,
       type = "number", min = 0, max = NS.Constants.LAYERS.LEVEL.SLOTS, step = 1, startsLine = true,
-      label = L["Frame level"],
-      desc = L["Where this container sits among the frames of its strata. 0 is Auto: each container takes its own place, the newest on top. 1 is the lowest, under every Auto container; higher numbers draw over lower ones, and two containers on the same number can draw through each other."] },
+      label = L["Frame level (0 = automatic)"],
+      desc = L["Where this container sits among the frames of its strata. On automatic each container takes its own place, the newest on top. 1 is the lowest, under every automatic container. Higher numbers draw over lower ones, and two containers on the same number can draw through each other."] },
     pointRow("container.anchor.cursor.point", 130, S_CURSOR, whenMode("cursor"), THIS_POINT,
         L["The point of this container that follows the cursor."], true),
     offsetRow("container.anchor.cursor.x", 140, S_CURSOR, whenMode("cursor"), L["X offset"],

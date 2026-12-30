@@ -834,7 +834,7 @@ Total.
 - settings: the Layout tab has no flush note (the element order's note over its drag list)
 - settings: the General tab has no flush note (the Sounds note over the acts)
 
-### test_settings_containers_display.lua (22)
+### test_settings_containers_display.lua (23)
 
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
 - settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
@@ -842,6 +842,7 @@ Total.
 - settings: test_label_tab_rows — the Caption rows' controls, Align's shownWhen and the /rm set round trip
 - settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, hidden for Bar and Spell icon
 - settings: test_dot_style_tiles — the Dot tab draws a tile per style in the stored shape, and a click writes the style
+- settings: the style tiles gray in place while Show dot is off, and a click then writes nothing
 - settings: test_dot_style_tiles_off — for Bar and Spell icon the Style subsection is not drawn
 - settings: test_dot_style_tiles_scope — stock while Ignore settings panel is on, the skin's with it cleared, live
 - settings: the style tiles are handed back before the next render clears the scroll
@@ -858,6 +859,18 @@ Total.
 - settings: test_spell_chips_tab_names_the_sweep — the Spell chips tab draws a note naming /rm sim, above the Spell list
 - settings: test_spell_list_unknown_row — a stored spell this client cannot name is listed as unknown, with its ID
 - settings: test_spell_list_paths_get_set — /rm get|set container.elements.spells.list reads the chips and stores the class's list
+
+### test_settings_words.lua (9)
+
+- settings words: every drawn Containers and Band sets row says its default once
+- settings words: the tails follow the default, and a blank default is said in words
+- settings words: Hide with no unit shows for a single unit only
+- settings words: Sound channel grays while Play band sounds is off
+- settings words: each Display element's rows gray while its own switch is off, swatches aside
+- settings words: Font shadow keeps its own gray under Use the skin's shadow
+- settings words: Number and text on one line grays until both elements are on
+- settings words: Band tint opacity shows only while the background's Color from is Band color
+- settings words: the Display rows' defaults and tails read in the standard's order
 
 ### test_settings_bandsets.lua (31)
 
@@ -1293,7 +1306,8 @@ Total.
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
 | test_settings_containers.lua | 27 |
-| test_settings_containers_display.lua | 22 |
+| test_settings_containers_display.lua | 23 |
+| test_settings_words.lua | 9 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_save_boxes.lua | 8 |
@@ -1325,4 +1339,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1027** |
+| **Total** | **1037** |

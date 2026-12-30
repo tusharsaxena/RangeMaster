@@ -36,7 +36,11 @@ test("settings: Display > Frame > Border ends with Border opacity, a percent sli
                           "container.label.colorFromSkin" }) do
     local row = NS.FindSchemaRow(path)
     assertTrue(row ~= nil, path .. " is a row")
-    assertEqual(row.tooltip, tip, path .. "'s tooltip")
+    -- An element's companion says which switch it needs after these words (D-11 to D-13 of
+    -- docs/settings/2026-12-30/); the frame's two have none.
+    assertEqual(row.tooltip:sub(1, #tip), tip, path .. "'s tooltip")
+    assertTrue(row.tooltip == tip or row.tooltip:sub(#tip + 1):find("^ Needs Show %a+%.$") ~= nil,
+      path .. "'s tail: " .. row.tooltip)
     assertEqual(row.default, false, path .. " defaults off (owner 2026-11-23)")
   end
   assertEqual(NS.FindSchemaRow("container.elements.number.outline").default, "OUTLINE", "Font flags default OUTLINE")
@@ -200,6 +204,7 @@ test("settings: test_dot_style_tiles — the Dot tab draws a tile per style in t
     local id = CM.Create("target")
     NS.SelectContainer(id)
     CM.SetField(id, "elements.indicator.shape", "hexagon")
+    CM.SetField(id, "elements.indicator.enabled", true)
     local ctx = dotTab()
     local labels = E.labels(ctx)
     assertTrue(labels[NS.L["Style"]], "the Style heading is drawn")
@@ -216,6 +221,24 @@ test("settings: test_dot_style_tiles — the Dot tab draws a tile per style in t
     assertEqual(table.concat(keys, ","), "plain,matte,glossy,glowing,neon,gem")
     tiles[5]:__fire("OnClick")
     assertEqual(CM.Get(id).elements.indicator.style, "neon", "a click writes the style")
+  end)
+end)
+
+test("settings: the style tiles gray in place while Show dot is off, and a click then writes nothing", function()
+  -- red under: tiles that read the shape alone (SR-22 of docs/settings/2026-12-30/).
+  E.with(function()
+    local id = CM.Create("target")
+    NS.SelectContainer(id)
+    CM.SetField(id, "elements.indicator.enabled", true)
+    local ctx = dotTab()
+    local tiles = ctx.rmStyleTiles
+    assertFalse(tiles[1].rmOff, "live while the dot shows")
+    local before = CM.Get(id).elements.indicator.style
+    NS.SetByPath("container.elements.indicator.enabled", false)
+    for _, fn in ipairs(ctx.refreshers) do fn() end
+    assertTrue(tiles[1].rmOff, "grayed by the refresher, with no redraw")
+    tiles[5]:__fire("OnClick")
+    assertEqual(CM.Get(id).elements.indicator.style, before, "a click writes nothing")
   end)
 end)
 
