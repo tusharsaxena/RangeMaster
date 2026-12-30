@@ -219,7 +219,7 @@ L["Sim mode needs LibKa0s-Sim-1.0, which did not load."] = "Sim mode needs LibKa
 L["Simulation finished."] = "Simulation finished."
 L["Simulation stopped: Sim mode is off."] = "Simulation stopped: Sim mode is off."
 L["Simulation stopped: combat started."] = "Simulation stopped: combat started."
-L["Range Master - SIM"] = "Range Master - SIM"
+L["%s - SIM"] = "%s - SIM"
 
 -- settings/Schema.lua
 L["No container exists yet: create one with /rm new."] = "No container exists yet: create one with /rm new."

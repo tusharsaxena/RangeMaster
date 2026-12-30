@@ -128,6 +128,24 @@ test("presets: the picker opens unlocked in test mode, a pick previews, and Not 
   end)
 end)
 
+test("presets: the picker's title carries no brand (standalone-windows, Title text)", function()
+  -- The addon's name is on the owner line under it, which is not a title and keeps the brand.
+  -- red under: a "Ka0s ..." title in settings/Presets.lua's buildChrome.
+  -- The window is built afresh with the painting mock on (the plain one keeps no text), then put back.
+  local restore, built = dofile("tests/_kit/mock_paint.lua")(M), P.frame
+  P.frame = nil
+  local ok, err = pcall(withPicker, function()
+    CM.Create("pet")
+    NS.MaybeShowPresetPicker()
+    assertTrue(shownNow(), "precondition: the window is up")
+    assertEqual(P.frame.title:GetText(), "Choose a preset")
+    assertEqual(P.frame.owner:GetText(), NS.Constants.BRAND)
+  end)
+  restore()
+  P.frame = built
+  assertTrue(ok, tostring(err))
+end)
+
 test("presets: the picker's Apply asks over the player's containers, keeps the pick and locks", function()
   withPicker(function(_, C)
     local shown = E.spyPopups()

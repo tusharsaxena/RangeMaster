@@ -314,6 +314,25 @@ test("perf: the suspended state is session-only, never persisted", function()
   resume()
 end)
 
+test("perf: the performance panel's title is the bare name (standalone-windows, Title text)", function()
+  -- red under: `title = NS.Constants.BRAND` in core/PerfSetup.lua.
+  -- A second instance of this addon's own descriptor, its panel built with the painting mock on: the
+  -- plain mock's CreateFontString answers the frame itself, which keeps no text.
+  local restore = dofile("tests/_kit/mock_paint.lua")(mocks)
+  local ok, title = pcall(function()
+    local probe = mocks.LibStub("LibKa0s-Perf-1.0"):New(P.descriptor)
+    probe.ShowPanel()
+    local text = probe.__panel().title:GetText()
+    probe.HidePanel()
+    return text
+  end)
+  restore()
+  settle()
+  assertTrue(ok, tostring(title))
+  assertEqual(title, "Range Master \226\128\148 Perf Run")
+  assertEqual("Ka0s " .. NS.Constants.BRAND_SHORT, NS.Constants.BRAND, "one constant for each spelling")
+end)
+
 test("perf: the slash verb dispatches into the lib", function()
   reset()
   NS.Slash:OnSlash("perf start")

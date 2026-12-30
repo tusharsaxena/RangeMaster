@@ -642,7 +642,7 @@ Total.
 - a refused `update` publishes nothing on the bus
 - /rm profile <name> switches while the addon is disabled
 
-### test_perf.lua (19)
+### test_perf.lua (20)
 
 - debug: the flag still flips and acks with LibKa0s absent
 - debug: /rm debug names the missing library instead of erroring
@@ -662,6 +662,7 @@ Total.
 - perf: every declared bucket is reached by a real bracket
 - perf: suspend unregisters the lifecycle events, and resume restores them
 - perf: the suspended state is session-only, never persisted
+- perf: the performance panel's title is the bare name (standalone-windows, Title text)
 - perf: the slash verb dispatches into the lib
 
 ### test_bus.lua (8)
@@ -758,8 +759,9 @@ Total.
 - modes: Test mode draws its placeholder band on a set of band rules
 - modes: test_no_real_name — Test mode, an unlock and a whole Sim sweep never draw the player's name
 
-### test_sim_start_panel.lua (7)
+### test_sim_start_panel.lua (8)
 
+- sim panel: its title is the bare name and the mode word (standalone-windows, Title text)
 - sim start panel: a bare /rm sim shows the step panel, pinned
 - sim start panel: /rm sim on shows the step panel, pinned
 - sim start panel: a typed /rm sim start sweep shows the step panel, pinned
@@ -917,12 +919,13 @@ Total.
 - save boxes: a viewed preset's boxes show the preset, never what was typed for a set of yours
 - save boxes: a profile change, copy and reset each forget unsaved text
 
-### test_settings_presets.lua (22)
+### test_settings_presets.lua (23)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
 - presets: test_first_run_picker_once — the picker shows once per profile, marks it seen as it shows, and waits out combat
 - presets: the picker opens unlocked in test mode, a pick previews, and Not now restores
+- presets: the picker's title carries no brand (standalone-windows, Title text)
 - presets: the picker's Apply asks over the player's containers, keeps the pick and locks
 - presets: test_picker_lists_six — the picker's dropdown offers the six presets, each pick previewed with its blurb
 - presets: test_picker_previews_on_empty_profile — a picker over an empty profile puts Simple on screen as it opens
@@ -1275,13 +1278,13 @@ Total.
 | test_debuglog.lua | 14 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
-| test_perf.lua | 19 |
+| test_perf.lua | 20 |
 | test_bus.lua | 8 |
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
 | test_modes.lua | 35 |
-| test_sim_start_panel.lua | 7 |
+| test_sim_start_panel.lua | 8 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
@@ -1289,7 +1292,7 @@ Total.
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
 | test_settings_save_boxes.lua | 8 |
-| test_settings_presets.lua | 22 |
+| test_settings_presets.lua | 23 |
 | test_settings_refuse_combat.lua | 5 |
 | test_fade.lua | 21 |
 | test_skinsetup.lua | 12 |
@@ -1317,4 +1320,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1023** |
+| **Total** | **1026** |

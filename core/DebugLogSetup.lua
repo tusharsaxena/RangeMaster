@@ -178,7 +178,7 @@ NS.DebugLog = lib:New({
     -- raises nothing. Passed explicitly for that reason rather than left to the library to infer
     -- from `name`.
     addonName = addonName,
-    title = "Range Master",
+    title = NS.Constants.BRAND_SHORT,
     font  = NS.Constants.FONT_MONO,
     slash = "/rm",
 

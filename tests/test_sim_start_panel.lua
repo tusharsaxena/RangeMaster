@@ -11,7 +11,7 @@
 
 local T = _G.RM_TEST
 local NS, M = T.NS, T.mocks
-local test, assertTrue, assertFalse = T.test, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
 local H = dofile("tests/anchors_env.lua")
 local installPaint = dofile("tests/_kit/mock_paint.lua")
@@ -64,6 +64,26 @@ local function eachPath(name, start)
     end)
   end)
 end
+
+test("sim panel: its title is the bare name and the mode word (standalone-windows, Title text)", function()
+  -- red under: BRAND in place of BRAND_SHORT in the panel title of modules/Sim.lua.
+  withEnv(function()
+    H.container("target")
+    local session = closed()
+    session:ShowPanel()
+    -- An earlier suite may have built the panel on the plain mock, whose font string keeps no text: a
+    -- painting one stands in, and the panel writes its title on each showing.
+    local frame = _G[PANEL]
+    local built = frame.title
+    frame.title = M.CreateFrame("Frame"):CreateFontString()
+    session:HidePanel()
+    NS.Slash:OnSlash("sim panel")
+    local shown, text = session:IsPanelShown(), frame.title:GetText()
+    frame.title = built
+    assertTrue(shown, "precondition: the panel is up")
+    assertEqual(text, "Range Master - SIM")
+  end)
+end)
 
 eachPath("a bare /rm sim", function() NS.Slash:OnSlash("sim") end)
 eachPath("/rm sim on", function() NS.Slash:OnSlash("sim on") end)

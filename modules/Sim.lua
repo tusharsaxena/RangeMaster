@@ -252,7 +252,7 @@ if Lib then
         print = say,
         debug = function(_, fmt, ...) NS.Debug("Sim", fmt, ...) end,
         panel = {
-            title = function() return L["Range Master - SIM"] end,
+            title = function() return L["%s - SIM"]:format(NS.Constants.BRAND_SHORT) end,
             check = NS.Icon("confirm"),
             -- Pinned while a session runs, closable idle (Sim 8, LibKa0s v1.130.0).
             close = "session",

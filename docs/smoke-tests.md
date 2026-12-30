@@ -13,7 +13,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 |---|---|---|
 | INSTALL-1..10 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it, the first-run prompts waiting for idle after login |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
-| PANEL-1..6 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0 |
+| PANEL-1..7 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0, what each window title says |
 | PROFILE-1..4 | Profiles | the Profiles page, `/rm profile`, a profile's own containers, unsaved text forgotten |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..17 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out |
@@ -164,6 +164,14 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   each tab shows its rows at once, as you left them; change the profile (Profiles) or the skin and go
   back → the tab shows the new values. **Fail:** a title clipped under a mark or off-center while it
   fits, a tab drawn blank or stale after a profile or skin change. Result: owner reported pass (2026-12-25)
+
+- **PANEL-7. What each window title says (RM-30; standalone-windows, *Title text*).** Open each window
+  and read its title bar: the debug console (`/rm debug`) → `Range Master — Debug`; the performance
+  panel (`/rm perf`) → `Range Master — Perf Run`; the sim step panel (`/rm sim panel`) →
+  `Range Master - SIM`; the preset picker (`/rm preset`) → `Choose a preset`; the band set dialogs
+  (Band sets) → `New band set`, `Copy bands from` and `Restore <name> preset`. **Fail:** `Ka0s` in any
+  title bar (the preset picker's line under its title is not one, and does read Ka0s Range Master).
+  Result:
 
 ## Profiles
 
@@ -1484,6 +1492,7 @@ set both durations to 1.0 first, and put them back after.
 | FADE-13 | the LibKa0s v1.149.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, R2-RM; `docs/revendor/2026-12-29-v1.149.0/`; LibKa0s#179), 2026-12-29 | the scale row's tooltip naming this addon's own five tool windows has not been seen in a client yet, on either client |
 | PRESET-8 | the test-sim re-look (`docs/test-sim/2026-12-30/`, TS-2; the pre-release run), 2026-12-30 | the preset picker opened over the skin picker putting Test mode back to the player's own state at its close (c102b25, in 2.2.0) has a headless case and has not been seen in a client yet, on either client |
 | BANDS-45, CONT-24, PROFILE-4 | the LibKa0s v1.151.0 re-vendor (`docs/revendor/2026-12-31-v1.151.0/`; the pre-release run), 2026-12-31 | the save boxes (the Save button, the orange and green edges, Escape), unsaved text staying with its band, band set or container, and a profile change forgetting it have not been seen in a client yet, on either client |
+| PANEL-7 | the window titles read from one constant (the 2026-12-30 audit, RM-30; the pre-release run), 2026-12-31 | no row read what each window's title says before this one; the words did not change, and have not been checked in a client since, on either client |
 
 ## Release load check
 
