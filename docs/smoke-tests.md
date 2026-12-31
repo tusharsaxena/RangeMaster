@@ -1596,6 +1596,7 @@ set both durations to 1.0 first, and put them back after.
 | DIAG-11 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-7, DC-8 and DC-10; the pre-release run), 2026-12-31 | the nameplate, close mark and held work lines have not been seen in a client yet, on either client: whether the client ever refuses a plate the anchor is one of the things they are for |
 | DIAG-12 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-11 and DC-12; the pre-release run), 2026-12-31 | the report's displays and band sets sections have not been read against a real character yet, on either client |
 | DIAG-13 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-13, DC-14, DC-16, DC-17 and DC-19; the pre-release run), 2026-12-31 | the refusal, held window and sound lines, and the single line of a mode or the lock, have not been seen in a client yet, on either client |
+| DIAG-14 | the debug coverage check (`docs/debug-coverage/2026-12-31/`, DC-1 and DC-2; the pre-release run), 2026-12-31 | the lines for the spell list edited on the page, and for what a page or a band set dialog turns down, have not been seen in a client yet, on either client |
 | BANDS-46 | the settings review (`docs/settings/2026-12-30/`, D-15 and D-16; the pre-release run), 2026-12-31 | the longer act names on the header's one row, their widths and the narrower picker have not been seen in a client yet, on either client |
 
 ## Release load check
