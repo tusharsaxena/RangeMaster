@@ -105,6 +105,8 @@ modules\Ticker.lua
 # Conventional: the container registry's one writer and the coalesced, combat-deferred apply; the db,
 # the band sets, the spell seeds and the bus are reached at call time.
 modules\ContainerManager.lua
+# Conventional: the debug lines of a repeating path, reached by modules\Container.lua at call time.
+modules\Trace.lua
 # Conventional: the three container presets; NS.CM and NS.BandSets are reached at call time.
 modules\Presets.lua
 # LOAD-BEARING: the renderer's drawing helpers, captured at load by the four element files and

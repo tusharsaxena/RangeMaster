@@ -325,6 +325,7 @@ Kit.run{
     "test_coresetup",
     "test_mediasetup",
     "test_debuglog",
+    "test_debug_displays",
     "test_slash",
     "test_slashgate",
     "test_perf",

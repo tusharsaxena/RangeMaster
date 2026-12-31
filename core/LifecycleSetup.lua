@@ -33,6 +33,8 @@ local DOWN_STEPS = {
     { "FramePicker", "Stop" },
     -- The range containers: every instance parked and hidden, its watch dropped, before the ticker.
     { "Container", "StandDown" },
+    -- The debug lines held back a second (modules/Trace.lua): their timers.
+    { "Trace", "StandDown" },
     -- The anchors' waits and timers: the plate registry and its re-checks, the frame waits, the follow.
     { "Plates", "StandDown" },
     { "Anchors", "StandDown" },

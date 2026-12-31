@@ -24,6 +24,8 @@ What the addon logs, one gated line each:
 | `[Combat]` | `core/RangeMaster.lua` | the combat edge |
 | `[World]` | `core/RangeMaster.lua` | the world entry |
 | `[Containers]` | `modules/ContainerManager.lua` | a container created, moved, deleted, duplicated or copied onto, a snapshot restored, and an apply held for combat |
+| `[Range]` | `modules/Trace.lua` | a display shows another band: the band, the bracket, the band set and what picked it (a spell in or out of range, too close, or the yards), or why it is unknown or has no unit |
+| `[Visibility]` | `modules/Trace.lua` | a display is hidden, with the rule that did it, or shown again |
 | `[BandSets]` | `modules/BandSetChoice.lua`, `settings/BandSetDialogs.lua` | a band set assigned to this character (its first load on a profile, or **Use for this character**), a spec-deferred seed turned into its preset, a container's Band set or Friendly band set picked, and each band set dialog shown, a set made, copied into or restored, and an undo |
 | `[Presets]` | `modules/Presets.lua`, `settings/Presets.lua` | a preset applied, an undo (or the slot dropped by a profile change), the first-run picker shown and marked seen |
 | `[Position]` | `core/RangeMaster.lua` | Reset position, with how many displays moved |
@@ -34,8 +36,15 @@ What the addon logs, one gated line each:
 | `[Cmd]` | `settings/Slash.lua` | `/rm reset` of a band set path refused while a shipped preset is viewed (every other refusal is the dispatcher's own line, below) |
 | `[Launcher]` | `core/LauncherSetup.lua` | a launcher menu entry whose `/rm` verb has no handler |
 
-The range engine, the ticker and the renderer log nothing per tick: a line per read at 20 Hz would
-bury everything else, and the perf harness (`docs/performance.md`) is how their cost is seen. The library writes its own lines through the same sink: the
+No read of a range, no tick and no draw has a line of its own: at 20 Hz one would bury everything else,
+and the perf harness (`docs/performance.md`) is how their cost is seen. The `[Range]` and
+`[Visibility]` lines come once per change and at most once a second per display and kind: a change
+inside that second waits, and only the last one is written when it is over. A new bracket inside one
+band is no change. They are never written for the displays on single nameplates, in a preview, or for
+the unlocked placeholder. A display that starts out shown, or without a unit, writes no first
+`[Visibility]` line. Turning logging on, and Clear, make every display say its state again.
+
+The library writes its own lines through the same sink: the
 dispatcher's refusals (`[Cmd]`), the options combat lock (`[Cfg]`) and every stand-down and stand-up edge (`[Lifecycle]`).
 The open timers' `[TIMING]` lines are the library's too (`docs/performance.md`), and a perf run's own output
 goes to the console as `[Perf]` with logging off as well (`core/PerfSetup.lua`), because a run is the player's act.

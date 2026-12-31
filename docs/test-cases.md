@@ -612,6 +612,17 @@ Total.
 - /rm debug on writes an [Init] summary naming our version, schema and profile
 - the console checkbox label the library renders is prose, not its own STRINGS key
 
+### test_debug_displays.lua (8)
+
+- debug: a display's band is one line per change of band, and none for a move inside it
+- debug: a band with no range says why: a raise, no answer, a secret
+- debug: a spell band names the spell that answered, and beyond the one that refused
+- debug: 100 steady reads write nothing, and a flap writes one line and then the last band
+- debug: a display hides and shows with the rule that did it, once per change
+- debug: no line for a plate's display, a preview or the unlocked placeholder
+- debug: turning logging on, and Clear, say each display's band again
+- debug: with logging off the trace is never entered, and no timer outlives a stand-down
+
 ### test_slash.lua (19)
 
 - NS.Print survives AceConsole's embed and stays the [RM]-prefixed printer
@@ -1297,6 +1308,7 @@ Total.
 | test_coresetup.lua | 8 |
 | test_mediasetup.lua | 10 |
 | test_debuglog.lua | 14 |
+| test_debug_displays.lua | 8 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
 | test_perf.lua | 20 |
@@ -1343,4 +1355,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1041** |
+| **Total** | **1049** |

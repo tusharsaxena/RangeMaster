@@ -185,7 +185,12 @@ NS.DebugLog = lib:New({
     -- The flag stays ours. NS.State.debug is session-only and is read by core/Bus.lua's rejected-key debug line
     -- and by the settings panel, so a second copy inside the library would be a second truth.
     isEnabled  = function() return NS.State and NS.State.debug or false end,
-    setEnabled = function(on) if NS.State then NS.State.debug = on end end,
+    -- Either way every display's band and shown state are said afresh (modules/Trace.lua).
+    setEnabled = function(on)
+        if NS.State then NS.State.debug = on end
+        if NS.Trace then NS.Trace.Rearm() end
+    end,
+    onClear = function() if NS.Trace then NS.Trace.Rearm() end end,
 
     -- Both resolved at CALL time, not captured. NS.Print is reclaimed from AceConsole's embed in
     -- core/RangeMaster.lua, which loads after this file — a captured reference would freeze to

@@ -286,6 +286,7 @@ local NONE = {}
 local answers = {}
 local answeredBy = {}   -- [i] = the anchor that gave band i's answer (its min range matters)
 local cur = { bands = nil, unit = nil, state = nil, minYd = nil, maxYd = nil, gap = nil }
+local lastRuled   -- the bands the last Resolve read through their rules, false for yards alone (Explain)
 
 local function answerOf(i, rule)
     local v = answers[i]
@@ -400,7 +401,32 @@ local function resolveRules(bands, pick, state, minYd, maxYd, unit)
     end
     if out == "unknown" and pick and not contradicts(pick) then out = pick end
     cur.bands, cur.unit = nil, nil
+    lastRuled = bands
     return out
+end
+
+--- The farthest spell band's index in `bands`, or nil.
+local function lastSpellBand(bands)
+    for i = #bands, 1, -1 do
+        local r = ruleOf(bands[i])
+        if r and r.type == "spell" then return i end
+    end
+    return nil
+end
+
+--- What gave the last Resolve its answer `band`: "in" or "out", then the spell band's role and the
+--- spell that answered; "gap" for a dead zone; nil for the yards. Read straight after a Resolve
+--- (modules/Trace.lua): it reads what that one kept, and asks no spell again.
+--- @return string|nil how, string|nil role, number|nil spellID
+function BandSets.Explain(band)
+    local bands = lastRuled
+    local rule = bands and bands[band] and ruleOf(bands[band])
+    if not rule then return nil end
+    if rule.type == "gap" then return cur.gap and "gap" or nil end
+    local i = rule.type == "beyond" and lastSpellBand(bands) or band
+    local how = answers[i] == true and "in" or answers[i] == false and "out"
+    if not how or (rule.type == "beyond") ~= (how == "out") then return nil end
+    return how, ruleOf(bands[i]).role, answeredBy[i] and answeredBy[i].id
 end
 
 --- The band a bracket falls in. `state` is NS.Range.Get's: "none" answers nil, "unknown" (or a set
@@ -414,7 +440,10 @@ function BandSets.Resolve(setId, state, minYd, maxYd, unit)
     local set = BandSets.Get(setId) or BandSets.Get(BandSets.DefaultId())
     if not set or #set.bands == 0 then return "unknown" end
     local pick = state == "known" and yardPick(set, minYd, maxYd) or nil
-    if not hasRule(set.bands) then return pick or "unknown" end
+    if not hasRule(set.bands) then
+        lastRuled = false
+        return pick or "unknown"
+    end
     return resolveRules(set.bands, pick, state, minYd, maxYd, unit)
 end
 

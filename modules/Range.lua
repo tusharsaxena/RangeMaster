@@ -8,6 +8,7 @@ local _, NS = ...
 --                        raised, or an answer was a secret value (minYd, maxYd nil)
 --             "known"    minYd is a number (0 at the closest rung), maxYd a number or nil for
 --                        open-ended ("40+")
+--   NS.Range.Why(unit)                 -> why the last read has no bracket, in words (debug, report)
 --   NS.Range.InSpellRange(id, unit)    -> true | false | nil (nil: not known, no unit, no answer)
 --   NS.Range.ChipAsks(id)              -> boolean: whether the live engine would ask the client about
 --                                         chip `id` at all (the client names it and the character knows
@@ -184,24 +185,29 @@ end
 -- ---------------------------------------------------------------------------
 
 --- LibRangeCheck's answer, guarded: minYd, maxYd, or nil, nil for none; false for "unusable"
---- (raised or secret), which no fallback may paper over.
+--- (raised or secret), which no fallback may paper over, then which of the two (Range.Why).
 local function estimator(unit)
     if not LRC then return nil, nil end
     local ok, lo, hi = pcall(LRC.GetRange, LRC, unit, true, nil, 0)
-    if not ok or Compat.IsSecret(lo) or Compat.IsSecret(hi) then return false end
+    if not ok then return false, "the range library raised an error" end
+    if Compat.IsSecret(lo) or Compat.IsSecret(hi) then return false, "the client gave no range (secret)" end
     return lo, hi
 end
 
 local function bracket(lo, hi)
-    if type(lo) ~= "number" and type(hi) ~= "number" then return "unknown" end
+    if type(lo) ~= "number" and type(hi) ~= "number" then
+        return "unknown", nil, nil, "the client gave no range"
+    end
     return "known", type(lo) == "number" and lo or 0, type(hi) == "number" and hi or nil
 end
 
+local whys = {}   -- [unit] = why its last read has no bracket (Range.Why), apart from the memo it sits by
+
 local function query(unit)
     if source then return source.Get(unit) end
-    if not UnitExists(unit) then return "none" end
+    if not UnitExists(unit) then return "none", nil, nil, "no unit" end
     local lo, hi = estimator(unit)
-    if lo == false then return "unknown" end
+    if lo == false then return "unknown", nil, nil, hi end
     if lo == nil and hi == nil and Compat.IsForever() then lo, hi = walkLadder(unit) end
     return bracket(lo, hi)
 end
@@ -217,14 +223,22 @@ function Range.Get(unit)
     local m = memo[unit]
     if m and m[1] == tickId then return m[2], m[3], m[4] end
     local t0 = Perf.on and debugprofilestop()
-    local state, lo, hi = query(unit)
+    local state, lo, hi, why = query(unit)
     if t0 then Perf.Note("range.get", debugprofilestop() - t0, perfParent) end
     if not m then
         m = {}
         memo[unit] = m
     end
     m[1], m[2], m[3], m[4] = tickId, state, lo, hi
+    if whys[unit] ~= why then whys[unit] = why end
     return state, lo, hi
+end
+
+--- Why `unit`'s last read has no bracket ("no unit", a raise, no answer), in words for the log and the
+--- report. Reads what that read kept: it asks the client nothing.
+--- @return string
+function Range.Why(unit)
+    return whys[unit] or "the client gave no range"
 end
 
 --- A chip's read: known (cached until the next rebuild), usable now, then the range answer.

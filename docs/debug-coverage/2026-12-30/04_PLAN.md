@@ -1,6 +1,6 @@
 # Range Master: debug coverage, plan, 2026-12-30
 
-Status: awaiting rulings
+Status: building
 
 ## The rulings
 
@@ -11,8 +11,8 @@ with these ids.
 
 | Row | Id | Blocks | Ruling | Test | Smoke row | Commit |
 |---|---|---|---|---|---|---|
-| DC-1 | `DEBUG:missing:modules/Container.lua:resolveBand` | yes | | | | |
-| DC-2 | `DEBUG:missing:modules/Container.lua:present` | yes | | | | |
+| DC-1 | `DEBUG:missing:modules/Container.lua:resolveBand` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_displays.lua` | DIAG-8 | `DC-1 + DC-2` |
+| DC-2 | `DEBUG:missing:modules/Container.lua:present` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_displays.lua` | DIAG-8 | `DC-1 + DC-2` |
 | DC-3 | `DEBUG:missing:modules/Range.lua:rebuildNow` | yes | | | | |
 | DC-4 | `DEBUG:missing:core/Database.lua:climbLadder` | yes | | | | |
 | DC-5 | `DEBUG:missing:modules/BandSets.lua:announce` | yes | | | | |

@@ -30,7 +30,7 @@ the ticker (one C_Timer.NewTicker, 10 Hz idle / 20 Hz in combat, stopped while n
                                       (an edge inside a bracket)
   ─► modules/Container.lua: the instances watching that unit, and no other (bucket container.render)
         NS.Range.InSpellRange per spell chip → inst:Render(state, minYd, maxYd, spellResults)
-        the anchor's say, then NS.Visibility.Evaluate → shown, alpha (hidden: stop here)
+        the anchor's say, then NS.Visibility.Evaluate → shown, alpha, why (hidden: stop here)
         NS.BandSets.ForUnit (the friendly override) → NS.BandSets.Resolve(…, unit) → band index
           (a rule band asks NS.Range.RoleInRange / NS.Range.Near; the spell memo, one ask a tick)
         band or set changed → recolor the border, the fill and every element (else nothing)

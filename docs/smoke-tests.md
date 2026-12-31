@@ -18,7 +18,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..18 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
-| DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
+| DIAG-1..8 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes |
 | PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
@@ -355,6 +355,15 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   once in combat → both work. Retail and WoW Forever. **Fail:** a blank square for either mark, a title
   bar that jumps on the click, a size lost on expand, or a Lua error naming a file under
   `libs/LibKa0s/`. Result: pass (owner-marked 2026-12-16)
+- **DIAG-8. What a display shows and why (DC-1, DC-2).** With a Target container shown, `/rm debug on`,
+  `/rm debug`. Target a dummy and walk from melee out past 40 yd and back → one `[Range]` line per change
+  of band, naming the band, the yards, the band set and the spell that decided it, never a stream. Stand
+  still for ten seconds → no new line. `/rm unlock`, then `/rm lock` → no line
+  per display for the unlock. Set the container to hide with no unit and clear the target →
+  `[Visibility] ... hidden: no unit`; target again → `shown`. Set its reaction to Hostile only and target
+  a friend → `hidden: not hostile`. Do it once in combat too. Retail and WoW Forever. **Fail:** a line per
+  step inside one band, lines while standing still, a line for each nameplate, a Lua error, or no line
+  when the band on screen changes. Result:
 
 ## Frame budgets
 
@@ -1549,6 +1558,7 @@ set both durations to 1.0 first, and put them back after.
 | DRAW-14 | the settings review (`docs/settings/2026-12-30/`, D-1; the pre-release run), 2026-12-31 | the spell chips' own Spacing slider has not been seen in a client yet, on either client |
 | SOUND-3 | the settings review (`docs/settings/2026-12-30/`, D-2; the pre-release run), 2026-12-31 | the two timing sliders have not been seen, nor other timings heard, in a client yet, on either client |
 | MODES-18 | the settings review (`docs/settings/2026-12-30/`, D-3; the pre-release run), 2026-12-31 | the Simulator tab and a sweep at another pace have not been seen in a client yet, on either client |
+| DIAG-8 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-1 and DC-2; the pre-release run), 2026-12-31 | the band, shown and hidden lines have not been seen in a client yet, on either client: how often they come while walking, and whether a range the client keeps back reads as one |
 | BANDS-46 | the settings review (`docs/settings/2026-12-30/`, D-15 and D-16; the pre-release run), 2026-12-31 | the longer act names on the header's one row, their widths and the narrower picker have not been seen in a client yet, on either client |
 
 ## Release load check
