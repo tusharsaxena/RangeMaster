@@ -14,7 +14,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | INSTALL-1..10 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it, the first-run prompts waiting for idle after login |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
 | PANEL-1..8 | Panel | the landing page, General's five tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0, what each window title says, the Window tab's order |
-| PROFILE-1..4 | Profiles | the Profiles page, `/rm profile`, a profile's own containers, unsaved text forgotten |
+| PROFILE-1..3 (4 retired) | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..19 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace, its sounds at that pace |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
@@ -24,8 +24,8 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | LOC-1 | Non-English client | a deDE or frFR client |
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
 | DRAW-1..14 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08, the gap between them |
-| CONT-1..26 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; an unsaved name kept for its container; the rows under an off switch, what the tooltips say |
-| BANDS-1..46 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; unsaved text kept for its band; the header's acts by their full names |
+| CONT-1..23, CONT-25..26 (24 retired) | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; the rows under an off switch, what the tooltips say |
+| BANDS-1..44, BANDS-46 (45 retired) | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; the header's acts by their full names |
 | PRESET-1..9 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker; the cards' lines and Undo with no heading |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
@@ -187,10 +187,6 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   profile → no container shows and the preset welcome popup is offered; switch back → the four
   Simple containers return, and **Undo last preset** prints `No preset to undo.` (the switch dropped
   the slot). Result: PASS (owner, 2026-11-24, both clients)
-- **PROFILE-4. A profile change forgets unsaved text (LibKa0s v1.151.0).** Type a new Name for a
-  container and do not press Enter. Profiles → switch to another profile and back → the box shows the
-  stored name. Do the same before a **Copy From** and before a profile reset → your text is gone after
-  each. Result:
 
 ## State
 
@@ -811,11 +807,6 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   Display → Spell chips → each row's spell icon (and the question mark of an unknown spell) shows no
   gray bevel at its edge, cropped 8% a side as the HUD chips are. **Fail:** a bevel line at an icon's
   edge. Result: owner reported pass (2026-12-25)
-- **CONT-24. A name not saved yet (LibKa0s v1.151.0).** With two containers, General → type a new
-  **Name** for the first and do not press Enter → the edge is orange. Pick the second container in the
-  band → its own name shows. Pick the first → your text is back. Press Enter → it is stored, with a
-  check mark and **Saved**, and the picker reads the new name. The box and its **Save** button read
-  well under each skin, and with **Ignore settings panel** on and off. Result:
 - **CONT-25. Rows under an off switch (settings review 2026-12-30, D-7, D-10 to D-14).** Pick a Target
   container. For each switch below, untick it → the rows named gray at once, and wake when it is ticked
   again; color swatches and **Color from** stay live throughout. General: **Play band sounds** → Sound
@@ -1132,15 +1123,6 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   Healer set appears. On **SmokeTest5** (the profile from the report) the old Healer set is still
   there: no update removes it (it cannot be told from one you made); delete it by hand if you want it
   gone, and the three displays read Same as Band set for friends after. Result: owner reported pass (2026-12-25)
-- **BANDS-45. A band's unsaved text (LibKa0s v1.151.0).** Band sets → a set of yours → **Bands** →
-  band 1 → type a new **Label** and do not press Enter → the box's edge is orange and its **Save**
-  button is lit. Click band 2 on the rail → its own label shows, not what you typed. Click band 1 →
-  your text is back, still orange. Move band 1's yard slider → the text stays. Click **Save** → the
-  edge is green for two seconds, then a check mark and **Saved** show, and the rail entry reads the new
-  label. Type in the box again, then **Remove band** → the band now first shows its own label. On a
-  spell band, type `abc` in **Spell IDs** and press Enter → one chat line refuses it, and the text stays,
-  orange. Press Escape in the box → the stored list is back. **Fail:** text typed for one band shown on
-  another, or stored without Enter or Save. Result:
 - **BANDS-46. The header's acts name their noun, and three tooltips (settings review 2026-12-30, D-15
   and D-16).** Band sets → the header reads the picker, then **New band set…**, **Duplicate band set**,
   **Copy bands from…** and **Delete band set…**, all on one row and each label whole, at the settings
@@ -1594,7 +1576,6 @@ set both durations to 1.0 first, and put them back after.
 | FADE-11, FADE-12 | the LibKa0s v1.148.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, RV-RM; `docs/revendor/2026-12-28-v1.148.0/`; LibKa0s#167, #168), 2026-12-28 | the Tool window scale row, the library's windows resizing while open, and a composed row's tooltip giving its default have not been seen in a client yet, on either client |
 | FADE-13 | the LibKa0s v1.149.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, R2-RM; `docs/revendor/2026-12-29-v1.149.0/`; LibKa0s#179), 2026-12-29 | the scale row's tooltip naming this addon's own five tool windows has not been seen in a client yet, on either client |
 | PRESET-8 | the test-sim re-look (`docs/test-sim/2026-12-30/`, TS-2; the pre-release run), 2026-12-30 | the preset picker opened over the skin picker putting Test mode back to the player's own state at its close (c102b25, in 2.2.0) has a headless case and has not been seen in a client yet, on either client |
-| BANDS-45, CONT-24, PROFILE-4 | the LibKa0s v1.151.0 re-vendor (`docs/revendor/2026-12-31-v1.151.0/`; the pre-release run), 2026-12-31 | the save boxes (the Save button, the orange and green edges, Escape), unsaved text staying with its band, band set or container, and a profile change forgetting it have not been seen in a client yet, on either client |
 | PANEL-7 | the window titles read from one constant (the 2026-12-30 audit, RM-30; the pre-release run), 2026-12-31 | no row read what each window's title says before this one; the words did not change, and have not been checked in a client since, on either client |
 | PANEL-8, PRESET-9 | the settings review (`docs/settings/2026-12-30/`, D-5 and D-6; the pre-release run), 2026-12-31 | the Window tab's rows right way up, the Undo heading gone and the two reworded card lines have not been seen in a client yet, on either client |
 | CONT-25, CONT-26 | the settings review (`docs/settings/2026-12-30/`, D-7 to D-14; the pre-release run), 2026-12-31 | the grayed rows under each switch, the style tiles gray with the dot off, the hidden Hide with no unit and Band tint opacity, and the tooltips' defaults have not been seen in a client yet, on either client |

@@ -192,9 +192,6 @@ if not lib then
     -- LibKa0s v1.130.0 (Options minor 41): the combat refusal a settings confirmation asks on its
     -- accept. No panel here, so nothing a page opened can be accepted: never refused.
     Helpers.RefuseInCombat     = function() return false end
-    -- LibKa0s v1.151.0 (OptionsSaveBox minor 1): the profile handler forgets unsaved text
-    -- (core/RangeMaster.lua). No box here, so there is none.
-    Helpers.DropSaveDrafts     = function() end
     Helpers.PositionBlock      = function() return {}, function() end end
     Helpers.LabelFont          = function() end
     Helpers.__panels   = function() return {} end

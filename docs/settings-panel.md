@@ -131,23 +131,6 @@ The library's `O.AppearanceTab` (skinning-§3), drawn over the `skin.*` skip-ren
 the Scope's Ignore settings panel and Ignore fonts, the Font and Texture overrides and the Font outline.
 A pick lands through `NS.WriteSkinChoice` and the write seam.
 
-## Text boxes
-
-Every text row (Name, Frame name, Caption text, Unknown label, and a band's Label and Spell IDs) is the
-library's save box (LibKa0s v1.151.0, `OptionsSaveBox.lua`). It stores on Enter or a click on the
-**Save** button inside it, never on losing focus; its edge is orange while the text is not stored, and
-Escape puts the stored text back. The library keeps unsaved text for the session, by what it was typed
-for, which this addon names in each row's `draftKey`:
-
-- a `container.*` or `bandSet.*` row, the container or band set selected (stamped by
-  `NS.StampSelectionRows`);
-- a band's Label and Spell IDs, the band itself (`NS.BandSets.BandKey`). These rows have no path, and a
-  band's place moves when a band is added or removed, so neither could name it.
-
-A profile change, copy or reset forgets all of it (`docs/profiles.md`). A list of Spell IDs that is
-refused stays in its box, unsaved. The band set dialogs' boxes are plain ones: they have their own
-buttons.
-
 ## Containers
 
 The band carries the page's only picker and **New container** (`O.PageBanner` with `action`). The nav
@@ -318,11 +301,11 @@ and the rulings. Only what the owner has ruled fixed goes in, and a row leaves w
 | Size of the preview nameplate | `modules/Anchors_Mockplate.lua:35` | 120 x 12 px, 70% full | It is a stand-in for the client's plate, shown only while unlocked. Its size changes nothing a player keeps. | The client's default plate changes size, or offsets tuned on the preview do not match a real plate. | 2026-12-31, settings/2026-12-30 |
 | Size and scale of the preset picker | `settings/Presets.lua:195` | 300 px wide, as tall as its text | Complex window geometry, and a window that is answered once per profile. It follows the game's UI Scale. | The picker becomes a window that stays open, or a player asks. | 2026-12-31, settings/2026-12-30 |
 | Size and scale of the band set dialogs | `settings/BandSetDialogs.lua:55` | 440 px wide, as tall as its controls | Complex window geometry. The dialogs belong to the settings panel and close with it, and that panel follows the game's UI Scale. | A dialog can stay open without the panel, or a player asks. | 2026-12-31, settings/2026-12-30 |
-| Row heights, tile sizes and the band rail on the settings pages | `settings/Containers_Display.lua`, `settings/Containers_SpellChips.lua`, `settings/BandSets.lua:492` | 30 and 28 px rows, a 170 px rail | Complex window geometry: the lists' drag math and the longest rail entry are sized to them. | Text is clipped in a locale, or a list gains a compact mode. | 2026-12-31, settings/2026-12-30 |
+| Row heights, tile sizes and the band rail on the settings pages | `settings/Containers_Display.lua`, `settings/Containers_SpellChips.lua`, `settings/BandSets.lua:478` | 30 and 28 px rows, a 170 px rail | Complex window geometry: the lists' drag math and the longest rail entry are sized to them. | Text is clipped in a locale, or a list gains a compact mode. | 2026-12-31, settings/2026-12-30 |
 | No sound for the first band after a unit change, and none for an unknown range | `modules/Sounds.lua:105` | silent | A value a setting would break: every change of target would make a noise, whether or not anything moved. | A player asks to hear the band of a new target. | 2026-12-31, settings/2026-12-30 |
 | How often range is read | `modules/Ticker.lua:38` | every 0.1 seconds, 0.05 in combat | A performance value. The addon's time and memory limits are measured at these rates, and a slower one shows the wrong band for longer. | A capture shows the reads cost too much, or a player asks for a slower rate on an old machine. | 2026-12-31, settings/2026-12-30 |
 | Wait before spells are looked up again after a talent, form or gear change | `modules/Range.lua:108` | 0.5 seconds | No player meaning: it joins the burst of events one change sends into one look-up. | A band stays wrong after a talent change. | 2026-12-31, settings/2026-12-30 |
 | Most spells one chip list holds | `modules/ContainerManager.lua:198` | 12 | Each spell is asked of the client up to 20 times a second while the container shows. | The reads get cheaper, or a player runs out of room. | 2026-12-31, settings/2026-12-30 |
 | Farthest a melee spell's answer is believed | `modules/Range.lua:131` | 8 yards | A fact about the client, not a preference: a melee spell can answer yes from anywhere. | The client gives a melee attack a longer reach, or stops answering so. | 2026-12-31, settings/2026-12-30 |
 | The simulation's walk | `modules/Sim.lua:50` | 50 yards to 0 in steps of 5, with a stop at 7, then unknown | It is chosen to pass through every shipped band, so each run shows the same thing on every client. *Simulation step delay (seconds)* sets its speed. | A shipped band falls between two steps. | 2026-12-31, settings/2026-12-30 |
-| Longest name, caption and band label | `settings/BandSets.lua:107`, `settings/Containers.lua:229`, `settings/Containers_Display.lua:286`, `settings/BandSets.lua:448` | 40, 40 and 12 characters | A longer name does not fit the pickers, and a longer label does not fit the band rail. | A player or a translation needs more. | 2026-12-31, settings/2026-12-30 |
+| Longest name, caption and band label | `settings/BandSets.lua:107`, `settings/Containers.lua:229`, `settings/Containers_Display.lua:286`, `settings/BandSets.lua:435` | 40, 40 and 12 characters | A longer name does not fit the pickers, and a longer label does not fit the band rail. | A player or a translation needs more. | 2026-12-31, settings/2026-12-30 |

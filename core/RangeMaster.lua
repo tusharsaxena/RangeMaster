@@ -442,8 +442,6 @@ local function adoptProfile(tag, fmt, ...)
     -- The selections named the old profile's containers and band sets.
     NS.SelectContainer(nil)
     NS.SelectBandSet(nil)
-    -- So is any unsaved text in a settings box: it was typed for the old profile (LibKa0s v1.151.0).
-    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     showFirstRunPickers()
     if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
 end
