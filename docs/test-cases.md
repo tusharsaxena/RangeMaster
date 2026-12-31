@@ -632,7 +632,7 @@ Total.
 - debug login: the spells asked are said once logging starts, and again only when they change
 - debug login: a spell change while the addon is off is owed, and says so once
 
-### test_debug_acts.lua (6)
+### test_debug_acts.lua (8)
 
 - debug acts: every band set writer says one line, done or refused
 - debug acts: deleting a set names how many displays moved, and the last set is refused
@@ -640,6 +640,8 @@ Total.
 - debug acts: a preset, its undo, the first preview and a kept one are one line each
 - debug acts: a display made, moved or deleted by hand keeps its line, Reset position has one
 - debug acts: a deleted profile is one line
+- debug acts: an edit of the spell chips list on the page is one line, with the list it left
+- debug acts: with logging off an edit of the spell chips list writes nothing and builds no line
 
 ### test_debug_anchors.lua (5)
 
@@ -655,7 +657,7 @@ Total.
 - debug cost: the scan is falsifiable
 - debug cost: a drawing that changes asks the modes nothing for its line while logging is off
 
-### test_debug_refusals.lua (6)
+### test_debug_refusals.lua (7)
 
 - debug refusals: each refused verb writes one line, and an accepted one none
 - debug refusals: the first-run picker held by a fight says so once
@@ -663,6 +665,7 @@ Total.
 - debug refusals: an error caught behind a band set control is in the log, once per error
 - debug refusals: a sound that cannot be heard says why once, however often its band is entered
 - debug refusals: a mode is one line on and one off, and the lock is said by its own write
+- debug refusals: what a settings page or a band set dialog turns down is in the log, once each
 
 ### test_slash.lua (19)
 
@@ -1344,10 +1347,10 @@ Total.
 | test_debuglog.lua | 14 |
 | test_debug_displays.lua | 8 |
 | test_debug_login.lua | 6 |
-| test_debug_acts.lua | 6 |
+| test_debug_acts.lua | 8 |
 | test_debug_anchors.lua | 5 |
 | test_debug_cost.lua | 3 |
-| test_debug_refusals.lua | 6 |
+| test_debug_refusals.lua | 7 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
 | test_perf.lua | 20 |
@@ -1393,4 +1396,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1071** |
+| **Total** | **1074** |

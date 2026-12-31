@@ -18,7 +18,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..19 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace, its sounds at that pace |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
-| DIAG-1..13 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes, the login's lines waiting for logging, one line for each edit and bulk act, the anchors' lines, the report's displays and band sets, refusals and held windows |
+| DIAG-1..14 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes, the login's lines waiting for logging, one line for each edit and bulk act, the anchors' lines, the report's displays and band sets, refusals and held windows, the spell list edited on the page and what a page turns down |
 | PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
@@ -403,6 +403,13 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   `/rm test on`, `/rm test off` → two `[Mode]` lines, not four. `/rm unlock` → the `[Set]` line alone;
   enter a fight → `show-all ended`. Retail and WoW Forever. **Fail:** a refusal seen in chat alone, or
   two lines for one act. Result:
+- **DIAG-14. The spell list, and what a page turns down (DC-1, DC-2 of 2026-12-31).** Logging on, the
+  console open. On Containers → Display → Spell chips drag a spell, remove one, add one and press Use
+  class defaults → one `[Containers] <id> spell chips (<CLASS>) =` line each, with the list as it now
+  shows, the last reading `class defaults`. Add a spell that is already listed → chat answers, and one
+  `refused: already listed` line. On Band sets → Bands, in a band defined by a spell, type a word in
+  Spell IDs and press Enter → chat answers, and one `spell IDs refused` line. Retail and WoW Forever.
+  **Fail:** an edit with no line, two lines for one edit, or a refusal seen in chat alone. Result:
 
 ## Frame budgets
 

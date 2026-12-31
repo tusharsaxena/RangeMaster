@@ -178,7 +178,10 @@ StaticPopupDialogs["RANGEMASTER_DELETE_BANDSET"] = {
 local function doDelete()
     local set, id = NS.SelectedBandSet()
     if not id then return end
-    if #NS.BandSets.List() <= 1 then return print(L["The last band set cannot be deleted."]) end
+    if #NS.BandSets.List() <= 1 then
+        NS.Debug("BandSets", "delete %s refused: the last set", id)
+        return print(L["The last band set cannot be deleted."])
+    end
     local popup = StaticPopup_Show("RANGEMASTER_DELETE_BANDSET", tostring(set.name))
     if popup then popup.data = id end
 end
@@ -417,7 +420,10 @@ local function spellIdsItem(id, i)
         end,
         set = function(v)
             local ids = parseIds(v)
-            if ids == false then return print(L["Spell IDs are whole numbers, separated by commas."]) end
+            if ids == false then
+                NS.Debug("BandSets", "set %s band %s: spell IDs refused: not whole numbers", id, i)
+                return print(L["Spell IDs are whole numbers, separated by commas."])
+            end
             local r = setOf(id).bands[i].rule
             NS.BandSets.SetBandRule(id, i, { type = "spell", role = r.role, spells = ids })
         end,
@@ -984,6 +990,7 @@ local function build(mainCategory)
     })
     ctx.panel.defaultsOnClick = function()
         if NS.ViewedPreset() then
+            NS.Debug("BandSets", "defaults refused: a shipped preset is viewed")
             return print(L["A shipped preset is being viewed, and it is read-only: choose one of your band sets first (/rm bands lists them)."])
         end
         H.RestoreDefaults(PAGE, ctx)

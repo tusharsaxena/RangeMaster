@@ -3,7 +3,7 @@
 -- what they came to once instead of a line for each display.
 
 local T = _G.RM_TEST
-local NS = T.NS
+local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 local H = dofile("tests/anchors_env.lua")
 local D = dofile("tests/debug_env.lua")
@@ -114,5 +114,97 @@ test("debug acts: a deleted profile is one line", function()
   -- red under: NS.OnProfileDeleted silent.
   D.on(function()
     assertEqual(said(function() NS.OnProfileDeleted("Alt") end), "[Profile] deleted Alt")
+  end)
+end)
+
+-- The Spell chips tab's list, edited by hand (settings/Containers_SpellChips.lua). The page's own
+-- handlers are driven, so a line missing from any one of them shows.
+
+--- The Spell chips tab drawn for the selected container, and the first of its widgets named `text`.
+local function chipsTab(E)
+  local ctx = E.page("containers", "Containers")
+  ctx.activeSection, ctx.sectionTabs = "containers_display", { containers_display = "Spell chips" }
+  NS.__renderContainersPage(ctx)
+  return ctx
+end
+
+local function widget(ctx, text)
+  local function walk(w)
+    for _, child in ipairs(w.children or {}) do
+      if child.labelText == text or child.text == text then return child end
+      local hit = walk(child)
+      if hit then return hit end
+    end
+  end
+  return walk(ctx.scroll)
+end
+
+--- `body(id, E)` on a mage with one container selected, storing the spells 116, 118 and 120.
+local function withChips(body)
+  local E = dofile("tests/settings_env.lua")
+  local class, info = M.__context.classToken, M.C_Spell.GetSpellInfo
+  M.__context.classToken = "MAGE"
+  M.C_Spell.GetSpellInfo = function(key)
+    local n = tonumber(key)
+    return n and { name = "Spell " .. n, iconID = 1, castTime = 0, minRange = 0, maxRange = 40, spellID = n } or nil
+  end
+  local ok, err = pcall(E.with, function()
+    local id = NS.CM.Create("target")
+    NS.SelectContainer(id)
+    assertTrue(NS.CM.SetField(id, "elements.spells.list.MAGE", { 116, 118, 120 }))
+    body(id, E)
+  end)
+  M.__context.classToken, M.C_Spell.GetSpellInfo = class, info
+  if not ok then error(err, 0) end
+end
+
+test("debug acts: an edit of the spell chips list on the page is one line, with the list it left", function()
+  -- red under: writeList storing the list with no line; only /rm set's own [Set] line named the write.
+  withChips(function(id, E)
+    D.on(function()
+      local function did(fn)
+        NS.DebugLog:Clear()
+        E.capture(fn)
+        return table.concat(D.lines("[Containers]"), "; ")
+      end
+      local head = ("[Containers] %s spell chips (MAGE) = "):format(id)
+      assertEqual(did(function() chipsTab(E).rmChipList.onMove(1, 2) end), head .. "118, 116, 120")
+      assertEqual(did(function() chipsTab(E).rmChipRows[1].rmRemove:__fire("OnClick") end), head .. "116, 120")
+      assertEqual(did(function() widget(chipsTab(E), "Add a spell"):__fire("OnEnterPressed", "30451") end),
+        head .. "116, 120, 30451")
+      assertEqual(did(function() widget(chipsTab(E), "Use class defaults"):__fire("OnClick") end),
+        head .. "class defaults")
+      assertEqual(did(function() NS.Slash:OnSlash("set container.elements.spells.list 116") end), "",
+        "/rm set has its [Set] line")
+      assertEqual(#D.lines("[Set]"), 1, D.all())
+      -- Turned down, the list is not stored and the line says why.
+      assertEqual(did(function() widget(chipsTab(E), "Add a spell"):__fire("OnEnterPressed", "116") end),
+        ("[Containers] %s spell chips: 116 refused: already listed"):format(id))
+      local full = {}
+      for i = 1, NS.CM.MAX_SPELL_CHIPS do full[i] = 1000 + i end
+      assertTrue(NS.CM.SetField(id, "elements.spells.list.MAGE", full))
+      assertEqual(did(function() widget(chipsTab(E), "Add a spell"):__fire("OnEnterPressed", "30451") end),
+        ("[Containers] %s spell chips: 30451 refused: the list is full"):format(id))
+    end)
+  end)
+end)
+
+test("debug acts: with logging off an edit of the spell chips list writes nothing and builds no line", function()
+  -- red under: the list joined into text before the check that logging is on (the join and the call
+  -- sit in one branch, so a call that is never made is a join that is never made).
+  withChips(function(id, E)
+    D.logging(false)
+    NS.DebugLog:Clear()
+    local ctx, asked, real = chipsTab(E), 0, NS.Debug
+    NS.Debug = function(tag, ...)
+      if tag == "Containers" then asked = asked + 1 end
+      return real(tag, ...)
+    end
+    local ok, err = pcall(function() ctx.rmChipList.onMove(1, 2) end)
+    NS.Debug = real
+    assertTrue(ok, tostring(err))
+    assertEqual(NS.CM.Get(id).elements.spells.list.MAGE[1], 118, "the edit was made")
+    assertEqual(asked, 0)
+    assertEqual(#NS.DebugLog.buffer, 0, D.all())
   end)
 end)

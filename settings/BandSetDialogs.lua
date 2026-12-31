@@ -510,13 +510,19 @@ local function keepSource(st)
     return e
 end
 
+--- Turn a copy into set `id` down, in the log and in chat.
+local function refuseCopy(id)
+    NS.Debug("BandSets", "copy into %s refused: the set or its source is gone", id)
+    print(L["Nothing was copied: the band set or its source is gone."])
+end
+
 --- Copy as Copy bands from describes, behind an Undo, select the set and close.
 local function copyBands(st)
     local into, src = NS.BandSets.Get(st.into), sourceSet(st.from)
-    if not (into and src) then return print(L["Nothing was copied: the band set or its source is gone."]) end
+    if not (into and src) then return refuseCopy(st.into) end
     local snap = NS.BandSets.Snapshot()
     if not NS.BandSets.CopyFrom(st.into, sourceOf(st.from), { sounds = st.sounds, general = st.general }) then
-        return print(L["Nothing was copied: the band set or its source is gone."])
+        return refuseCopy(st.into)
     end
     remember(snap, st.into)
     NS.Debug("BandSets", "copied %s into %s", st.from, st.into)
@@ -546,7 +552,10 @@ function NS.ShowCopyBandsDialog(spec)
     local _, selected = NS.SelectedBandSet()
     local ask = not NS.BandSets.Get(spec.into)
     local st = { into = ask and selected or spec.into, from = fromValue(spec.from), sounds = true, general = false }
-    if not NS.BandSets.Get(st.into) then return print(L["No band set exists yet."]) end
+    if not NS.BandSets.Get(st.into) then
+        NS.Debug("BandSets", "copy refused: no band set exists")
+        return print(L["No band set exists yet."])
+    end
     local sources = keepSource(st)
     return open("copy", L["Copy bands from"], function(block, w)
         local function refresh()
@@ -613,6 +622,7 @@ NS.__bandSetDiffLine = diffLine
 local function restore(id, st, name)
     local snap = NS.BandSets.Snapshot()
     if not NS.BandSets.RestorePreset(id, st.keep) then
+        NS.Debug("BandSets", "restore %s refused: the set or its preset is gone", id)
         return print(L["Nothing was restored: the band set or its preset is gone."])
     end
     remember(snap, id)
@@ -628,10 +638,14 @@ end
 function NS.ShowRestoreBandSetDialog(id)
     local set, diff = NS.BandSets.Get(id), NS.BandSets.Diff(id)
     if not diff then
+        NS.Debug("BandSets", "restore %s refused: no preset to restore", id)
         return print(L["This band set was not made from a shipped preset on this client: there is nothing to restore."])
     end
     local name = page().PresetName(set.origin)
-    if #diff == 0 then return printf(L["'%s' already matches the %s preset."], set.name, name) end
+    if #diff == 0 then
+        NS.Debug("BandSets", "restore %s refused: it matches its preset", id)
+        return printf(L["'%s' already matches the %s preset."], set.name, name)
+    end
     local st = { keep = true }
     return open("restore", L["Restore %s preset"]:format(name), function(block, w)
         label(block, L["Put '%s' back to the %s preset. What changes:"]:format(set.name, name), "GameFontHighlight")

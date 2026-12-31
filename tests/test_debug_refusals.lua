@@ -159,3 +159,67 @@ test("debug refusals: a mode is one line on and one off, and the lock is said by
     NS.Container.RefreshLock()
   end)
 end)
+
+test("debug refusals: what a settings page or a band set dialog turns down is in the log, once each", function()
+  -- red under: a refusal said in chat alone (settings/BandSets.lua, settings/BandSetDialogs.lua,
+  -- settings/Containers_SpellChips.lua).
+  local E = dofile("tests/settings_env.lua")
+  local B = NS.BandSets
+  E.with(function()
+    D.on(function()
+      local function did(fn)
+        NS.DebugLog:Clear()
+        E.capture(fn)
+        return table.concat(D.lines("refused"), "; ")
+      end
+      --- What `fn` says in refusals while the registry's `name` answers `value`.
+      local function answering(name, value, fn)
+        local real = B[name]
+        B[name] = function() return value end
+        local ok, out = pcall(did, fn)
+        B[name] = real
+        if not ok then error(out, 0) end
+        return out
+      end
+      local function press() NS.__bandSetDialog().w.act:__fire("OnClick") end
+      local ladder = { { from = 0, to = 5, label = "A" }, { from = 5, label = "B", rule = { type = "spell", role = "ranged" } } }
+      local id = B.Create("Mine", ladder)
+      NS.SelectBandSet(id)
+
+      local src = B.Create("Source", ladder)
+      E.capture(function() NS.ShowCopyBandsDialog({ into = id, from = src }) end)
+      E.capture(function() B.Delete(src) end)
+      assertEqual(did(press), ("[BandSets] copy into %s refused: the set or its source is gone"):format(id))
+      E.capture(function() NS.ShowCopyBandsDialog({ into = id }) end)
+      assertEqual(answering("CopyFrom", false, press), ("[BandSets] copy into %s refused: the set or its source is gone"):format(id))
+      assertEqual(did(function() NS.ShowRestoreBandSetDialog(id) end),
+        ("[BandSets] restore %s refused: no preset to restore"):format(id))
+      local shipped = B.List()[1]
+      assertEqual(did(function() NS.ShowRestoreBandSetDialog(shipped) end),
+        ("[BandSets] restore %s refused: it matches its preset"):format(shipped))
+      E.capture(function() B.SetBand(shipped, 1, "label", "HOLY") NS.ShowRestoreBandSetDialog(shipped) end)
+      assertEqual(answering("RestorePreset", false, press), ("[BandSets] restore %s refused: the set or its preset is gone"):format(shipped))
+      NS.HideBandSetDialog()
+
+      local ids
+      for _, item in ipairs(NS.__bandItems(id, B.Get(id), 2)) do
+        if item.label == "Spell IDs" then ids = item end
+      end
+      assertEqual(did(function() ids.set("Arcane Shot") end),
+        ("[BandSets] set %s band 2: spell IDs refused: not whole numbers"):format(id))
+      assertEqual(did(function() ids.set("3044") end), "", "an accepted list is no refusal")
+
+      NS.ViewPreset("healer")
+      assertEqual(did(function() M.__subcategories["Band sets"].defaultsOnClick() end),
+        "[BandSets] defaults refused: a shipped preset is viewed")
+      NS.SelectBandSet(id)
+
+      local ctx = E.page("bandsets", "Band sets")
+      local deleteAct = NS.__bandSetHeader(ctx).acts[4]
+      assertEqual(answering("List", { id }, function() deleteAct:__fire("OnClick") end),
+        ("[BandSets] delete %s refused: the last set"):format(id))
+      assertEqual(answering("Get", nil, function() NS.ShowCopyBandsDialog({}) end),
+        "[BandSets] copy refused: no band set exists")
+    end)
+  end)
+end)
