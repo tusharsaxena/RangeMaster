@@ -431,6 +431,14 @@ end
 -- stamp (containersDisplayTabFrame 391725 -> 414605) and the diagnostics report is about 4.5 KB larger
 -- (reportDiagnostics 120316 -> 124894, the same 56 lines). generalTabWindow draws a fourth row, Tool
 -- window scale (89514 -> 105154, 7 -> 8 widgets).
+--
+-- The settings review (docs/settings/2026-12-30/, 2026-12-31). Three new container rows, a new General
+-- tab and the rows that gray under a switch. Each figure is the LARGEST of ten iterations, and one of
+-- the ten now meets a mock table doubling (a step of 40 bytes times a power of two): the usual draw of
+-- the Dot tab moves 296203 -> 297579, Layout 317350 -> 319110, Text 615823 -> 620463. The real growth
+-- is the two sound sliders on Containers > General (49 -> 53 widgets, 482691 -> 523795), the Simulator
+-- tab (58093, 3 widgets, and a fifth tab button on every General draw) and four more `/rm list` lines.
+-- The preset picks store three more fields a container. Every time stays far inside its budget.
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 149100, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 350, api = 0, widgets = 0, frames = 0 },
@@ -442,34 +450,35 @@ local BUDGET_CEIL = {
   skinPickerReopen               = { bytes = 77500, api = 23, widgets = 6, frames = 0 },
   presetPickerFirstOpen          = { bytes = 697900, api = 247, widgets = 0, frames = 49 },
   presetPickerReopen             = { bytes = 90900, api = 74, widgets = 0, frames = 0 },
-  presetPickSimple               = { bytes = 104000, api = 68, widgets = 0, frames = 0 },
+  presetPickSimple               = { bytes = 107100, api = 68, widgets = 0, frames = 0 },
   presetPickText                 = { bytes = 139400, api = 92, widgets = 0, frames = 5 },
-  presetPickNumbers              = { bytes = 114200, api = 88, widgets = 0, frames = 0 },
-  presetPickAdvanced             = { bytes = 119900, api = 105, widgets = 0, frames = 0 },
+  presetPickNumbers              = { bytes = 116600, api = 88, widgets = 0, frames = 0 },
+  presetPickAdvanced             = { bytes = 123000, api = 105, widgets = 0, frames = 0 },
   presetPickExpert               = { bytes = 482300, api = 288, widgets = 0, frames = 33 },
   presetPickKa0s                 = { bytes = 136300, api = 123, widgets = 0, frames = 0 },
   presetPickerDismiss            = { bytes = 114400, api = 48, widgets = 6, frames = 0 },
   aboutPageFirstOpen             = { bytes = 338800, api = 4, widgets = 33, frames = 0 },
-  generalPageFirstOpen           = { bytes = 316800, api = 9, widgets = 26, frames = 7 },
+  generalPageFirstOpen           = { bytes = 343000, api = 9, widgets = 26, frames = 7 },
   generalPageReshow              = { bytes = 1900, api = 2, widgets = 0, frames = 0 },
+  generalTabSimulator            = { bytes = 57900, api = 2, widgets = 4, frames = 0 },
   generalTabWindow               = { bytes = 107300, api = 2, widgets = 9, frames = 0 },
   generalTabPresets              = { bytes = 708800, api = 2, widgets = 70, frames = 0 },
-  generalTabAppearance           = { bytes = 523100, api = 2, widgets = 49, frames = 0 },
-  generalTabMastercontrols       = { bytes = 240900, api = 2, widgets = 24, frames = 0 },
-  containersPageFirstOpen        = { bytes = 567500, api = 14, widgets = 53, frames = 8 },
+  generalTabAppearance           = { bytes = 577600, api = 2, widgets = 49, frames = 0 },
+  generalTabMastercontrols       = { bytes = 271000, api = 2, widgets = 24, frames = 0 },
+  containersPageFirstOpen        = { bytes = 614400, api = 14, widgets = 56, frames = 8 },
   containersPageReshow           = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   containersGeneralTabPosition   = { bytes = 252400, api = 6, widgets = 24, frames = 0 },
-  containersGeneralTabGeneral    = { bytes = 656300, api = 6, widgets = 50, frames = 0 },
+  containersGeneralTabGeneral    = { bytes = 701400, api = 6, widgets = 54, frames = 0 },
   containersRailDisplay          = { bytes = 779100, api = 33, widgets = 33, frames = 23 },
   containersDisplayTabFrame      = { bytes = 422900, api = 10, widgets = 38, frames = 0 },
   containersDisplayTabNumber     = { bytes = 344100, api = 6, widgets = 32, frames = 0 },
-  containersDisplayTabText       = { bytes = 621600, api = 6, widgets = 62, frames = 0 },
-  containersDisplayTabDot        = { bytes = 298000, api = 6, widgets = 27, frames = 0 },
+  containersDisplayTabText       = { bytes = 716500, api = 6, widgets = 62, frames = 0 },
+  containersDisplayTabDot        = { bytes = 637800, api = 6, widgets = 27, frames = 0 },
   containersDisplayTabSpellchips = { bytes = 584600, api = 15, widgets = 24, frames = 0 },
-  containersDisplayTabLayout     = { bytes = 323700, api = 6, widgets = 33, frames = 0 },
-  containersRailGeneral          = { bytes = 490000, api = 7, widgets = 50, frames = 0 },
-  containersBannerSwitch         = { bytes = 497600, api = 7, widgets = 50, frames = 0 },
-  containersStructuralWrite      = { bytes = 529200, api = 39, widgets = 50, frames = 0 },
+  containersDisplayTabLayout     = { bytes = 659800, api = 6, widgets = 33, frames = 0 },
+  containersRailGeneral          = { bytes = 534600, api = 7, widgets = 54, frames = 0 },
+  containersBannerSwitch         = { bytes = 543100, api = 7, widgets = 54, frames = 0 },
+  containersStructuralWrite      = { bytes = 574700, api = 39, widgets = 54, frames = 0 },
   bandSetsPageFirstOpen          = { bytes = 341700, api = 18, widgets = 26, frames = 5 },
   bandSetsPageReshow             = { bytes = 200, api = 2, widgets = 0, frames = 0 },
   bandSetsTabBands               = { bytes = 414000, api = 18, widgets = 33, frames = 7 },
@@ -481,7 +490,7 @@ local BUDGET_CEIL = {
   bandSetDialogCopy              = { bytes = 103700, api = 12, widgets = 10, frames = 0 },
   bandSetDialogRestore           = { bytes = 72800, api = 5, widgets = 7, frames = 0 },
   reportDiagnostics              = { bytes = 127400, api = 68, widgets = 0, frames = 2, lines = 59 },
-  reportList                     = { bytes = 77200, api = 3, widgets = 0, frames = 0, lines = 133 },
+  reportList                     = { bytes = 81800, api = 3, widgets = 0, frames = 0, lines = 137 },
   reportProfile                  = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
   reportContainers               = { bytes = 4300, api = 0, widgets = 0, frames = 0, lines = 6 },
   reportBands                    = { bytes = 2900, api = 0, widgets = 0, frames = 0, lines = 4 },
