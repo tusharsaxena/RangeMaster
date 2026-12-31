@@ -222,7 +222,7 @@ D4 decisions (taken in the build):
 - `settings/BandSets.lua`: per band a **Defined by** dropdown (Yards / Spell / Dead zone / Beyond the last
   spell band); for Spell a role dropdown and a spell-ID override edit box; a read-only line naming the
   anchor in use and the range the client reports, or "not learned: using N yd"; the yard slider relabelled
-  **Fallback (yards)**. Band headers show the rule. Locale strings, refreshers (options-ui-§ refresh rule).
+  **Fallback (yards)**. Band headers show the rule. Locale strings, refreshers (options-ui-§11 refresh rule).
 - Tests: each control writes its field, the read-out per resolution state.
 
 D5 decisions (taken in the build):
