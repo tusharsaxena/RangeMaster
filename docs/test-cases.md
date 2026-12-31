@@ -1206,7 +1206,7 @@ Total.
 - disabled 10: a disabled hold taken in combat and released after it stands up out of combat
 - disabled 10: a perf hold taken in combat and released after it stands up out of combat
 
-### test_diagnostics.lua (9)
+### test_diagnostics.lua (12)
 
 - diagnostics: the report carries every section's facts, and no section fails
 - diagnostics: stood down, the events section says so rather than listing nothing
@@ -1217,6 +1217,9 @@ Total.
 - diagnostics: an over-cap report ends in the truncated line, then the end marker
 - diagnostics: the chat line is ours to localize and names the line count
 - diagnostics: with the library absent both forms print the one absent line
+- diagnostics: the displays section says what each one shows and why, and reads no range for it
+- diagnostics: the band sets section names the class, the spec, each set's bands and the spells
+- diagnostics: stood down, the displays and band sets sections still answer
 
 ### test_open_timing.lua (5)
 
@@ -1388,7 +1391,7 @@ Total.
 | test_lintconfig.lua | 4 |
 | test_events.lua | 3 |
 | test_disabled.lua | 22 |
-| test_diagnostics.lua | 9 |
+| test_diagnostics.lua | 12 |
 | test_open_timing.lua | 5 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1400,4 +1403,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1074** |
+| **Total** | **1077** |

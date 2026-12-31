@@ -385,6 +385,12 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   a deferred line, and one `held apply done` line when the fight ends; a fight in which nothing was
   changed adds neither. Retail and WoW Forever. **Fail:** a line per nameplate, or a held line with no
   line at the end of the fight. Result:
+- **DIAG-12. The report's displays and band sets (DC-11, DC-12).** With a target in range, `/rm diagnostics`
+  → a `[Displays]` pair of lines for each display: its settings, then the range, the band and whether it
+  shows, the same as on screen. Hide one by a rule and run it again → the rule is named. Under
+  `[BandSets]`: your class and spec, the set you were given, a line per set with its bands, and the spells
+  asked, all yours. `/rm disable`, `/rm diagnostics` → both sections still print. Retail and WoW Forever.
+  **Fail:** a `section ... failed` line, or a range, band or spell that is not the one in play. Result:
 - **DIAG-13. What did not happen (DC-13, DC-14, DC-16, DC-17, DC-19).** Logging on. `/rm new banana`,
   `/rm delete nothing`, `/rm preset nonsense`, `/rm preset undo` with nothing to undo → chat answers as
   before, and one `[Cmd] refused` line each. Create a new profile during a fight → `[Presets] first-run
@@ -1591,6 +1597,7 @@ set both durations to 1.0 first, and put them back after.
 | DIAG-9 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-3, DC-4 and DC-6; the pre-release run), 2026-12-31 | the login's held lines and the spells line have not been seen in a client yet, on either client: whether the spec is known by the time logging starts, and whether the spells named are the character's own |
 | DIAG-10 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-5, DC-15 and DC-18; the pre-release run), 2026-12-31 | the band set edits' lines, the color picker's one line and the single line of a preset or a reset have not been seen in a client yet, on either client |
 | DIAG-11 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-7, DC-8 and DC-10; the pre-release run), 2026-12-31 | the nameplate, close mark and held work lines have not been seen in a client yet, on either client: whether the client ever refuses a plate the anchor is one of the things they are for |
+| DIAG-12 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-11 and DC-12; the pre-release run), 2026-12-31 | the report's displays and band sets sections have not been read against a real character yet, on either client |
 | DIAG-13 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-13, DC-14, DC-16, DC-17 and DC-19; the pre-release run), 2026-12-31 | the refusal, held window and sound lines, and the single line of a mode or the lock, have not been seen in a client yet, on either client |
 | BANDS-46 | the settings review (`docs/settings/2026-12-30/`, D-15 and D-16; the pre-release run), 2026-12-31 | the longer act names on the header's one row, their widths and the narrower picker have not been seen in a client yet, on either client |
 

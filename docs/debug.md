@@ -91,6 +91,8 @@ Two forms and no third: `/rm diagnostics` and `/rm debug diagnostics`; the conso
 | `state` | schema stamp stored and in code; profile; client key; enabled and stood down; Test mode and Sim mode |
 | `lifecycle` | the latch's holds; whether a perf capture is running; whether the bus is live |
 | `ticker` | whether the range ticker runs and at what interval; the watched units with their consumer counts; since login, its ticks, its forced refreshes (reads outside the cadence: an event, a retarget, a new watcher, the stand-up) and the unit reads those made. A perf capture's `range.get` calls per tick are the watched units plus these refreshes |
+| `displays` | how many displays are stored, how many are on nameplates, whether they are unlocked and whether an apply is owed; then two lines for each: its unit, switch, anchor, band set and friendly band set, and what it shows now: the last range it was given, the band, shown or hidden and by which rule, a frame it waits for, or how many nameplates it is on and how many refused it |
+| `band sets` | the character's class and spec, the band set it was given, the preset that came from and whether it was edited; one line for each set with its bands (yards, label, and the rule or spells that decide it); the spells each range role asks |
 | `settings` | every row whose value differs from its default, as `path = value (default)`, and always `enabled`, `visibility`, `alpha`, `scale`, `locked` and `global.minimap.shown` |
 | `events` | the events the addon object holds, or that it is stood down |
 | `rejected` | the event names this client refused this session |
@@ -99,7 +101,7 @@ Two forms and no third: `/rm diagnostics` and `/rm debug diagnostics`; the conso
 
 - **What it does not read or call.** It reads state only: no event, timer, hold, stand-up or write,
   no settings panel open and no Clear. It asks the client for no range and no unit (the `ticker`
-section prints the watch list and counts the ticker already holds), and reads no other addon's data.
+and `displays` sections print what the ticker and the displays already hold), and reads no other addon's data.
 - **Library absent.** Both forms print `/rm diagnostics is unavailable: the LibKa0s library did not
   load.` and write nothing.
 

@@ -442,7 +442,9 @@ end
 --
 -- The debug coverage rows (docs/debug-coverage/2026-12-30/, 2026-12-31). The diagnostics report's own
 -- ceiling moves and no other: a run that turns logging on now says which spells the range roles ask
--- (DC-3), so it measures 129850 bytes and api 72 (was 127400 and 68 allowed): 132500 and 74.
+-- (DC-3), so it measures 129850 bytes and api 72 (was 127400 and 68 allowed): 132500 and 74. The report
+-- then gains the displays and band sets sections (DC-11, DC-12), 15 lines on this profile: 153700
+-- bytes, api 90 and 72 lines, so 156800, 92 and 74 (lines was 59).
 local BUDGET_CEIL = {
   debugConsoleFirstOpen          = { bytes = 149100, api = 56, widgets = 0, frames = 18 },
   debugConsoleReopen             = { bytes = 350, api = 0, widgets = 0, frames = 0 },
@@ -493,7 +495,7 @@ local BUDGET_CEIL = {
   bandSetDialogNew               = { bytes = 133800, api = 16, widgets = 11, frames = 0 },
   bandSetDialogCopy              = { bytes = 103700, api = 12, widgets = 10, frames = 0 },
   bandSetDialogRestore           = { bytes = 72800, api = 5, widgets = 7, frames = 0 },
-  reportDiagnostics              = { bytes = 132500, api = 74, widgets = 0, frames = 2, lines = 59 },
+  reportDiagnostics              = { bytes = 156800, api = 92, widgets = 0, frames = 2, lines = 74 },
   reportList                     = { bytes = 81800, api = 3, widgets = 0, frames = 0, lines = 137 },
   reportProfile                  = { bytes = 1900, api = 0, widgets = 0, frames = 0, lines = 4 },
   reportContainers               = { bytes = 4300, api = 0, widgets = 0, frames = 0, lines = 6 },

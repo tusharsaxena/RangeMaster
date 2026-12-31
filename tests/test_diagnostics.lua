@@ -62,6 +62,9 @@ local ONCE = {
   "[Ticker] running=",
   "[Ticker] watched units (",
   "[Ticker] since login: ticks=",
+  "[Displays] stored=",
+  "[BandSets] class ",
+  "[BandSets] spells: ",
   "[Events] AceEvent registered:",
   "[Events] rejected events:",
   "[UI] settings panel open=",
@@ -215,4 +218,78 @@ test("diagnostics: with the library absent both forms print the one absent line"
     assertEqual(hits, 1, "/rm " .. form .. ": " .. table.concat(M2.__printed(), " / "))
   end
   assertFalse(NS2.DebugLog:DebugVerb("events"), "the stub leaves the topic words to the host")
+end)
+
+-- ── the displays and the band sets ──────────────────────────────────────────────────────────────
+
+local H = dofile("tests/anchors_env.lua")
+
+test("diagnostics: the displays section says what each one shows and why, and reads no range for it", function()
+  -- red under: a report that prints the selected display's settings alone, or that asks the range
+  -- library (or whether a unit is there) for the sake of its own lines.
+  H.with(function()
+    local LRC = M.LibStub("LibRangeCheck-3.0", true)
+    local a = H.container("target", { name = "Watch" })
+    local b = H.container("target", { name = "Fight", visibility = { combat = "in" } })
+    local c = H.container("target", { name = "Framed",
+      anchor = { mode = "frame", frame = { provider = "custom", name = "RMTestGone" } } })
+    local d = H.container("nameplates", { name = "Plates", anchor = { mode = "nameplate" } })
+    H.plate("nameplate1", true)
+    H.added("nameplate1")
+    local off = H.container("focus", { name = "Off", enabled = false })
+    local reads, real = 0, LRC.GetRange
+    LRC.GetRange = function(...) reads = reads + 1 return real(...) end
+    local exists = M.UnitExists
+    M.UnitExists = function(...) reads = reads + 1 return exists(...) end
+    local ok, lines = pcall(report)
+    LRC.GetRange, M.UnitExists = real, exists
+    assertTrue(ok, tostring(lines))
+    assertEqual(reads, 0, "a range or a unit read for the report")
+    assertEqual(#failures(lines), 0, joined(failures(lines)))
+    --- The line after display `id`'s own.
+    local function now(id, name)
+      for i, l in ipairs(lines) do
+        if l:find(("[Displays] %s '%s' "):format(id, name), 1, true) then return l, lines[i + 1] end
+      end
+    end
+    assertTrue(find(lines, "[Displays] stored=5 nameplate displays=1 unlocked=false") ~= nil, joined(lines))
+    local own, state = now(a, "Watch")
+    assertTrue(own:find("unit=target enabled=true anchor=screen set=", 1, true) ~= nil, own)
+    assertTrue(state:find("now: known 20%-25 yd, band %d .-, shown=true$") ~= nil, state)
+    assertTrue(select(2, now(b, "Fight")):find("shown=false (only in combat)", 1, true) ~= nil, joined(lines))
+    assertTrue(select(2, now(c, "Framed")):find("waits for its frame", 1, true) ~= nil, joined(lines))
+    assertTrue(select(2, now(d, "Plates")):find("now: on 1 nameplate(s), refused ", 1, true) ~= nil, joined(lines))
+    assertTrue(select(2, now(off, "Off")):find("now: not drawn", 1, true) ~= nil, joined(lines))
+  end)
+end)
+
+test("diagnostics: the band sets section names the class, the spec, each set's bands and the spells", function()
+  -- red under: a report that names the selected band set and nothing else.
+  local realSpec, class = NS.Compat.PlayerSpecID, M.__context.classToken
+  local ok, err = pcall(H.with, function()
+    M.__context.classToken = "HUNTER"
+    local id = NS.BandSets.Create("Mine", { { from = 0, to = 5, label = "MELEE", rule = { type = "spell", role = "melee" } },
+      { from = 5, to = 30, label = "RANGE", rule = { type = "spell", role = "ranged", spells = { 3044, 14281 } } },
+      { from = 30, label = "OOR", rule = { type = "beyond" } } })
+    for _, spec in ipairs({ 253, false }) do
+      NS.Compat.PlayerSpecID = function() return spec or nil end
+      local lines = report()
+      assertTrue(find(lines, ("[BandSets] class HUNTER spec %s; "):format(spec or "unknown")) ~= nil, joined(lines))
+      assertTrue(find(lines, ("[BandSets] %s 'Mine': 0-5 MELEE melee, 5-30 RANGE ranged/3044/14281, 30+ OOR beyond"):format(id)) ~= nil,
+        joined(lines))
+      assertTrue(find(lines, "[BandSets] spells: melee ") ~= nil, joined(lines))
+    end
+  end)
+  NS.Compat.PlayerSpecID, M.__context.classToken = realSpec, class
+  assertTrue(ok, tostring(err))
+end)
+
+test("diagnostics: stood down, the displays and band sets sections still answer", function()
+  -- red under: a section that needs a live renderer.
+  NS.SetByPath("enabled", false)
+  local ok, lines = pcall(report)
+  NS.SetByPath("enabled", true)
+  assertTrue(ok, tostring(lines))
+  assertEqual(#failures(lines), 0, joined(failures(lines)))
+  assertTrue(find(lines, "[Displays] stored=") ~= nil and find(lines, "[BandSets] class ") ~= nil, joined(lines))
 end)
