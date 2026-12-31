@@ -956,8 +956,8 @@
       "recommendation": "Name options-ui-§11 (Panel refresh: in place, on-screen only), the section whose title and rules match; options-ui has §1 to §36. It changes one citation in an executed plan and nothing a player sees.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -972,8 +972,8 @@
       "recommendation": "Yes. It is two sentences in one document, and no code changes.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
