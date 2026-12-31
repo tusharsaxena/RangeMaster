@@ -16,7 +16,7 @@ addon shares (the Ace3 addon object, AceDB with its migration runner, the LibKa0
 slash surface, the launcher, the stand-down latch and the diagnostics report), and on it the range
 engine, the band sets, the container registry and its presets, the renderer, the four anchor modes,
 the visibility and sound rules, Test mode and Sim mode, and the settings pages (General with its
-Presets tab, Containers, Band sets, Profiles). On top of it the spell-driven dynamic bands
+Simulator and Presets tabs, Containers, Band sets, Profiles). On top of it the spell-driven dynamic bands
 (`docs/superpowers/plans/2026-11-19-dynamic-bands.md`): a band may carry a spell rule decided each
 tick by the class's anchor spells, with its yards as the fallback, and schema v2 converts every
 stored set. The owner ran the v0.1.0 in-game checks on both clients on 2026-11-24; what each later
@@ -68,7 +68,7 @@ the stand-down latch, the database and the AceAddon entry (`core/RangeMaster.lua
 the AceDB defaults, the templates and the data tables; `modules/` the band sets, the range engine
 and its ticker, the container registry and presets, the renderer with its style and element files,
 and the diagnostics sections; `settings/` the schema runtime, the slash
-descriptor, the options descriptor and the pages (General with its Window and Presets tabs, Containers with
+descriptor, the options descriptor and the pages (General with its Simulator, Window and Presets tabs, Containers with
 its rail entries General and Display, Band sets, Profiles).
 
 ### Per-client features

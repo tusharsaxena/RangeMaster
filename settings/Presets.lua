@@ -169,8 +169,8 @@ NS.PRESETS_TAB = {
 -- player emptied) it previews Simple, its selection, as it opens, so the screen is never empty under
 -- it. APPLY keeps the pick behind the confirm when the player has containers of their own (the window
 -- stays up under it), except on the first-run showing over the untouched seed
--- (NS.Presets.SeedUntouched: nothing of the player's is lost, as AuraMaster's), then locks and turns
--- test mode off; with nothing picked it keeps what is there. NOT NOW, the close mark and Escape
+-- (NS.Presets.SeedUntouched: nothing of the player's is lost, as AuraMaster's), then locks and puts
+-- Test mode back as the window found it; with nothing picked it keeps what is there. NOT NOW, the close mark and Escape
 -- restore the player's set (on a new profile, the seed) and put back the lock the window found. Every close the player makes offers the skin picker next,
 -- except the settings mark's, which opens General > Presets (the skin picker is modal and would cover
 -- the panel; it stays due). This addon's own hides (NS.HidePresetPicker: the stand-down, a profile
@@ -348,8 +348,8 @@ local function pick(key)
     t:Done(key)
 end
 
---- The player's close of any kind: the window down with its confirm, test mode off and the lock set
---- to `locked`, the unlock hint once per showing, then the skin picker's turn.
+--- The player's close of any kind: the window down with its confirm, Test mode put back as the window found
+--- it and the lock set to `locked`, the unlock hint once per showing, then the skin picker's turn.
 local function finish(locked)
     dropConfirm()
     settle(locked)

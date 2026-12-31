@@ -101,7 +101,7 @@ Two forms and no third: `/rm diagnostics` and `/rm debug diagnostics`; the conso
 
 - **What it does not read or call.** It reads state only: no event, timer, hold, stand-up or write,
   no settings panel open and no Clear. It asks the client for no range and no unit (the `ticker`
-and `displays` sections print what the ticker and the displays already hold), and reads no other addon's data.
+  and `displays` sections print what the ticker and the displays already hold), and reads no other addon's data.
 - **Library absent.** Both forms print `/rm diagnostics is unavailable: the LibKa0s library did not
   load.` and write nothing.
 

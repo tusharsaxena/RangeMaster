@@ -68,7 +68,8 @@ cursor), the visibility and sound rules, Test mode and Sim mode (a chip answered
 ask it, the class's own chip row, a preview on every frame provider, the marker kept through a
 preview's fade-out, a sweep's band sounds at each pace), the slash surface, the launcher, the
 skin seam, the settings pages and their selection-relative rows, and the documentation gates. The
-anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_container_render`,
+anchor suites share `tests/anchors_env.lua`, the debug-line suites (`test_debug_*`; `test_debug_cost`
+reads the source instead) `tests/debug_env.lua`, the renderer suites (`test_container_render`,
 `test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
 suites `tests/settings_env.lua`.
 

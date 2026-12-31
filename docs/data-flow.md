@@ -160,7 +160,7 @@ re-read through `UnitExists` every tick. `NS.Ticker.Changed(unit)` is the unit-c
 different unit now sits behind the token, so the triple is sent even when it did not move. A read
 whose triple did not move reaches the `NS.Ticker.OnSteady` listeners instead (the renderer re-asks
 its spell chips there). The stand-down cancels the ticker and the debounced spell
-rebuild; the stand-up re-reads and re-announces every watched unit. Pipeline: `docs/data-flow.md`.
+rebuild; the stand-up re-reads and re-announces every watched unit. Pipeline: *The range pipeline*, above.
 
 ### Band sets
 
@@ -376,7 +376,7 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
 ### Behavior and modes
 
 - **Visibility** (`modules/Visibility.lua`): `NS.Visibility.Evaluate(container, unit, state?)` answers
-  `shown, alpha`. The Master controls' General visibility (always, inCombat, outOfCombat, never) wraps
+  `shown, alpha, why` (`why`: the rule that hid it, for the log and the report). The Master controls' General visibility (always, inCombat, outOfCombat, never) wraps
   the container's `visibility.combat` (any, in, out); with no unit `hideNoUnit` decides; with one,
   `visibility.reaction` (any, hostile, friendly) through `NS.Compat.CanAttack` / `IsFriend`, an
   unreadable reaction passing neither. The opacity is Master opacity times `oocAlpha` out of combat,

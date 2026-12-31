@@ -84,8 +84,8 @@ container apply, a write's coalesced panel refresh) is measured with that work i
 
 Not covered offline: the Profiles page (AceDBOptions' rows, not mocked, so the page self-skips) and
 the frame picker overlay (built once; its OnUpdate walks a few parents a frame). Nothing in the addon
-is stepped, so there is no stepped check. The largest figures are on the Containers page (the
-Display entry's Text tab, 60 widgets; a rail or banner switch redraws the whole page, 49), which the
+is stepped, so there is no stepped check. The slowest draws are on the Containers page (the
+Display entry's Text tab, 60 widgets; a rail or banner switch redraws the whole page, 53), which the
 in-game `[TIMING]` lines settle. The Display entry's two drag lists (the element order and the spell
 list) are LibKa0s-Widgets' `ReorderPool` (LibKa0s#161, 2026-12-22): the first draw builds the pool
 (the Display rail's first Layout draw, 22 frames; the spell list's first draw, about 573 KB), and a
@@ -145,9 +145,9 @@ small. Since LibKa0s v1.138.0 (LibKa0s#153) the library's Forever data files (`F
 
 ### Report verbs
 
-No console report passes the library's `REPORT_SYNC_LINES` (100): `/rm diagnostics` writes 56 lines
-offline, so the DebugLog descriptor does not opt into `stepReports`. `/rm list` prints about 130
-lines, but to chat, where the report-routing ruling of 2026-11-08 keeps `/x list`; it measures 1.3 ms
+No console report passes the library's `REPORT_SYNC_LINES` (100): `/rm diagnostics` writes 72 lines
+offline, so the DebugLog descriptor does not opt into `stepReports`. `/rm list` prints about 135
+lines, but to chat, where the report-routing ruling of 2026-11-08 keeps `/x list`; it measures 1.5 ms
 offline.
 
 ### Deferred: the conditional fixes (01_AUDIT.md §5, RangeMaster item 2)
@@ -158,7 +158,7 @@ The audit's item 2 is conditional on the in-game timers, and no in-game figure e
   structural redraw over 16 ms: redraw only the tab body on a tab switch and keep the banner and rail,
   or adopt the library's kept tabs (`O.RenderTabbedSchema` `opts.keep`, `O.ViewSwitch`). The page's
   Display tabs hold drag lists and style tiles the clear releases, so keeping them needs its own care.
-  Offline every redraw is 1.0-4.7 ms, 23-60 widgets.
+  Offline every redraw is 1.0-4.7 ms, 22-60 widgets.
 - **Preset pick split.** Only if `[TIMING] Preset pick` (or the long-frame watch on the frame after
   it) shows over 16 ms: move the container sync's plate half to the next frame, or diff a preset swap
   instead of clearing and rebuilding. Offline a pick is 1.2-3.3 ms.
