@@ -632,6 +632,15 @@ Total.
 - debug login: the spells asked are said once logging starts, and again only when they change
 - debug login: a spell change while the addon is off is owed, and says so once
 
+### test_debug_acts.lua (6)
+
+- debug acts: every band set writer says one line, done or refused
+- debug acts: deleting a set names how many displays moved, and the last set is refused
+- debug acts: a color dragged through its picker is one line, the color it ended on
+- debug acts: a preset, its undo, the first preview and a kept one are one line each
+- debug acts: a display made, moved or deleted by hand keeps its line, Reset position has one
+- debug acts: a deleted profile is one line
+
 ### test_slash.lua (19)
 
 - NS.Print survives AceConsole's embed and stays the [RM]-prefixed printer
@@ -1319,6 +1328,7 @@ Total.
 | test_debuglog.lua | 14 |
 | test_debug_displays.lua | 8 |
 | test_debug_login.lua | 6 |
+| test_debug_acts.lua | 6 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
 | test_perf.lua | 20 |
@@ -1365,4 +1375,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1055** |
+| **Total** | **1061** |

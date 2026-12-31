@@ -272,8 +272,9 @@ end
 --- resolve to the logged-in class's seeds, CM.SpellChips), then `opts` merged over it, and a unique name (opts.name, else the unit's). opts.unit is ignored:
 --- the positional `unit` is the one checked against the watched units, so it is the one stored. A new
 --- screen container is staggered down from the center by its id, so two new ones never stack exactly.
---- Answers its id, or nil for a unit RangeMaster does not watch or before the db exists.
-function CM.Create(unit, opts)
+--- Answers its id, or nil for a unit RangeMaster does not watch or before the db exists. `quiet` (here
+--- and on the writers below) writes no debug line: a bulk act has one of its own.
+function CM.Create(unit, opts, quiet)
     local p = profile()
     unit = unit or "target"
     if not (p and p.containers and UNIT_NAME[unit]) then return nil end
@@ -284,7 +285,7 @@ function CM.Create(unit, opts)
     c.unit = unit
     c.name = CM.UniqueName(type(opts) == "table" and opts.name or UNIT_NAME[unit])
     local id = insert(p, c)
-    NS.Debug("Containers", "created %s '%s' (%s)", id, c.name, unit)
+    if not quiet then NS.Debug("Containers", "created %s '%s' (%s)", id, c.name, unit) end
     CM.RequestApply()
     return id
 end
@@ -379,32 +380,33 @@ end
 --- Store where container `id` sits: `point` of the frame on `relPoint` of its anchor, offset `x`, `y`
 --- (whole numbers), each field through CM.SetField, so the X and Y rows' range holds a drag too.
 --- Refuses an unknown id and non-numeric offsets.
-function CM.SetPosition(id, point, relPoint, x, y)
+function CM.SetPosition(id, point, relPoint, x, y, quiet)
     if not CM.Get(id) or type(point) ~= "string" or type(x) ~= "number" or type(y) ~= "number" then return false end
     relPoint = relPoint or point
     CM.SetField(id, "anchor.point", point)
     CM.SetField(id, "anchor.relPoint", relPoint)
     CM.SetField(id, "anchor.x", x)
     CM.SetField(id, "anchor.y", y)
+    if quiet then return true end
     local a = CM.Get(id).anchor
     NS.Debug("Containers", "moved %s to %s %s %d %d", id, a.point, a.relPoint, a.x, a.y)
     return true
 end
 
 --- Put container `id` back at the point a new container takes (the center, staggered by its id).
-function CM.ResetPosition(id)
-    return CM.SetPosition(id, "CENTER", "CENTER", 0, staggerY(id))
+function CM.ResetPosition(id, quiet)
+    return CM.SetPosition(id, "CENTER", "CENTER", 0, staggerY(id), quiet)
 end
 
 --- Delete container `id`. Refuses an unknown id.
-function CM.Delete(id)
+function CM.Delete(id, quiet)
     local p = profile()
     if not (p and p.containers and p.containers[id]) then return false end
     p.containers[id] = nil
     for i = #p.containerOrder, 1, -1 do
         if p.containerOrder[i] == id then table.remove(p.containerOrder, i) end
     end
-    NS.Debug("Containers", "deleted %s", id)
+    if not quiet then NS.Debug("Containers", "deleted %s", id) end
     CM.RequestApply()
     return true
 end
@@ -477,7 +479,7 @@ end
 --- snapshot stays reusable), then the band sets through their own writer. The id counter is never
 --- rewound: it keeps the higher of its own and the snapshot's, so an id minted after the snapshot is
 --- never handed to a different container (the renderer's pool and a selection key by id).
-function CM.RestoreSnapshot(snap)
+function CM.RestoreSnapshot(snap, quiet)
     local p = profile()
     if type(snap) ~= "table" or type(p) ~= "table" or type(snap.containers) ~= "table" then return false end
     local counter = math.max(tonumber(p.nextContainerId) or 1, tonumber(snap.nextContainerId) or 1)
@@ -485,7 +487,7 @@ function CM.RestoreSnapshot(snap)
     p.nextContainerId = counter
     if type(p.containerOrder) ~= "table" then p.containerOrder = {} end
     if snap.bandSets then NS.BandSets.RestoreSnapshot(snap.bandSets) end
-    NS.Debug("Containers", "restored a snapshot: %d container(s)", #p.containerOrder)
+    if not quiet then NS.Debug("Containers", "restored a snapshot: %d container(s)", #p.containerOrder) end
     CM.RequestApply()
     return true
 end
@@ -500,9 +502,10 @@ function CM.MarkSeeded()
     end
 end
 
---- Delete every container (a preset replacing the profile's set). Answers how many went.
+--- Delete every container (a preset replacing the profile's set, whose own line says so). Answers how
+--- many went.
 function CM.Clear()
     local ids = CM.List()
-    for _, id in ipairs(ids) do CM.Delete(id) end
+    for _, id in ipairs(ids) do CM.Delete(id, true) end
     return #ids
 end

@@ -18,7 +18,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..18 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
-| DIAG-1..9 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes, the login's lines waiting for logging |
+| DIAG-1..10 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes, the login's lines waiting for logging, one line for each edit and bulk act |
 | PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
@@ -370,6 +370,13 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   spell IDs of each role. `/rm debug off`, `/rm debug on` → none of them again. Change spec or a talent
   that adds or removes a range spell → one new `spells for` line, and none for a talent that touches no
   range spell. Retail and WoW Forever. **Fail:** a line missing, repeated, or above `[Init]`. Result:
+- **DIAG-10. One act, one line (DC-5, DC-15, DC-18).** Logging on, the console open. On Band sets → Bands
+  move a band's edge, change its label and Defined by, add a band and remove it → one `[BandSets]` line
+  each. Drag a Frame color through the picker for a few seconds → one line, a second after you stop, with
+  the color as `#RRGGBB`. Duplicate the set, then delete the copy → one line each. Apply Expert and undo
+  it, then `/rm resetposition` → one line per act, none per display. Create a display, drag it and delete
+  it → a line each. Delete a spare profile → `[Profile] deleted <name>`. Retail and WoW Forever.
+  **Fail:** an edit with no line, or a line for every display of a preset. Result:
 
 ## Frame budgets
 
@@ -1566,6 +1573,7 @@ set both durations to 1.0 first, and put them back after.
 | MODES-18 | the settings review (`docs/settings/2026-12-30/`, D-3; the pre-release run), 2026-12-31 | the Simulator tab and a sweep at another pace have not been seen in a client yet, on either client |
 | DIAG-8 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-1 and DC-2; the pre-release run), 2026-12-31 | the band, shown and hidden lines have not been seen in a client yet, on either client: how often they come while walking, and whether a range the client keeps back reads as one |
 | DIAG-9 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-3, DC-4 and DC-6; the pre-release run), 2026-12-31 | the login's held lines and the spells line have not been seen in a client yet, on either client: whether the spec is known by the time logging starts, and whether the spells named are the character's own |
+| DIAG-10 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-5, DC-15 and DC-18; the pre-release run), 2026-12-31 | the band set edits' lines, the color picker's one line and the single line of a preset or a reset have not been seen in a client yet, on either client |
 | BANDS-46 | the settings review (`docs/settings/2026-12-30/`, D-15 and D-16; the pre-release run), 2026-12-31 | the longer act names on the header's one row, their widths and the narrower picker have not been seen in a client yet, on either client |
 
 ## Release load check

@@ -242,16 +242,19 @@ local function addOorSound(id)
     local set = setId and NS.BandSets.Get(setId)
     local last = set and set.bands[#set.bands]
     if not last or last.sound ~= nil then return end
-    NS.BandSets.SetBandSound(setId, #set.bands, Presets.OOR_SOUND)
+    NS.BandSets.SetBandSound(setId, #set.bands, Presets.OOR_SOUND, true)
 end
 
---- Replace the profile's containers with preset `key`'s (a known key).
+--- Replace the profile's containers with preset `key`'s (a known key), with no line for each: the act
+--- that asked says it once. Answers how many went and how many came.
 local function build(key)
-    NS.CM.Clear()
+    local went, made = NS.CM.Clear(), 0
     for _, entry in ipairs(BUILD[key]()) do
-        local id = NS.CM.Create(entry.unit, entry.opts)
+        local id = NS.CM.Create(entry.unit, entry.opts, true)
+        if id then made = made + 1 end
         if entry.opts.sounds and entry.opts.sounds.enabled then addOorSound(id) end
     end
+    return went, made
 end
 
 --- Apply preset `key`: snapshot, clear, create. Answers the snapshot taken before, or nil for an
@@ -262,9 +265,9 @@ function Presets.Apply(key)
     if preview then Presets.EndPreview(false) end
     local before = NS.CM.Snapshot()
     if not before then return nil end
-    build(key)
+    local went, made = build(key)
     lastSnapshot = before
-    NS.Debug("Presets", "applied %s: %d container(s)", key, #NS.CM.List())
+    NS.Debug("Presets", "applied %s: %s container(s) replaced by %s", key, went, made)
     return before
 end
 
@@ -289,10 +292,10 @@ function Presets.BeginPreview(key)
     if not BUILD[key] or not NS.CM.Get then return false end
     local origin = preview and preview.origin or NS.CM.Snapshot()
     if not origin then return false end
-    if preview then NS.CM.RestoreSnapshot(origin) end
-    build(key)
+    if preview then NS.CM.RestoreSnapshot(origin, true) end
+    local _, made = build(key)
     preview = { key = key, origin = origin }
-    NS.Debug("Presets", "previewing %s: %d container(s)", key, #NS.CM.List())
+    NS.Debug("Presets", "previewing %s: %s container(s)", key, made)
     return true
 end
 
@@ -306,7 +309,7 @@ function Presets.EndPreview(keep)
         lastSnapshot = p.origin
         NS.Debug("Presets", "kept the %s preview", p.key)
     else
-        NS.CM.RestoreSnapshot(p.origin)
+        NS.CM.RestoreSnapshot(p.origin, true)
         NS.Debug("Presets", "preview of %s ended: restored", p.key)
     end
     return true
@@ -339,8 +342,9 @@ function Presets.Undo()
     if not lastSnapshot then return false end
     local snap = lastSnapshot
     lastSnapshot = nil
-    NS.Debug("Presets", "undo")
-    return NS.CM.RestoreSnapshot(snap)
+    local done = NS.CM.RestoreSnapshot(snap, true)
+    NS.Debug("Presets", done and "undo: the displays before it are back" or "undo refused: nothing kept to put back")
+    return done
 end
 
 --- Drop the Undo slot: the profile it was taken on is no longer the one in use.
@@ -432,9 +436,8 @@ end
 function Presets.Seed()
     local p = NS.db and NS.db.profile
     if type(p) ~= "table" or not NS.CM.Get then return 0 end
-    build(Presets.SEED_KEY)
+    local _, n = build(Presets.SEED_KEY)
     p.seedPrint = Presets.Fingerprint(p.containers, p.containerOrder)
-    local n = #NS.CM.List()
     -- A new profile is made at login too, before logging can be on: the line waits for it.
     NS.DebugAtEnable("Presets", "seeded a new profile with %s: %d container(s)", Presets.SEED_KEY, n)
     return n

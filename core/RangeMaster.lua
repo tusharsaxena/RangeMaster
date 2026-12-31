@@ -404,7 +404,7 @@ function NS.ResetPositions()
     local n = 0
     for _, id in ipairs(NS.CM.List()) do
         local c = NS.CM.Get(id)
-        if c and c.anchor and c.anchor.mode == "screen" and NS.CM.ResetPosition(id) then n = n + 1 end
+        if c and c.anchor and c.anchor.mode == "screen" and NS.CM.ResetPosition(id, true) then n = n + 1 end
     end
     NS.Debug("Position", "reset %s display position(s)", n)
     return n
@@ -475,6 +475,7 @@ end
 --- AceDB's OnProfileDeleted: every character's band set picks for that profile are forgotten.
 function NS.OnProfileDeleted(name)
     if NS.BandSetChoice then NS.BandSetChoice.ForgetProfile(name) end
+    NS.Debug("Profile", "deleted %s", name)
 end
 
 function NS.OnProfileCopied(source)

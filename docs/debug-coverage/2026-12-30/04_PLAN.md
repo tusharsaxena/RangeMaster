@@ -15,7 +15,7 @@ with these ids.
 | DC-2 | `DEBUG:missing:modules/Container.lua:present` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_displays.lua` | DIAG-8 | `DC-1 + DC-2` |
 | DC-3 | `DEBUG:missing:modules/Range.lua:rebuildNow` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_login.lua` | DIAG-9 | `DC-3 + DC-4 + DC-6` |
 | DC-4 | `DEBUG:missing:core/Database.lua:climbLadder` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_login.lua` | DIAG-9 | `DC-3 + DC-4 + DC-6` |
-| DC-5 | `DEBUG:missing:modules/BandSets.lua:announce` | yes | | | | |
+| DC-5 | `DEBUG:missing:modules/BandSets.lua:announce` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_acts.lua` | DIAG-10 | `DC-5 + DC-15 + DC-18` |
 | DC-6 | `DEBUG:missing:modules/BandSetChoice.lua:EnsureAssigned` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_login.lua` | DIAG-9 | `DC-3 + DC-4 + DC-6` |
 | DC-7 | `DEBUG:missing:modules/Anchors_Nameplate.lua:placeOn` | yes | | | | |
 | DC-8 | `DEBUG:missing:modules/Anchors_Screen.lua:disable` | yes | | | | |
@@ -25,10 +25,10 @@ with these ids.
 | DC-12 | `DEBUG:missing:diagnostics:bandsets` | no | | | | |
 | DC-13 | `DEBUG:missing:settings/Presets.lua:MaybeShowPresetPicker` | no | | | | |
 | DC-14 | `DEBUG:missing:settings/Slash.lua:runNew` | no | | | | |
-| DC-15 | `DEBUG:missing:core/RangeMaster.lua:NS.OnProfileDeleted` | no | | | | |
+| DC-15 | `DEBUG:missing:core/RangeMaster.lua:NS.OnProfileDeleted` | no | yes, as recommended (2026-12-31) | `tests/test_debug_acts.lua` | DIAG-10 | `DC-5 + DC-15 + DC-18` |
 | DC-16 | `DEBUG:missing:settings/BandSetDialogs.lua:buttons` | no | | | | |
 | DC-17 | `DEBUG:missing:modules/Sounds.lua:play` | no | | | | |
-| DC-18 | `DEBUG:noise:modules/ContainerManager.lua:Create` | no | | | | |
+| DC-18 | `DEBUG:noise:modules/ContainerManager.lua:Create` | no | yes, as recommended (2026-12-31) | `tests/test_debug_acts.lua` | DIAG-10 | `DC-5 + DC-15 + DC-18` |
 | DC-19 | `DEBUG:noise:modules/Preview.lua:Preview.Refresh` | no | | | | |
 | DC-20 | `DEBUG:missing:modules/Ticker.lua:Ticker.SetCombat` | no | | | | |
 

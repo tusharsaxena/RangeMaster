@@ -408,13 +408,16 @@ local function createNew(st, w)
     if st.mode == "preset" then
         id = B.Create(name, presetKeyOf(st.preset))
     elseif st.mode == "copy" then
-        id = B.Duplicate(st.copy)
+        id = B.Duplicate(st.copy, true)   -- the line below says it
         if id then B.Rename(id, name) end
     else
         id = B.Create(name, {})
     end
-    if not id then return print(L["That band set could not be made: its source is gone."]) end
-    NS.Debug("BandSets", "new set %s (%s)", tostring(id), st.mode)
+    if not id then
+        NS.Debug("BandSets", "new set refused: its source (%s) is gone", st.mode)
+        return print(L["That band set could not be made: its source is gone."])
+    end
+    NS.Debug("BandSets", "new set %s (%s)", id, st.mode)
     hide()
     NS.ShowBandSet(id)
     printf(L["Made the band set '%s'."], B.Get(id).name)
