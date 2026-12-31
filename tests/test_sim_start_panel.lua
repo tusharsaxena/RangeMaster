@@ -53,6 +53,39 @@ local function shownAndPinned(session, how)
   for _, n in ipairs(M.UISpecialFrames) do assertFalse(n == PANEL, how .. ": and not on UISpecialFrames") end
 end
 
+test("sim: the step delay is General > Simulator's, 1 second by default, and reaches the next step", function()
+  -- red under: the delay typed into modules/Sim.lua (SC-3 of docs/settings/2026-12-30/).
+  withEnv(function()
+    H.container("target")
+    local row = NS.FindSchemaRow("general.simStepDelay")
+    assertTrue(row ~= nil, "it is a row")
+    assertEqual(row.min .. "/" .. row.max .. "/" .. row.step .. "/" .. row.default, "0.2/5/0.1/1")
+    assertEqual(row.group, "Simulator", "on a tab of its own")
+    assertEqual(NS.Sim.StepDelay(), 1, "today's pace")
+    -- The wait each played step books, as the client is asked for it.
+    local waits, realAfter, realTimer = {}, M.C_Timer.After, M.C_Timer.NewTimer
+    M.C_Timer.After = function(s, fn) waits[#waits + 1] = { s, fn }; return realAfter(s, fn) end
+    M.C_Timer.NewTimer = function(s, fn) waits[#waits + 1] = { s, fn }; return realTimer(s, fn) end
+    local function asked(s)
+      for _, w in ipairs(waits) do if w[1] == s then return true end end
+      return false
+    end
+    local ok, err = pcall(function()
+      NS.SetByPath("general.simStepDelay", 3.3)
+      assertEqual(NS.Sim.StepDelay(), 3.3)
+      NS.Slash:OnSlash("sim start sweep")
+      assertFalse(asked(3.3), "armed, its first step on the next frame")
+      for _, w in ipairs({ unpack(waits) }) do if w[1] == 0 then w[2]() end end
+      assertTrue(asked(3.3), "the step after it waits the player's delay")
+    end)
+    M.C_Timer.After, M.C_Timer.NewTimer = realAfter, realTimer
+    NS.db.profile.general.simStepDelay = 0
+    assertEqual(NS.Sim.StepDelay(), 0.2, "a stored 0 never runs the steps back to back")
+    NS.db.profile.general.simStepDelay = nil
+    if not ok then error(err, 0) end
+  end)
+end)
+
 --- Each start path from a closed panel.
 local function eachPath(name, start)
   test("sim start panel: " .. name .. " shows the step panel, pinned", function()

@@ -1,5 +1,5 @@
 local addonName, NS = ...
--- modules/Sim.lua — Sim mode (design spec 5.5): a simulated unit walks 0 to 50 to 0 yd over 20 s, on
+-- modules/Sim.lua — Sim mode (design spec 5.5): a simulated unit walks 0 to 50 to 0 yd, a step a second by default, on
 -- LibKa0s-Sim-1.0's session, timeline and step panel, through every container's real render path.
 --
 --   NS.Sim.SetSimMode(on, why?) -> boolean   Sim mode through its one writer, NS.SetSimMode
@@ -9,7 +9,8 @@ local addonName, NS = ...
 --   NS.Sim.Source                        the fake range the sweep answers (modules/Preview.lua sets it)
 --   NS.Sim.RunVerb(rest)                 `/rm sim <verb>`: the library's own verbs, printed in chat
 --   NS.Sim.Session(), NS.Sim.Seam()      the LibKa0s-Sim instance and its seam (nil without the library)
---   NS.Sim.TOP, STEP_YD, STEP_DELAY      50 yd, 5 yd a step, 1 s a step
+--   NS.Sim.TOP, STEP_YD                  50 yd, 5 yd a step
+--   NS.Sim.StepDelay() -> seconds        the player's step delay (`general.simStepDelay`), at least 0.2
 --   NS.Sim.EXTRA_YD                      { 7 }: yards walked besides the 5 yd steps, out and back
 --
 -- THE WORLD is one number, the simulated distance, and one flag, `unknown`, which the sweep's last step
@@ -46,12 +47,18 @@ NS.Sim = NS.Sim or {}
 local Sim = NS.Sim
 local L = NS.L
 
-Sim.TOP, Sim.STEP_YD, Sim.STEP_DELAY = 50, 5, 1
+Sim.TOP, Sim.STEP_YD = 50, 5
 -- 7 yd sits inside every shipped 5-8 band (the Forever Hunter's DEAD, the Warrior's and the Forever
 -- Rogue's CLOSE), which the 5 yd steps jump: 5 yd reads the melee rule and 10 yd the next band. A
 -- fixed list rather than each set's band edges, so the sweep is the same on every run, client and
 -- character (test-sim re-look 2026-12-09, TS-4). On a set with no 5-8 band it reads as 5 or 10 does.
 Sim.EXTRA_YD = { 7 }
+
+--- The seconds between two steps: General > Simulator's row, read at each step, so a change is taken by
+--- the next one. Never under 0.2, whatever is stored: each step redraws every container.
+function Sim.StepDelay()
+    return math.max(0.2, tonumber(NS.GetSetting("general.simStepDelay")) or 1)
+end
 
 local Lib = LibStub and LibStub("LibKa0s-Sim-1.0", true)
 local session, seam
@@ -243,7 +250,7 @@ if Lib then
         prepare = prepare,
         play = play,
         refusal = function() return Sim.Refusal() end,
-        stepDelay = function() return Sim.STEP_DELAY end,
+        stepDelay = Sim.StepDelay,
         stopText = {
             finished = L["Simulation finished."],
             mode = L["Simulation stopped: Sim mode is off."],

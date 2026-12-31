@@ -13,10 +13,10 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 |---|---|---|
 | INSTALL-1..10 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it, the first-run prompts waiting for idle after login |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
-| PANEL-1..8 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0, what each window title says, the Window tab's order |
+| PANEL-1..8 | Panel | the landing page, General's five tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0, what each window title says, the Window tab's order |
 | PROFILE-1..4 | Profiles | the Profiles page, `/rm profile`, a profile's own containers, unsaved text forgotten |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..17 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out |
+| MODES-1..18 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
 | PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
@@ -141,12 +141,12 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
 - **PANEL-1. Landing page.** Settings → AddOns → Ka0s Range Master → the logo, the Notes line and the
   slash command list; reopening does not stack a second copy. The sidebar lists General, Containers,
   Band sets and Profiles under it, in that order. Result: PASS (owner, 2026-11-24, both clients)
-- **PANEL-2. General's tabs.** General → **Master controls** is the first tab, **Window** the second,
-  **Presets** the third and **Skin** the fourth (the last); Master controls' rows read Enable Range
+- **PANEL-2. General's tabs.** General → **Master controls** is the first tab, **Simulator** the second,
+  **Window** the third, **Presets** the fourth and **Skin** the fifth (the last); Master controls' rows read Enable Range
   Master, General visibility, Master scale, Master opacity, Lock frame, Debug console, Minimap button,
   Test mode, Sim mode, then Reset position and Reset all settings. Result: pass (owner-marked 2026-12-16)
 - **PANEL-3. Defaults.** Hover the header **Defaults** → its tooltip says it restores every Master
-  controls, Window and Skin setting on this profile and keeps the minimap button, the containers, the
+  controls, Simulator, Window and Skin setting on this profile and keeps the minimap button, the containers, the
   band sets and the other profiles (not the Reset all settings wording). Change Master scale, set
   Fade-in duration (s) to 0.5, untick Minimap button, press **Defaults** → scale is back to 1.00x, the
   fade-in back to 0.2 and the minimap button stays hidden. Result: pass (owner-marked 2026-12-16)
@@ -160,7 +160,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   Open the preset picker (`/rm preset`), a band set dialog (Band sets → New…), `/rm debug` and the sim
   step panel (`/rm sim panel`) → each title is centered while it fits and never runs under the marks at
   its right; drag a window narrower where it allows → a title that no longer fits slides left and ends
-  in an ellipsis. In General, visit Master controls, Window, Presets and Skin, then go back to each →
+  in an ellipsis. In General, visit Master controls, Simulator, Window, Presets and Skin, then go back to each →
   each tab shows its rows at once, as you left them; change the profile (Profiles) or the skin and go
   back → the tab shows the new values. **Fail:** a title clipped under a mark or off-center while it
   fits, a tab drawn blank or stale after a profile or skin change. Result: owner reported pass (2026-12-25)
@@ -220,7 +220,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   on screen, the own-plate one and the all-nameplates one (no plate on screen) at their screen points,
   the in-combat ones out of combat. Untick → each goes back to what its rules say. Result: PASS (owner, 2026-11-24, both clients)
 - **MODES-6. The sweep.** `/rm sim` → the `Range Master - SIM` step panel opens and every container
-  walks `0–1` out to `50+` and back over about 20 s, each band's color in turn, with a cyan `SIM`
+  walks `0–1` out to `50+` and back over about 20 s (at the default step delay), each band's color in turn, with a cyan `SIM`
   strip; the Expert preset's target plays its out-of-range chime once on the way out. At the end
   the panel closes and Sim mode unticks. `/rm sim status`, `/rm sim pause`, `/rm sim resume` and
   `/rm sim stop` answer in chat. Result: PASS (owner, 2026-11-24, both clients)
@@ -294,6 +294,11 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   unlock` then `/rm lock` → its stand-in fades out with the other containers instead of vanishing at
   once. Put the durations back. **Fail:** a display fading out bare, a strip left on a live display,
   or the stand-in vanishing at once or popping back. Result: pass (owner-marked 2026-12-17)
+- **MODES-18. The simulation's pace (settings review 2026-12-30, D-3).** General → **Simulator**, the
+  tab after Master controls → **Simulation step delay (seconds)** reads 1. `/rm sim` → a step a second.
+  While it runs, set the slider to 0.2 → the sweep runs fast from the next step; to 5 → it waits five
+  seconds between steps. The header **Defaults** puts it back to 1. **Fail:** a change that waits for
+  the next sweep, or the row on another tab. Result:
 
 ## Combat
 
@@ -1396,7 +1401,7 @@ The window fade (LibKa0s#98, LibKa0s v1.134.0; Ka0sAddonsCommonTasks
 options-ui-§24). The default is 0.2 s each way: a fade is a short ramp, not a blink. For a slow look
 set both durations to 1.0 first, and put them back after.
 
-- **FADE-1. The Window tab.** General → **Window** is the second tab, after Master controls and
+- **FADE-1. The Window tab.** General → **Window** is the third tab, after Simulator and
   before Presets and Skin. It holds **Fade windows and displays** (ticked), **Fade-in duration (s)**
   and **Fade-out duration (s)** (sliders at 0.2, 0 to 1 in 0.05 steps), with no heading. Untick the box
   → both sliders gray; tick it again → they wake. `/rm set general.fadeIn 0.6`, `/reload` → the slider
@@ -1536,6 +1541,7 @@ set both durations to 1.0 first, and put them back after.
 | CONT-25, CONT-26 | the settings review (`docs/settings/2026-12-30/`, D-7 to D-14; the pre-release run), 2026-12-31 | the grayed rows under each switch, the style tiles gray with the dot off, the hidden Hide with no unit and Band tint opacity, and the tooltips' defaults have not been seen in a client yet, on either client |
 | DRAW-14 | the settings review (`docs/settings/2026-12-30/`, D-1; the pre-release run), 2026-12-31 | the spell chips' own Spacing slider has not been seen in a client yet, on either client |
 | SOUND-3 | the settings review (`docs/settings/2026-12-30/`, D-2; the pre-release run), 2026-12-31 | the two timing sliders have not been seen, nor other timings heard, in a client yet, on either client |
+| MODES-18 | the settings review (`docs/settings/2026-12-30/`, D-3; the pre-release run), 2026-12-31 | the Simulator tab and a sweep at another pace have not been seen in a client yet, on either client |
 
 ## Release load check
 

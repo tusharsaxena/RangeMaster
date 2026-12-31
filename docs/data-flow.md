@@ -426,8 +426,8 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   fade (TS-2). Disabling or deleting the container, and the stand-down, still park it at once. The ticker, the memo, `RANGE_UPDATED` and the render are the live
   ones.
 - **Sim mode** (`modules/Sim.lua`): a LibKa0s-Sim-1.0 session on an empty seam (it simulates no
-  client read), one scenario `sweep`: 0, 5, 7, 10, … 50, … 10, 7, 5, 0 yd, one step a second, then
-  the step that ends it. The 7 yd step (`Sim.EXTRA_YD`) draws a 5–8 band the 5 yd steps jump (the
+  client read), one scenario `sweep`: 0, 5, 7, 10, … 50, … 10, 7, 5, 0 yd, one step every
+  `general.simStepDelay` seconds (1 by default), then the step that ends it. The 7 yd step (`Sim.EXTRA_YD`) draws a 5–8 band the 5 yd steps jump (the
   Forever Hunter's DEAD, the Warrior's CLOSE); it is fixed, so the sweep is the same on every run,
   client and character. The step before the end, *Range unknown*, makes the fake range answer
   `unknown` and every chip and band rule no answer, so each container draws its set's unknown label

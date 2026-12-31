@@ -14,7 +14,7 @@ keeps this addon's own rule and acts in combat.
 | Page | Covers |
 |---|---|
 | Ka0s Range Master (landing) | The logo, the TOC Notes line and the slash command list (`settings/About.lua`) |
-| General | Master controls, the window fade, the presets and the skin, as the tabs Master controls, Window, Presets and Skin (`settings/General.lua`, `settings/Presets.lua`) |
+| General | Master controls, the simulation's pace, the window fade, the presets and the skin, as the tabs Master controls, Simulator, Window, Presets and Skin (`settings/General.lua`, `settings/Presets.lua`) |
 | Containers | One range container at a time: a banner picker with New container, and a nav rail of two entries: General, Display (`settings/Containers.lua`, `settings/Containers_Display.lua`) |
 | Band sets | One band set at a time, or a shipped preset viewed read-only: a header with the grouped picker, New…, Duplicate, Copy bands from… and Delete…, the origin line under it, the General tab and the Bands editor (`settings/BandSets.lua`); the New, Copy bands from and Restore dialogs (`settings/BandSetDialogs.lua`) |
 | Profiles | AceDB profiles: switch, copy, delete, reset (`settings/Profiles.lua`) |
@@ -44,12 +44,21 @@ Composed by `H.MasterControls` from one declaration; the words and the order are
 | Reset position (button) | — | `NS.ResetPositions`, the same handler as `/rm resetposition`: every screen container back at its new-container point |
 | Reset all settings (button) | — | confirms, then `NS.Helpers.RestoreAllDefaults`, the same as `/rm resetall` |
 
-The header **Defaults** button is a page reset, not the global one: it restores every Master controls, Window and Skin row on this profile except the minimap row, and keeps the containers, the band sets and the other profiles. Its tooltip says so (options-ui-§12, §13); **Reset all settings** above is the global reset.
+The header **Defaults** button is a page reset, not the global one: it restores every Master controls, Simulator, Window and Skin row on this profile except the minimap row, and keeps the containers, the band sets and the other profiles. Its tooltip says so (options-ui-§12, §13); **Reset all settings** above is the global reset.
+
+### Simulator
+
+One row, the second tab: Master controls and Window are the library's blocks and take no row of an addon's
+(options-ui-§13, §21).
+
+| Row | Schema key | Behavior |
+|---|---|---|
+| Simulation step delay (seconds) | `general.simStepDelay` | 0.2 to 5 in 0.1 steps, default 1; how long `/rm sim` waits before the next step, taken by the step after a change (`NS.Sim.StepDelay`) |
 
 ### Window
 
 The window fade (options-ui-§24; LibKa0s#98, LibKa0s v1.134.0) and Tool window scale (LibKa0s#167,
-v1.148.0), the second tab: four rows composed by the library's `O.FadeRows{ base = "general", toolScale = { windows, masterScale } }`, in its
+v1.148.0), the third tab: four rows composed by the library's `O.FadeRows{ base = "general", toolScale = { windows, masterScale } }`, in its
 words, stored on the profile. The scale row's tooltip names the windows `settings/General.lua`'s `TOOL_SCALE` lists (LibKa0s#179):
 "Scales this addon's debug console, copy, simulator, performance and skin picker windows. Separate from Master scale."
 

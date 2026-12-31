@@ -761,8 +761,9 @@ Total.
 - modes: Test mode draws its placeholder band on a set of band rules
 - modes: test_no_real_name — Test mode, an unlock and a whole Sim sweep never draw the player's name
 
-### test_sim_start_panel.lua (8)
+### test_sim_start_panel.lua (9)
 
+- sim: the step delay is General > Simulator's, 1 second by default, and reaches the next step
 - sim panel: its title is the bare name and the mode word (standalone-windows, Title text)
 - sim start panel: a bare /rm sim shows the step panel, pinned
 - sim start panel: /rm sim on shows the step panel, pinned
@@ -804,7 +805,7 @@ Total.
 - the General page registered a real Blizzard subcategory at build time
 - first OnShow builds the General Defaults button, with the collection's reset tooltip
 - the General page's Defaults tooltip says what the page reset restores and keeps (options-ui-§12, §13)
-- the General page draws Master controls first, then Window, Presets, and the Skin tab last
+- the General page draws Master controls first, then Simulator, Window, Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
 ### test_settings_containers.lua (27)
@@ -975,7 +976,7 @@ Total.
 ### test_fade.lua (22)
 
 - fade: the General page's Window tab carries the library's fade rows, on the profile at 0.2 s
-- fade: the Window tab is the strip's second, after Master controls and before the host tabs
+- fade: the Window tab is the strip's third, after Master controls and Simulator and before the host tabs
 - window tab: SETTINGS:move:general/window — Fade windows and displays leads, then the durations, then the scale
 - fade: the addon registers its profile with the fader, read at every show and hide
 - fade: /rm set general.fadeOut writes the profile, and holds it within the slider's 0 to 1 s
@@ -1304,7 +1305,7 @@ Total.
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
 | test_modes.lua | 35 |
-| test_sim_start_panel.lua | 8 |
+| test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
@@ -1342,4 +1343,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1040** |
+| **Total** | **1041** |

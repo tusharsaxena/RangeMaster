@@ -32,6 +32,7 @@ Two globals, both declared in `RangeMaster.toc` and `.luacheckrc`:
 | `general.fadeIn` | `0.2` | Fade-in duration (s) | 0–1 in 0.05 steps; 0 is no fade |
 | `general.fadeOut` | `0.2` | Fade-out duration (s) | 0–1 in 0.05 steps; 0 is no fade |
 | `general.toolScale` | `1` | Tool window scale | 0.5–2 in 0.05 steps (LibKa0s#167, v1.148.0); the size of the library's own windows, resized at once when it changes |
+| `general.simStepDelay` | `1` | Simulation step delay (seconds) | 0.2–5 in 0.1 steps (General > Simulator); read at each step of a sweep (`NS.Sim.StepDelay`) |
 
 ## The registries (`db.profile`, not AceDB defaults)
 

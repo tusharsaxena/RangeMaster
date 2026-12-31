@@ -1,8 +1,8 @@
 local _, NS = ...
--- settings/General.lua — the General page: the Master controls tab, the Window tab, the Presets tab
--- and the Skin tab.
+-- settings/General.lua — the General page: the Master controls tab, the Simulator tab, the Window
+-- tab, the Presets tab and the Skin tab.
 --
---     [ Master controls ][ Window ][ Presets ][ Skin ]
+--     [ Master controls ][ Simulator ][ Window ][ Presets ][ Skin ]
 --
 --     Master controls  [Enable Range Master]  [General visibility]
 --                      [Master scale]         [Master opacity]
@@ -119,6 +119,19 @@ end
 
 NS.RegisterSchemaRows(masterRows)
 
+-- ── General > Simulator ─────────────────────────────────────────────────────────────────────
+--
+-- One row, in a tab of its own: Master controls and Window are the library's and take no row of an
+-- addon's (options-ui-§13, §21 *Shared family names*). modules/Sim.lua reads it at each step, so it
+-- needs no reaction (docs/settings/2026-12-30/, D-3).
+local SIM_TIP = L["Paces /rm sim: how long to wait before the next step."]
+NS.RegisterSchemaRows({
+    { path = "general.simStepDelay", page = "general", group = L["Simulator"], order = 10, type = "number",
+      min = 0.2, max = 5, step = 0.1, default = defaults.general.simStepDelay,
+      label = L["Simulation step delay (seconds)"], desc = SIM_TIP, defaultAfter = SIM_TIP,
+      onChange = function() end },
+})
+
 -- ── General > Window ────────────────────────────────────────────────────────────────────────
 --
 -- The window fade (options-ui-§24; LibKa0s#98, LibKa0s v1.134.0): Fade windows and displays, and the
@@ -128,7 +141,7 @@ NS.RegisterSchemaRows(masterRows)
 -- row, Tool window scale (LibKa0s#167, v1.148.0), sizes the library's own windows and carries the
 -- library's onChange, which resizes the open ones: the loop below keeps it. `owner` is the
 -- instance's (the descriptor's addonName), so the two sliders gray while the fade is off. A
--- schema-drawn tab, so it follows Master controls and comes before the host tabs, Presets and Skin
+-- schema-drawn tab, so it follows Master controls and Simulator and comes before the host tabs, Presets and Skin
 -- (options-ui-§24).
 --
 -- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens and
@@ -234,7 +247,7 @@ local function build(mainCategory)
         defaultsButton  = true,
         -- A page reset, not the global one (options-ui-§12: ResetAllTooltip is for a Defaults that
         -- IS the global reset); Reset all settings on Master controls is that act.
-        defaultsTooltip = L["Restore every Master controls, Window and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."],
+        defaultsTooltip = L["Restore every Master controls, Simulator, Window and Skin setting on this profile to its default. The minimap button, your containers, your band sets and your other profiles are kept."],
     })
     -- Parked, not wired: the Defaults button is built on first OnShow (EnsureDefaultsButton).
     ctx.panel.defaultsOnClick = function()
@@ -253,7 +266,7 @@ local function build(mainCategory)
         if NS.__generalTab then
             c.activeTab, NS.__generalTab = NS.__generalTab, nil
         end
-        -- Master controls, Window, the Presets tab (settings/Presets.lua, placed before the Skin tab),
+        -- Master controls, Simulator, Window, the Presets tab (settings/Presets.lua, placed before the Skin tab),
         -- the Skin tab last (skinning-§3, options-ui-§24).
         H.RenderTabbedSchema(c, "general", { [H.MASTER_GROUP] = masterTail }, nil,
             { tabs = { NS.PRESETS_TAB, SKIN_TAB } })

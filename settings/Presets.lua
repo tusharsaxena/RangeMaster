@@ -135,7 +135,8 @@ local function renderTab(ctx)
 end
 
 -- A host tab (options-ui-§13): presets are acts, not settings, so the tab holds no row and the
--- page's Defaults does not reach it. Placed after the schema-drawn tabs (Master controls, Window) and
+-- page's Defaults does not reach it. Placed after the schema-drawn tabs (Master controls, Simulator, Window)
+-- and
 -- before the Skin tab, keyed "Appearance" (`before`: a host tab otherwise lands after the Skin tab,
 -- which takes its group's place among the schema-drawn ones; skinning-§3 keeps Skin last).
 NS.PRESETS_TAB = {

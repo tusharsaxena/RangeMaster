@@ -39,8 +39,9 @@ NS.defaults.profile = {
     -- The window fade (General > Window, options-ui-§24; LibKa0s#98, LibKa0s v1.134.0): how this
     -- addon's windows and range displays fade in and out. LibKa0s-Widgets-1.0's FADE_DEFAULTS (on,
     -- 0.2 s, 0.2 s); new keys with defaults, so no schema step. `toolScale` (Tool window scale,
-    -- LibKa0s#167) is the scale of the library's own windows, on the same terms.
-    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1 },
+    -- LibKa0s#167) is the scale of the library's own windows, on the same terms. `simStepDelay`: the
+    -- seconds between two steps of a simulation (General > Simulator, modules/Sim.lua).
+    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1, simStepDelay = 1 },
 }
 
 NS.defaults.global = {

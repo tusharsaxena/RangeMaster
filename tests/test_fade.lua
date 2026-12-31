@@ -58,9 +58,9 @@ test("fade: the General page's Window tab carries the library's fade rows, on th
   assertEqual(rows[2].min .. "/" .. rows[2].max .. "/" .. rows[2].step, "0/1/0.05", "0 to 1 s in 0.05 s steps")
 end)
 
-test("fade: the Window tab is the strip's second, after Master controls and before the host tabs", function()
+test("fade: the Window tab is the strip's third, after Master controls and Simulator and before the host tabs", function()
   -- red under: the rows filed under another group, or PRESETS_TAB without `before` (the strip read
-  -- Master controls, Window, Skin, Presets: options-ui-§24 puts Window before the host tabs and
+  -- Master controls, Simulator, Window, Skin, Presets: options-ui-§24 puts Window before the host tabs and
   -- skinning-§3 keeps Skin last).
   local panel = M.__subcategories["General"]
   -- On screen first, as the client shows a page before its OnShow: SelectTab re-renders only a shown
@@ -77,8 +77,8 @@ test("fade: the Window tab is the strip's second, after Master controls and befo
   end
   local order = {}
   for i, b in ipairs(tabs) do order[i] = tostring(b.__ka0sTabTipLabel) end
-  assertEqual(table.concat(order, ","), "Master controls,Window,Presets,Skin", "the strip's order")
-  assertFalse(tabs[2].__enabled, "the selected tab is the second")
+  assertEqual(table.concat(order, ","), "Master controls,Simulator,Window,Presets,Skin", "the strip's order")
+  assertFalse(tabs[3].__enabled, "the selected tab is the third")
   local labels = {}
   local function walk(w)
     for _, child in ipairs(w.children or {}) do
