@@ -147,7 +147,7 @@ function addon:RegisterLifecycleEvents()
     for _, pair in ipairs(LIFECYCLE_EVENTS) do
         if not pair.ifValid or NS.Compat.IsEventValid(pair[1]) then
             if not NS.SafeRegisterEvent(self, pair[1], pair[2], NS.State.rejectedEvents) then
-                NS.DebugOnce("rejected:" .. pair[1], "Events", "rejected %s", pair[1])
+                NS.DebugOnce(pair[1], "Events", "rejected %s", pair[1])
             end
         end
     end
@@ -348,7 +348,7 @@ local function setMode(mode, on, why)
         end
     end
     NS.State[field] = on
-    NS.Debug("Mode", "%s %s (%s)", mode, on and "on" or "off", tostring(why or "?"))
+    NS.Debug("Mode", "%s %s (%s)", mode, on and "on" or "off", why or "?")
     NS.bus:SendMessage(NS.MSG.MODE_CHANGED, mode, on, why)
     if NS.RefreshOptionsPanel then NS.RefreshOptionsPanel() end
     return true
@@ -482,5 +482,5 @@ function NS.OnProfileCopied(source)
     if NS.HidePresetPicker then NS.HidePresetPicker(true) end
     -- The source's containers and band sets came across with their ids, so the picks come too.
     if NS.BandSetChoice then NS.BandSetChoice.CopyProfile(source, currentProfile()) end
-    adoptProfile("Set", "copied profile '%s' -> '%s'", tostring(source or "?"), currentProfile())
+    adoptProfile("Set", "copied profile '%s' -> '%s'", source or "?", currentProfile())
 end

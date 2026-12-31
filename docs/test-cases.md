@@ -641,6 +641,19 @@ Total.
 - debug acts: a display made, moved or deleted by hand keeps its line, Reset position has one
 - debug acts: a deleted profile is one line
 
+### test_debug_anchors.lua (5)
+
+- debug anchors: a display on its unit's plate says no plate, on it, and refused, each once
+- debug anchors: a container on every plate says its first refusal alone, and nothing for plates in and out
+- debug anchors: the drag strip's close mark writes the switch it made
+- debug anchors: work a fight held says that it ran, and a fight that held nothing says nothing
+- debug anchors: with logging off no key is joined and no frame name is looked up for a line
+
+### test_debug_cost.lua (2)
+
+- debug cost: no debug call works for its arguments before the check that logging is on
+- debug cost: the scan is falsifiable
+
 ### test_slash.lua (19)
 
 - NS.Print survives AceConsole's embed and stays the [RM]-prefixed printer
@@ -1329,6 +1342,8 @@ Total.
 | test_debug_displays.lua | 8 |
 | test_debug_login.lua | 6 |
 | test_debug_acts.lua | 6 |
+| test_debug_anchors.lua | 5 |
+| test_debug_cost.lua | 2 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
 | test_perf.lua | 20 |
@@ -1375,4 +1390,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1061** |
+| **Total** | **1068** |

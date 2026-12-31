@@ -232,7 +232,7 @@ end
 
 local function say(line)
     if chatty then return NS.Print(line) end
-    NS.Debug("Sim", "%s", tostring(line))
+    NS.Debug("Sim", "%s", line)
 end
 
 if Lib then

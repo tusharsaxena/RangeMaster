@@ -257,7 +257,7 @@ function Choice.Assign(setId)
     t[name] = setId
     local released = before ~= setId and releasePins(before) or 0
     NS.Debug("BandSets", "band set %s assigned to this character on profile %s (%d pick(s) on %s released)",
-        tostring(setId), name, released, tostring(before))
+        setId, name, released, before)
     if NS.CM and NS.CM.RequestApply then NS.CM.RequestApply() end
     return true, released
 end
@@ -390,7 +390,7 @@ function Choice.Set(cid, field, setId)
     local e = type(t[cid]) == "table" and t[cid] or {}
     if key == "friendly" and setId == nil then e.friendly = false else e[key] = setId end
     t[cid] = not isEmpty(e) and e or nil
-    NS.Debug("BandSets", "%s for container %s on this character: %s", field, cid, tostring(setId))
+    NS.Debug("BandSets", "%s for container %s on this character: %s", field, cid, setId or "none")
     NS.CM.RequestApply()
     return true
 end

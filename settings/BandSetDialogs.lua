@@ -372,7 +372,7 @@ function NS.UndoBandSets()
     now.bandSets[u.id] = was
     if not NS.BandSets.RestoreSnapshot(now) then return false end
     undo = nil
-    NS.Debug("BandSets", "undo: set %s put back", tostring(u.id))
+    NS.Debug("BandSets", "undo: set %s put back", u.id)
     NS.ShowBandSet(u.id)
     printf(L["Undone: '%s' is back as it was."], NS.BandSets.Get(u.id).name)
     return true
@@ -517,7 +517,7 @@ local function copyBands(st)
         return print(L["Nothing was copied: the band set or its source is gone."])
     end
     remember(snap, st.into)
-    NS.Debug("BandSets", "copied %s into %s", tostring(st.from), tostring(st.into))
+    NS.Debug("BandSets", "copied %s into %s", st.from, st.into)
     hide()
     NS.ShowBandSet(st.into)
     printf(L["Copied the bands of '%s' into '%s'. /rm bands undo puts them back."], src.name, into.name)
@@ -614,7 +614,7 @@ local function restore(id, st, name)
         return print(L["Nothing was restored: the band set or its preset is gone."])
     end
     remember(snap, id)
-    NS.Debug("BandSets", "restored set %s (keep sounds %s)", tostring(id), tostring(st.keep))
+    NS.Debug("BandSets", "restored set %s (keep sounds %s)", id, st.keep and true or false)
     hide()
     NS.ShowBandSet(id)
     printf(L["Restored '%s' to the %s preset. /rm bands undo puts it back."], NS.BandSets.Get(id).name, name)

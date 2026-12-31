@@ -99,7 +99,7 @@ function FP.Cancel(why)
     if not FP.IsActive() then return end
     local cb = onCancel
     stop()                                 -- drops onPick and onCancel
-    NS.Debug("Anchor", "frame pick canceled (%s)", tostring(why))
+    NS.Debug("Anchor", "frame pick canceled (%s)", why)
     if cb then cb() end
 end
 

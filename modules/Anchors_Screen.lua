@@ -159,6 +159,7 @@ local function disable(inst)
     local id, c = inst.id, inst.container
     if not (id and c) then return end
     if NS.CM.SetField(id, "enabled", false) then
+        NS.Debug("Containers", "%s enabled = false (drag strip)", id)
         NS.Printf(L["%s disabled. Turn it back on with Enable on the Containers page."], c.name or "")
     end
 end

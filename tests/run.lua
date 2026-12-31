@@ -328,6 +328,8 @@ Kit.run{
     "test_debug_displays",
     "test_debug_login",
     "test_debug_acts",
+    "test_debug_anchors",
+    "test_debug_cost",
     "test_slash",
     "test_slashgate",
     "test_perf",

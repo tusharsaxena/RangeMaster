@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1061%2F1061_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1068%2F1068_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2505/609/rangemaster-showcase-webp.webp)
 

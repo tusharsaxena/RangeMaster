@@ -27,7 +27,7 @@ What the addon logs, one gated line each:
 | `[Sim]` | `modules/Sim.lua` | the LibKa0s-Sim session's own lines (start, step, stop and its reason) |
 | `[Combat]` | `core/RangeMaster.lua` | the combat edge |
 | `[World]` | `core/RangeMaster.lua` | the world entry |
-| `[Containers]` | `modules/ContainerManager.lua` | a container created, moved, deleted, duplicated or copied onto by hand (a preset, its undo and Reset position say one line for all of them), and an apply held for combat |
+| `[Containers]` | `modules/ContainerManager.lua`, `modules/Anchors_Screen.lua`, `modules/Container.lua` | a container created, moved, deleted, duplicated or copied onto by hand (a preset, its undo and Reset position say one line for all of them), an apply held for combat and its running once the fight ends, and a display switched off by its drag strip's close mark |
 | `[Range]` | `modules/Range.lua` | the spells each range role asks, for the class and spec: as logging turns on, and when a rebuild chose others; and a spell change that waits while the addon is switched off |
 | `[Range]` | `modules/Trace.lua` | a display shows another band: the band, the bracket, the band set and what picked it (a spell in or out of range, too close, or the yards), or why it is unknown or has no unit |
 | `[Visibility]` | `modules/Trace.lua` | a display is hidden, with the rule that did it, or shown again |
@@ -35,7 +35,8 @@ What the addon logs, one gated line each:
 | `[BandSets]` | `modules/BandSets.lua` | each edit of a band set with no settings path: a band's edge, label, color, rule or sound (`set 2 'Yours': band 1 to = 6`), a band added or removed, a set duplicated or deleted with how many displays moved, and each of these refused. A color dragged through its picker is one line, a second after the last change |
 | `[Presets]` | `modules/Presets.lua`, `settings/Presets.lua` | a preset applied, an undo (or the slot dropped by a profile change), the first-run picker shown and marked seen |
 | `[Position]` | `core/RangeMaster.lua` | Reset position, with how many displays moved |
-| `[Anchor]` | `modules/Anchors_Frame.lua`, `modules/FramePicker.lua` | a unit-frame anchor held for combat, a frame missing (the container hidden until it appears) or found, and each frame pick started, refused, picked or canceled |
+| `[Anchor]` | `modules/Anchors_Nameplate.lua` | a display on its unit's own nameplate: no plate, on it, or refused by the client, each when it changes; a container on every plate, the first refusal alone |
+| `[Anchor]` | `modules/Anchors_Frame.lua`, `modules/FramePicker.lua` | a unit-frame anchor held for combat, how many ran when it ended, a frame missing (the container hidden until it appears) or found, and each frame pick started, refused, picked or canceled |
 | `[Bus]` | `core/Bus.lua` | a subscription the stand-up could not restore |
 | `[Events]` | `core/RangeMaster.lua` | each event the client refused, once a session |
 | `[Migrate]` | `core/Database.lua` | a settings upgrade, one line for all its steps (`v3 -> v6 (3 steps)`), and a step that failed, with its error |

@@ -17,10 +17,10 @@ with these ids.
 | DC-4 | `DEBUG:missing:core/Database.lua:climbLadder` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_login.lua` | DIAG-9 | `DC-3 + DC-4 + DC-6` |
 | DC-5 | `DEBUG:missing:modules/BandSets.lua:announce` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_acts.lua` | DIAG-10 | `DC-5 + DC-15 + DC-18` |
 | DC-6 | `DEBUG:missing:modules/BandSetChoice.lua:EnsureAssigned` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_login.lua` | DIAG-9 | `DC-3 + DC-4 + DC-6` |
-| DC-7 | `DEBUG:missing:modules/Anchors_Nameplate.lua:placeOn` | yes | | | | |
-| DC-8 | `DEBUG:missing:modules/Anchors_Screen.lua:disable` | yes | | | | |
-| DC-9 | `DEBUG:unsafe:core/RangeMaster.lua:setMode` | yes | | | | |
-| DC-10 | `DEBUG:missing:modules/ContainerManager.lua:FlushPending` | no | | | | |
+| DC-7 | `DEBUG:missing:modules/Anchors_Nameplate.lua:placeOn` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_anchors.lua` | DIAG-11 | `DC-7 + DC-8 + DC-9 + DC-10` |
+| DC-8 | `DEBUG:missing:modules/Anchors_Screen.lua:disable` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_anchors.lua` | DIAG-11 | `DC-7 + DC-8 + DC-9 + DC-10` |
+| DC-9 | `DEBUG:unsafe:core/RangeMaster.lua:setMode` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_cost.lua` | none: nothing to see | `DC-7 + DC-8 + DC-9 + DC-10` |
+| DC-10 | `DEBUG:missing:modules/ContainerManager.lua:FlushPending` | no | yes, as recommended (2026-12-31) | `tests/test_debug_anchors.lua` | DIAG-11 | `DC-7 + DC-8 + DC-9 + DC-10` |
 | DC-11 | `DEBUG:missing:diagnostics:displays` | no | | | | |
 | DC-12 | `DEBUG:missing:diagnostics:bandsets` | no | | | | |
 | DC-13 | `DEBUG:missing:settings/Presets.lua:MaybeShowPresetPicker` | no | | | | |

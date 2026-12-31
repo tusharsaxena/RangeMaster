@@ -107,8 +107,10 @@ function CM.FlushPending(edge)
         end
         return false
     end
+    local held = heldTraced
     pending, heldTraced = false, false
     NS.bus:SendMessage(NS.MSG.CONTAINERS_CHANGED)
+    if held and NS.State.debug then NS.Debug("Containers", "held apply done: %s container(s)", #CM.List()) end
     return true
 end
 
@@ -131,6 +133,9 @@ function CM.StandDown()
         flushTimer = nil
     end
 end
+
+--- Whether an apply is owed (it waits for the next frame, or for the end of a fight).
+function CM.ApplyOwed() return pending end
 
 --- The stand-up: one apply of every container as the settings are now.
 function CM.StandUp()

@@ -101,15 +101,20 @@ function H.points(frame, fn)
   return calls
 end
 
---- Capture NS.Debug lines while `fn` runs (the sink stays quiet); answers them as "[tag] text".
+--- Capture NS.Debug lines while `fn` runs as with logging on (the sink stays quiet, and turns each
+--- argument into text as the console does); answers them as "[tag] text".
 function H.debugLines(fn)
-  local lines, real = {}, NS.Debug
+  local lines, real, was = {}, NS.Debug, NS.State.debug
   NS.Debug = function(tag, fmt, ...)
-    local ok, text = pcall(string.format, fmt, ...)
+    local args = {}
+    for i = 1, select("#", ...) do args[i] = NS.SafeToString((select(i, ...))) end
+    local ok, text = pcall(string.format, fmt, unpack(args))
     lines[#lines + 1] = "[" .. tostring(tag) .. "] " .. (ok and text or tostring(fmt))
   end
+  NS.State.debug = true
   local ok, err = pcall(fn)
-  NS.Debug = real
+  NS.Debug, NS.State.debug = real, was
+  NS.Trace.Rearm()
   if not ok then error(err, 0) end
   return lines
 end
