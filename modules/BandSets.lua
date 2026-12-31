@@ -784,6 +784,14 @@ local function reassign(id, target, named)
     return n
 end
 
+--- Take set `id` out of profile `p`: the set and its place in the order.
+local function drop(p, id)
+    p.bandSets[id] = nil
+    for i = #p.bandSetOrder, 1, -1 do
+        if p.bandSetOrder[i] == id then table.remove(p.bandSetOrder, i) end
+    end
+end
+
 --- Delete set `id`; the containers on it move to `reassignTo` when that names another set, else to
 --- the default. Refuses an unknown id and the last set.
 function BandSets.Delete(id, reassignTo)
@@ -793,10 +801,7 @@ function BandSets.Delete(id, reassignTo)
         NS.Debug("BandSets", "delete %s refused: %s", id, set and "the last set" or "no such set")
         return false
     end
-    p.bandSets[id] = nil
-    for i = #p.bandSetOrder, 1, -1 do
-        if p.bandSetOrder[i] == id then table.remove(p.bandSetOrder, i) end
-    end
+    drop(p, id)
     local named = reassignTo ~= nil and reassignTo ~= id and p.bandSets[reassignTo] ~= nil
     local target = named and reassignTo or defaultIdOf(p)
     local moved = reassign(id, target, named)
