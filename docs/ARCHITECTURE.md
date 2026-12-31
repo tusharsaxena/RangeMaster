@@ -68,7 +68,7 @@ the stand-down latch, the database and the AceAddon entry (`core/RangeMaster.lua
 the AceDB defaults, the templates and the data tables; `modules/` the band sets, the range engine
 and its ticker, the container registry and presets, the renderer with its style and element files,
 and the diagnostics sections; `settings/` the schema runtime, the slash
-descriptor, the options descriptor and the pages (General with its Simulator, Window and Presets tabs, Containers with
+descriptor, the options descriptor and the pages (General with its Simulator, Window, Presets and Skin tabs, Containers with
 its rail entries General and Display, Band sets, Profiles).
 
 ### Per-client features
