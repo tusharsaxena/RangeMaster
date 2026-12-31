@@ -944,6 +944,21 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "STD:docs/superpowers/plans/2026-11-19-dynamic-bands.md:options-ui-§",
+      "asked_by": "standard",
+      "apply_in": "standard",
+      "kind": "docs",
+      "question": "The dynamic-bands plan cites \"options-ui-§ refresh rule\" with no section number; which section should it name?",
+      "evidence": "docs/superpowers/plans/2026-11-19-dynamic-bands.md:225",
+      "before": "refreshers (options-ui-§ refresh rule)",
+      "recommendation": "Name options-ui-§11 (Panel refresh: in place, on-screen only), the section whose title and rules match; options-ui has §1 to §36. It changes one citation in an executed plan and nothing a player sees.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
