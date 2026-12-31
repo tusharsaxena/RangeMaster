@@ -16,7 +16,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PANEL-1..8 | Panel | the landing page, General's five tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0, what each window title says, the Window tab's order |
 | PROFILE-1..4 | Profiles | the Profiles page, `/rm profile`, a profile's own containers, unsaved text forgotten |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..18 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace |
+| MODES-1..19 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace, its sounds at that pace |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
 | DIAG-1..13 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes, the login's lines waiting for logging, one line for each edit and bulk act, the anchors' lines, the report's displays and band sets, refusals and held windows |
 | PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
@@ -299,6 +299,14 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   While it runs, set the slider to 0.2 → the sweep runs fast from the next step; to 5 → it waits five
   seconds between steps. The header **Defaults** puts it back to 1. **Fail:** a change that waits for
   the next sweep, or the row on another tab. Result:
+- **MODES-19. A sweep's sounds at its pace (test-sim re-look 2026-12-31, TS-1).** Give all five bands of a
+  Melee / Ranged set a sound and put a Target container on it, with **Play band sounds** ticked, Sound
+  delay 0.2 and Sound interval 1. General → **Simulator** → **Simulation step delay (seconds)** to 2,
+  `/rm sim` → eight sounds, one at each band entered after the first, none on `Range unknown`. Back to
+  1 → count them again and write the number down: a step and the interval are both one second here.
+  At 0.2 → fewer than eight, never two within a second. At 0.2 with Sound delay and Sound interval both
+  0 → eight again, fast. **Fail:** fewer than eight at a step delay of 2, a sound on `Range unknown`, or
+  a count that ignores the two sound sliders. Result:
 
 ## Combat
 
@@ -1593,6 +1601,7 @@ set both durations to 1.0 first, and put them back after.
 | DRAW-14 | the settings review (`docs/settings/2026-12-30/`, D-1; the pre-release run), 2026-12-31 | the spell chips' own Spacing slider has not been seen in a client yet, on either client |
 | SOUND-3 | the settings review (`docs/settings/2026-12-30/`, D-2; the pre-release run), 2026-12-31 | the two timing sliders have not been seen, nor other timings heard, in a client yet, on either client |
 | MODES-18 | the settings review (`docs/settings/2026-12-30/`, D-3; the pre-release run), 2026-12-31 | the Simulator tab and a sweep at another pace have not been seen in a client yet, on either client |
+| MODES-19 | the test-sim re-look (`docs/test-sim/2026-12-31/`, TS-1; the pre-release run), 2026-12-31 | a sweep's band sounds have not been counted at any pace in a client yet, on either client: whether the default pace, whose step equals the sound interval, plays every one |
 | DIAG-8 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-1 and DC-2; the pre-release run), 2026-12-31 | the band, shown and hidden lines have not been seen in a client yet, on either client: how often they come while walking, and whether a range the client keeps back reads as one |
 | DIAG-9 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-3, DC-4 and DC-6; the pre-release run), 2026-12-31 | the login's held lines and the spells line have not been seen in a client yet, on either client: whether the spec is known by the time logging starts, and whether the spells named are the character's own |
 | DIAG-10 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-5, DC-15 and DC-18; the pre-release run), 2026-12-31 | the band set edits' lines, the color picker's one line and the single line of a preset or a reset have not been seen in a client yet, on either client |

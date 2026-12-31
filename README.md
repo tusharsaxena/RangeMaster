@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1078%2F1078_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1079%2F1079_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2505/609/rangemaster-showcase-webp.webp)
 
@@ -123,7 +123,8 @@ on a unit frame stays with its frame, its handle name grayed. `/rm lock` locks t
 
 Test mode (`/rm test`, or the box on General → Master controls) fills every display with a sample
 range so you can place and style it without a target. Sim mode (`/rm sim`) walks a pretend target
-through your bands so you see every color and hear every sound, ending on an unknown range (the gray `?`). While either is on, displays carry an amber TEST or cyan SIM strip (on an unlocked
+through your bands so you see every color and hear your band sounds, ending on an unknown range (the gray `?`).
+If a sound gets skipped, slow the walk down under General → Simulator. While either is on, displays carry an amber TEST or cyan SIM strip (on an unlocked
 one, the handle name says so). Neither starts in combat, and combat ends both.
 
 `/rm skin` opens the skin picker, which sets how Range Master's windows, settings pages and displays

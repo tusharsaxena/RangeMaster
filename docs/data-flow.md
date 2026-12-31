@@ -58,7 +58,7 @@ NS.SetTestMode / NS.SetSimMode (the one writer each) ─► MODE_CHANGED (mode, 
         NS.Container.SetPreview(kind)   stand-ins for nameplates containers, strips, every
                                         instance redrawn from the source, sound state forgotten
         NS.Ticker.Refresh()             the live ticker carries the fake range from here
-sweep step (1 s) ─► the distance ─► NS.Ticker.Refresh ─► RANGE_UPDATED ─► the render above
+sweep step (general.simStepDelay) ─► the distance ─► NS.Ticker.Refresh ─► RANGE_UPDATED ─► the render above
 session ends (last step, stop, combat, stand-down) ─► OnStop ─► Refresh ─► NS.SetSimMode(false)
 ```
 
@@ -432,7 +432,8 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   client and character. The step before the end, *Range unknown*, makes the fake range answer
   `unknown` and every chip and band rule no answer, so each container draws its set's unknown label
   and color and every chip its no-answer look through the live renderer; the unknown band carries no
-  sound, and the stop clears the flag with the distance. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
+  sound, and the stop clears the flag with the distance. Band sounds are the live ones, on each container's
+  own Sound delay and Sound interval, so a pace quicker than either skips some of them. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
   distance is inside the spell's own range, and a chip `NS.Range.ChipAsks` says no to (unnamed, or not
   known) has no answer at any distance. The step panel shows for the whole session and is pinned
   while it runs by its descriptor: no window strip marks this addon's session, so `panel.close =

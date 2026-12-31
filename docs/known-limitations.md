@@ -52,7 +52,11 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
   presets do not have; a disabled addon that is enabled later is not offered it on first run.
 - Sim mode's sweep moves every container through one simulated distance; it does not simulate a
   unit's reaction, class or existence. Its one scenario walks the distance (every band, its sound and
-  the chips lighting and dimming) and ends on an unknown range. The other event-driven features have
+  the chips lighting and dimming) and ends on an unknown range. Its sounds keep each container's own
+  Sound delay and Sound interval, as live ones do: a band crossed quicker than the delay, or sooner after
+  the last sound than the interval, is silent. At the defaults a step and the interval are both one
+  second; a Simulation step delay (General > Simulator) longer than both leaves room for every sound. The
+  other event-driven features have
   no step, each for a reason (preview-mode, *Kept current at every release*, Coverage):
   - **A target change** (the re-read and the band sound's state forgotten): the sweep has one
     distance for every container and no unit identity, so a step could only fake the read.

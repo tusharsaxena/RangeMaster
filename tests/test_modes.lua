@@ -746,6 +746,52 @@ test("modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through ev
   off()
 end)
 
+test("modes: test_sim_paces_sounds — a sweep plays the band sounds its pace leaves room for, by the container's own delay and interval", function()
+  -- red under: a sweep that stops reading the step delay, or band sounds timed by anything but the
+  -- container's own Sound delay and Sound interval (test-sim re-look 2026-12-31, TS-1).
+  off()
+  --- Sounds heard over one sweep of the five Melee / Ranged bands (eight crossings) at `pace` seconds a
+  --- step, the ticker reading every 0.1 s between steps as it does live.
+  local function heardAt(pace, delay, interval)
+    local played = 0
+    withEnv(function()
+      local savedPlay, savedNow = M.PlaySoundFile, M.__now
+      M.PlaySoundFile = function() played = played + 1 return true end
+      local ok, err = pcall(function()
+        local setId = NS.BandSets.Create("Paced", "melee_ranged")
+        for i = 1, 5 do NS.BandSets.SetBandSound(setId, i, NS.Presets.OOR_SOUND) end
+        H.container("target", { bandSet = setId, sounds = { enabled = true, delay = delay, interval = interval } })
+        NS.SetByPath("general.simStepDelay", pace)
+        M.__now = 50
+        assertTrue(NS.SetSimMode(true, "test"))
+        local session = NS.Sim.Session()
+        local reads = math.floor(NS.Sim.StepDelay() * 10 + 0.5)
+        for step = 1, 60 do
+          if not session:IsActive() then break end
+          for tick = 1, reads do
+            M.__now = 50 + ((step - 1) * reads + tick) / 10
+            NS.Ticker.Refresh()
+          end
+          session:Step()
+        end
+        assertFalse(session:IsActive(), "the sweep ran to its end")
+      end)
+      M.PlaySoundFile, M.__now = savedPlay, savedNow
+      NS.db.profile.general.simStepDelay = 1
+      if not ok then error(err, 0) end
+    end)
+    off()
+    return played
+  end
+  assertEqual(heardAt(2, 0.2, 1), 8, "a slow sweep plays every crossing")
+  assertEqual(heardAt(0.2, 0, 0), 8, "so does the fastest, on a container with no delay and no interval")
+  local fast = heardAt(0.2, 0.2, 1)
+  assertTrue(fast > 0 and fast < 8, "the fastest sweep skips what comes inside the interval: " .. fast)
+  local late = heardAt(1, 2, 1)
+  assertTrue(late > 0 and late < 8, "a delay longer than the step skips a band one step wide: " .. late)
+  assertEqual(heardAt(5, 2, 1), 8, "and a slower pace brings them all back")
+end)
+
 test("modes: test_sim_shows_unknown — the sweep's last step draws the set's unknown label and color, and every chip reads no answer", function()
   -- red under: a sweep with no unknown step (the fake range always answers known, so the gray ? and
   -- a chip's no-answer look are reachable only live).
