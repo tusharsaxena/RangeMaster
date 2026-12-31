@@ -16,7 +16,7 @@ addon shares (the Ace3 addon object, AceDB with its migration runner, the LibKa0
 slash surface, the launcher, the stand-down latch and the diagnostics report), and on it the range
 engine, the band sets, the container registry and its presets, the renderer, the four anchor modes,
 the visibility and sound rules, Test mode and Sim mode, and the settings pages (General with its
-Simulator and Presets tabs, Containers, Band sets, Profiles). On top of it the spell-driven dynamic bands
+Simulator, Window, Presets and Skin tabs, Containers, Band sets, Profiles). On top of it the spell-driven dynamic bands
 (`docs/superpowers/plans/2026-11-19-dynamic-bands.md`): a band may carry a spell rule decided each
 tick by the class's anchor spells, with its yards as the fallback, and schema v2 converts every
 stored set. The owner ran the v0.1.0 in-game checks on both clients on 2026-11-24; what each later
@@ -101,10 +101,10 @@ known and usable, so an ID the client does not know is skipped.
 
 One schema row per setting, `NS.Schema`, driving the panel, the slash CLI and the resets through one
 write seam, `NS.SetByPath` (architecture-§5), on `LibKa0s-Schema-1.0` (`settings/Schema.lua`). The
-rows are the composed Master controls (`settings/General.lua`), the Skin tab's skip-render rows, the
-Containers page's `container.<field>` rows (`settings/Containers*.lua`) and the Band sets page's
-`bandSet.<field>` rows (`settings/BandSets.lua`). The full shape, every default and the migration
-path: `docs/schema.md`.
+rows are General's composed Master controls, its Simulator row, the library's Window rows and the
+Skin tab's skip-render rows (`settings/General.lua`), the Containers page's `container.<field>` rows
+(`settings/Containers*.lua`) and the Band sets page's `bandSet.<field>` rows
+(`settings/BandSets.lua`). The full shape, every default and the migration path: `docs/schema.md`.
 
 The selection-relative paths (`container.<field>`, `bandSet.<field>`) and their write route, the two
 structural registries with every runtime writer, the member shapes and the named non-setting state
