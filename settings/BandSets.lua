@@ -1,7 +1,7 @@
 local _, NS = ...
 -- settings/BandSets.lua — the Band sets page: the shared band sets every container colors by.
 --
---     header [Band set v picker      ] [New…] [Duplicate] [Copy bands from…] [Delete…]
+--     header [Band set v picker ] [New band set…] [Duplicate band set] [Copy bands from…] [Delete band set…]
 --            From the Paladin preset · modified (band 2 label)     [Restore Paladin preset…]
 --     strip  [ General ][ Bands ]
 --     General  -- Name and matching -- [Name] [Match band by]
@@ -40,7 +40,7 @@ local _, NS = ...
 -- preset VIEWED shows instead that it is read-only, with Use this preset… (the New dialog, prefilled)
 -- and Copy into a set of mine… (Copy bands from, the preset as the source). While a preset is viewed
 -- both tabs show its values with every control disabled, Duplicate, Copy bands from and Delete are
--- disabled, and `/rm set bandSet.*` is refused. The three dialogs (New…, Copy bands from…, Restore
+-- disabled, and `/rm set bandSet.*` is refused. The three dialogs (New band set…, Copy bands from…, Restore
 -- <Preset> preset…) and the Undo after a copy or a restore are settings/BandSetDialogs.lua's
 -- (NS.ShowNewBandSetDialog, NS.ShowCopyBandsDialog, NS.ShowRestoreBandSetDialog, NS.UndoBandSets);
 -- this file reaches them at click time and hands them its preset names through NS.BandSetsPage.
@@ -440,7 +440,7 @@ local function bandTail(id, i)
     return {
         { type = "string", dialogControl = "EditBox", maxLetters = 12, label = L["Label"],
           draftKey = bandDraftKey(id, i),
-          tooltip = L["The band's name, which the text label shows."],
+          tooltip = L["The band's name, which Show band label draws."],
           get = function() return setOf(id).bands[i].label end,
           set = function(v) return NS.BandSets.SetBand(id, i, "label", v) end },
         colorItem(id, i, "frameColor", L["Frame color"], L["The border and background color in this band, while Color from is Band color."]),
@@ -801,25 +801,27 @@ local function doCopyBands()
     if id then NS.ShowCopyBandsDialog({ into = id }) end
 end
 
---- The header's four acts. While a preset is viewed only New… is enabled; Delete is disabled on the
---- last set.
+--- The header's four acts. While a preset is viewed only New band set… is enabled; Delete is disabled on the
+--- last set. Each names its noun (options-ui-§21, *Acts on an instance*), and `width`, its share of the
+--- row, follows its text.
 local function headerActs()
     local viewing = NS.ViewedPreset() ~= nil
     return {
-        { text = L["New\226\128\166"], onClick = function() NS.ShowNewBandSetDialog({}) end,
+        { text = L["New band set\226\128\166"], width = 0.15, onClick = function() NS.ShowNewBandSetDialog({}) end,
           tooltip = L["Make a new band set: from a shipped preset, a copy of one of yours, or blank."] },
-        { text = L["Duplicate"], onClick = doDuplicate, disabled = viewing,
+        { text = L["Duplicate band set"], width = 0.19, onClick = doDuplicate, disabled = viewing,
           tooltip = L["Make a copy of this band set to edit."] },
-        { text = L["Copy bands from\226\128\166"], onClick = doCopyBands, disabled = viewing,
+        { text = L["Copy bands from\226\128\166"], width = 0.17, onClick = doCopyBands, disabled = viewing,
           tooltip = L["Replace this set's bands with another set's or a preset's. Its name and the containers using it stay. Asks first."] },
-        { text = L["Delete\226\128\166"], onClick = doDelete, disabled = viewing or #NS.BandSets.List() <= 1,
+        { text = L["Delete band set\226\128\166"], width = 0.17, onClick = doDelete,
+          disabled = viewing or #NS.BandSets.List() <= 1,
           tooltip = L["Delete this band set. The containers using it move to the default band set. Asks first."] },
     }
 end
 
 -- The header's one row (the picker and the acts' shares) and, under it, the origin line's.
 local HEADER_H, ORIGIN_H = 44, 32
-local PICKER_W, ACT_W = 0.35, 0.16
+local PICKER_W = 0.30   -- each act's share is beside its text (headerActs)
 -- The origin line's shares by how many acts it has: its text, then each act.
 local ORIGIN_W = { { text = 0.68, act = 0.3 }, { text = 0.58, act = 0.2 } }
 
@@ -890,7 +892,7 @@ local function buildHeader(ctx, block, value, line)
     local band = { block = block, picker = headerPicker(value), acts = {} }
     block:AddChild(band.picker)
     for i, act in ipairs(headerActs()) do
-        band.acts[i] = headerButton(act, ACT_W)
+        band.acts[i] = headerButton(act, act.width)
         block:AddChild(band.acts[i])
     end
     if line then addOrigin(band, block, line) end

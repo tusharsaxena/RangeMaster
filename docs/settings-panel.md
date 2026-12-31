@@ -5,7 +5,7 @@ Settings → AddOns → **Ka0s Range Master**, built by `LibKa0s-Options-1.0` fr
 first show (options-ui-§5). Every page but the landing page and Profiles is a tab strip
 (options-ui-§13). Opening the panel in combat is refused with a gray line, and a page shown in combat
 by the sidebar is covered by the library's lock (options-ui-§2). The four confirmations a page opens
-(Delete container…, Delete… on the Band sets header, Reset all settings, a Presets tab Apply…) refuse a
+(Delete container…, Delete band set…, Reset all settings, a Presets tab Apply…) refuse a
 Yes given after combat started through the library's `O.RefuseInCombat` (LibKa0s v1.130.0): its gray
 notice, once per combat, and nothing written. The press that opens each one is a library button, refused
 there. The same confirmation opened by `/rm delete` or `/rm preset`, or by the first-run preset window,
@@ -16,7 +16,7 @@ keeps this addon's own rule and acts in combat.
 | Ka0s Range Master (landing) | The logo, the TOC Notes line and the slash command list (`settings/About.lua`) |
 | General | Master controls, the simulation's pace, the window fade, the presets and the skin, as the tabs Master controls, Simulator, Window, Presets and Skin (`settings/General.lua`, `settings/Presets.lua`) |
 | Containers | One range container at a time: a banner picker with New container, and a nav rail of two entries: General, Display (`settings/Containers.lua`, `settings/Containers_Display.lua`) |
-| Band sets | One band set at a time, or a shipped preset viewed read-only: a header with the grouped picker, New…, Duplicate, Copy bands from… and Delete…, the origin line under it, the General tab and the Bands editor (`settings/BandSets.lua`); the New, Copy bands from and Restore dialogs (`settings/BandSetDialogs.lua`) |
+| Band sets | One band set at a time, or a shipped preset viewed read-only: a header with the grouped picker, New band set…, Duplicate band set, Copy bands from… and Delete band set…, the origin line under it, the General tab and the Bands editor (`settings/BandSets.lua`); the New, Copy bands from and Restore dialogs (`settings/BandSetDialogs.lua`) |
 | Profiles | AceDB profiles: switch, copy, delete, reset (`settings/Profiles.lua`) |
 
 Every Containers and Band sets row is selection-relative, `container.<field>` or `bandSet.<field>`
@@ -196,7 +196,7 @@ The band set manager (RangeMaster#21, `docs/superpowers/specs/2026-11-25-band-se
 
 **The header** (`O.PageHeader`, one AceGUI Flow group: `O.PageBanner` holds four acts since OptionsTabs minor 18,
 but not the origin line under them or the grouped picker) is the
-picker, then **New…**, **Duplicate**, **Copy bands from…** and **Delete…**. They act on the set whole,
+picker, then **New band set…**, **Duplicate band set**, **Copy bands from…** and **Delete band set…**. They act on the set whole,
 so they sit above the tab strip (options-ui-§14) and none is on the General tab. Delete asks first, moves
 the set's containers to the default set, and is disabled while the profile has one set.
 
@@ -238,8 +238,8 @@ A preset's value is `preset:<key>` (`NS.BandSets.PresetKeys`). Choosing one **vi
   into a set of mine…** (Copy bands from, the preset as the source and a dropdown of your sets as the
   target).
 
-**While a preset is viewed**, both tabs show its values with every control disabled, Duplicate, Copy
-bands from and Delete are disabled and New… stays enabled. Every `bandSet.*` write (`/rm set`,
+**While a preset is viewed**, both tabs show its values with every control disabled, Duplicate band set, Copy
+bands from and Delete band set are disabled and New band set… stays enabled. Every `bandSet.*` write (`/rm set`,
 `/rm reset`, the header **Defaults**) is refused with `A shipped preset is being viewed, and it is
 read-only: choose one of your band sets first (/rm bands lists them).` Choosing a set of yours, `/rm
 bands N` or a profile change ends the view.

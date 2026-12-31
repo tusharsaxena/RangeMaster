@@ -82,7 +82,7 @@ To build a display yourself, type `/rm` (or `/rm config`) to open the settings, 
 by number or name, after asking. Each display has two entries, General and Display, each with its own
 tabs:
 
-- General → General names the display and picks its unit, its band set and a Friendly band set for friendly units. It decides when the display shows (always, in or out of combat, for enemies or friends, hidden when the unit isn't there, and how faded out of combat) and whether it plays band sounds. Duplicate, delete and copy settings from another display sit at the bottom.
+- General → General names the display and picks its unit, its band set and a Friendly band set for friendly units. It decides when the display shows (always, in or out of combat, for enemies or friends, hidden when the unit isn't there, and how faded out of combat) and whether it plays band sounds, how soon and how often. Duplicate, delete and copy settings from another display sit at the bottom.
 - General → Position places it on the screen, on a unit frame, on a nameplate, or at your cursor. For a unit frame choose Blizzard, EllesmereUI, ElvUI, Shadowed Unit Frames or a frame by name, or press **Pick on screen** and point at it (`/rm pick` does the same; Enter picks, Escape cancels). On a nameplate it can sit on the plate, on its cast bar, or on the cast bar only while the unit casts.
 
 ### A display's look
@@ -104,9 +104,9 @@ dead zone between melee and your ranged spell (a WoW Forever hunter's gap before
 at each range its abilities really have, such as a paladin's 10 yard Hammer of Justice or a warrior's
 Charge. The picker at the top lists your own sets, then every class's shipped set and the general ones
 (Melee / Ranged, Caster 40, Healer). A set's General tab picks which end of a range reading matches a
-band and what an unknown range shows. A shipped set is read-only; **Use this preset…** makes your own copy. Beside the picker, **New…** starts
-a set from a shipped one, one of yours or blank, **Duplicate** copies the one shown, **Copy bands
-from…** swaps in another set's bands, and **Delete…** removes it. A set made from a shipped one marks
+band and what an unknown range shows. A shipped set is read-only; **Use this preset…** makes your own copy. Beside the picker, **New band set…** starts
+a set from a shipped one, one of yours or blank, **Duplicate band set** copies the one shown, **Copy bands
+from…** swaps in another set's bands, and **Delete band set…** removes it. A set made from a shipped one marks
 itself modified once you change it, and its Restore button (**Restore Paladin preset…** on a paladin's
 set) puts it back after showing what changes. `/rm bands undo` takes back the last copy or restore.
 

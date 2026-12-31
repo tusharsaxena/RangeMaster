@@ -27,7 +27,7 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
   No migration removes it: such a set is byte for byte the set the player gets from Shipped presets
   · General → Healer → Use this preset…, a container's friendly field pointing at it is written the
   same by a preset and by a pick made before the band set per character, and nothing records which
-  made it. The player deletes it on the Band sets page (Delete…; the containers on it fall back to
+  made it. The player deletes it on the Band sets page (Delete band set…; the containers on it fall back to
   their own set for friends).
 - A set's `origin` on a profile stored before schema v4 is a guess by name: a set still named after one
   preset (case-blind, trimmed) gets that preset, and a renamed one, or a name two presets share, gets

@@ -894,7 +894,7 @@ Total.
 - bandsets: removing a band selects its neighbor, and Add band selects the new band
 - bandsets: an edge change keeps the selected band, and a band the set lost is clamped
 - bandsets: switching band set resets the band selection to band 1
-- bandsets: the header holds the picker and New, Duplicate, Copy bands from and Delete; General has none
+- bandsets: the header holds the picker and New, Duplicate and Delete band set and Copy bands from; General has none
 - bandsets: the header is O.PageHeader's own Flow group, shown, and released one render late
 - bandsets: the header's acts reach Duplicate, Delete and the dialogs' call sites
 - bandsets: the picker lists your sets, then the class presets, then the general ones, under group rows

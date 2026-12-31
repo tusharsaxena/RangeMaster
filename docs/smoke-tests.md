@@ -25,7 +25,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
 | DRAW-1..14 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08, the gap between them |
 | CONT-1..26 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; an unsaved name kept for its container; the rows under an off switch, what the tooltips say |
-| BANDS-1..45 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; unsaved text kept for its band |
+| BANDS-1..46 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; unsaved text kept for its band; the header's acts by their full names |
 | PRESET-1..9 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker; the cards' lines and Undo with no heading |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
@@ -157,7 +157,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   press the header **Defaults** → Font outline is back to its default; `/reload` → the skin picker does
   not open. **Fail:** the Choose a skin window opening after the reload. Result: pass (owner-marked 2026-12-16)
 - **PANEL-6. Window titles and kept tab bodies (IR-R-RangeMaster, LibKa0s v1.138.0: #140, #160).**
-  Open the preset picker (`/rm preset`), a band set dialog (Band sets → New…), `/rm debug` and the sim
+  Open the preset picker (`/rm preset`), a band set dialog (Band sets → New band set…), `/rm debug` and the sim
   step panel (`/rm sim panel`) → each title is centered while it fits and never runs under the marks at
   its right; drag a window narrower where it allows → a title that no longer fits slides left and ends
   in an ellipsis. In General, visit Master controls, Simulator, Window, Presets and Skin, then go back to each →
@@ -307,7 +307,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   combat is refused with a gray line. Result: PASS (owner, 2026-11-24, both clients)
 - **COMBAT-2. A confirmation's Yes in combat (LibKa0s v1.130.0, `O.RefuseInCombat`; options-ui-§2).**
   Out of combat, open each of these and leave it up: Containers → General → **Delete container…**,
-  Band sets → the header's **Delete…** (on a set of your own, with more than one), General → Master
+  Band sets → the header's **Delete band set…** (on a set of your own, with more than one), General → Master
   controls → **Reset all settings**, and General → Presets → **Apply Simple…** (with a container on the
   profile). Enter combat (a target dummy) and click **Yes** → nothing is deleted, reset or applied, one
   gray line `settings are locked during combat …` shows once for the whole combat (not once per Yes),
@@ -374,7 +374,7 @@ Result, with the client, whether it passed or not: the figures decide the deferr
   pick, each under 16 ms, the preset's key at its end; no `long frame:` line after a pick (the next
   frame's container rebuild). **Fail:** any pick over 16 ms, or a long-frame line naming `Preset pick`.
   Result: owner reported pass (2026-12-25)
-- **PERF-3. The band set dialog opens in budget.** Settings → Range Master → Band sets → **New…** →
+- **PERF-3. The band set dialog opens in budget.** Settings → Range Master → Band sets → **New band set…** →
   `Band set dialog (first):` under 50 ms with its `body` part; Cancel, then **Copy bands from…** and
   **Restore … preset…** → each `Band set dialog:` under 16 ms. Result: owner reported pass (2026-12-25)
 - **PERF-4. The Containers page in budget.** With five containers (apply the Expert preset), `/reload`,
@@ -892,11 +892,11 @@ both clients, on a profile with at least two band sets of your own and one conta
 check names Paladin, use your own class's set and preset.
 
 - **BANDS-18. Delete sits beside the picker** ("There is no option to delete a band set").
-  Band sets → the header reads the picker, then **New…**, **Duplicate**, **Copy bands from…** and
-  **Delete…**, and the General tab has none of them (only Name, Match band by, the Unknown range rows and
-  `Used by:`). **Delete…** on a set with a container → it asks, naming the set; Yes → the set is gone,
+  Band sets → the header reads the picker, then **New band set…**, **Duplicate band set**, **Copy bands from…** and
+  **Delete band set…**, and the General tab has none of them (only Name, Match band by, the Unknown range rows and
+  `Used by:`). **Delete band set…** on a set with a container → it asks, naming the set; Yes → the set is gone,
   `Deleted band set '...'.` in chat, its container now on the default set, and the picker on the set
-  after it. Delete down to one set → **Delete…** is grayed. Result: PASS (owner, 2026-11-25); pass (owner-marked 2026-12-10)
+  after it. Delete down to one set → **Delete band set…** is grayed. Result: PASS (owner, 2026-11-25); pass (owner-marked 2026-12-10)
 - **BANDS-19. Add band and Remove band side by side** ("Add band and remove band should be next to
   each other"). Bands → **Add band** and **Remove band** share one row under the rail, Remove band on
   the right; neither is among the selected band's own controls. Select band 2, **Remove band** → band 2
@@ -910,7 +910,7 @@ check names Paladin, use your own class's set and preset.
   and Healer. Nothing in the profile changed by opening it (`/rm bands` lists only your own sets).
   Result: PASS (owner, 2026-11-25)
 - **BANDS-21. A new set from a shipped preset** ("a way to setup a new band set using one of the
-  shipped prebuilt band sets"). **New…** → a dialog: Name, then Start from with **A shipped preset**
+  shipped prebuilt band sets"). **New band set…** → a dialog: Name, then Start from with **A shipped preset**
   picked and its dropdown on your class, **A copy of one of my sets** and **Blank: one open-ended band**.
   Pick the Mage preset → the name follows (`Mage`, or `Mage 2` when taken); **Create** → `Made the band
   set '...'.`, the picker on the new set, its bands the Mage preset's and the line under the picker
@@ -936,8 +936,8 @@ check names Paladin, use your own class's set and preset.
 - **BANDS-24. A shipped preset is read-only** (the owner's two picks). Pick **Shipped presets ·
   Classes → Warrior** → the line under the picker reads `A shipped preset: read-only. Make it yours to
   use it on a container or to edit it.` beside **Use this preset…** and **Copy into a set of mine…**;
-  both tabs show the Warrior bands with every control grayed; **Duplicate**, **Copy bands from…** and
-  **Delete…** are grayed and **New…** is not; the header **Defaults**, `/rm set bandSet.matchBy min`
+  both tabs show the Warrior bands with every control grayed; **Duplicate band set**, **Copy bands from…** and
+  **Delete band set…** are grayed and **New band set…** is not; the header **Defaults**, `/rm set bandSet.matchBy min`
   and `/rm reset bandSet.matchBy` each print `A shipped preset is being viewed, and it is read-only: ...` and change nothing.
   **Use this preset…** → the New dialog with the Warrior preset picked and the name `Warrior` (or `Warrior 2`) prefilled. **Copy into a set
   of mine…** → Copy bands from with Warrior as the source and a dropdown of your sets under Into. No
@@ -974,8 +974,8 @@ different classes, for example a paladin and a hunter, on one profile (Profiles 
   before the update goes to whichever character logs in first; if that is not the character that chose
   it, the chooser reads its own class set and has to pick Caster 40 again. Result: not run
 - **BANDS-29. A deleted set falls back on every character.** On the paladin, pick a set of your own
-  (**New…** → Melee / Ranged, named `Test`) as a container's Band set; do the same on the hunter. On
-  the paladin, Band sets → `Test` → **Delete…** → Yes → the container reads **Default band set
+  (**New band set…** → Melee / Ranged, named `Test`) as a container's Band set; do the same on the hunter. On
+  the paladin, Band sets → `Test` → **Delete band set…** → Yes → the container reads **Default band set
   (Paladin)**. Before deleting, the General tab's Used by line on the paladin ends **1 other
   character(s)**: the hunter's pick, which the delete clears too. Log onto the hunter → it reads
   **Default band set (Hunter)**, with no error. Result: not run
@@ -1013,11 +1013,11 @@ paladin and a hunter, as BANDS-26, on a NEW profile made for the run unless a ch
   reads Paladin. Result: owner reported pass (2026-12-25)
 - **BANDS-35. Deleting an assigned set reassigns it, never re-creates it.** On the paladin, Band sets →
   **Caster 40** → the General tab's Used by line ends **1 other character(s)** (the hunter's
-  assignment) → **Delete…** → Yes. Log onto the hunter → its containers read **Default band set
+  assignment) → **Delete band set…** → Yes. Log onto the hunter → its containers read **Default band set
   (Paladin)**, the first set (the delete moved the assignment where the containers went), no error,
   and Caster 40 is not back in **Your band sets**. Pick **Hunter** → **Use for this character** → the
   hunter reads Hunter again. Still on the hunter, make **Melee / Ranged** yours (Shipped presets ·
-  General → **Use this preset…** → Create), then Band sets → **Hunter** → **Delete…** → Yes → the
+  General → **Use this preset…** → Create), then Band sets → **Hunter** → **Delete band set…** → Yes → the
   hunter's containers read **Default band set (Melee / Ranged)**, never Paladin (a character deleting
   its own set never lands on another class's). Result: owner reported pass (2026-12-25)
 - **BANDS-36. The Ka0s preset uses the character's set.** On the hunter, rename the Hunter set `My
@@ -1055,7 +1055,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   presets · Classes** and **Shipped presets · General** each draw larger than the rows under them,
   flush left, in the heading color, with **no colored band behind them** (R6-RM-01, the owner's round 6
   of 2026-11-27: "remove that yellow band from headers, looks ugly"), and clicking one changes nothing.
-  **New…**, **Copy bands from…** and **Restore** → their preset dropdowns show their group rows the
+  **New band set…**, **Copy bands from…** and **Restore** → their preset dropdowns show their group rows the
   same way, with no band. Close the panel, open another addon's settings dropdown (any AceGUI one) →
   its rows are the normal size. Result: owner reported pass (2026-12-25)
 - **BANDS-42. Your class sets wear their class color** ("Color code your band sets which are spawned
@@ -1067,7 +1067,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   closed picker shows the chosen set in its color too. Result: owner reported pass (2026-12-25)
 - **BANDS-43. The general presets have colors of their own** ("Give unique non class colors for
   Shipped Presets"). The picker → **Shipped presets · General** → Melee / Ranged reads lime, Caster 40
-  rose and Healer aqua: none looks like any class color above it, and no two match. **New…** → its
+  rose and Healer aqua: none looks like any class color above it, and no two match. **New band set…** → its
   preset dropdown shows them the same. Result: owner reported pass (2026-12-25)
 - **BANDS-44. Only the class's set is made for you** ("Why is Healer a 'your bandset' preset for my
   level 11 retribution paladin? it should only be there if i create it - only that should get auto
@@ -1089,6 +1089,13 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   spell band, type `abc` in **Spell IDs** and press Enter → one chat line refuses it, and the text stays,
   orange. Press Escape in the box → the stored list is back. **Fail:** text typed for one band shown on
   another, or stored without Enter or Save. Result:
+- **BANDS-46. The header's acts name their noun, and three tooltips (settings review 2026-12-30, D-15
+  and D-16).** Band sets → the header reads the picker, then **New band set…**, **Duplicate band set**,
+  **Copy bands from…** and **Delete band set…**, all on one row and each label whole, at the settings
+  window's usual size and in the skin you use; the picker still shows the set's name. General: hover
+  **Match band by** → `Default: Upper bound (farthest range).`, and **Unknown label** → its default.
+  Bands: hover a band's **Label** → *The band's name, which Show band label draws.* **Fail:** a button
+  wrapped to a second row or cut off. Result:
 
 ## Presets
 
@@ -1425,8 +1432,8 @@ set both durations to 1.0 first, and put them back after.
   → the second click does nothing (one hint, one apply). Open it and press **Escape** → it closes at
   once. **Fail:** a blink, a second hint or apply, the skin picker opening over a picker still up, or
   the fade-out's end acting as a second close. Result: pass (owner-marked 2026-12-16)
-- **FADE-5. The band set dialog.** Band sets → **New…** → the dialog fades in. **Cancel** → it fades
-  out with its controls still drawn until it is gone. With the durations at 1.0, Cancel then **New…**
+- **FADE-5. The band set dialog.** Band sets → **New band set…** → the dialog fades in. **Cancel** → it fades
+  out with its controls still drawn until it is gone. With the durations at 1.0, Cancel then **New band set…**
   again while it fades → it climbs back with a fresh body. Press **Create** during a fade-out → nothing
   is made. **Escape** → closes at once. **Fail:** the dialog emptying before it fades, a set made by a
   press during the fade-out, or the dialog popping out and back. Result: pass (owner-marked 2026-12-16)
@@ -1542,6 +1549,7 @@ set both durations to 1.0 first, and put them back after.
 | DRAW-14 | the settings review (`docs/settings/2026-12-30/`, D-1; the pre-release run), 2026-12-31 | the spell chips' own Spacing slider has not been seen in a client yet, on either client |
 | SOUND-3 | the settings review (`docs/settings/2026-12-30/`, D-2; the pre-release run), 2026-12-31 | the two timing sliders have not been seen, nor other timings heard, in a client yet, on either client |
 | MODES-18 | the settings review (`docs/settings/2026-12-30/`, D-3; the pre-release run), 2026-12-31 | the Simulator tab and a sweep at another pace have not been seen in a client yet, on either client |
+| BANDS-46 | the settings review (`docs/settings/2026-12-30/`, D-15 and D-16; the pre-release run), 2026-12-31 | the longer act names on the header's one row, their widths and the narrower picker have not been seen in a client yet, on either client |
 
 ## Release load check
 

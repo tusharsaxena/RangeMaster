@@ -378,7 +378,7 @@ function NS.UndoBandSets()
     return true
 end
 
--- ── New… ─────────────────────────────────────────────────────────────────────────────────────
+-- ── New band set… ────────────────────────────────────────────────────────────────────────────
 
 --- The preset New starts on: the one asked for, else your class's, else the first listed.
 local function startPreset(asked)
