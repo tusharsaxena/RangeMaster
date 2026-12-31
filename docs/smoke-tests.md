@@ -18,7 +18,7 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
 | MODES-1..18 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
-| DIAG-1..11 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes, the login's lines waiting for logging, one line for each edit and bulk act, the anchors' lines |
+| DIAG-1..13 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes, the login's lines waiting for logging, one line for each edit and bulk act, the anchors' lines, the report's displays and band sets, refusals and held windows |
 | PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
@@ -385,6 +385,14 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   a deferred line, and one `held apply done` line when the fight ends; a fight in which nothing was
   changed adds neither. Retail and WoW Forever. **Fail:** a line per nameplate, or a held line with no
   line at the end of the fight. Result:
+- **DIAG-13. What did not happen (DC-13, DC-14, DC-16, DC-17, DC-19).** Logging on. `/rm new banana`,
+  `/rm delete nothing`, `/rm preset nonsense`, `/rm preset undo` with nothing to undo → chat answers as
+  before, and one `[Cmd] refused` line each. Create a new profile during a fight → `[Presets] first-run
+  picker held: in combat`, and it shows after the fight. Give a band a sound from an addon you then
+  switch off, `/reload`, logging on, cross into the band twice → one `[Sound] ... not found` line.
+  `/rm test on`, `/rm test off` → two `[Mode]` lines, not four. `/rm unlock` → the `[Set]` line alone;
+  enter a fight → `show-all ended`. Retail and WoW Forever. **Fail:** a refusal seen in chat alone, or
+  two lines for one act. Result:
 
 ## Frame budgets
 
@@ -1583,6 +1591,7 @@ set both durations to 1.0 first, and put them back after.
 | DIAG-9 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-3, DC-4 and DC-6; the pre-release run), 2026-12-31 | the login's held lines and the spells line have not been seen in a client yet, on either client: whether the spec is known by the time logging starts, and whether the spells named are the character's own |
 | DIAG-10 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-5, DC-15 and DC-18; the pre-release run), 2026-12-31 | the band set edits' lines, the color picker's one line and the single line of a preset or a reset have not been seen in a client yet, on either client |
 | DIAG-11 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-7, DC-8 and DC-10; the pre-release run), 2026-12-31 | the nameplate, close mark and held work lines have not been seen in a client yet, on either client: whether the client ever refuses a plate the anchor is one of the things they are for |
+| DIAG-13 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-13, DC-14, DC-16, DC-17 and DC-19; the pre-release run), 2026-12-31 | the refusal, held window and sound lines, and the single line of a mode or the lock, have not been seen in a client yet, on either client |
 | BANDS-46 | the settings review (`docs/settings/2026-12-30/`, D-15 and D-16; the pre-release run), 2026-12-31 | the longer act names on the header's one row, their widths and the narrower picker have not been seen in a client yet, on either client |
 
 ## Release load check

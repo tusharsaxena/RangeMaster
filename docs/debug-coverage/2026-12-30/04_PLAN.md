@@ -23,14 +23,14 @@ with these ids.
 | DC-10 | `DEBUG:missing:modules/ContainerManager.lua:FlushPending` | no | yes, as recommended (2026-12-31) | `tests/test_debug_anchors.lua` | DIAG-11 | `DC-7 + DC-8 + DC-9 + DC-10` |
 | DC-11 | `DEBUG:missing:diagnostics:displays` | no | | | | |
 | DC-12 | `DEBUG:missing:diagnostics:bandsets` | no | | | | |
-| DC-13 | `DEBUG:missing:settings/Presets.lua:MaybeShowPresetPicker` | no | | | | |
-| DC-14 | `DEBUG:missing:settings/Slash.lua:runNew` | no | | | | |
+| DC-13 | `DEBUG:missing:settings/Presets.lua:MaybeShowPresetPicker` | no | yes, as recommended (2026-12-31) | `tests/test_debug_refusals.lua` | DIAG-13 | `DC-13 + DC-14 + DC-16 + DC-17 + DC-19 + DC-20` |
+| DC-14 | `DEBUG:missing:settings/Slash.lua:runNew` | no | yes, as recommended (2026-12-31) | `tests/test_debug_refusals.lua` | DIAG-13 | `DC-13 + DC-14 + DC-16 + DC-17 + DC-19 + DC-20` |
 | DC-15 | `DEBUG:missing:core/RangeMaster.lua:NS.OnProfileDeleted` | no | yes, as recommended (2026-12-31) | `tests/test_debug_acts.lua` | DIAG-10 | `DC-5 + DC-15 + DC-18` |
-| DC-16 | `DEBUG:missing:settings/BandSetDialogs.lua:buttons` | no | | | | |
-| DC-17 | `DEBUG:missing:modules/Sounds.lua:play` | no | | | | |
+| DC-16 | `DEBUG:missing:settings/BandSetDialogs.lua:buttons` | no | yes, as recommended (2026-12-31) | `tests/test_debug_refusals.lua` | DIAG-13 | `DC-13 + DC-14 + DC-16 + DC-17 + DC-19 + DC-20` |
+| DC-17 | `DEBUG:missing:modules/Sounds.lua:play` | no | yes, as recommended (2026-12-31) | `tests/test_debug_refusals.lua` | DIAG-13 | `DC-13 + DC-14 + DC-16 + DC-17 + DC-19 + DC-20` |
 | DC-18 | `DEBUG:noise:modules/ContainerManager.lua:Create` | no | yes, as recommended (2026-12-31) | `tests/test_debug_acts.lua` | DIAG-10 | `DC-5 + DC-15 + DC-18` |
-| DC-19 | `DEBUG:noise:modules/Preview.lua:Preview.Refresh` | no | | | | |
-| DC-20 | `DEBUG:missing:modules/Ticker.lua:Ticker.SetCombat` | no | | | | |
+| DC-19 | `DEBUG:noise:modules/Preview.lua:Preview.Refresh` | no | yes, as recommended (2026-12-31) | `tests/test_debug_refusals.lua` | DIAG-13 | `DC-13 + DC-14 + DC-16 + DC-17 + DC-19 + DC-20` |
+| DC-20 | `DEBUG:missing:modules/Ticker.lua:Ticker.SetCombat` | no | yes, as recommended (2026-12-31) | none: words only | none: words only | `DC-13 + DC-14 + DC-16 + DC-17 + DC-19 + DC-20` |
 
 ## The counts
 

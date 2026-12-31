@@ -5,7 +5,7 @@ local _, NS = ...
 --   NS.Preview.SetTestMode(on, why?) -> boolean   Test mode through its one writer, NS.SetTestMode
 --                                       (core/RangeMaster.lua); false when a start was refused
 --   NS.Preview.Kind() -> "sim"|"test"|nil          the preview drawing now (a sweep first)
---   NS.Preview.Refresh()                 draw what Kind says: NS.Range's source, the renderer's
+--   NS.Preview.Refresh(said)             draw what Kind says: NS.Range's source, the renderer's
 --                                       preview (NS.Container.SetPreview) and a ticker pass
 --   NS.Preview.PLACEHOLDER               the placeholder triple, { "known", 20, 25 }
 --
@@ -58,8 +58,16 @@ local function sourceFor(kind)
     return nil
 end
 
---- Draw the preview Kind() names, if it is not the one drawn already.
-function Preview.Refresh()
+--- What the two modes say is drawn: the mode line (core/RangeMaster.lua) has told the log so.
+local function modeKind()
+    if NS.IsSimMode() then return "sim" end
+    return NS.IsTestMode() and "test" or nil
+end
+
+--- Draw the preview Kind() names, if it is not the one drawn already. `said` true: the caller moves the
+--- mode in the same breath (modules/Sim.lua), so its line names the drawing. The log hears of a
+--- drawing here only when it is not the one the mode line named.
+function Preview.Refresh(said)
     local kind = Preview.Kind()
     if kind == drawnKind then return end
     drawnKind = kind
@@ -67,7 +75,7 @@ function Preview.Refresh()
     NS.Range.SetSource(current)
     NS.Container.SetPreview(kind)
     NS.Ticker.Refresh()
-    NS.Debug("Mode", "drawing %s", kind or "live ranges")
+    if not said and kind ~= modeKind() then NS.Debug("Mode", "drawing %s", kind or "live ranges") end
 end
 
 local target = NS.NewBusTarget()

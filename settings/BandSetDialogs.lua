@@ -272,7 +272,7 @@ local function buttons(block, w, text, onClick)
         -- Not while the window fades out: its answer has been given (THE FADE).
         if not shown(D.frame) then return end
         local ok, err = pcall(onClick)
-        if not ok then print(tostring(err)) end
+        if not ok then NS.BandSetError(err) end
     end)
     add(block, act, 0.5, EST.buttons)
     local cancel = NS.AceGUI:Create("Button")
@@ -359,6 +359,7 @@ end
 function NS.UndoBandSets()
     if not NS.CanUndoBandSets() then
         undo = nil
+        NS.Debug("Cmd", "refused bands undo: nothing to undo")
         print(L["Nothing to undo: no Copy bands from or Restore preset on this profile this session."])
         return false
     end
@@ -366,6 +367,7 @@ function NS.UndoBandSets()
     local was, now = u.snap.bandSets and u.snap.bandSets[u.id], NS.BandSets.Snapshot()
     if not (was and now and now.bandSets and now.bandSets[u.id]) then
         undo = nil
+        NS.Debug("Cmd", "refused bands undo: that band set is deleted")
         print(L["Nothing to undo: that band set has been deleted since."])
         return false
     end

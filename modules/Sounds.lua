@@ -74,14 +74,24 @@ local function keyFor(inst, band)
     return key
 end
 
+--- A sound that cannot be heard says why, once per sound (`fmt`'s arguments follow the key).
+local function unheard(key, fmt, ...)
+    if not NS.State.debug then return end
+    NS.DebugOnce("sound:" .. key .. fmt, "Sound", fmt, key, ...)
+end
+
 local function play(inst, band)
     local key = keyFor(inst, band)
-    local file = key and resolve(key)
+    if not key then return false end
+    local file = resolve(key)
+    if not file then unheard(key, "'%s' not found: container %s stays silent", inst.id) end
     if not file or not PlaySoundFile then return false end
     local channel = inst.container.sounds.channel
     if not CHANNELS[channel] then channel = "Master" end
     local ok, willPlay = pcall(PlaySoundFile, file, channel)
-    return ok and willPlay ~= false
+    if ok and willPlay ~= false then return true end
+    unheard(key, "'%s' not played by the client (channel %s)", channel)
+    return false
 end
 
 --- The band just settled: play it, or say why not.

@@ -86,6 +86,13 @@ local _, NS = ...
 local L = NS.L
 local H = NS.Helpers
 local print = NS.Print
+
+--- An error behind a band set button, menu or dialog, caught so the page stays up: chat as ever, and
+--- the log once per distinct error.
+function NS.BandSetError(err)
+    print(tostring(err))
+    if NS.State.debug then NS.DebugOnce("band set error:" .. tostring(err), "BandSets", "button failed: %s", err) end
+end
 local printf = NS.Printf
 
 local PAGE = "bandsets"
@@ -602,7 +609,7 @@ local function dressHeader(item)
         -- AceGUI:Release calls OnRelease raw: a failed undress must never keep the pooled item from
         -- its own release, which every other addon's dropdown relies on (R5-REV).
         local ok, err = pcall(undressHeader, self)
-        if not ok then print(tostring(err)) end
+        if not ok then NS.BandSetError(err) end
         local orig = self.OnRelease
         if type(orig) == "function" then return orig(self, ...) end
     end
@@ -840,7 +847,7 @@ local function headerButton(act, width)
     btn:SetCallback("OnClick", function()
         if refused("banner action", act.text) then return end
         local ok, err = pcall(act.onClick)
-        if not ok then print(tostring(err)) end
+        if not ok then NS.BandSetError(err) end
     end)
     H.AttachTooltip(btn, act.text, act.tooltip)
     return btn
@@ -861,7 +868,7 @@ local function headerPicker(value)
         -- A change of subject is a structural redraw: refused in combat, as PageBanner's is.
         if refused("banner select", v) or v == value then return dd:SetValue(value) end
         local ok, err = pcall(choose, v)
-        if not ok then print(tostring(err)) end
+        if not ok then NS.BandSetError(err) end
         if not ok or (type(v) == "string" and v:find(HEADER_KEY, 1, true) == 1) then dd:SetValue(value) end
     end)
     H.AttachTooltip(dd, L["Band set"], L["Which band set this page edits, or a shipped preset to look at. Band sets are shared: every container on one changes with it."])

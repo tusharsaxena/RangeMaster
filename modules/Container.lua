@@ -1102,18 +1102,19 @@ local restage   -- below: every instance drawn again under the show-all rule as 
 
 function Container.RefreshVisibility()
     -- The combat edge ends (and the leave edge brings back) the unlocked show-all.
-    if unlockedNow() ~= unlockShow then return Container.RefreshLock() end
+    if unlockedNow() ~= unlockShow then return Container.RefreshLock(true) end
     for _, inst in pairs(pool.active) do revisit(inst) end
     for _, inst in pairs(platePool.active) do revisit(inst) end
 end
 
 --- The `locked` setting moved (settings/General.lua), or the combat edge crossed it: every container
---- shows while unlocked out of combat, and goes back to its own rules otherwise.
-function Container.RefreshLock()
+--- shows while unlocked out of combat, and goes back to its own rules otherwise. `edge` true: a fight
+--- did it, which the log is told; a press of the lock has its own [Set] line.
+function Container.RefreshLock(edge)
     local on = unlockedNow()
     if on == unlockShow then return end
     unlockShow = on
-    NS.Debug("Containers", on and "unlocked: every container shows" or "show-all ended: own rules")
+    if edge then NS.Debug("Containers", on and "unlocked: every container shows" or "show-all ended: own rules") end
     -- A cursor or own-plate container waits at its screen point while unlocked (modules/Anchors.lua).
     for _, inst in pairs(pool.active) do NS.Anchors.Refresh(inst) end
     restage()

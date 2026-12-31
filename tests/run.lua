@@ -330,6 +330,7 @@ Kit.run{
     "test_debug_acts",
     "test_debug_anchors",
     "test_debug_cost",
+    "test_debug_refusals",
     "test_slash",
     "test_slashgate",
     "test_perf",

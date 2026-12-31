@@ -654,6 +654,15 @@ Total.
 - debug cost: no debug call works for its arguments before the check that logging is on
 - debug cost: the scan is falsifiable
 
+### test_debug_refusals.lua (6)
+
+- debug refusals: each refused verb writes one line, and an accepted one none
+- debug refusals: the first-run picker held by a fight says so once
+- debug refusals: the skin picker says held, queued and shown, once each
+- debug refusals: an error caught behind a band set control is in the log, once per error
+- debug refusals: a sound that cannot be heard says why once, however often its band is entered
+- debug refusals: a mode is one line on and one off, and the lock is said by its own write
+
 ### test_slash.lua (19)
 
 - NS.Print survives AceConsole's embed and stays the [RM]-prefixed printer
@@ -1344,6 +1353,7 @@ Total.
 | test_debug_acts.lua | 6 |
 | test_debug_anchors.lua | 5 |
 | test_debug_cost.lua | 2 |
+| test_debug_refusals.lua | 6 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
 | test_perf.lua | 20 |
@@ -1390,4 +1400,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1068** |
+| **Total** | **1074** |

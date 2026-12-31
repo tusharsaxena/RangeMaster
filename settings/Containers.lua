@@ -532,7 +532,10 @@ end
 --- pick puts the container on that frame by name, through the registry's writer.
 function NS.PickFrameForSelected()
     local _, id = NS.SelectedContainer()
-    if not id then return print(L["No container exists yet: create one with /rm new."]) end
+    if not id then
+        NS.Debug("Cmd", "refused pick: no display exists")
+        return print(L["No container exists yet: create one with /rm new."])
+    end
     return NS.FramePicker.Start(function(name)
         NS.CM.SetField(id, "anchor.mode", "frame")
         NS.CM.SetField(id, "anchor.frame.provider", "custom")

@@ -165,7 +165,7 @@ end
 
 local function prepare(_, _, _, ready)
     distance, unknown = 0, false
-    NS.Preview.Refresh()
+    NS.Preview.Refresh(true)
     session:ShowPanel()
     ready()
 end
@@ -276,7 +276,7 @@ if Lib then
     -- However it ended: the live range back, the panel away, the mode off.
     session:OnStop(function(_, reason)
         distance, unknown = 0, false
-        NS.Preview.Refresh()
+        NS.Preview.Refresh(true)
         session:HidePanel()
         NS.SetSimMode(false, "sim " .. tostring(reason))
     end)

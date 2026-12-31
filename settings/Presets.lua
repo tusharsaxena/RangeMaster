@@ -93,6 +93,7 @@ end
 --- Put back what the last preset replaced. Answers whether there was anything to undo.
 function NS.UndoPreset()
     if not Presets.Undo() then
+        NS.Debug("Cmd", "refused preset undo: nothing to undo")
         print(L["No preset to undo."])
         return false
     end
@@ -682,6 +683,7 @@ function NS.MaybeShowPresetPicker()
         if holdTarget then return true end
         holdTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not holdTarget then return false end
+        NS.Debug("Presets", "first-run picker held: in combat")
         -- The showing runs a frame after the combat edge (performance-§13): PLAYER_REGEN_ENABLED's
         -- frame carries every addon's deferred combat work. Held until then; a handle dropHold cancels.
         NS.SafeRegisterEvent(holdTarget, "PLAYER_REGEN_ENABLED", function()
@@ -704,6 +706,7 @@ function NS.MaybeShowPresetPicker()
         if simHoldTarget then return true end
         simHoldTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not simHoldTarget then return false end
+        NS.Debug("Presets", "first-run picker held: Sim mode is on")
         simHoldTarget:RegisterMessage(NS.MSG.MODE_CHANGED, function(_, mode, on)
             if mode ~= "sim" or on then return end
             simHoldTarget:UnregisterMessage(NS.MSG.MODE_CHANGED)
@@ -736,11 +739,13 @@ function NS.PresetPickerShowings() return showings end
 --- addon stands down. Answers the window, or nil.
 function NS.ShowPresetPicker()
     if InCombatLockdown() then
+        NS.Debug("Cmd", "refused preset: in combat")
         return sayGray(L["cannot open the preset picker during combat; a preview rebuilds your range displays"])
     end
     if NS.IsStoodDown() then return print(L["Range Master disabled \226\128\148 /rm enable turns it back on"]) end
     -- Beside a running sweep, as Test mode is (core/RangeMaster.lua's startRefusal; test-sim TS-1).
     if NS.IsSimMode and NS.IsSimMode() then
+        NS.Debug("Cmd", "refused preset: Sim mode is on")
         return sayGray(L["cannot open the preset picker while Sim mode runs; /rm sim off ends it"])
     end
     return show()

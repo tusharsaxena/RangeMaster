@@ -197,6 +197,7 @@ end
 local PICKER_PATH = "skin.pickerSeen"
 local pickerTarget       -- the one-shot PLAYER_REGEN_ENABLED target, while a start is held
 local pickerTimer        -- the frame after that edge, where the held start runs (performance-§13)
+local pickerSaid         -- the last [Skin] picker line, so a second look at the same picker writes none
 local quietClose = false -- true while NS.HideSkinPicker takes the picker down
 
 --- The Options instance (settings/OptionsSetup.lua's NS.Helpers), read at call time: it loads
@@ -206,6 +207,7 @@ local function options() return NS.Helpers end
 --- The player's close: the picker seen, and nothing else. The library's put-back already wears the
 --- stored choice, so the skin is not this callback's to move.
 local function pickerClosed()
+    pickerSaid = nil
     if quietClose then return end
     if not (NS.db and NS.SetByPath) then return end
     NS.SetByPath(PICKER_PATH, true)
@@ -242,6 +244,19 @@ local function dropPickerDeferral()
     if pickerTarget then pickerTarget:UnregisterAllEvents(); pickerTarget = nil end
 end
 
+--- Say what became of the picker, `why` in words, unless that is what was last said.
+local function sayPicker(why)
+    if pickerSaid == why then return end
+    pickerSaid = why
+    NS.Debug("Skin", "picker %s", why)
+end
+
+--- Say how a showing went: `frame` and `why` are the library's answer.
+local function sayShowing(frame, why, occasion)
+    if why == "queued" then return sayPicker("queued behind another addon's") end
+    if frame then sayPicker(occasion) end
+end
+
 local function inCombat()
     return type(InCombatLockdown) == "function" and InCombatLockdown() == true
 end
@@ -259,6 +274,7 @@ NS.SkinPickerDue = pickerDue
 
 function NS.HideSkinPicker()
     dropPickerDeferral()
+    pickerSaid = nil
     local O = options()
     if not (O and type(O.HideSkinPicker) == "function") then return end
     quietClose = true
@@ -280,6 +296,7 @@ function NS.MaybeShowSkinPicker()
         if pickerTarget then return nil end
         pickerTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not pickerTarget then return nil end
+        sayPicker("held: in combat")
         -- A frame after the combat edge, never in it (performance-§13): the regen frame carries every
         -- addon's deferred combat work. A handle dropPickerDeferral cancels.
         NS.SafeRegisterEvent(pickerTarget, "PLAYER_REGEN_ENABLED", function()
@@ -293,7 +310,9 @@ function NS.MaybeShowSkinPicker()
         end, NS.State and NS.State.rejectedEvents)
         return nil
     end
-    return O.SkinPicker(NS.SkinPickerSpec())
+    local frame, why = O.SkinPicker(NS.SkinPickerSpec())
+    sayShowing(frame, why, "shown (first run)")
+    return frame, why
 end
 
 -- ── the one-time skin notice (LibKa0s OptionsSkinPicker minor 9, SG-L3) ────────────────────────
@@ -328,6 +347,7 @@ local function waitForCombatEnd()
     if noticeTarget or not NS.NewBusTarget then return end
     noticeTarget = NS.NewBusTarget()
     if not noticeTarget then return end
+    sayPicker("held: in combat")   -- the first-run picker's own hold, right after, says no more
     -- A frame after the combat edge, never in it (performance-§13); a handle the stand-down cancels.
     NS.SafeRegisterEvent(noticeTarget, "PLAYER_REGEN_ENABLED", function()
         noticeTarget:UnregisterAllEvents()
@@ -351,6 +371,7 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
+    sayShowing(frame, why, "shown (skin notice)")
     if why == "combat" then waitForCombatEnd() end
     return frame, why
 end

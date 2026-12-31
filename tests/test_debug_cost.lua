@@ -14,6 +14,8 @@ local GATED = {
   ["modules/BandSets.lua"] = 2,          -- told(), which returns first while logging is off
   ["modules/Trace.lua"] = 3,             -- entered with logging on alone (its header)
   ["modules/Anchors_Nameplate.lua"] = 2, -- the gates' keys, each behind NS.State.debug
+  ["modules/Sounds.lua"] = 1,            -- the gate's key, behind NS.State.debug
+  ["settings/BandSets.lua"] = 1,         -- the same, for a caught error
   ["modules/ContainerManager.lua"] = 1,  -- the held apply's count, on a line that asks first
 }
 
@@ -27,8 +29,8 @@ end
 local function costly(src)
   local n, found = 0, {}
   for args in code(src):gmatch("NS%.Debug%w*(%b())") do
-    local inner = args:sub(2, -2)
-    if inner:find("[%w_]%s*%(") or inner:find("..", 1, true) and not inner:find("...", 1, true) then
+    local inner = args:sub(2, -2):gsub("%.%.%.", "")   -- a vararg joins nothing
+    if inner:find("[%w_]%s*%(") or inner:find("..", 1, true) then
       n = n + 1
       found[#found + 1] = args
     end
