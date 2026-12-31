@@ -925,8 +925,8 @@
       "recommendation": "Yes. The standard asks for a line on every settings change, and a bug report about wrong chips cannot be followed without it.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -941,8 +941,8 @@
       "recommendation": "Yes. The commands got the same lines in this run (DC-14 of 2026-12-30), and it is a small change in three files.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
