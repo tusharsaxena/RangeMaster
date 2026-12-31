@@ -431,7 +431,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/Database.lua:climbLadder",
@@ -447,7 +447,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/BandSets.lua:announce",
@@ -479,7 +479,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Anchors_Nameplate.lua:placeOn",

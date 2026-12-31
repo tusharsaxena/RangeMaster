@@ -187,6 +187,8 @@ NS.DebugLog = lib:New({
     isEnabled  = function() return NS.State and NS.State.debug or false end,
     -- Either way every display's band and shown state are said afresh (modules/Trace.lua).
     setEnabled = function(on)
+        -- Said before the flag turns, so the console holds it and writes it after its [Init] line.
+        if on and NS.Range and NS.Range.SaySpells then NS.Range.SaySpells() end
         if NS.State then NS.State.debug = on end
         if NS.Trace then NS.Trace.Rearm() end
     end,

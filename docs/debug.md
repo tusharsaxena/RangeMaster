@@ -13,6 +13,10 @@ opened after. When logging turns on, the library writes the `[Init]` line: name,
 stamp and profile, plus the refused events, the stand-down holds and any missing library when there
 are some.
 
+Four kinds of line belong to the login, before logging can be on: the settings upgrade, a new
+profile's first displays, the band set the character is given, and the spells asked. They wait
+(`NS.DebugAtEnable`) and are written after the `[Init]` line the first time logging turns on.
+
 What the addon logs, one gated line each:
 
 | Tag | Written by | When |
@@ -24,15 +28,16 @@ What the addon logs, one gated line each:
 | `[Combat]` | `core/RangeMaster.lua` | the combat edge |
 | `[World]` | `core/RangeMaster.lua` | the world entry |
 | `[Containers]` | `modules/ContainerManager.lua` | a container created, moved, deleted, duplicated or copied onto, a snapshot restored, and an apply held for combat |
+| `[Range]` | `modules/Range.lua` | the spells each range role asks, for the class and spec: as logging turns on, and when a rebuild chose others; and a spell change that waits while the addon is switched off |
 | `[Range]` | `modules/Trace.lua` | a display shows another band: the band, the bracket, the band set and what picked it (a spell in or out of range, too close, or the yards), or why it is unknown or has no unit |
 | `[Visibility]` | `modules/Trace.lua` | a display is hidden, with the rule that did it, or shown again |
-| `[BandSets]` | `modules/BandSetChoice.lua`, `settings/BandSetDialogs.lua` | a band set assigned to this character (its first load on a profile, or **Use for this character**), a spec-deferred seed turned into its preset, a container's Band set or Friendly band set picked, and each band set dialog shown, a set made, copied into or restored, and an undo |
+| `[BandSets]` | `modules/BandSetChoice.lua`, `settings/BandSetDialogs.lua` | a band set assigned to this character (its first load on a profile, or **Use for this character**), or none yet because the client has not said the spec, a spec-deferred seed turned into its preset, a container's Band set or Friendly band set picked, and each band set dialog shown, a set made, copied into or restored, and an undo |
 | `[Presets]` | `modules/Presets.lua`, `settings/Presets.lua` | a preset applied, an undo (or the slot dropped by a profile change), the first-run picker shown and marked seen |
 | `[Position]` | `core/RangeMaster.lua` | Reset position, with how many displays moved |
 | `[Anchor]` | `modules/Anchors_Frame.lua`, `modules/FramePicker.lua` | a unit-frame anchor held for combat, a frame missing (the container hidden until it appears) or found, and each frame pick started, refused, picked or canceled |
 | `[Bus]` | `core/Bus.lua` | a subscription the stand-up could not restore |
 | `[Events]` | `core/RangeMaster.lua` | each event the client refused, once a session |
-| `[Migrate]` | `core/Database.lua` | each migration step |
+| `[Migrate]` | `core/Database.lua` | a settings upgrade, one line for all its steps (`v3 -> v6 (3 steps)`), and a step that failed, with its error |
 | `[Cmd]` | `settings/Slash.lua` | `/rm reset` of a band set path refused while a shipped preset is viewed (every other refusal is the dispatcher's own line, below) |
 | `[Launcher]` | `core/LauncherSetup.lua` | a launcher menu entry whose `/rm` verb has no handler |
 

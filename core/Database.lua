@@ -443,21 +443,28 @@ NS.__migrationSteps = SCHEMA_STEPS
 
 --- Climb the ladder from `g.schemaVersion`. A step that raises stops the climb with the stamp where it
 --- was, prints one line, and the next load retries from that step. Answers true when every step ran.
+--- The climb runs at login, before logging can be on, so its lines wait for it (NS.DebugAtEnable).
 local function climbLadder(g)
+    local first, steps = g.schemaVersion, 0
+    local function sayClimbed()
+        if steps == 0 then return end
+        NS.DebugAtEnable("Migrate", "v%s -> v%s (%s step%s)", first, g.schemaVersion, steps, steps == 1 and "" or "s")
+    end
     for _, step in ipairs(SCHEMA_STEPS) do
         if g.schemaVersion < step.to then
             local from = g.schemaVersion
             local ok, err = pcall(step.apply, NS.db)
             if not ok then
-                NS.Debug("Migrate", "v%s -> v%s failed: %s", from, step.to, tostring(err))
+                sayClimbed()
+                NS.DebugAtEnable("Migrate", "v%s -> v%s failed: %s", from, step.to, err)
                 NS.Printf(NS.L["Settings upgrade stopped at v%s -> v%s; it will try again at the next login."],
                     from, step.to)
                 return false
             end
-            NS.Debug("Migrate", "v%s -> v%s", from, step.to)
-            g.schemaVersion = step.to
+            g.schemaVersion, steps = step.to, steps + 1
         end
     end
+    sayClimbed()
     return true
 end
 

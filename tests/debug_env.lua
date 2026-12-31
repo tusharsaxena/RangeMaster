@@ -76,4 +76,19 @@ function D.on(body)
   if not ok then error(err, 0) end
 end
 
+--- What `fn` leaves for the moment logging is turned on: `fn` runs with logging off over an empty
+--- console and an empty at-enable queue, then logging goes on and `check()` reads the lines.
+function D.heldBy(fn, check)
+  D.logging(true)
+  D.logging(false)
+  NS.DebugLog:Clear()
+  local ok, err = pcall(fn)
+  if ok and #NS.DebugLog.buffer > 0 then ok, err = false, "written with logging off:" .. D.all() end
+  D.logging(true)
+  if ok then ok, err = pcall(check) end
+  D.logging(false)
+  NS.DebugLog:Clear()
+  if not ok then error(err, 0) end
+end
+
 return D

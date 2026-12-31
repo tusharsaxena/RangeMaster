@@ -18,6 +18,7 @@ local _, NS = ...
 --                                         tier role "tier<N>", core/Constants.lua TIER_ROLES) asks
 --                                         first right now, of the candidates the last rebuild
 --                                         resolved (see THE ANCHORS below)
+--   NS.Range.SpellsText()              -> the spells each role asks, in words (the log, the report)
 --   NS.Range.AnchorFor(role, spells?)  -> the anchor a band rule asks: its own `spells` list's, or
 --                                         the role's (Anchor); what the Band sets page names
 --   NS.Range.RoleInRange(role, unit, spells?) -> true | false | nil, anchor: the first candidate's
@@ -402,6 +403,55 @@ local function signature()
     return table.concat(parts, ";")
 end
 
+-- THE SPELLS IN WORDS, for the log and the report: each role's candidates in the order a read asks
+-- them ("melee 162243"), a druid's melee by form, the tier roles only when they have one.
+local SAID_ORDER = { "melee", "ranged" }
+for _, role in ipairs(NS.Constants.TIER_ROLES) do SAID_ORDER[#SAID_ORDER + 1] = role end
+SAID_ORDER[#SAID_ORDER + 1] = "friendly"
+
+local function idsText(list)
+    local ids = {}
+    for i, a in ipairs(list or {}) do ids[i] = tostring(a.id) end
+    return #ids > 0 and table.concat(ids, "/") or "none"
+end
+
+local function slotText(slot)
+    if not (slot and slot.forms) then return idsText(slot) end
+    local keys = {}
+    for key in pairs(slot.forms) do keys[#keys + 1] = key end
+    table.sort(keys)
+    for i, key in ipairs(keys) do keys[i] = key .. " " .. idsText(slot.forms[key]) end
+    return #keys > 0 and table.concat(keys, " and ") or "none"
+end
+
+--- The spells each role asks, as the last resolve left them, or nil before the first one.
+--- @return string|nil
+function Range.SpellsText()
+    if not anchorsResolved then return nil end
+    local parts = {}
+    for _, role in ipairs(SAID_ORDER) do
+        if anchors[role] or not role:find("^tier") then
+            parts[#parts + 1] = role .. " " .. slotText(anchors[role])
+        end
+    end
+    return table.concat(parts, ", ")
+end
+
+local spellsSaid   -- the last [Range] spells line, so a rebuild that chose the same ones is silent
+
+--- Say which spells are asked, when they are not the ones last said. Called behind the gate by a
+--- resolve, and by the console as logging turns on (core/DebugLogSetup.lua), which holds the line
+--- until its [Init] line is written.
+function Range.SaySpells()
+    local text = Range.SpellsText()
+    if not text then return end
+    text = ("spells for %s spec %s: %s"):format(tostring(Compat.PlayerClass()),
+        tostring(Compat.PlayerSpecID() or "unknown"), text)
+    if text == spellsSaid then return end
+    spellsSaid = text
+    NS.DebugAtEnable("Range", "%s", text)
+end
+
 --- Resolve every role from this client's seed for the player's class. Answers whether anything a
 --- band reads moved since the last resolve.
 local function resolveAnchors()
@@ -413,6 +463,7 @@ local function resolveAnchors()
     local sig = signature()
     local moved = sig ~= anchorSig
     anchorSig = sig
+    if NS.State.debug then Range.SaySpells() end
     return moved
 end
 
@@ -620,8 +671,10 @@ function Range.__rebuildCount() return rebuilds end
 --- addon arms nothing (slash-commands-§7): the rebuild is owed, and the stand-up runs it.
 function Range.Rebuild()
     if NS.IsStoodDown and NS.IsStoodDown() then
+        local owed = rebuildOwed
         Range.CancelRebuild()
         rebuildOwed = true
+        if not owed then NS.Debug("Range", "spells wait for the addon to be switched on") end
         return
     end
     if rebuildTimer then rebuildTimer:Cancel() end

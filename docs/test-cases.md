@@ -623,6 +623,15 @@ Total.
 - debug: turning logging on, and Clear, say each display's band again
 - debug: with logging off the trace is never entered, and no timer outlives a stand-down
 
+### test_debug_login.lua (6)
+
+- debug login: an upgrade says one line, after [Init], however many steps it took
+- debug login: a step that raises names its error, and a current store says nothing
+- debug login: a new character's band set and first displays wait for logging, once
+- debug login: no spec yet is said once, and the assignment once it comes
+- debug login: the spells asked are said once logging starts, and again only when they change
+- debug login: a spell change while the addon is off is owed, and says so once
+
 ### test_slash.lua (19)
 
 - NS.Print survives AceConsole's embed and stays the [RM]-prefixed printer
@@ -1309,6 +1318,7 @@ Total.
 | test_mediasetup.lua | 10 |
 | test_debuglog.lua | 14 |
 | test_debug_displays.lua | 8 |
+| test_debug_login.lua | 6 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
 | test_perf.lua | 20 |
@@ -1355,4 +1365,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1049** |
+| **Total** | **1055** |

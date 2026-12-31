@@ -435,7 +435,8 @@ function Presets.Seed()
     build(Presets.SEED_KEY)
     p.seedPrint = Presets.Fingerprint(p.containers, p.containerOrder)
     local n = #NS.CM.List()
-    NS.Debug("Presets", "seeded a new profile with %s: %d container(s)", Presets.SEED_KEY, n)
+    -- A new profile is made at login too, before logging can be on: the line waits for it.
+    NS.DebugAtEnable("Presets", "seeded a new profile with %s: %d container(s)", Presets.SEED_KEY, n)
     return n
 end
 

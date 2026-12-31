@@ -13,10 +13,10 @@ with these ids.
 |---|---|---|---|---|---|---|
 | DC-1 | `DEBUG:missing:modules/Container.lua:resolveBand` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_displays.lua` | DIAG-8 | `DC-1 + DC-2` |
 | DC-2 | `DEBUG:missing:modules/Container.lua:present` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_displays.lua` | DIAG-8 | `DC-1 + DC-2` |
-| DC-3 | `DEBUG:missing:modules/Range.lua:rebuildNow` | yes | | | | |
-| DC-4 | `DEBUG:missing:core/Database.lua:climbLadder` | yes | | | | |
+| DC-3 | `DEBUG:missing:modules/Range.lua:rebuildNow` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_login.lua` | DIAG-9 | `DC-3 + DC-4 + DC-6` |
+| DC-4 | `DEBUG:missing:core/Database.lua:climbLadder` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_login.lua` | DIAG-9 | `DC-3 + DC-4 + DC-6` |
 | DC-5 | `DEBUG:missing:modules/BandSets.lua:announce` | yes | | | | |
-| DC-6 | `DEBUG:missing:modules/BandSetChoice.lua:EnsureAssigned` | yes | | | | |
+| DC-6 | `DEBUG:missing:modules/BandSetChoice.lua:EnsureAssigned` | yes | yes, as recommended (2026-12-31) | `tests/test_debug_login.lua` | DIAG-9 | `DC-3 + DC-4 + DC-6` |
 | DC-7 | `DEBUG:missing:modules/Anchors_Nameplate.lua:placeOn` | yes | | | | |
 | DC-8 | `DEBUG:missing:modules/Anchors_Screen.lua:disable` | yes | | | | |
 | DC-9 | `DEBUG:unsafe:core/RangeMaster.lua:setMode` | yes | | | | |

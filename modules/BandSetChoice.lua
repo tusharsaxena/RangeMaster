@@ -281,27 +281,36 @@ local function replaceSeed(p, key)
     if not (type(set) == "table" and set.origin == own and own ~= key) then return nil end
     if NS.BandSets.IsModified(id) or Choice.OthersUsing(id) > 0 then return nil end
     if not NS.BandSets.ReplaceWithPreset(id, key) then return nil end
-    NS.Debug("BandSets", "the seed %s became the %s preset (its spec read late)", tostring(id), key)
+    NS.DebugAtEnable("BandSets", "the seed %s became the %s preset (its spec read late)", id, key)
     return id
 end
+
+local waiting = false   -- the wait for a spec was said (EnsureAssigned)
 
 --- The first-load writer: when this character has no assignment that names a set on the active
 --- profile, assign the first set from its class (or spec) preset, made from the preset when the
 --- profile has none. Waits while the spec is pending. Answers the assignment (nil: none yet) and
---- whether this call wrote it.
+--- whether this call wrote it. It runs at login, before logging can be on, so what it says waits for
+--- it (NS.DebugAtEnable); the wait for a spec is said once, however often it is asked again.
 function Choice.EnsureAssigned()
     local current = Choice.Assigned()
     if current then return current, false end
     local p, name = profile(), profileName()
-    if not (Choice.HasStore() and name and p and type(p.bandSets) == "table") or specPending() then
+    if not (Choice.HasStore() and name and p and type(p.bandSets) == "table") then return nil, false end
+    if specPending() then
+        if not waiting then
+            waiting = true
+            NS.DebugAtEnable("BandSets", "no band set assigned yet: the spec is not known")
+        end
         return nil, false
     end
+    waiting = false
     local key = classKeys()
     local id = firstFrom(p, key) or replaceSeed(p, key) or NS.BandSets.Create(nil, key)
     if id == nil then return nil, false end
     assignedTable(true)[name] = id
     Choice.Invalidate()
-    NS.Debug("BandSets", "first load on profile %s: band set %s assigned (%s)", name, tostring(id), key)
+    NS.DebugAtEnable("BandSets", "first load on profile %s: band set %s assigned (%s)", name, id, key)
     return id, true
 end
 
