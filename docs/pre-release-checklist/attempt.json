@@ -959,6 +959,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "RM-32",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Fix RM-32 (05_EXECUTION_PLAN.md row 2; documentation-§5, a MUST graded Low): shall docs/ARCHITECTURE.md name the Window and Simulator settings and the Window and Skin tabs it leaves out?",
+      "evidence": "docs/ARCHITECTURE.md:104",
+      "before": "The Settings Schema section lists Master controls, Skin, Containers and Band sets rows, and the Overview lists only General's Simulator and Presets tabs.",
+      "after": "Settings Schema also names General's Simulator row and the library's Window rows, and the Overview reads 'General with its Simulator, Window, Presets and Skin tabs'.",
+      "recommendation": "Yes. It is two sentences in one document, and no code changes.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
