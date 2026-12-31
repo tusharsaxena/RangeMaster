@@ -75,7 +75,8 @@ function Preview.Refresh(said)
     NS.Range.SetSource(current)
     NS.Container.SetPreview(kind)
     NS.Ticker.Refresh()
-    if not said and kind ~= modeKind() then NS.Debug("Mode", "drawing %s", kind or "live ranges") end
+    if said or not NS.State.debug or kind == modeKind() then return end
+    NS.Debug("Mode", "drawing %s", kind or "live ranges")
 end
 
 local target = NS.NewBusTarget()

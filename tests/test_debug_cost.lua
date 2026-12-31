@@ -5,6 +5,7 @@
 -- Read out of the source, because the cost is in the call's arguments, which run before any gate.
 
 local T = _G.RM_TEST
+local NS = T.NS
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 local Loader = dofile("tests/_kit/loader.lua")
 
@@ -58,4 +59,25 @@ test("debug cost: the scan is falsifiable", function()
   assertEqual((costly('NS.DebugOnce("k:" .. id, "A", "x")')), 1)
   assertEqual((costly('NS.Debug("A (b)", "%s", x) -- tostring(x)')), 0)
   assertEqual((costly('NS.Debug(tag, fmt, ...)')), 0)
+end)
+
+test("debug cost: a drawing that changes asks the modes nothing for its line while logging is off", function()
+  -- red under: Preview.Refresh working out what the mode line said before NS.State.debug.
+  local realPreview, realRun, asked = NS.Preview.Kind, NS.IsSimMode, 0
+  local wasOn = NS.State.debug
+  NS.State.debug = false
+  local kind = "test"
+  NS.Preview.Kind = function() return kind end
+  NS.IsSimMode = function(...)
+    if (debug.getinfo(2, "S").source or ""):find("Preview.lua", 1, true) then asked = asked + 1 end
+    return realRun(...)
+  end
+  local ok, err = pcall(function()
+    NS.Preview.Refresh()
+    kind = nil
+    NS.Preview.Refresh()
+  end)
+  NS.Preview.Kind, NS.IsSimMode, NS.State.debug = realPreview, realRun, wasOn
+  assertTrue(ok, tostring(err))
+  assertEqual(asked, 0)
 end)

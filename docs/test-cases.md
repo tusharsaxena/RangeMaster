@@ -649,10 +649,11 @@ Total.
 - debug anchors: work a fight held says that it ran, and a fight that held nothing says nothing
 - debug anchors: with logging off no key is joined and no frame name is looked up for a line
 
-### test_debug_cost.lua (2)
+### test_debug_cost.lua (3)
 
 - debug cost: no debug call works for its arguments before the check that logging is on
 - debug cost: the scan is falsifiable
+- debug cost: a drawing that changes asks the modes nothing for its line while logging is off
 
 ### test_debug_refusals.lua (6)
 
@@ -1355,7 +1356,7 @@ Total.
 | test_debug_login.lua | 6 |
 | test_debug_acts.lua | 6 |
 | test_debug_anchors.lua | 5 |
-| test_debug_cost.lua | 2 |
+| test_debug_cost.lua | 3 |
 | test_debug_refusals.lua | 6 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
@@ -1403,4 +1404,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1077** |
+| **Total** | **1078** |

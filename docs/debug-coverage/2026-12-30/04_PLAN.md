@@ -1,11 +1,19 @@
 # Range Master: debug coverage, plan, 2026-12-30
 
-Status: building
+Status: closed (2026-12-31)
 
 ## The rulings
 
-None yet. The 20 questions, and the one for LibKa0s, are in `docs/pre-release-checklist/attempt.json`, under the `debug` step,
-with these ids.
+The owner answered all 20 rows "yes, as recommended" on 2026-12-31, and the one for LibKa0s (L-1), which was filed upstream.
+The answers are kept in `docs/pre-release-checklist/attempt.json`, under the `debug` step, with these ids.
+
+Built narrower than the list says, in four places:
+
+- DC-1 and DC-2: a display's first state writes no line when it is simply shown, or has no unit. Otherwise a preset would
+  write one line for each display it makes.
+- DC-2: the shown and hidden lines are held to one a second per display, as the band lines are.
+- DC-5: a color dragged through the picker writes one line, a second after the last change.
+- DC-18: undoing a preset, and ending a preview, lose their second line about a restored snapshot.
 
 ## The ledger
 
@@ -36,8 +44,13 @@ with these ids.
 
 | | Before | After |
 |---|---|---|
-| Lines in a normal session | 160 | |
-| Lines in a steady state of 100 passes | 0 | |
-| Lines in the report, running | 63 | |
-| Lines written with logging off | 0 | |
-| Calls made on the way to a debug call with logging off | 33 | |
+| Lines in a normal session | 160 | 157 |
+| Lines in a steady state of 100 passes | 0 | 0 |
+| Lines in the report, running | 63 | 78 |
+| Lines written with logging off | 0 | 0 |
+| Calls made on the way to a debug call with logging off | 33 | 0 |
+
+The same on both clients. The after column comes from the script in `docs/debug-coverage/2026-12-31/02_COVERAGE.md`. It is
+the script of this bundle, changed so that its clock moves (a band line waits up to a second), and with a step for a display
+on the target's own nameplate. The report's own perf ceiling moved with it: 127400 to 156800 bytes, 68 to 92 API calls, 59 to
+74 lines (`tests/perf.lua`).
