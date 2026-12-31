@@ -912,6 +912,38 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:settings/Containers_SpellChips.lua:writeList",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Shall an edit of a container's Spell chips list on the settings page (add, remove, drag, Use class defaults) write one debug line, as every other settings change does?",
+      "evidence": "settings/Containers_SpellChips.lua:76",
+      "before": "Nothing in the log. The same list written with /rm set has its [Set] line.",
+      "after": "[Containers] 1 spell chips (HUNTER) = 75, 185358, or = class defaults. One line per edit, none with logging off (docs/debug-coverage/2026-12-31/03_FIX_LIST.md, DC-1).",
+      "recommendation": "Yes. The standard asks for a line on every settings change, and a bug report about wrong chips cannot be followed without it.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEBUG:missing:settings/BandSetDialogs.lua:copyBands",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Shall what a settings page or a band set dialog turns down also write a debug line, not only a chat line?",
+      "evidence": "settings/BandSetDialogs.lua:516",
+      "before": "Chat only: a copy or restore whose set is gone, deleting the last band set, spell IDs that are not numbers, a spell already listed, a full list.",
+      "after": "One line per refusal, such as [BandSets] copy into 2 refused: the set or its source is gone (docs/debug-coverage/2026-12-31/03_FIX_LIST.md, DC-2).",
+      "recommendation": "Yes. The commands got the same lines in this run (DC-14 of 2026-12-30), and it is a small change in three files.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
