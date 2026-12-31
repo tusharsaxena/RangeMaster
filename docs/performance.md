@@ -78,7 +78,7 @@ container apply, a write's coalesced panel refresh) is measured with that work i
 | Library windows the addon configures | debug console, perf panel, sim step panel, first-run skin picker: first open and re-open |
 | Containers page | first open, re-show, every tab of the General and Display entries, the rail both ways, the banner's container switch, a structural write's refresh (five containers) |
 | Band sets page | first open, re-show, both tabs, a set switch, a band select on the band rail |
-| Library-drawn pages | About first open; General first open, re-show and each of its four tabs (the host-drawn Presets tab among them) |
+| Library-drawn pages | About first open; General first open, re-show and each of its five tabs (the host-drawn Presets tab among them) |
 | Report verbs | `/rm diagnostics`, `/rm list`, `/rm profile`, `/rm containers`, `/rm bands` |
 | Mode starts | `/rm test on` and `/rm sim on` |
 
