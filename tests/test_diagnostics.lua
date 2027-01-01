@@ -277,6 +277,9 @@ test("diagnostics: the band sets section names the class, the spec, each set's b
       assertTrue(find(lines, ("[BandSets] class HUNTER spec %s; "):format(spec or "unknown")) ~= nil, joined(lines))
       assertTrue(find(lines, ("[BandSets] %s 'Mine': 0-5 MELEE melee, 5-30 RANGE ranged/3044/14281, 30+ OOR beyond"):format(id)) ~= nil,
         joined(lines))
+      -- What keeps a set through a spec change is often older than the log (DC-2).
+      local follows = find(lines, "follows the spec=")
+      assertTrue(follows ~= nil or find(lines, "no set assigned") ~= nil, joined(lines))
       assertTrue(find(lines, "[BandSets] spells: melee ") ~= nil, joined(lines))
     end
   end)

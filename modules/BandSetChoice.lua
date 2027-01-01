@@ -308,27 +308,58 @@ local function replaceSeed(p, key)
     local set = #order == 1 and p.bandSets[id]
     if not (type(set) == "table" and set.origin ~= key and givenTo(set.origin, key)) then return nil end
     if not untouched(id) or Choice.OthersUsing(id) > 0 then return nil end
-    if not NS.BandSets.ReplaceWithPreset(id, key) then return nil end
-    NS.DebugAtEnable("BandSets", "the one set %s became the %s preset, this spec's", id, key)
-    return id
+    return NS.BandSets.ReplaceWithPreset(id, key) and id or nil
+end
+
+--- Whether the player chose this character's assignment on profile `name` (bandSetHeld).
+local function isHeld(name)
+    local held = sub(NS.db.char, "bandSetHeld", false)
+    return held ~= nil and held[name] == true
+end
+
+--- Why no spec change moves set `id`, this character's assignment on profile `name`, to preset `key`;
+--- nil when one would. In the words of the log and the diagnostics report.
+local function whyStays(name, id, key)
+    if isHeld(name) then return "chosen by hand, or its set was deleted" end
+    if not givenTo(sets()[id].origin, key) then return "not a shipped set of this class" end
+    if not untouched(id) then return "edited, renamed or given a sound" end
+    return nil
+end
+
+--- Whether this character's assignment follows its spec, in words, for the diagnostics report: "yes",
+--- or "no" with the reason; nil when it has none. Writes nothing.
+--- @return string|nil
+function Choice.FollowText()
+    local id = Choice.Assigned()
+    if not id then return nil end
+    if NS.Compat.PlayerSpecID() == nil then return "no: the spec is not known" end
+    local why = whyStays(profileName(), id, (classKeys()))
+    return why and "no: " .. why or "yes"
 end
 
 --- Move this character's assignment `current` to its spec's preset (RangeMaster#25), and answer the new
---- id; nil when it stays: the spec is unreadable, the set is the spec's already, the player chose it
---- (db.char.bandSetHeld) or edited it, or it is no set the addon gives this class.
+--- id; nil when it stays: the spec is unreadable, the set is the spec's already, or whyStays says why
+--- (logged once per spec change, though it runs at every spell event).
 local function followSpec(p, name, current)
     local spec = NS.Compat.PlayerSpecID()
     if spec == nil then return nil end
-    local held = sub(NS.db.char, "bandSetHeld", false)
-    if held and held[name] then return nil end
-    local key, set = classKeys(), p.bandSets[current]
-    if set.origin == key or not givenTo(set.origin, key) or not untouched(current) then return nil end
+    local key = classKeys()
+    local why = p.bandSets[current].origin ~= key and whyStays(name, current, key)
+    if why then
+        NS.DebugChanged("followSpec", "BandSets", "spec %s: band set %s stays, not %s: %s", spec, current, key, why)
+        return nil
+    end
+    NS.DebugLog.DebugForget("followSpec")
+    if why == false then return nil end   -- the spec's set already
     local id = firstFrom(p, key) or replaceSeed(p, key) or NS.BandSets.Create(nil, key)
     if id == nil then return nil end
     assignedTable(true)[name] = id
     Choice.Invalidate()
-    NS.DebugAtEnable("BandSets", "spec %s: band set %s assigned (%s), in place of %s",
-        spec, id, key, current)
+    if id == current then
+        NS.DebugAtEnable("BandSets", "spec %s: band set %s became the %s preset, this spec's", spec, id, key)
+    else
+        NS.DebugAtEnable("BandSets", "spec %s: band set %s assigned (%s), in place of %s", spec, id, key, current)
+    end
     return id
 end
 
@@ -357,7 +388,12 @@ function Choice.EnsureAssigned()
     end
     waiting = false
     local key = classKeys()
-    local id = firstFrom(p, key) or replaceSeed(p, key) or NS.BandSets.Create(nil, key)
+    local id = firstFrom(p, key)
+    if not id then
+        id = replaceSeed(p, key)
+        if id then NS.DebugAtEnable("BandSets", "the one set %s became the %s preset, this spec's", id, key) end
+    end
+    id = id or NS.BandSets.Create(nil, key)
     if id == nil then return nil, false end
     assignedTable(true)[name] = id
     Choice.Invalidate()

@@ -1165,7 +1165,9 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   the Demon Hunter (Rogue, Druid) set is used again. Result:
 - **BANDS-48. Your own set stays.** Edit one band's label on the set in use, change spec → the set does
   not change. Restore the preset, press **Use for this character** on any set, change spec and /reload →
-  that set is still the one in use. Result:
+  that set is still the one in use. With `/rm debug on`, a spec change that leaves the set writes one
+  `[BandSets] spec <id>: band set <n> stays, not <preset>:` line with the reason, and `/rm diagnostics`
+  gives the same reason after `follows the spec=no:`. Result:
 - **BANDS-49. The labels of Outlaw and the caster Druids (Retail).** An Outlaw's set has MELEE, RANGE and
   OOR and never says STEP; a Balance or Restoration Druid's has MELEE, RANGE and OOR and never says
   BASH. Result:

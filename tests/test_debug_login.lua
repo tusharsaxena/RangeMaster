@@ -137,3 +137,64 @@ test("debug login: a spell change while the addon is off is owed, and says so on
     D.quietly(NS.SetByPath, "enabled", true)
   end)
 end)
+
+--- A Demon Hunter's fresh account on spec `at.spec`, with logging on; `body(at, respec)`. Retail alone:
+--- WoW Forever has no specs.
+local function withSpecs(body)
+  if not NS.BandSetPresets.devourer then return end
+  local at = { spec = 577 }
+  withCharacter("DEMONHUNTER", function() return at.spec end, function()
+    NS:RunMigrations()
+    D.logging(true)
+    NS.DebugLog:Clear()
+    local ok, err = pcall(body, function(spec)
+      at.spec = spec
+      NS.BandSetChoice.EnsureAssigned()
+    end)
+    D.logging(false)
+    NS.DebugLog:Clear()
+    if not ok then error(err, 0) end
+  end)
+end
+
+test("debug login: a band set that stays through a spec change says why, once per change", function()
+  -- red under: followSpec returning without a word (RangeMaster#25, DC-1).
+  local B, Choice = NS.BandSets, NS.BandSetChoice
+  local STAYS = "[BandSets] spec 1480: band set 1 stays, not devourer: %s"
+  for why, change in pairs({
+    ["chosen by hand, or its set was deleted"] = function() Choice.Assign(1) end,
+    ["edited, renamed or given a sound"] = function() B.Rename(1, "Mine") end,
+    ["not a shipped set of this class"] = function() B.Get(1).origin = nil end,
+  }) do
+    withSpecs(function(respec)
+      change()
+      respec(1480)
+      for _ = 1, 100 do respec(1480) end
+      assertEqual(D.lines(STAYS:format(why))[1], STAYS:format(why), D.all())
+      assertEqual(#D.lines("stays, not"), 1, "once: " .. D.all())
+      assertTrue(Choice.FollowText() == "no: " .. why, tostring(Choice.FollowText()))
+    end)
+  end
+  withSpecs(function(respec)
+    Choice.Assign(1)
+    respec(1480)
+    respec(577)
+    respec(1480)
+    assertEqual(#D.lines("stays, not"), 2, "back on a spec it fits, the next change says it again: " .. D.all())
+  end)
+end)
+
+test("debug login: a spec change that moves the band set says one line", function()
+  -- red under: the in-place change said twice (DC-3).
+  withSpecs(function(respec)
+    assertEqual(NS.BandSetChoice.FollowText(), "yes")
+    respec(1480)
+    local got = D.lines("[BandSets]")
+    assertEqual(got[#got], "[BandSets] spec 1480: band set 1 became the devourer preset, this spec's", D.all())
+    assertEqual(#D.lines("devourer"), 1, D.all())
+    NS.BandSets.Create(nil, "warrior")
+    respec(577)
+    assertEqual(#D.lines("spec 577: band set 3 assigned (demonhunter), in place of 1"), 1, D.all())
+    assertEqual(#D.lines("stays, not"), 0, D.all())
+  end)
+end)

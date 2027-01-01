@@ -634,7 +634,7 @@ Total.
 - debug: turning logging on, and Clear, say each display's band again
 - debug: with logging off the trace is never entered, and no timer outlives a stand-down
 
-### test_debug_login.lua (6)
+### test_debug_login.lua (8)
 
 - debug login: an upgrade says one line, after [Init], however many steps it took
 - debug login: a step that raises names its error, and a current store says nothing
@@ -642,6 +642,8 @@ Total.
 - debug login: no spec yet is said once, and the assignment once it comes
 - debug login: the spells asked are said once logging starts, and again only when they change
 - debug login: a spell change while the addon is off is owed, and says so once
+- debug login: a band set that stays through a spec change says why, once per change
+- debug login: a spec change that moves the band set says one line
 
 ### test_debug_acts.lua (8)
 
@@ -1358,7 +1360,7 @@ Total.
 | test_mediasetup.lua | 10 |
 | test_debuglog.lua | 14 |
 | test_debug_displays.lua | 8 |
-| test_debug_login.lua | 6 |
+| test_debug_login.lua | 8 |
 | test_debug_acts.lua | 8 |
 | test_debug_anchors.lua | 5 |
 | test_debug_cost.lua | 3 |
@@ -1408,4 +1410,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1082** |
+| **Total** | **1084** |

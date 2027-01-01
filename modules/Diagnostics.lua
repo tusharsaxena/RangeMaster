@@ -129,8 +129,9 @@ local function assignedText()
     local id = NS.BandSetChoice.Assigned()
     local set = id and NS.BandSets.Get(id)
     if not set then return "no set assigned" end
-    return ("assigned set %s '%s' (from %s, edited=%s)"):format(tostring(id), tostring(set.name),
-        tostring(set.origin or "no preset"), tostring(NS.BandSets.IsModified(id) == true))
+    return ("assigned set %s '%s' (from %s, edited=%s, follows the spec=%s)"):format(tostring(id), tostring(set.name),
+        tostring(set.origin or "no preset"), tostring(NS.BandSets.IsModified(id) == true),
+        tostring(NS.BandSetChoice.FollowText()))
 end
 
 local function bandSetsSection(out)
