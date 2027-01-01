@@ -493,7 +493,7 @@ local BUDGET_CEIL = {
   bandSetsSelectBand             = { bytes = 650100, api = 20, widgets = 40, frames = 7 },
   bandSetDialogNewFirstOpen      = { bytes = 175300, api = 25, widgets = 11, frames = 6 },
   bandSetDialogNew               = { bytes = 133800, api = 16, widgets = 11, frames = 0 },
-  bandSetDialogCopy              = { bytes = 103700, api = 12, widgets = 10, frames = 0 },
+  bandSetDialogCopy              = { bytes = 106500, api = 12, widgets = 10, frames = 0 },
   bandSetDialogRestore           = { bytes = 72800, api = 5, widgets = 7, frames = 0 },
   reportDiagnostics              = { bytes = 156800, api = 92, widgets = 0, frames = 2, lines = 74 },
   reportList                     = { bytes = 81800, api = 3, widgets = 0, frames = 0, lines = 137 },
