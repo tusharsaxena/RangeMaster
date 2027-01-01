@@ -600,7 +600,7 @@ spec's shipped set.
 - **RANGE-22. A Devourer is out of range past 25 yards (Retail, Demon Hunter in the Devourer spec).**
   Walk away from the dummy → CLOSE, CAST, then OOR as Consume and Reap stop reaching, at about 25 yd;
   between 25 and 30 yd the display says OOR while Throw Glaive would still reach. **Fail:** it still
-  says in range where Consume does not reach. Result:
+  says in range where Consume does not reach. Result: pass (owner, 2027-01-01: Devourer and Vengeance Demon Hunter, Protection Paladin)
 - **RANGE-23. Survival and Holy Paladin (Retail, either one you play).** Survival: RANGED until Wildfire
   Bomb stops at about 40 yd, then OOR, not at 50. Holy Paladin: RANGE until Holy Shock stops at about
   40 yd, then OOR, not at 30. Result:
@@ -1162,7 +1162,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
 - **BANDS-47. A shipped set follows your spec (Retail; a Demon Hunter, a Rogue or a Druid).** On a
   character whose band set is unedited, change to Devourer (or Outlaw, or Balance) → the display and
   Band sets use **Devourer** (Outlaw, Caster Druid), marked `(default)`, with no /reload. Change back →
-  the Demon Hunter (Rogue, Druid) set is used again. Result:
+  the Demon Hunter (Rogue, Druid) set is used again. Result: pass (owner, 2027-01-01: Devourer and Vengeance Demon Hunter)
 - **BANDS-48. Your own set stays.** Edit one band's label on the set in use, change spec → the set does
   not change. Restore the preset, press **Use for this character** on any set, change spec and /reload →
   that set is still the one in use. With `/rm debug on`, a spec change that leaves the set writes one
