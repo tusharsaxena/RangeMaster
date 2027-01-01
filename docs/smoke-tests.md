@@ -603,11 +603,11 @@ spec's shipped set.
   says in range where Consume does not reach. Result: pass (owner, 2027-01-01: Devourer and Vengeance Demon Hunter, Protection Paladin)
 - **RANGE-23. Survival and Holy Paladin (Retail, either one you play).** Survival: RANGED until Wildfire
   Bomb stops at about 40 yd, then OOR, not at 50. Holy Paladin: RANGE until Holy Shock stops at about
-  40 yd, then OOR, not at 30. Result:
+  40 yd, then OOR, not at 30. Result: pass (the owner's word, 2027-01-01)
 - **RANGE-24. A Death Knight with Death's Reach (Retail).** With the talent, walk away → OOR at about
-  30 yd, where Death Coil or Howling Blast stops, though Death Grip still reaches 40. Result:
+  30 yd, where Death Coil or Howling Blast stops, though Death Grip still reaches 40. Result: pass (the owner's word, 2027-01-01)
 - **RANGE-25. An Augmentation Evoker with Arcane Reach (Retail).** With the talent, walk away → OOR at
-  about 25 yd, where Eruption stops, though Living Flame still reaches 30. Result:
+  about 25 yd, where Eruption stops, though Living Flame still reaches 30. Result: pass (the owner's word, 2027-01-01)
 
 ## Containers drawn
 
@@ -1167,10 +1167,10 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   not change. Restore the preset, press **Use for this character** on any set, change spec and /reload →
   that set is still the one in use. With `/rm debug on`, a spec change that leaves the set writes one
   `[BandSets] spec <id>: band set <n> stays, not <preset>:` line with the reason, and `/rm diagnostics`
-  gives the same reason after `follows the spec=no:`. Result:
+  gives the same reason after `follows the spec=no:`. Result: pass (the owner's word, 2027-01-01)
 - **BANDS-49. The labels of Outlaw and the caster Druids (Retail).** An Outlaw's set has MELEE, RANGE and
   OOR and never says STEP; a Balance or Restoration Druid's has MELEE, RANGE and OOR and never says
-  BASH. Result:
+  BASH. Result: pass (the owner's word, 2027-01-01)
 
 ## Presets
 
