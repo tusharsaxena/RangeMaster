@@ -1,17 +1,16 @@
 # RangeMaster: checklist, 2027-01-01
 
 Moment check, standard v2.154.0 (`STANDARDS.md` fetched and identical to the clean sibling checkout at the remote's head,
-e0d5927, whose section files were read). HEAD fe93cfd. This replaces the day's earlier record, made at 527b44e (53000cc). Since
-then only two files outside the record changed: docs/smoke-tests.md, in its Result text alone, and the attempt file, which gained
-the owner's waiver of B11. The evidence below was read again where those or the outside world could change it, and stands from the
-earlier record everywhere else.
+e0d5927, whose section files were read). HEAD 0f487e9. This replaces the day's earlier record, made at fe93cfd
+(0f487e9), which could not say B4 because it ran no suite. Nothing but that record changed since. The commit gate, the git, tag,
+issue and seed reads were run again for this one; the evidence of every other row stands from the earlier records of today.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0; branch feat/2026-12-30-pre-release |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:39 names v1.152.0, the newest remote tag; the payload byte-identity case passed in the gate at 527b44e, and libs/ has not changed since |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:39 names v1.152.0, the newest remote tag; the payload byte-identity case passes in the gate at HEAD |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; both quirks files stamped v2.154.0, the current version |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The battery half passes: docs/automated-tests/20270101-154915, release 2.3.0, at fe471e4: lint, tests, perf and complexity `pass`, 0 failed, 0 complexity warnings, blindFiles 0, crashedFiles 0; its ANALYSIS.md records the Forever pass at 0 failed of 1085; `holds --step tests --version 2.3.0` prints `holds`. The commit gate was **not run at HEAD**: this run was told to run no suite, and the row asks for it at HEAD every time. It was last recorded green at 527b44e (below) |
+| releasing-§2.B4 | Four-suite battery | pass | The commit gate at HEAD 0f487e9 is green: 1084 passed, 0 failed, 1 skipped on Retail and on Forever, serial and sharded; luacheck 0/0 in 139 files; the seed tool's 25 tests pass (below). The battery: docs/automated-tests/20270101-154915, release 2.3.0, at fe471e4: lint, tests, perf and complexity `pass`, 0 failed, 0 complexity warnings, blindFiles 0, crashedFiles 0; its ANALYSIS.md records the Forever pass at 0 failed of 1085; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | RangeMaster.toc:1 reads 120107, 16001. Retail 120107 was worked out by the chain and passed as `retail=120107`; Forever 16001 is clients-§1's number; `badges_match` true |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md both present, stamped v2.154.0 |
 | releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:1644, REL-LOAD-1: `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, after the 2.2.0-release date 2026-12-26 |
@@ -34,14 +33,11 @@ earlier record everywhere else.
 | releasing-§2.W6 | Open MUST deviations graded Low | warn | 2: RM-31 and RM-31a, open in form only (below) |
 | releasing-§2.W7 | Noise and small gaps in the debug output | pass | no row open: DC-2 (modules/Diagnostics.lua:134) and DC-3 (modules/BandSetChoice.lua:359) are closed by 4d65070. Counts below |
 
-Verdict: blocked by B4 (commit gate not run at HEAD). B11 is waived. No question is open in the attempt file.
+Verdict: ready. B11 is waived. No question is open in the attempt file.
 
-## B4, the commit gate, last run at 527b44e
+## B4, the commit gate at 0f487e9
 
-Not run for this record. The figures are the earlier record's. Since 527b44e no code, test or setting changed, but the suites read
-docs/smoke-tests.md, so a green run at HEAD still has to be seen.
-
-Each through `ka0s-bounded`:
+Run on a clean tree, every command exited 0. The suites and luacheck went through `ka0s-bounded`:
 
 - `lua tests/run.lua`, Retail and `KA0S_KIT_CLIENT=forever`: 1084 passed, 0 failed, 1 skipped, each
 - the same two with `--jobs 4` in place of `--jobs auto`, to leave the machine room: 1084 passed, 0 failed, 1 skipped, each

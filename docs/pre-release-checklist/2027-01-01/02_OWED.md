@@ -2,8 +2,6 @@
 
 ## A command
 
-- **B4**: the commit gate at HEAD (CLAUDE.md, *Green gate before every commit*), which this run did not run. Clear it with
-  `/dev-copilot:wow-release-checklist commit`, its suites allowed. The battery does not have to run again.
 - Optional, for W3: `/dev-copilot:wow-screenshot-showcase`.
 
 ## The owner, a decision
@@ -23,7 +21,7 @@ answered and applied. None is open.
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once this check reads ready.
+- B12: `/dev-copilot:bump-version 2.3.0` (`/dev-copilot:wow-release` runs it).
 
 ## After the bump is merged and pushed
 

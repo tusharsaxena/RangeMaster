@@ -13,6 +13,7 @@ No breaking change found: `proposal.flags` is empty, the schema did not change, 
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| 0f487e9 | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | fe93cfd | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | aecba22 | Smoke tests: RANGE-23 to 25, BANDS-48 and 49 passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | e3129f1 | Smoke tests: RANGE-22 and BANDS-47 passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |

@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/RangeMaster",
   "addon": "RangeMaster",
-  "head": "fe93cfd97783923871de3e807c946085c5be24de",
+  "head": "0f487e9479ee7d7d0850d0aaf7ed5807c8084279",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 95,
+  "commits_since_tag": 96,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 236,
@@ -590,6 +590,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "0f487e9479",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "fe93cfd977",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",
