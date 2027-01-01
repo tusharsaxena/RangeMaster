@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/RangeMaster",
   "addon": "RangeMaster",
-  "head": "1f22c48b9ba4bbca261345d51578aae93ddcf347",
+  "head": "962f1e87246b0d1010f266485a1b3805ac8eb227",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,10 +24,10 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 75,
+  "commits_since_tag": 79,
   "smoke": {
     "file": "docs/smoke-tests.md",
-    "checks": 229,
+    "checks": 236,
     "since_tag": [
       {
         "id": "PANEL-2",
@@ -212,8 +212,64 @@
         "why": "id line changed since tag"
       },
       {
+        "id": "RANGE-22",
+        "line": 599,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "RANGE-23",
+        "line": 603,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "RANGE-24",
+        "line": 606,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "RANGE-25",
+        "line": 608,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
         "id": "DRAW-14",
-        "line": 666,
+        "line": 682,
         "state": "blank",
         "results": [
           {
@@ -227,7 +283,7 @@
       },
       {
         "id": "CONT-25",
-        "line": 817,
+        "line": 833,
         "state": "blank",
         "results": [
           {
@@ -241,7 +297,7 @@
       },
       {
         "id": "CONT-26",
-        "line": 828,
+        "line": 844,
         "state": "blank",
         "results": [
           {
@@ -255,7 +311,49 @@
       },
       {
         "id": "BANDS-46",
-        "line": 1133,
+        "line": 1150,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "BANDS-47",
+        "line": 1157,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "BANDS-48",
+        "line": 1161,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "BANDS-49",
+        "line": 1164,
         "state": "blank",
         "results": [
           {
@@ -269,7 +367,7 @@
       },
       {
         "id": "PRESET-8",
-        "line": 1209,
+        "line": 1236,
         "state": "blank",
         "results": [
           {
@@ -283,7 +381,7 @@
       },
       {
         "id": "PRESET-9",
-        "line": 1216,
+        "line": 1243,
         "state": "blank",
         "results": [
           {
@@ -297,7 +395,7 @@
       },
       {
         "id": "SOUND-3",
-        "line": 1437,
+        "line": 1464,
         "state": "blank",
         "results": [
           {
@@ -311,7 +409,7 @@
       },
       {
         "id": "FADE-1",
-        "line": 1452,
+        "line": 1479,
         "state": "cleared",
         "results": [
           {
@@ -325,7 +423,7 @@
       },
       {
         "id": "FADE-5",
-        "line": 1476,
+        "line": 1503,
         "state": "cleared",
         "results": [
           {
@@ -339,7 +437,7 @@
       },
       {
         "id": "FADE-11",
-        "line": 1503,
+        "line": 1530,
         "state": "cleared",
         "results": [
           {
@@ -353,7 +451,7 @@
       },
       {
         "id": "FADE-12",
-        "line": 1510,
+        "line": 1537,
         "state": "cleared",
         "results": [
           {
@@ -367,7 +465,7 @@
       },
       {
         "id": "FADE-13",
-        "line": 1514,
+        "line": 1541,
         "state": "blank",
         "results": [
           {
@@ -392,10 +490,17 @@
       "DIAG-12",
       "DIAG-13",
       "DIAG-14",
+      "RANGE-22",
+      "RANGE-23",
+      "RANGE-24",
+      "RANGE-25",
       "DRAW-14",
       "CONT-25",
       "CONT-26",
       "BANDS-46",
+      "BANDS-47",
+      "BANDS-48",
+      "BANDS-49",
       "PRESET-8",
       "PRESET-9",
       "SOUND-3",
@@ -493,6 +598,12 @@
     "version": "2.3.0",
     "set_by": [
       {
+        "sha": "4cb91039ab",
+        "subject": "Ranges: each spec reads its own, and a shipped set follows the spec (#25)",
+        "level": "minor",
+        "why": "adds default key(s) specs"
+      },
+      {
         "sha": "2c22f1a0d4",
         "subject": "SETTINGS: hold the perf budgets after the new rows",
         "level": "minor",
@@ -506,6 +617,30 @@
       }
     ],
     "commits": [
+      {
+        "sha": "962f1e8724",
+        "subject": "Record automated tests 20270101-144458 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "546299d05b",
+        "subject": "Perf: raise bandSetDialogCopy's byte ceiling, 103700 to 106500",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "4cb91039ab",
+        "subject": "Ranges: each spec reads its own, and a shipped set follows the spec (#25)",
+        "level": "minor",
+        "why": "adds default key(s) specs"
+      },
+      {
+        "sha": "4cbc4bedcc",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "1f22c48b9b",
         "subject": "Record automated tests 20270101-022123 for 2.3.0",
@@ -1027,6 +1162,13 @@
         "markers_in_file": []
       },
       {
+        "path": "defaults/BandSetPresets.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "defaults/Profile.lua",
         "vendored": false,
         "debug_named": false,
@@ -1484,6 +1626,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "4cb91039ab",
+        "date": "2027-01-01",
+        "subject": "Ranges: each spec reads its own, and a shipped set follows the spec (#25)"
+      },
+      {
         "sha": "0bff3ebc28",
         "date": "2026-12-31",
         "subject": "DC-1 + DC-2: log the spell list edited on the page, and what a page turns down"
@@ -1693,6 +1840,7 @@
       "core/PerfSetup.lua",
       "core/RangeMaster.lua",
       "core/SkinSetup.lua",
+      "defaults/BandSetPresets.lua",
       "defaults/Profile.lua",
       "defaults/SpellSeeds.lua",
       "libs/LibKa0s/CalloutSettings.lua",

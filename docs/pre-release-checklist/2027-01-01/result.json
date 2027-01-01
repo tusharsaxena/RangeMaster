@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "1f22c48b9ba4bbca261345d51578aae93ddcf347",
+  "evaluated_head": "962f1e87246b0d1010f266485a1b3805ac8eb227",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -26,36 +26,37 @@
     "B10": "n/a",
     "B11": "block",
     "B12": "owed",
-    "B13": "pass",
+    "B13": "block",
     "B14": "owed",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
-    "B18": "pass",
+    "B18": "not evaluated",
     "W1": "warn",
     "W2": "warn",
     "W3": "warn",
     "W4": "pass",
     "W5": "pass",
     "W6": "warn",
-    "W7": "pass"
+    "W7": "not evaluated"
   },
   "version": {
     "value": "2.3.0",
     "chosen_by": "checklist",
     "level": "minor",
     "why": [
+      "4cb9103 Ranges: each spec reads its own, and a shipped set follows the spec (#25)",
       "b055031 RV-RM: re-vendor LibKa0s v1.148.0 and add Tool window scale",
       "c72dce1 SETTINGS:gap:sound-timing: set when band sounds play, per container",
       "c4d83bd SETTINGS:gap:chip-spacing: set the gap between spell chips",
       "e893a94 SETTINGS:gap:step-delay: set the simulation's pace"
     ],
-    "notes": "- Added two sliders for each display's band sounds: how long a unit must stay in a band before its sound plays, and the shortest time between two sounds<br>- Added a Spacing slider for the gap between spell chips<br>- Added a Simulator tab under General, where you set how fast Sim mode steps through your bands<br>- Added Tool window scale under General → Window. It resizes tool windows such as the skin picker, the debug window and the Sim mode panel, and leaves your displays alone<br>- Display settings that depend on a switch are now grayed out while it is off. Their tooltips name the switch and give the default",
+    "notes": "- Fixed on Retail: some specs were shown in range at the wrong distance. Devourer now stops at 25 yards instead of 30, Survival at 40 instead of 50, and Holy Paladin reaches 40 instead of 30. Death Knights with Death's Reach and Augmentation with Arcane Reach are corrected too<br>- On Retail, Devourer, Outlaw, and Balance and Restoration Druid have band sets of their own. When you change spec, a shipped set you have not edited or chosen yourself changes with it<br>- Added two sliders for each display's band sounds: how long a unit must stay in a band before its sound plays, and the shortest time between two sounds<br>- Added a Spacing slider for the gap between spell chips, and a Simulator tab under General that sets how fast Sim mode steps through your bands<br>- Added Tool window scale under General → Window. It resizes the skin picker, the debug window and the Sim mode panel, and leaves your displays alone",
     "perf_note": null
   },
   "battery": {
-    "bundle": "docs/automated-tests/20270101-022123",
-    "sha": "20e2f47012ee3bb2a5deedc27e5b45a50ee35f85",
+    "bundle": "docs/automated-tests/20270101-144458",
+    "sha": "546299d05b010458b4c01142a0a606f1d9f06edd",
     "release": "2.3.0"
   },
   "closed_deviations": [
@@ -1169,15 +1170,15 @@
     {
       "id": "version",
       "status": "done",
-      "head": "20e2f47012ee3bb2a5deedc27e5b45a50ee35f85",
+      "head": "546299d05b010458b4c01142a0a606f1d9f06edd",
       "commits": []
     },
     {
       "id": "tests",
       "status": "done",
-      "head": "1f22c48b9ba4bbca261345d51578aae93ddcf347",
+      "head": "962f1e87246b0d1010f266485a1b3805ac8eb227",
       "commits": [
-        "1f22c48b9ba4bbca261345d51578aae93ddcf347"
+        "962f1e87246b0d1010f266485a1b3805ac8eb227"
       ]
     }
   ]

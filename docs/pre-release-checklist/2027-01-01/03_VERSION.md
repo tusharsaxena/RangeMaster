@@ -4,14 +4,19 @@
 - Level: minor
 - Proposed: **2.3.0** (the owner confirms it)
 
-Set by the new settings: b055031 (Tool window scale), c72dce1 (Sound delay and Sound interval), c4d83bd (Spacing) and e893a94
-(Simulation step delay). The helper ranked the last three as patch from their subjects; the version step raised them because
-each adds a settings row. It lowered 2c22f1a from minor to patch: that commit re-pins perf budgets.
+Set by 4cb9103 (band sets for Devourer, Outlaw and Caster Druid, and a shipped set that follows the spec) and by the new settings:
+b055031 (Tool window scale), c72dce1 (Sound delay and Sound interval), c4d83bd (Spacing) and e893a94 (Simulation step delay). The
+helper ranked the last three as patch from their subjects; the version step raised them because each adds a settings row. It
+lowered 2c22f1a from minor to patch: that commit re-pins perf budgets.
 
 No breaking change found: `proposal.flags` is empty, the schema did not change, and no setting or slash verb was removed.
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| 962f1e8 | Record automated tests 20270101-144458 for 2.3.0 | none | touches only paths .pkgmeta ignores |
+| 546299d | Perf: raise bandSetDialogCopy's byte ceiling, 103700 to 106500 | none | touches only paths .pkgmeta ignores |
+| 4cb9103 | Ranges: each spec reads its own, and a shipped set follows the spec (#25) | minor | adds three band sets, and a shipped set that follows the spec |
+| 4cbc4be | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 1f22c48 | Record automated tests 20270101-022123 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 20e2f47 | docs: sync with the code: the module map names General's Skin tab too | none | touches only paths .pkgmeta ignores |
 | c613024 | RM-32: the architecture page names every settings row and General tab | none | touches only paths .pkgmeta ignores |
@@ -90,8 +95,9 @@ No breaking change found: `proposal.flags` is empty, the schema did not change, 
 
 ## Release notes
 
-- Added two sliders for each display's band sounds: how long a unit must stay in a band before its sound plays, and the shortest time between two sounds<br>- Added a Spacing slider for the gap between spell chips<br>- Added a Simulator tab under General, where you set how fast Sim mode steps through your bands<br>- Added Tool window scale under General → Window. It resizes tool windows such as the skin picker, the debug window and the Sim mode panel, and leaves your displays alone<br>- Display settings that depend on a switch are now grayed out while it is off. Their tooltips name the switch and give the default
+- Fixed on Retail: some specs were shown in range at the wrong distance. Devourer now stops at 25 yards instead of 30, Survival at 40 instead of 50, and Holy Paladin reaches 40 instead of 30. Death Knights with Death's Reach and Augmentation with Arcane Reach are corrected too<br>- On Retail, Devourer, Outlaw, and Balance and Restoration Druid have band sets of their own. When you change spec, a shipped set you have not edited or chosen yourself changes with it<br>- Added two sliders for each display's band sounds: how long a unit must stay in a band before its sound plays, and the shortest time between two sounds<br>- Added a Spacing slider for the gap between spell chips, and a Simulator tab under General that sets how fast Sim mode steps through your bands<br>- Added Tool window scale under General → Window. It resizes the skin picker, the debug window and the Sim mode panel, and leaves your displays alone
 
-Drafted by the chain's version step, not by the owner, and checked there against the /humanize skill's pattern list.
+Drafted by the chain's version step, not by the owner. They replace the morning's draft, to lead with the per-spec ranges. A
+de-AI read of the cell here found nothing to change.
 
 No perf sentence: the perf suite ran and passed in the release battery.
