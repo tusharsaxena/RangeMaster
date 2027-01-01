@@ -12,8 +12,9 @@ AceDBOptions' table, and `/rm profile [name]` lists profiles or switches to an e
   over them. Other sets join it as characters load on it or the player
   makes them (R4-RM-02); a profile made before that keeps every set it has.
 - **Per character, within each profile:** `db.char.bandSetAssigned`, the band set each character is
-  assigned on each profile (written at its first load there, changed only by **Use for this
-  character** on the Band sets page or a delete of the set), and `db.char.bandSetChoice`, which holds
+  assigned on each profile (written at its first load there, changed by **Use for this
+  character** on the Band sets page, by a delete of the set, and by a spec change while it is a shipped
+  set nobody edited or chose; `db.char.bandSetHeld` marks a chosen one), and `db.char.bandSetChoice`, which holds
   the Band set and Friendly band set each character picked for each container (`modules/BandSetChoice.lua`,
   `docs/schema.md` The character store). A profile copy carries every character's assignment and picks
   to the new profile, and a reset or a delete forgets them (`OnProfileDeleted`); after a reset only the

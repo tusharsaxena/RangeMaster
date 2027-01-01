@@ -42,7 +42,7 @@ addresses them, and an AceDB default with no row is a setting nobody can reach (
 
 | Key | Fresh profile | Writer | Notes |
 |---|---|---|---|
-| `bandSets` | one set: the creating character's class (or spec) preset (R4-RM-02), Melee / Ranged for an unreadable class or one this client has no preset for, Caster 40 for a Devourer (spec 1480). Other sets join as characters are assigned or pick them (The character store, below); a profile seeded before R4-RM-02 keeps the five the older seed gave | `modules/BandSets.lua` | `[id] = NS.BANDSET_TEMPLATE` shape: `name`, `matchBy` (`"max"`/`"min"`), `unknown = { label = "?", color }`, `bands = { { from, to, label, frameColor, textColor, indicatorColor, sound, rule }, ... }` (`rule`: below), and `origin` (schema v4: below) |
+| `bandSets` | one set: the creating character's class (or spec) preset (R4-RM-02), Melee / Ranged for an unreadable class or one this client has no preset for, or the spec's own for Devourer, Outlaw, and Balance and Restoration Druid (RangeMaster#25). Other sets join as characters are assigned or pick them (The character store, below); a profile seeded before R4-RM-02 keeps the five the older seed gave | `modules/BandSets.lua` | `[id] = NS.BANDSET_TEMPLATE` shape: `name`, `matchBy` (`"max"`/`"min"`), `unknown = { label = "?", color }`, `bands = { { from, to, label, frameColor, textColor, indicatorColor, sound, rule }, ... }` (`rule`: below), and `origin` (schema v4: below) |
 | `bandSetOrder` | `{ 1 }` | `modules/BandSets.lua` | the first id is the **default set**; the seed puts the class default (or the spec's override) first |
 | `nextBandSetId` | `2` | `modules/BandSets.lua` | the id counter, bumped past the highest stored id on load |
 | `containers` | the Simple preset's four (target, focus, pet, mouseover), seeded once (below) | `modules/ContainerManager.lua` (`NS.CM`) | `[id] = NS.CONTAINER_TEMPLATE` shape (design spec 5.2) |
@@ -115,7 +115,15 @@ lowercase class token. The bands sit at the class's range tiers in that client's
 | `demonhunter` | 0-5 MELEE [melee], 5-15 BLADE [tier15], 15-30 RANGE [ranged], 30+ OOR [beyond] | (none) |
 | `evoker` | 0-8 CLOSE, 8-25 CAST [ranged], 25+ OOR [beyond] | (none) |
 
-Class defaults (`NS.BandSetPresets.DefaultFor(classFile, specID)`, the spec from `NS.Compat.PlayerSpecID`): a spec that plays unlike its class comes first, so Devourer (the Demon Hunter's 25 yd Intellect spec, 1480) → `caster40`; then the class's own preset on the running client; a class the client lacks, or an unreadable one → `melee_ranged`. Healer is the friendly override, no class's default. The first-run seed stores the class default alone (R4-RM-02; before, it added the class's own preset after a spec override and then `ORDER`, `melee_ranged`, `caster40`, `healer`, `hunter`); `ORDER` is now the Band sets picker's Shipped presets · General list. `NS.BandSets.Create(name, key)` takes any key the client has (`NS.BandSetPresets.CLASS_KEYS`). `NS.BandSetPresets.SpecDependent(classFile)` says whether a class's default waits on its spec (Demon Hunter, where the client has its preset).
+**The spec presets** (RangeMaster#25), Retail only, for a spec its class's bands do not fit:
+
+| Key | Specs | Bands |
+|---|---|---|
+| `outlaw` | 260 | 0-5 MELEE [melee], 5-20 RANGE [ranged], 20+ OOR [beyond] |
+| `casterdruid` | 102, 105 | 0-5 MELEE [melee], 5-40 RANGE [ranged], 40+ OOR [beyond] |
+| `devourer` | 1480 | 0-8 CLOSE, 8-25 CAST [ranged], 25+ OOR [beyond] |
+
+Class defaults (`NS.BandSetPresets.DefaultFor(classFile, specID)`, the spec from `NS.Compat.PlayerSpecID`): a spec preset comes first; then the class's own preset on the running client; a class the client lacks, or an unreadable one → `melee_ranged`. Healer is the friendly override, no class's default. The first-run seed stores the class default alone (R4-RM-02; before, it added the class's own preset after a spec override and then `ORDER`, `melee_ranged`, `caster40`, `healer`, `hunter`); `ORDER` is now the Band sets picker's Shipped presets · General list. `NS.BandSets.Create(name, key)` takes any key the client has (`NS.BandSetPresets.CLASS_KEYS`). `NS.BandSetPresets.SpecDependent(classFile)` says whether a class's first set waits on its spec (Demon Hunter, where the client has its preset). `SPEC_KEYS[classFile]` lists a class's spec presets on this client, and `CLASS_OF[key]` names the class a class or spec preset belongs to.
 
 **What the load pass repairs.** A member that is not a table, or is stored under a key that is not a
 positive integer, is dropped (a numeric string key is moved to its number); every member is backfilled
@@ -282,6 +290,7 @@ defaults: an absent key is "no pick" or "not assigned yet".
 | Key | Shape | Notes |
 |---|---|---|
 | `bandSetAssigned[<profile name>]` | a set id, or absent | the band set this character uses on that profile wherever a container has no pick of its own (schema v6) |
+| `bandSetHeld[<profile name>]` | `true`, or absent | the player chose the assigned set (**Use for this character**, or a delete that moved it), so no spec change moves it (RangeMaster#25) |
 | `bandSetChoice[<profile name>][<container id>].hostile` | a set id, or absent | this character's Band set for that container; absent: no pick |
 | `bandSetChoice[<profile name>][<container id>].friendly` | a set id, `false`, or absent | a set id is the Friendly band set; `false` is Same as Band set; absent: the profile's `bandSetFriendly` |
 
@@ -292,9 +301,12 @@ included, else a new set made from that preset. A class whose default waits on i
 (`SpecDependent`: a Devourer) is not assigned while the spec reads nil; `PLAYER_ENTERING_WORLD` and the
 spell and spec events try again. The seed cannot wait, so a Devourer's new profile is seeded with the
 Demon Hunter set; when the deferred write finds that set alone, unmodified and no other character's, it
-turns it into Caster 40 in place (`NS.BandSets.ReplaceWithPreset`, its id kept), so the profile holds
-the one set (R4-REV). It then never moves by itself, not on a respec, a profile swap or a
-login: **Use for this character** on the Band sets page (`Assign`) changes it (and releases this
+turns it into Devourer in place (`NS.BandSets.ReplaceWithPreset`, its id kept), so the profile holds
+the one set (R4-REV). It then moves by itself in one case (RangeMaster#25; the owner, 2027-01-01): at a
+spec event or a login, when the spec's preset is another one and the assigned set is a shipped set of
+the character's class with no band, sound or name changed, and `bandSetHeld` is not set. It moves to the
+profile's first set from that preset, else the profile's one set is turned into it in place, else a new
+one is made. A Devourer's Caster 40, its default before #25, counts as a set of its class. Otherwise **Use for this character** on the Band sets page (`Assign`) changes it (and releases this
 character's `hostile` picks on the set it used until then, so the containers the v5 step pinned to the
 old default follow the new one; a pick on any other set stays), and a delete of the set
 moves it to where the delete moved the containers (the set it names, else the profile's first set),

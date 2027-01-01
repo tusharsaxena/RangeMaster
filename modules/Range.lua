@@ -62,7 +62,9 @@ local _, NS = ...
 -- THE ANCHORS (dynamic-bands plan D2). A band rule names a ROLE; the class's ordered anchor lists
 -- (defaults/SpellSeeds.lua) name the spells. The roles are melee, ranged, friendly and the tier roles
 -- (RangeMaster#20: `tier10` is the class's 10 yd spells, the Forever paladin's Judgment), which
--- resolve and answer exactly as ranged does. Each rebuild takes, per role, every seed the player
+-- resolve and answer exactly as ranged does. A spec with a list of its own for a role is asked that one
+-- (RangeMaster#25: a Devourer's 25 yd Consume, not the class's 30 yd Throw Glaive). Each rebuild takes,
+-- per role, every seed the player
 -- knows once NS.Compat.CurrentSpellID has resolved it to the learned rank and a known override (a
 -- Forever seed is rank 1, and the rank-1 ID may not read as known once a higher rank is learned),
 -- with the name and the min and max range the client reports for that ID, a secret read as none.
@@ -452,13 +454,20 @@ function Range.SaySpells()
     NS.DebugAtEnable("Range", "%s", text)
 end
 
---- Resolve every role from this client's seed for the player's class. Answers whether anything a
---- band reads moved since the last resolve.
+--- One role's resolution for spec lists `own` over the class's `lists`: the spec's own list when the
+--- player knows a spell of it (RangeMaster#25), else the class's.
+local function resolveFor(own, lists, role)
+    return own and own[role] and resolveRole(own[role], role) or resolveRole(lists[role], role)
+end
+
+--- Resolve every role from this client's seed for the player's class and spec. Answers whether
+--- anything a band reads moved since the last resolve.
 local function resolveAnchors()
     local byClass = NS.SpellSeeds and NS.SpellSeeds[Compat.ClientKey() or "retail"]
     local seed = byClass and byClass[Compat.PlayerClass() or ""]
     local lists = seed and seed.anchors or {}
-    for _, role in ipairs(ROLES) do anchors[role] = resolveRole(lists[role], role) end
+    local own = seed and seed.specs and seed.specs[Compat.PlayerSpecID() or 0]
+    for _, role in ipairs(ROLES) do anchors[role] = resolveFor(own, lists, role) end
     anchorsResolved = true
     local sig = signature()
     local moved = sig ~= anchorSig

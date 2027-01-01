@@ -488,12 +488,12 @@ function BandSets.UniqueName(base, exceptId)
     return ("%s %d"):format(base, n)
 end
 
---- Whether `key` names a shipped preset on this client: one of CLASS_KEYS or ORDER that holds bands
+--- Whether `key` names a shipped preset on this client: one of CLASS_KEYS, ORDER or SPEC_KEYS that holds bands
 --- (a class WoW Forever lacks has a nil key there; the module's own fields are never a preset).
 local function isPresetKey(key)
     local P = NS.BandSetPresets
     if type(key) ~= "string" or type(P[key]) ~= "table" or type(P[key].bands) ~= "table" then return false end
-    for _, list in ipairs({ P.CLASS_KEYS, P.ORDER }) do
+    for _, list in ipairs({ P.CLASS_KEYS, P.ORDER, P.SPEC_KEYS[P.CLASS_OF[key] or ""] }) do
         for _, k in ipairs(list) do
             if k == key then return true end
         end
@@ -816,7 +816,8 @@ end
 --- Make stored set `id` a fresh copy of preset `key` in place: same id, so every reference to it
 --- stays. The seed a deferred spec left (R4-REV): Seed cannot wait for the spec, so a Devourer's new
 --- profile is seeded with the Demon Hunter set, and modules/BandSetChoice.lua turns that seed, while
---- it is still unmodified and no other character's, into the Caster 40 the Devourer is assigned.
+--- it is still unmodified and no other character's, into the Devourer set. A spec change does the same
+--- to a profile's one set (RangeMaster#25).
 --- Refuses an unknown id or key.
 function BandSets.ReplaceWithPreset(id, key)
     local p, set = profile(), build(nil, key)
@@ -831,7 +832,8 @@ end
 -- Origins: a set's preset, how it differs, Restore and Copy bands from (RangeMaster#21)
 -- ---------------------------------------------------------------------------
 
---- Every shipped preset on this client, each once: the class presets (CLASS_KEYS, in class order),
+--- Every shipped preset on this client, each once: the class presets (CLASS_KEYS, in class order,
+--- each followed by its specs' own, SPEC_KEYS),
 --- then the generic ones (ORDER) that are not a class's own. The Hunter preset is in both lists, and
 --- it is the class's, so it is listed under the classes.
 --- @return table { classes = { key, ... }, general = { key, ... } }
@@ -843,7 +845,10 @@ function BandSets.PresetKeys()
             list[#list + 1], listed[key] = key, true
         end
     end
-    for _, key in ipairs(P.CLASS_KEYS) do add(out.classes, key) end
+    for _, key in ipairs(P.CLASS_KEYS) do
+        add(out.classes, key)
+        for _, own in ipairs(P.SPEC_KEYS[P.CLASS_OF[key]] or {}) do add(out.classes, own) end
+    end
     for _, key in ipairs(P.ORDER) do add(out.general, key) end
     return out
 end

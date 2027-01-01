@@ -242,8 +242,8 @@ function addon:OnAddonLoaded(_, name)
 end
 
 --- A character whose band set waited on its spec (a Devourer at login, modules/BandSetChoice.lua) is
---- assigned at the first event that can read it; its containers redraw on it. Once written, nothing
---- here moves it (R4-RM-01).
+--- assigned at the first event that can read it, and a shipped set nobody edited or chose follows a
+--- spec change (RangeMaster#25); the character's containers redraw on it.
 local function ensureAssigned()
     local Choice = NS.BandSetChoice
     if not (Choice and Choice.EnsureAssigned) then return end

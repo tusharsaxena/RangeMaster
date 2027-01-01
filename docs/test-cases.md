@@ -80,7 +80,7 @@ Total.
 - database: test_template_fill_missing_keys — a stored container gains what a later build added
 - database: the load pass repairs a container whose band set ids name no stored set
 - database: test_first_run_seeds_presets — a fresh profile gets the creating class's own set alone
-- database: a Devourer's seed is its caster default alone
+- database: a Devourer's seed is its spec's set alone
 - database: the load pass normalizes a stored band set and repairs its counter and order
 - database: the active profile was prepared at load
 - database: step 1 writes border opacity 100% and the plain dot onto every stored container, in every profile
@@ -144,7 +144,7 @@ Total.
 - bandsets: CopyFrom refuses copying into itself, an unknown target, source or preset, and announces nothing
 - bandsets: a Snapshot taken before RestorePreset or CopyFrom undoes it whole, origin included
 
-### test_bandset_choice.lua (28)
+### test_bandset_choice.lua (29)
 
 - bandset choice: two characters sharing one profile keep separate selections
 - bandset choice: a new character with no pick gets its own class preset
@@ -155,7 +155,7 @@ Total.
 - bandset choice: with no character store the profile fields are read and written as before (spec C8)
 - bandset choice: the AceDB profile events reach every character's picks
 - bandset choice: the load pass drops a pick on a deleted container
-- bandset choice: a respec never moves the assignment (R4-RM-01)
+- bandset choice: a shipped set follows the spec, and an edited or chosen one stays (RangeMaster#25)
 - bandset choice: Copy settings without the band-set sections leaves the picks alone
 - bandset choice: other characters' picks are counted for the Used by line
 - bandset assignment: written at a character's first load on a profile, and shown as its default
@@ -170,8 +170,9 @@ Total.
 - bandset assignment: a Devourer whose spec is not readable yet is assigned at the first event that reads it
 - bandset assignment: the schema is v6, and no character store means no assignment (spec C8)
 - bandset seeding: a new profile holds its creator's set alone, and grows as characters arrive
-- bandset seeding: a Devourer's new profile, seeded before the spec reads, holds Caster 40 alone
+- bandset seeding: a Devourer's new profile, seeded before the spec reads, holds its own set alone
 - bandset seeding: a Devourer leaves a Demon Hunter set alone once it is edited or someone uses it
+- bandset choice: the Caster 40 a Devourer was given before #25 becomes Devourer; a deleted preset stays gone
 - bandset seeding: a container preset adds no set; only the class's set is ever made for you
 - bandset seeding: an existing profile keeps every set it has (owner: new profiles only)
 
@@ -545,6 +546,14 @@ Total.
 - rules: a melee true is voided while a buff's override reaches past 8 yd (Aspect of the Eagle)
 - rules: a min-range anchor's false inside its min is not OOR (a 5-8 bracket, no gap band)
 - rules: every spell out of range beats a yard band's yards (owner, 2026-11-19: Evoker healer NEAR)
+
+### test_spec_reach.lua (5)
+
+- spec reach: the data was made for the spells shipped now
+- spec reach: every Retail spec reads out of range right where its main spell stops
+- spec reach: a talent that lengthens another spell never moves a spec's edge
+- spec reach: no spec's set has a band named for a spell the spec cannot have
+- spec reach: a spec with none of its own spells learned asks its class's list
 
 ### test_ticker.lua (13)
 
@@ -1322,7 +1331,7 @@ Total.
 | test_schema.lua | 36 |
 | test_database.lua | 32 |
 | test_bandsets.lua | 40 |
-| test_bandset_choice.lua | 28 |
+| test_bandset_choice.lua | 29 |
 | test_container_manager.lua | 20 |
 | test_presets.lua | 17 |
 | test_seed.lua | 12 |
@@ -1340,6 +1349,7 @@ Total.
 | test_sounds.lua | 15 |
 | test_compat.lua | 14 |
 | test_range.lua | 60 |
+| test_spec_reach.lua | 5 |
 | test_ticker.lua | 13 |
 | test_envsetup.lua | 6 |
 | test_coresetup.lua | 8 |
@@ -1396,4 +1406,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1074** |
+| **Total** | **1080** |

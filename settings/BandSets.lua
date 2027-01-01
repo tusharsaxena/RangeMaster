@@ -550,7 +550,7 @@ end
 
 --- A class preset's name in its class color (RAID_CLASS_COLORS), or plain when the client has none.
 local function classColored(key, text)
-    local c = type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[key:upper()] or nil
+    local c = type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[NS.BandSetPresets.CLASS_OF[key] or ""] or nil
     if type(c) ~= "table" then return text end
     return colored(text, c.r, c.g, c.b)
 end
@@ -625,10 +625,10 @@ local function dressHeaders(dd)
 end
 NS.__dressBandSetHeaders = dressHeaders
 
---- Whether preset key `origin` is a class's, on either client (BY_CLIENT), so a Retail class's set
+--- Whether preset key `origin` is a class's or its spec's, on either client (CLASS_OF), so a Retail class's set
 --- opened on WoW Forever still counts; classColored leaves it plain where the client has no color.
 local function fromClass(origin)
-    return type(origin) == "string" and NS.BandSetPresets.BY_CLIENT[origin:upper()] ~= nil
+    return type(origin) == "string" and NS.BandSetPresets.CLASS_OF[origin] ~= nil
 end
 
 --- The player's sets into `list` and `order`, all but `except`, in order: this character's default

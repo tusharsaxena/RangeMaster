@@ -82,6 +82,9 @@ L["BASH"] = "BASH"
 L["Demon Hunter"] = "Demon Hunter"
 L["BLADE"] = "BLADE"
 L["Evoker"] = "Evoker"
+L["Outlaw"] = "Outlaw"
+L["Caster Druid"] = "Caster Druid"
+L["Devourer"] = "Devourer"
 
 -- modules/BandSets.lua
 L["New band set"] = "New band set"

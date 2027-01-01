@@ -196,7 +196,7 @@ test("database: test_first_run_seeds_presets — a fresh profile gets the creati
   end, "HUNTER")
 end)
 
-test("database: a Devourer's seed is its caster default alone", function()
+test("database: a Devourer's seed is its spec's set alone", function()
   local realSpec = NS.Compat.PlayerSpecID
   NS.Compat.PlayerSpecID = function() return 1480 end
   local ok, err = pcall(function()
@@ -205,9 +205,9 @@ test("database: a Devourer's seed is its caster default alone", function()
       D.PrepareProfile(p)
       local names = {}
       for _, id in ipairs(p.bandSetOrder) do names[#names + 1] = NS.BandSets.Get(id).name end
-      assertEqual(names[1], NS.BandSetPresets.caster40.name, "the spec override is the set")
-      -- R4-RM-02: one set; a respec to a Demon Hunter spec never re-assigns (modules/BandSetChoice.lua),
-      -- and the Demon Hunter set is one click away under Shipped presets.
+      assertEqual(names[1], NS.BandSetPresets[NS.BandSetPresets.devourer and "devourer" or "melee_ranged"].name,
+        "the spec's own set; a client with no Demon Hunter gets Melee / Ranged")
+      -- R4-RM-02: one set; a respec turns it into the other spec's (RangeMaster#25).
       assertEqual(#p.bandSetOrder, 1, "the creator's set alone")
       assertEqual(p.nextBandSetId, 2)
     end, "DEMONHUNTER")

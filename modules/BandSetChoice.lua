@@ -13,7 +13,8 @@ local _, NS = ...
 --   NS.BandSetChoice.CharacterDefaultId() -> setId     this character's default ("(default)")
 --   NS.BandSetChoice.Assigned() -> setId | nil         this character's assignment (R4-RM-01)
 --   NS.BandSetChoice.Assign(setId) -> boolean, n       "Use for this character" (the one manual writer)
---   NS.BandSetChoice.EnsureAssigned() -> setId | nil   the first-load writer (Prepare, the spec events)
+--   NS.BandSetChoice.EnsureAssigned() -> setId | nil   the first-load writer (Prepare, the spec events);
+--                                                     also moves a shipped set with the spec (RangeMaster#25)
 --   NS.BandSetChoice.Forget(setId, target?, assignTo?)   a band set was deleted
 --   NS.BandSetChoice.OthersUsing(setId) -> number      other characters on it (Used by)
 --   NS.BandSetChoice.CopyContainer(fromId, toId, fields?)   a container copy or duplicate
@@ -38,9 +39,12 @@ local _, NS = ...
 -- needs its spec (a Devourer, NS.BandSetPresets.SpecDependent) waits while the spec reads nil, and
 -- the first PLAYER_ENTERING_WORLD or spell/spec event that can read it writes it (turning a seed made
 -- before the spec read, still the profile's one unmodified set, into the spec's preset in place:
--- replaceSeed, R4-REV). It then never moves
--- by itself, not on a respec, a profile swap or a login: only "Use for this character" (Assign, the
--- Band sets page) and a delete of the set (Forget moves it to the delete's target) change it. Assign
+-- replaceSeed, R4-REV). It then moves by itself in one case (RangeMaster#25; the owner, 2027-01-01,
+-- over R4-RM-01's "not on a respec"): while it is an unedited shipped set of this character's class that
+-- the addon assigned, it follows the spec to that spec's preset (followSpec), at the spec events and at
+-- a login. An edited set stays, and so does one the player chose: "Use for this character" (Assign, the
+-- Band sets page) and a delete of the set (Forget moves it to the delete's target) also write
+-- db.char.bandSetHeld[<profile name>] = true, which ends the following on that profile. Assign
 -- also releases this character's hostile picks on the set it used until then (R4-REV: the v5 step
 -- pinned every container's profile field as the loading character's pick). A
 -- profile copy copies every character's, and a reset or delete forgets them. This reverses spec C3
@@ -127,11 +131,18 @@ local function eachCharacter(fn)
     end)
 end
 
---- Call `fn(byProfile)` with each character's bandSetAssigned table.
+--- Call `fn(byProfile, store)` with each character's bandSetAssigned table and its store.
 local function eachAssigned(fn)
     eachStore(function(store)
-        if type(store.bandSetAssigned) == "table" then fn(store.bandSetAssigned) end
+        if type(store.bandSetAssigned) == "table" then fn(store.bandSetAssigned, store) end
     end)
+end
+
+--- Mark (`on`) or unmark character store `store`'s assignment on profile `name` as the player's own
+--- choice, which no spec change moves (followSpec).
+local function hold(store, name, on)
+    local t = sub(store, "bandSetHeld", on)
+    if t then t[name] = on or nil end
 end
 
 -- ---------------------------------------------------------------------------
@@ -144,17 +155,12 @@ function Choice.Invalidate()
     cache.valid = false
 end
 
---- The class preset keys, as a set (CLASS_KEYS is fixed at load).
-local classKeySet
-
---- Whether preset key `origin` is a class preset other than this character's own (`spec`, `own`).
+--- Whether preset key `origin` is another class's preset, or one of its specs', than this character's
+--- own (`spec`, `own`). Its own class's other specs are not another class.
 local function otherClass(origin, spec, own)
     if origin == nil or origin == spec or origin == own then return false end
-    if not classKeySet then
-        classKeySet = {}
-        for _, key in ipairs(NS.BandSetPresets.CLASS_KEYS) do classKeySet[key] = true end
-    end
-    return classKeySet[origin] == true
+    local classOf = NS.BandSetPresets.CLASS_OF
+    return classOf[origin] ~= nil and classOf[origin] ~= classOf[own]
 end
 
 --- The first set in the order whose origin is `key`, or nil.
@@ -255,6 +261,7 @@ function Choice.Assign(setId)
     if not t then return false, 0 end
     local before = Choice.CharacterDefaultId()
     t[name] = setId
+    hold(NS.db.char, name, true)
     local released = before ~= setId and releasePins(before) or 0
     NS.Debug("BandSets", "band set %s assigned to this character on profile %s (%d pick(s) on %s released)",
         setId, name, released, before)
@@ -268,20 +275,60 @@ local function specPending()
     return C.PlayerSpecID() == nil and NS.BandSetPresets.SpecDependent(C.PlayerClass())
 end
 
---- The seed a deferred spec left (R4-REV): BandSets.Seed cannot wait for the spec, so a Devourer's
---- new profile holds the class's own set (Demon Hunter) alone. While that one set is still the class
---- preset, unmodified, and no other character is assigned it or picks it, it is turned into `key` (the
---- spec's preset) in place, keeping its id, so the profile holds the creator's set alone (R4-RM-02).
---- Answers its id, or nil.
+--- Whether stored set `id` is as its preset shipped it: no band moved, no sound added, no new name.
+local function untouched(id)
+    local set = sets()[id]
+    local preset = type(set) == "table" and NS.BandSets.PresetSet(set.origin)
+    if not preset or NS.BandSets.IsModified(id) then return false end
+    for _, b in ipairs(set.bands) do
+        if b.sound ~= nil then return false end
+    end
+    -- A second copy of a preset is "Druid 2" (BandSets.UniqueName), which no player typed.
+    local name = tostring(set.name)
+    return name == preset.name
+        or (name:sub(1, #preset.name) == preset.name and name:sub(#preset.name + 1):find("^ %d+$") ~= nil)
+end
+
+--- Whether a set of preset `origin` is one the addon gives this character's class: the class's, one of
+--- its specs', or the Caster 40 a Devourer was given before it had a set of its own.
+local function givenTo(origin, key)
+    local classOf = NS.BandSetPresets.CLASS_OF
+    if origin == "caster40" then return key == "devourer" end
+    return origin ~= nil and classOf[origin] ~= nil and classOf[origin] == NS.Compat.PlayerClass()
+end
+
+--- Turn the profile's one set into `key` (the spec's preset) in place, keeping its id, so the profile
+--- holds the creator's set alone (R4-RM-02): the seed a deferred spec left (R4-REV: BandSets.Seed cannot
+--- wait for the spec, so a Devourer's new profile holds Demon Hunter), or the set of the spec before.
+--- Only while it is one the addon gave this class, untouched, and no other character is assigned it or
+--- picks it. Answers its id, or nil.
 local function replaceSeed(p, key)
     local order = type(p.bandSetOrder) == "table" and p.bandSetOrder or {}
     local id = order[1]
     local set = #order == 1 and p.bandSets[id]
-    local _, own = classKeys()
-    if not (type(set) == "table" and set.origin == own and own ~= key) then return nil end
-    if NS.BandSets.IsModified(id) or Choice.OthersUsing(id) > 0 then return nil end
+    if not (type(set) == "table" and set.origin ~= key and givenTo(set.origin, key)) then return nil end
+    if not untouched(id) or Choice.OthersUsing(id) > 0 then return nil end
     if not NS.BandSets.ReplaceWithPreset(id, key) then return nil end
-    NS.DebugAtEnable("BandSets", "the seed %s became the %s preset (its spec read late)", id, key)
+    NS.DebugAtEnable("BandSets", "the one set %s became the %s preset, this spec's", id, key)
+    return id
+end
+
+--- Move this character's assignment `current` to its spec's preset (RangeMaster#25), and answer the new
+--- id; nil when it stays: the spec is unreadable, the set is the spec's already, the player chose it
+--- (db.char.bandSetHeld) or edited it, or it is no set the addon gives this class.
+local function followSpec(p, name, current)
+    local spec = NS.Compat.PlayerSpecID()
+    if spec == nil then return nil end
+    local held = sub(NS.db.char, "bandSetHeld", false)
+    if held and held[name] then return nil end
+    local key, set = classKeys(), p.bandSets[current]
+    if set.origin == key or not givenTo(set.origin, key) or not untouched(current) then return nil end
+    local id = firstFrom(p, key) or replaceSeed(p, key) or NS.BandSets.Create(nil, key)
+    if id == nil then return nil end
+    assignedTable(true)[name] = id
+    Choice.Invalidate()
+    NS.DebugAtEnable("BandSets", "spec %s: band set %s assigned (%s), in place of %s",
+        spec, id, key, current)
     return id
 end
 
@@ -289,13 +336,17 @@ local waiting = false   -- the wait for a spec was said (EnsureAssigned)
 
 --- The first-load writer: when this character has no assignment that names a set on the active
 --- profile, assign the first set from its class (or spec) preset, made from the preset when the
---- profile has none. Waits while the spec is pending. Answers the assignment (nil: none yet) and
+--- profile has none. Waits while the spec is pending. One that is written moves only with the spec
+--- (followSpec). Answers the assignment (nil: none yet) and
 --- whether this call wrote it. It runs at login, before logging can be on, so what it says waits for
 --- it (NS.DebugAtEnable); the wait for a spec is said once, however often it is asked again.
 function Choice.EnsureAssigned()
     local current = Choice.Assigned()
-    if current then return current, false end
     local p, name = profile(), profileName()
+    if current then
+        local moved = followSpec(p, name, current)
+        return moved or current, moved ~= nil
+    end
     if not (Choice.HasStore() and name and p and type(p.bandSets) == "table") then return nil, false end
     if specPending() then
         if not waiting then
@@ -422,8 +473,9 @@ end
 function Choice.Forget(setId, target, assignTo)
     local name = profileName()
     local mineT = assignedTable(false)
-    eachAssigned(function(bsa)
+    eachAssigned(function(bsa, store)
         if name ~= nil and bsa[name] == setId then
+            hold(store, name, true)   -- a login never brings back the preset the player deleted
             bsa[name] = bsa == mineT and ownAssignTarget(assignTo) or assignTo
         end
     end)
@@ -489,7 +541,11 @@ function Choice.CopyProfile(source, dest)
     eachCharacter(function(bsc)
         bsc[dest] = type(bsc[source]) == "table" and NS.Database.DeepCopy(bsc[source]) or nil
     end)
-    eachAssigned(function(bsa) bsa[dest] = bsa[source] end)
+    eachAssigned(function(bsa, store)
+        bsa[dest] = bsa[source]
+        local held = sub(store, "bandSetHeld", false)
+        hold(store, dest, held ~= nil and held[source] == true)
+    end)
     Choice.Invalidate()
 end
 
@@ -497,7 +553,10 @@ end
 function Choice.ForgetProfile(name)
     if name == nil then return end
     eachCharacter(function(bsc) bsc[name] = nil end)
-    eachAssigned(function(bsa) bsa[name] = nil end)
+    eachAssigned(function(bsa, store)
+        bsa[name] = nil
+        hold(store, name, false)
+    end)
     Choice.Invalidate()
 end
 

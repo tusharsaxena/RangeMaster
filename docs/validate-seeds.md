@@ -57,7 +57,7 @@ Range Master serves Retail and WoW Forever (the roster's Clients column), so bot
   `tools/seeds/forever_rulings.json`, written only by `seeds.py rule`. A key is
   `shipped:<kind>:<CLASS>.<list>:<id>`; the list is `chips`, `ladder`, `melee`, `melee.cat`,
   `melee.bear`, `ranged`, `friendly` or a tier (`tier10`, `tier13`, `tier15`, `tier20`, `tier25`,
-  `tier30`). An id flag (`unnamed`, `renamed`, `class`, `rank`, `no-range`, `ladder-min`, `melee-reach`,
+  `tier30`), or a spec's own list (`ranged.1480`, the class's `specs`; RangeMaster#25). An id flag (`unnamed`, `renamed`, `class`, `rank`, `no-range`, `ladder-min`, `melee-reach`,
   `ranged-reach`, `tier-reach`) is ruled `keep` or `remove`. A role flag (`band-reach`, `gap-fit`,
   `unseeded`) is ruled `keep`: it is about a preset's yards, which the tool never writes, and a change
   there is the owner's. A ruling is never keyed by build: it holds until the thing it ruled on stops
@@ -140,6 +140,11 @@ file's CRLF and every other byte, and a second `apply` changes nothing.
   the bundles. Add a comment beside a list a removal emptied or changed the meaning of.
 - When an id left or joined a list, roll the pins in `tests/test_range.lua` (*no ladder seed is a
   min-range spell*, *the anchors carry the critic's corrections*).
+- Roll the data behind the all-spec check on the same build, then run the suite:
+  `python3 tools/seeds/spec_reach.py --build <build>` writes `tests/spec_reach.lua`, and
+  `tests/test_spec_reach.lua` walks all 40 Retail specs from 1 to 60 yd. A failure names the spec whose
+  bands no longer end where its main spell does: fix its `specs` list or its preset, never the data. A
+  new spec stops the tool until its main spell joins `MAIN`.
 - Write the bundle's `ANALYSIS.md` by hand: what was checked, the flags and their rulings, and a
   *Judgment calls applied* section naming every shipped-data change with its evidence. A run that
   changes nothing still says so.

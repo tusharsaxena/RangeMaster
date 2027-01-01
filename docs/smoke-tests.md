@@ -22,10 +22,10 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 | PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
-| RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
+| RANGE-1..25 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes; where each spec's range ends |
 | DRAW-1..14 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08, the gap between them |
 | CONT-1..23, CONT-25..26 (24 retired) | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; the rows under an off switch, what the tooltips say |
-| BANDS-1..44, BANDS-46 (45 retired) | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; the header's acts by their full names |
+| BANDS-1..44, BANDS-46..49 (45 retired) | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; the header's acts by their full names; a shipped set that follows the spec |
 | PRESET-1..9 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker; the cards' lines and Undo with no heading |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
@@ -592,6 +592,22 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   on Retail; the ladder is never walked), and Heroic Throw's chip still turns in range between 8 and
   30 yd. Result: PASS (owner, 2026-11-25, Retail)
 
+RANGE-22 to RANGE-25 and BANDS-47 to BANDS-49 are the per-spec ranges of RangeMaster#25. Each walk is in a
+city or the open world, out of an instance, with a training dummy as target and the character on its
+spec's shipped set.
+
+- **RANGE-22. A Devourer is out of range past 25 yards (Retail, Demon Hunter in the Devourer spec).**
+  Walk away from the dummy → CLOSE, CAST, then OOR as Consume and Reap stop reaching, at about 25 yd;
+  between 25 and 30 yd the display says OOR while Throw Glaive would still reach. **Fail:** it still
+  says in range where Consume does not reach. Result:
+- **RANGE-23. Survival and Holy Paladin (Retail, either one you play).** Survival: RANGED until Wildfire
+  Bomb stops at about 40 yd, then OOR, not at 50. Holy Paladin: RANGE until Holy Shock stops at about
+  40 yd, then OOR, not at 30. Result:
+- **RANGE-24. A Death Knight with Death's Reach (Retail).** With the talent, walk away → OOR at about
+  30 yd, where Death Coil or Howling Blast stops, though Death Grip still reaches 40. Result:
+- **RANGE-25. An Augmentation Evoker with Arcane Reach (Retail).** With the talent, walk away → OOR at
+  about 25 yd, where Eruption stops, though Living Flame still reaches 30. Result:
+
 ## Containers drawn
 
 - **DRAW-1. Brackets, never a distance.** Target a dummy and walk away → the number steps through
@@ -1082,7 +1098,8 @@ paladin and a hunter, as BANDS-26, on a NEW profile made for the run unless a ch
 - **BANDS-38. A Devourer (Retail, Demon Hunter in the Devourer spec; skip without one).** Log in as the
   Devourer on a new profile → **Your band sets** lists Caster 40 alone, marked `(default)`. On a
   profile a paladin made, its first load adds Caster 40 and assigns it, not the Demon Hunter set.
-  Respec to Havoc → still Caster 40. Result: owner reported pass (2026-12-25)
+  Respec to Havoc → still Caster 40. Result: owner reported pass (2026-12-25). Superseded by BANDS-47:
+  a Devourer starts on its own set, and an unedited set follows the spec (RangeMaster#25).
 - **BANDS-39. A profile copy carries the assignments; a reset forgets them.** On the hunter (assigned
   Caster 40 or Hunter on SmokeR4), Profiles → new profile `SmokeR4b` → Copy from **SmokeR4** → the Band
   sets page opens on the same set, marked `(default)`. Reset `SmokeR4b` → **Your band sets** holds the
@@ -1137,6 +1154,16 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   **Match band by** → `Default: Upper bound (farthest range).`, and **Unknown label** → its default.
   Bands: hover a band's **Label** → *The band's name, which Show band label draws.* **Fail:** a button
   wrapped to a second row or cut off. Result:
+- **BANDS-47. A shipped set follows your spec (Retail; a Demon Hunter, a Rogue or a Druid).** On a
+  character whose band set is unedited, change to Devourer (or Outlaw, or Balance) → the display and
+  Band sets use **Devourer** (Outlaw, Caster Druid), marked `(default)`, with no /reload. Change back →
+  the Demon Hunter (Rogue, Druid) set is used again. Result:
+- **BANDS-48. Your own set stays.** Edit one band's label on the set in use, change spec → the set does
+  not change. Restore the preset, press **Use for this character** on any set, change spec and /reload →
+  that set is still the one in use. Result:
+- **BANDS-49. The labels of Outlaw and the caster Druids (Retail).** An Outlaw's set has MELEE, RANGE and
+  OOR and never says STEP; a Balance or Restoration Druid's has MELEE, RANGE and OOR and never says
+  BASH. Result:
 
 ## Presets
 
@@ -1598,6 +1625,7 @@ set both durations to 1.0 first, and put them back after.
 | DIAG-13 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-13, DC-14, DC-16, DC-17 and DC-19; the pre-release run), 2026-12-31 | the refusal, held window and sound lines, and the single line of a mode or the lock, have not been seen in a client yet, on either client |
 | DIAG-14 | the debug coverage check (`docs/debug-coverage/2026-12-31/`, DC-1 and DC-2; the pre-release run), 2026-12-31 | the lines for the spell list edited on the page, and for what a page or a band set dialog turns down, have not been seen in a client yet, on either client |
 | BANDS-46 | the settings review (`docs/settings/2026-12-30/`, D-15 and D-16; the pre-release run), 2026-12-31 | the longer act names on the header's one row, their widths and the narrower picker have not been seen in a client yet, on either client |
+| RANGE-22..25, BANDS-47..49 | the per-spec ranges (RangeMaster#25), 2027-01-01 | worked out from the build's data and the real code, never seen in a client: where each spec's range ends, and a shipped set following a spec change |
 
 ## Release load check
 

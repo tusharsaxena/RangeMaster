@@ -519,7 +519,8 @@ test("bandsets: the picker lists your sets, then the class presets, then the gen
   E.with(function()
     local list, order, headers = NS.__bandSetPickerEntries()
     local keys = B.PresetKeys()
-    assertEqual(#keys.classes, NS.Compat.ClientKey() == "forever" and 9 or 13, "every class preset this client has")
+    assertEqual(#keys.classes, NS.Compat.ClientKey() == "forever" and 9 or 16,
+      "every class preset this client has, and its specs' own")
     assertEqual(#headers, 3, "three group rows")
     assertEqual(order[1], headers[1], "Your band sets leads")
     assertTrue(list[headers[1]]:find("Your band sets", 1, true) ~= nil)

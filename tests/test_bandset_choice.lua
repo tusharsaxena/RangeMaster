@@ -307,7 +307,7 @@ test("bandset choice: the load pass drops a pick on a deleted container", functi
   end)
 end)
 
-test("bandset choice: a respec never moves the assignment (R4-RM-01)", function()
+test("bandset choice: a shipped set follows the spec, and an edited or chosen one stays (RangeMaster#25)", function()
   local realSpec = NS.Compat.PlayerSpecID
   local spec = 577
   NS.Compat.PlayerSpecID = function() return spec end
@@ -319,10 +319,46 @@ test("bandset choice: a respec never moves the assignment (R4-RM-01)", function(
     assertEqual(B.ForUnit(p.containers[cid], "target", cid), setFrom(havoc), "Havoc: its own class set, assigned")
     spec = 1480
     NS:OnSpellsChanged()
-    assertEqual(B.ForUnit(p.containers[cid], "target", cid), setFrom(havoc),
-      "a respec to Devourer keeps the assignment")
+    local function using() return B.Get(B.ForUnit(p.containers[cid], "target", cid)).origin end
+    if not NS.BandSetPresets.devourer then
+      assertEqual(B.ForUnit(p.containers[cid], "target", cid), setFrom(havoc), "a client with no specs: it stays")
+      return
+    end
+    -- red under: an assignment written once (the owner's Devourer kept Demon Hunter, RangeMaster#25).
+    assertEqual(using(), "devourer", "a respec to Devourer moves an untouched shipped set")
+    spec = 577
+    NS:OnSpellsChanged()
+    assertEqual(B.ForUnit(p.containers[cid], "target", cid), setFrom(havoc), "and back to the same Havoc set")
+    spec = nil
+    NS:OnSpellsChanged()
+    assertEqual(using(), "demonhunter", "an unreadable spec moves nothing")
+    spec = 1480
     acct.login("DH - Realm", "DEMONHUNTER")
-    assertEqual(B.ForUnit(p.containers[cid], "target", cid), setFrom(havoc), "and so does a /reload")
+    assertEqual(using(), "devourer", "a login on another spec moves it too")
+    -- An edited set is the player's: a band, a sound or a name each keeps it.
+    local dev = setFrom("devourer")
+    for what, change in pairs({
+      band = function() B.SetBand(dev, 1, "label", "XX") end,
+      sound = function() B.SetBandSound(dev, 1, "Mine") end,
+      name = function() B.Rename(dev, "Mine") end,
+    }) do
+      spec = 1480
+      NS:OnSpellsChanged()
+      change()
+      spec = 577
+      NS:OnSpellsChanged()
+      assertEqual(using(), "devourer", "an edited " .. what .. " keeps the set")
+      assertTrue(B.ReplaceWithPreset(dev, "devourer"))
+    end
+    -- So is one picked with Use for this character, on this profile.
+    NS.BandSetChoice.Assign(setFrom("demonhunter"))
+    spec = 1480
+    NS:OnSpellsChanged()
+    assertEqual(using(), "demonhunter", "a chosen set stays")
+    NS.BandSetChoice.CopyProfile("Default", "Other")
+    assertTrue(acct.sv.char["DH - Realm"].bandSetHeld.Other, "a profile copy carries the choice")
+    NS.BandSetChoice.ForgetProfile("Other")
+    assertNil(acct.sv.char["DH - Realm"].bandSetHeld.Other, "and a delete forgets it")
   end)
   NS.Compat.PlayerSpecID = realSpec
   assertTrue(ok, tostring(err))
@@ -582,10 +618,8 @@ test("bandset assignment: a Devourer whose spec is not readable yet is assigned 
     assertNil(assignedOf(acct, "DH - Realm"), "an unreadable spec defers the assignment")
     spec = 1480
     NS:OnEnterWorld("PLAYER_ENTERING_WORLD", true, false)
-    assertEqual(assignedOf(acct, "DH - Realm"), own("caster40"), "Devourer: Caster 40, not Demon Hunter")
-    spec = 577
-    NS:OnSpellsChanged()
-    assertEqual(assignedOf(acct, "DH - Realm"), own("caster40"), "and a respec never moves it")
+    local wanted = NS.BandSetPresets.devourer and "devourer" or "demonhunter"
+    assertEqual(assignedOf(acct, "DH - Realm"), setFrom(wanted), "Devourer's own set, not Demon Hunter")
   end)
   NS.Compat.PlayerSpecID = realSpec
   assertTrue(ok, tostring(err))
@@ -635,7 +669,7 @@ test("bandset seeding: a new profile holds its creator's set alone, and grows as
   end)
 end)
 
-test("bandset seeding: a Devourer's new profile, seeded before the spec reads, holds Caster 40 alone", function()
+test("bandset seeding: a Devourer's new profile, seeded before the spec reads, holds its own set alone", function()
   local realSpec = NS.Compat.PlayerSpecID
   local spec = nil
   NS.Compat.PlayerSpecID = function() return spec end
@@ -647,9 +681,9 @@ test("bandset seeding: a Devourer's new profile, seeded before the spec reads, h
     local cid = addContainer(p, seeded)
     spec = 1480
     NS:OnEnterWorld("PLAYER_ENTERING_WORLD", true, false)
-    assertEqual(origins(), "caster40", "red before: Demon Hunter, Caster 40 (one assigned to nobody)")
-    assertEqual(assignedOf(acct, "DH - Realm"), seeded, "the seed became Caster 40 in place, keeping its id")
-    assertEqual(B.Get(seeded).name, NS.BandSetPresets.caster40.name)
+    assertEqual(origins(), "devourer", "red before: Demon Hunter, Devourer (one assigned to nobody)")
+    assertEqual(assignedOf(acct, "DH - Realm"), seeded, "the seed became Devourer in place, keeping its id")
+    assertEqual(B.Get(seeded).name, NS.BandSetPresets.devourer.name)
     assertEqual(p.containers[cid].bandSet, seeded, "so a container on it stays on it")
   end)
   NS.Compat.PlayerSpecID = realSpec
@@ -670,10 +704,10 @@ test("bandset seeding: a Devourer leaves a Demon Hunter set alone once it is edi
     acct.login("Dev - Realm", "DEMONHUNTER")
     spec = 1480
     NS:OnEnterWorld("PLAYER_ENTERING_WORLD", true, false)
-    assertEqual(origins(), "demonhunter,caster40", "another character's set is never turned into Caster 40")
+    assertEqual(origins(), "demonhunter,devourer", "another character's set is never turned into Devourer")
     assertEqual(assignedOf(acct, "Havoc - Realm"), dh)
   end)
-  -- An edited seed is the player's: it stays, and Caster 40 is made beside it.
+  -- An edited seed is the player's: it stays, and Devourer is made beside it.
   local ok2, err2 = pcall(withAccount, function(acct)
     if not NS.BandSetPresets.demonhunter then return end
     spec = nil
@@ -681,11 +715,34 @@ test("bandset seeding: a Devourer leaves a Demon Hunter set alone once it is edi
     B.SetBand(B.DefaultId(), 1, "label", "XX")
     spec = 1480
     NS:OnEnterWorld("PLAYER_ENTERING_WORLD", true, false)
-    assertEqual(origins(), "demonhunter,caster40", "an edited seed is kept")
+    assertEqual(origins(), "demonhunter,devourer", "an edited seed is kept")
   end)
   NS.Compat.PlayerSpecID = realSpec
   assertTrue(ok, tostring(err))
   assertTrue(ok2, tostring(err2))
+end)
+
+test("bandset choice: the Caster 40 a Devourer was given before #25 becomes Devourer; a deleted preset stays gone", function()
+  local realSpec = NS.Compat.PlayerSpecID
+  local spec = 1480
+  NS.Compat.PlayerSpecID = function() return spec end
+  local ok, err = pcall(withAccount, function(acct)
+    if not NS.BandSetPresets.devourer then return end
+    acct.login("Pal - Realm", "PALADIN")
+    local caster = B.Create(nil, "caster40")
+    acct.sv.char["DH - Realm"] = { bandSetAssigned = { Default = caster } }
+    acct.login("DH - Realm", "DEMONHUNTER")
+    assertEqual(assignedOf(acct, "DH - Realm"), setFrom("devourer"), "the old default is replaced")
+    assertTrue(B.Get(caster) ~= nil, "and the Caster 40 set itself stays in the profile")
+    -- Deleting the assigned set moves the character, and no login makes the preset again.
+    assertTrue(B.Delete(setFrom("devourer")))
+    local after = assignedOf(acct, "DH - Realm")
+    acct.login("DH - Realm", "DEMONHUNTER")
+    assertEqual(assignedOf(acct, "DH - Realm"), after)
+    assertNil(setFrom("devourer"), "red under: a follow with no held mark")
+  end)
+  NS.Compat.PlayerSpecID = realSpec
+  assertTrue(ok, tostring(err))
 end)
 
 test("bandset seeding: a container preset adds no set; only the class's set is ever made for you", function()

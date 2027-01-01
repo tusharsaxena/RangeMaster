@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1074%2F1074_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1080%2F1080_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2505/609/rangemaster-showcase-webp.webp)
 
@@ -168,7 +168,7 @@ Everything else is on the addon's page under Settings → AddOns, which `/rm` on
 | Does it work on WoW Forever? | Yes, from the same download. Range Master uses each client's own spells and items to measure distance, and every WoW Forever class has its own band set. Profiles don't carry over between the two games, because each keeps its own saved settings. |
 | Can I track my party or raid? | Not yet. Target, focus, pet, mouseover and nameplates work today. |
 | Can I have a different band set for friends? | Yes. Each display has a Friendly band set, used whenever its unit is friendly. The Expert and Ka0s presets set it to your Healer set when you have one (make one from **Shipped presets · General → Healer** → **Use this preset…**); a preset never makes it for you. |
-| My characters share a profile. Does each one keep its own band set? | Yes. Each character is given its own class's band set the first time it loads a profile, so a hunter and a paladin on one profile see the Hunter and Paladin sets. A Devourer Demon Hunter is the exception and starts on Caster 40. The set stays that character's until you change it: Band sets → pick a set → **Use for this character**. A Band set or Friendly band set you pick for one display also belongs to the character you are on. |
+| My characters share a profile. Does each one keep its own band set? | Yes. Each character is given its own class's band set the first time it loads a profile, so a hunter and a paladin on one profile see the Hunter and Paladin sets. Devourer, Outlaw, and Balance and Restoration Druid have sets of their own, and a shipped set you have not edited follows your spec. To keep one set on every spec: Band sets → pick a set → **Use for this character**. A Band set or Friendly band set you pick for one display also belongs to the character you are on. |
 | Why does a new profile list only one band set? | A new profile starts with its creator's class set. Each character that loads it adds its own, and any set you make joins the list. Every shipped set is still under **Shipped presets** in the picker. |
 | Does it follow range talents such as Hawk Eye? | Yes, on bands defined by a spell. The shipped band sets use them, so a WoW Forever hunter with Hawk Eye sees Auto Shot's band reach past 35 yards without changing anything. A band you set to yards stays at its yards. |
 | I changed my class's band set. Can I get the original back? | Yes, with its Restore button on the Band sets page (see Usage). It lists what changes first and can keep the sounds you added. |

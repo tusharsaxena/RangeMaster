@@ -122,9 +122,10 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
 - A role's candidates are ordered at rebuild by the range the client reports; a buff that stretches a
   ranged spell for a few seconds (Spatial Paradox, Sniper Shot) is read through that spell's own
   in-range answer, but does not reorder the candidates until the next rebuild.
-- A character's band set is assigned at its first load on a profile, by class, and by spec only for
-  Devourer (Caster 40); a later spec change never moves it (R4-RM-01), so a Demon Hunter who respecs
-  picks its set with **Use for this character**. A Devourer whose spec the client cannot read at load
+- A character's band set is assigned at its first load on a profile, by class and spec. A spec change
+  moves it only while it is a shipped set nobody edited, renamed or chose (RangeMaster#25); an edited
+  one stays, so a Demon Hunter who edited it picks Devourer with **Use for this character**, and that
+  choice then stays too. Only Devourer, Outlaw, and Balance and Restoration Druid have sets of their own. A Devourer whose spec the client cannot read at load
   is assigned at the first event that can. Deleting a set with no replacement named moves every other
   character's assignment on it to the profile's first set, which may be another class's (their classes
   are not stored; the deleting character's own goes to its class set or a generic one): that

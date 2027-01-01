@@ -320,6 +320,7 @@ Kit.run{
     "test_sounds",
     "test_compat",
     "test_range",
+    "test_spec_reach",
     "test_ticker",
     "test_envsetup",
     "test_coresetup",
