@@ -78,7 +78,9 @@ All features serve both clients. The client is asked only through `core/Compat.l
 an interface number (`tests/test_compat.lua` pins that). What differs per client is data, picked by
 `NS.Compat.ClientKey()` at call time (clients-§5): the range ladder (`core/Compat.lua`, Forever only:
 items and interact distances; spells on both) and the spell seeds (`defaults/SpellSeeds.lua`, keyed
-`[client][classFile]`; Forever has no Death Knight, Monk, Demon Hunter or Evoker). Forever's
+`[client][classFile]`, with a spec's own list where its spells end elsewhere, Retail only; Forever has no
+Death Knight, Monk, Demon Hunter or Evoker), and the spec band sets (`defaults/BandSetPresets.lua`,
+Retail only, RangeMaster#25). Forever's
 `PLAYER_FOCUS_CHANGED` is registered only where `NS.Compat.IsEventValid` says the client knows it.
 
 **How the seed lists are maintained (clients-§10).** Both per-client lists in
@@ -146,7 +148,7 @@ Each verb, its arguments and its refusals: `docs/slash-dispatch.md`.
 
 | Event | Handler | Why |
 |---|---|---|
-| `PLAYER_ENTERING_WORLD` | `addon:OnEnterWorld` | a traced world-entry edge; `NS.Anchors.Frame.Retry` (EllesmereUI spawns its unit frames at `PLAYER_LOGIN`; ElvUI and Shadowed Unit Frames build theirs at their own load) |
+| `PLAYER_ENTERING_WORLD` | `addon:OnEnterWorld` | a traced world-entry edge; `NS.BandSetChoice.EnsureAssigned()` (as `SPELLS_CHANGED`, below); `NS.Anchors.Frame.Retry` (EllesmereUI spawns its unit frames at `PLAYER_LOGIN`; ElvUI and Shadowed Unit Frames build theirs at their own load) |
 | `PLAYER_REGEN_DISABLED` | `addon:OnCombatChanged` | combat ends Test mode, Sim mode, a frame pick and a preset picker's preview (`NS.PresetPickerCombat`), the range ticker goes to 20 Hz, and every container's visibility is asked again (bracketed `combatEdge`) |
 | `PLAYER_REGEN_ENABLED` | `addon:OnCombatChanged` | the leave edge; the ticker back to 10 Hz, every container's visibility asked again, and a container apply combat held runs (`NS.CM.FlushPending("regen")`), then every anchor write onto a unit frame combat held (`NS.Anchors.FlushDeferred`) |
 | `PLAYER_TARGET_CHANGED` | `addon:OnUnitChanged` | a unit change on `"target"`: `NS.Container.UnitChanged`, then `NS.Anchors.UnitChanged` (an own-plate container moves to the new unit's plate, and every plate's eligibility for the plate containers is asked again, since a retarget moves the plate a `nameplatesExceptTarget` container skips), then `NS.Ticker.Changed` |
@@ -157,12 +159,12 @@ Each verb, its arguments and its refusals: `docs/slash-dispatch.md`.
 | `UNIT_FACTION` | `addon:OnUnitFaction` | the same on the unit named, a reaction change (the band set follows `bandSetFriendly`, and `NS.Anchors.UnitChanged` moves a plate into or out of a hostile-only `nameplates` container); `ifValid` |
 | `UNIT_SPELLCAST_START`, `_STOP`, `_FAILED`, `_INTERRUPTED`, `_SUCCEEDED`, `_CHANNEL_START`, `_CHANNEL_STOP`, `_EMPOWER_START`, `_EMPOWER_STOP` | `addon:OnPlateCast` | `NS.Plates.CastChanged(unit)`: for a tracked plate token only (anything else returns after one table read), every container on that plate set to *Cast bar while casting, else nameplate* is placed again from whether its cast bar is shown (the bar's own OnShow/OnHide hooks settle it when the event arrives first), per-plate and own-plate, in combat too (no secure frame). Event-driven, never polled; each `ifValid` (the empower pair is Retail's) |
 | `NAME_PLATE_UNIT_REMOVED` | `addon:OnNamePlateChanged` | `NS.Plates.Removed(token)` (its instances parked, an own-plate container on that plate frame hidden), then `NS.Ticker.Removed(token)`: `"none"` is sent outright, because the client still resolves the token while this event dispatches and a re-read would see the plate as live |
-| `SPELLS_CHANGED` | `addon:OnSpellsChanged` | `NS.Range.Rebuild()`, debounced 0.5 s: the known-spell cache is taken again, the ladder dropped (rebuilt on the next Forever walk; Retail builds none), and the band rules' anchors resolved again (`ANCHORS_CHANGED` when they moved) |
-| `CHARACTER_POINTS_CHANGED`, `PLAYER_TALENT_UPDATE`, `TRAIT_CONFIG_UPDATED`, `ACTIVE_TALENT_GROUP_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED`, `LEARNED_SPELL_IN_SKILL_LINE`, `PLAYER_LEVEL_UP`, `UPDATE_SHAPESHIFT_FORM`, `PLAYER_EQUIPMENT_CHANGED` | `addon:OnSpellsChanged` | the same rebuild: a talent, a spec, a new rank or level, a form or gear can move an anchor or its range; each `ifValid`, and `CHARACTER_POINTS_CHANGED` is never filtered on its count |
-| `CVAR_UPDATE` | `addon:OnCVarUpdate` | the same rebuild, for `ShowAllSpellRanks` only (it changes what a spell name resolves to); `ifValid` |
+| `SPELLS_CHANGED` | `addon:OnSpellsChanged` | `NS.BandSetChoice.EnsureAssigned()`, at once: a band set assignment that waited on the spec is written, and an unedited shipped set nobody chose moves to the spec's own (RangeMaster#25), after which `NS.CM.RequestApply` redraws the containers. Then `NS.Range.Rebuild()`, debounced 0.5 s: the known-spell cache is taken again, the ladder dropped (rebuilt on the next Forever walk; Retail builds none), and the band rules' anchors resolved again (`ANCHORS_CHANGED` when they moved) |
+| `CHARACTER_POINTS_CHANGED`, `PLAYER_TALENT_UPDATE`, `TRAIT_CONFIG_UPDATED`, `ACTIVE_TALENT_GROUP_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED`, `LEARNED_SPELL_IN_SKILL_LINE`, `PLAYER_LEVEL_UP`, `UPDATE_SHAPESHIFT_FORM`, `PLAYER_EQUIPMENT_CHANGED` | `addon:OnSpellsChanged` | the same two: a spec can move the band set, and a talent, a spec, a new rank or level, a form or gear can move an anchor or its range; each `ifValid`, and `CHARACTER_POINTS_CHANGED` is never filtered on its count |
+| `CVAR_UPDATE` | `addon:OnCVarUpdate` | the rebuild alone, for `ShowAllSpellRanks` only (it changes what a spell name resolves to); `ifValid` |
 | `ADDON_LOADED` | `addon:OnAddonLoaded` | `NS.Anchors.Frame.Retry`: a unit frame a container waits for may exist now |
 
-LibRangeCheck-3.0's `CHECKERS_CHANGED` callback (`addon:OnCheckersChanged`, the same rebuild) is
+LibRangeCheck-3.0's `CHECKERS_CHANGED` callback (`addon:OnCheckersChanged`, the rebuild alone) is
 subscribed with the events and dropped with them (`addon:SubscribeRangeLibrary`, under `pcall`, only
 where the library offers its CallbackHandler surface).
 
@@ -250,7 +252,8 @@ stays a child of `UIParent`, so it takes neither the plate's scale nor its fade,
 between a plate and its own cast bar; the range engine never guesses a distance it was not given
 (an undrawn unit, a refused check, a friend in combat with no spell) and reads *unknown* instead;
 the talented-range reads rest on the smoke record, not on Blizzard's documentation; and a character's
-band set is assigned once, by class.
+band set is assigned at its first load, by class and spec, and follows a spec change only while it is an
+unedited shipped set the player did not choose.
 
 ## Documentation map
 

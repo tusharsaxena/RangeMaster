@@ -129,13 +129,20 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
 - A character's band set is assigned at its first load on a profile, by class and spec. A spec change
   moves it only while it is a shipped set nobody edited, renamed or chose (RangeMaster#25); an edited
   one stays, so a Demon Hunter who edited it picks Devourer with **Use for this character**, and that
-  choice then stays too. Only Devourer, Outlaw, and Balance and Restoration Druid have sets of their own. A Devourer whose spec the client cannot read at load
+  choice then stays too. A container with a **Band set** of its own keeps it through a spec change. Only
+  Devourer, Outlaw, and Balance and Restoration Druid have sets of their own. A Devourer whose spec the client cannot read at load
   is assigned at the first event that can. Deleting a set with no replacement named moves every other
   character's assignment on it to the profile's first set, which may be another class's (their classes
   are not stored; the deleting character's own goes to its class set or a generic one): that
   character picks its own again with **Use for this character** (the assignment is never cleared, so
   a deleted class set is never re-created behind the player's back). A profile made before R4-RM-02
   keeps every set the older seed gave it (the owner: "New profiles only").
+- **Use for this character** pressed in 2.2.0 or earlier on an unedited class set is not known as a
+  choice: those versions did not record it (`db.char.bandSetHeld` is new with RangeMaster#25). Such a
+  character, on a spec with a set of its own (a Devourer on Demon Hunter or Caster 40, say), is moved
+  once to its spec's set, at the first login on the new version or at the next change to such a
+  spec. Pressing the button again records the choice, and the set then stays; without that, it follows
+  the spec like any set nobody chose. An edited or renamed set is not moved.
 - A tier band (`tier10` ... `tier30`) asks a spell the class learns at some level or through a talent
   (Shadowstep, Felblade, Skull Bash, WoW Forever's Drain Life); until it is learned, and while it is
   unusable (WoW Forever's spell 20271 with no seal up, Charge in combat), the band reads its yards.

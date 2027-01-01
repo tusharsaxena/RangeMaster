@@ -561,7 +561,8 @@ a training dummy for each. The spell IDs are the anchors in `defaults/SpellSeeds
 - **RANGE-16. Spell IDs added in the review.** `/dump C_SpellBook.IsSpellKnown(<id>)` on the class
   that should know it: Forever Paladin L6+ 679 (Holy Strike); Retail Resto Shaman 77472; Holy Priest
   14914; Devourer 473662 and 1226019; Vengeance 263642 or 203782, and 228477. A new Devourer profile
-  starts on Caster 40. Result: PASS (owner, 2026-11-24, both clients)
+  starts on Caster 40. Result: PASS (owner, 2026-11-24, both clients). The last sentence is superseded
+  by BANDS-47: a new Devourer profile starts on the Devourer set (RangeMaster#25).
 - **RANGE-17. Dead targets and restricted content.** A dead hostile target and a dead friend: write
   down what the container shows (OOR would mean the anchor answered false on a corpse). In a Mythic+
   key or an encounter on Retail, the bands still change with distance. Result: PASS (owner, 2026-11-24, both clients)
@@ -934,14 +935,17 @@ showing the number and the band's label.
   - Warrior: MELEE, CLOSE, CHARGE (8–25), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail)
   - Paladin: MELEE, HAMMER (to 10, Hammer of Justice), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail)
   - Hunter: MELEE, RANGED, OOR, as before. Result: PASS (owner, 2026-11-25, Retail)
-  - Rogue: MELEE, STEP (to 25, Shadowstep; an Outlaw without it reads the yards), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail)
+  - Rogue: MELEE, STEP (to 25, Shadowstep; an Outlaw without it reads the yards), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail).
+    For an Outlaw, superseded by BANDS-49: it has a set of its own (RangeMaster#25).
   - Priest, Mage, Warlock: CLOSE, CAST (to 40), OOR, named after the class. Result: PASS (owner, 2026-11-25, Retail)
   - Death Knight: MELEE, FREEZE (to 15, Mind Freeze), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail)
   - Shaman: MELEE, SHEAR (to 30, Wind Shear), CAST (to 40), OOR. Result: PASS (owner, 2026-11-25, Retail)
   - Monk: MELEE, RANGE (to 40), OOR. Result: PASS (owner, 2026-11-25, Retail)
-  - Druid: MELEE, BASH (to 13, Skull Bash in Cat or Bear Form), RANGE (to 40), OOR. Result: PASS (owner, 2026-11-25, Retail)
+  - Druid: MELEE, BASH (to 13, Skull Bash in Cat or Bear Form), RANGE (to 40), OOR. Result: PASS (owner, 2026-11-25, Retail).
+    For Balance and Restoration, superseded by BANDS-49: they have a set of their own (RangeMaster#25).
   - Demon Hunter: MELEE, BLADE (to 15, Felblade if talented), RANGE (to 30), OOR; a Devourer's new
-    profile still starts on Caster 40, with the Demon Hunter set second in its list. Result: PASS (owner, 2026-11-25, Retail)
+    profile still starts on Caster 40, with the Demon Hunter set second in its list. Result: PASS (owner, 2026-11-25, Retail).
+    For a Devourer, superseded by BANDS-47: its new profile holds the Devourer set alone (RangeMaster#25).
   - Evoker: CLOSE, CAST (to 25), OOR. Result: PASS (owner, 2026-11-25, Retail)
 - **BANDS-16. The tier roles in the editor (both clients).** On any band set, pick Spell on a band →
   **Role** lists Melee, Ranged, Friendly, then `10 yd tier` to `30 yd tier`; pick `10 yd tier` on a
@@ -974,7 +978,8 @@ check names Paladin, use your own class's set and preset.
   `(default)`. Classes lists every class this client has (13 on Retail, 9 on WoW Forever, Hunter among
   them), each name in its class color and yours `(your class)`. General lists Melee / Ranged, Caster 40
   and Healer. Nothing in the profile changed by opening it (`/rm bands` lists only your own sets).
-  Result: PASS (owner, 2026-11-25)
+  Result: PASS (owner, 2026-11-25). Since RangeMaster#25, Retail's Classes list also has Outlaw, Caster
+  Druid and Devourer, each under its class.
 - **BANDS-21. A new set from a shipped preset** ("a way to setup a new band set using one of the
   shipped prebuilt band sets"). **New band set…** → a dialog: Name, then Start from with **A shipped preset**
   picked and its dropdown on your class, **A copy of one of my sets** and **Blank: one open-ended band**.
@@ -1577,7 +1582,8 @@ set both durations to 1.0 first, and put them back after.
 | BANDS-41 (amended) | the picker's group rows without the band (branch feat/2026-11-27-owner-feedback-round6, R6-RM-01; the owner's round 6 of 2026-11-27), 2026-11-27 | BANDS-41 now expects the group rows larger and flush left with no colored band behind them, in the page picker and the New…, Copy bands from… and Restore dialogs; it has not been seen in a client yet |
 | BANDS-44 | the one auto-created set (branch feat/2026-11-26-owner-feedback-round5, R5-RM-04; the owner's round 5 of 2026-11-26) | Expert and Ka0s making no Healer set, using the player's own for friends when there is one, and an old preset-made Healer set left in place have not been seen in a client yet |
 | BANDS-30, BANDS-36, PRESET-1, PRESET-4 (amended) | the one auto-created set (R5-RM-04), 2026-11-26 | wherever these expect Expert or Ka0s to read the Healer set on friends, or Your band sets to gain Healer when one is applied, BANDS-44 supersedes them: a preset makes no Healer set, and its friendly override is your own Healer set only when you made one (else Same as Band set) |
-| BANDS-1, BANDS-13, BANDS-14, BANDS-15 (amended) | the one-set seed (R4-RM-02), 2026-11-26 | wherever these expect a new profile's picker to list the four generic sets (Melee / Ranged, Caster 40, Healer, Hunter) after the class's own, or a Devourer's new profile to list the Demon Hunter set second, BANDS-31 and BANDS-38 supersede them: a new profile holds its creator's set alone, and the generic sets are under Shipped presets · General. Each class's own bands (BANDS-14, BANDS-15) are unchanged |
+| BANDS-1, BANDS-13, BANDS-14, BANDS-15 (amended) | the one-set seed (R4-RM-02), 2026-11-26 | wherever these expect a new profile's picker to list the four generic sets (Melee / Ranged, Caster 40, Healer, Hunter) after the class's own, or a Devourer's new profile to list the Demon Hunter set second, BANDS-31 and BANDS-38 supersede them: a new profile holds its creator's set alone, and the generic sets are under Shipped presets · General. Each class's own bands (BANDS-14, BANDS-15) are unchanged. Since RangeMaster#25 BANDS-38 is itself superseded by BANDS-47, and an Outlaw's and the caster Druids' bands by BANDS-49 (next row) |
+| RANGE-16, BANDS-15, BANDS-20, BANDS-38 (amended) | the per-spec ranges (RangeMaster#25), 2027-01-01 | wherever these expect a Devourer on Caster 40, or staying on it after a respec, BANDS-47 supersedes them; wherever they give an Outlaw the Rogue bands or a Balance or Restoration Druid the Druid bands, BANDS-49 does. Retail's Shipped presets · Classes now lists 16 rows, the 13 classes and the three spec sets. Their recorded results stand for what was tested then |
 | BANDS-26, BANDS-27, BANDS-29 (amended) | the band set assigned to each character (R4-RM-01), 2026-11-26 | wherever these expect a character with no set of its own on the profile (a rogue on the paladin's profile) to read Melee / Ranged, a container whose own set is generic to keep it, or a deleted set's character to fall back by class, BANDS-32, BANDS-35 and BANDS-37 supersede them: every character is assigned its own class set at its first load, a container with no pick follows the assignment, and a delete moves the assignment where the containers went |
 | BANDS-1, BANDS-2, BANDS-11 (amended) | the band set manager (RangeMaster#21), 2026-11-25 | wherever these name **New band set**, **Duplicate band set** or **Delete band set…** on the General tab, or Remove band among a band's controls, BANDS-18, BANDS-19 and BANDS-21 supersede them: the acts are in the header as New…, Duplicate and Delete…, and Remove band sits beside Add band under the rail |
 | CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |

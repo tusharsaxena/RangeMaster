@@ -38,9 +38,12 @@ the ticker (one C_Timer.NewTicker, 10 Hz idle / 20 Hz in combat, stopped while n
         sounds on           → NS.Sounds.OnBand(inst, band, GetTime()) (also on each steady read;
                               never for the unlocked placeholder)
 the combat edge, a General visibility or Master opacity write ─► NS.Container.RefreshVisibility
-SPELLS_CHANGED ─► NS.Range.Rebuild()  0.5 s after the last one: the known-spell cache again, the ladder dropped (rebuilt on the next Forever walk),
-                                      the anchors resolved again (ANCHORS_CHANGED ─► Container.Repaint, only when they moved); the talent, spec,
-                                      level, form, gear, rank-cvar and pet events and LibRangeCheck's CHECKERS_CHANGED ask for the same rebuild
+SPELLS_CHANGED ─► NS.BandSetChoice.EnsureAssigned()  at once: a first assignment that waited on the spec, or an unedited shipped set moved to
+                                      the spec's own (RangeMaster#25); a write ─► NS.CM.RequestApply, the containers redraw on it
+               ─► NS.Range.Rebuild()  0.5 s after the last one: the known-spell cache again, the ladder dropped (rebuilt on the next Forever walk),
+                                      the anchors resolved again (ANCHORS_CHANGED ─► Container.Repaint, only when they moved)
+the talent, spec, level, form and gear events ─► the same two; PLAYER_ENTERING_WORLD ─► EnsureAssigned alone;
+the rank-cvar and pet events and LibRangeCheck's CHECKERS_CHANGED ─► the rebuild alone
 ```
 
 Every container instance watches its unit through `NS.Ticker.Watch` when it is acquired and

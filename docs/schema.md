@@ -123,7 +123,7 @@ lowercase class token. The bands sit at the class's range tiers in that client's
 | `casterdruid` | 102, 105 | 0-5 MELEE [melee], 5-40 RANGE [ranged], 40+ OOR [beyond] |
 | `devourer` | 1480 | 0-8 CLOSE, 8-25 CAST [ranged], 25+ OOR [beyond] |
 
-Class defaults (`NS.BandSetPresets.DefaultFor(classFile, specID)`, the spec from `NS.Compat.PlayerSpecID`): a spec preset comes first; then the class's own preset on the running client; a class the client lacks, or an unreadable one → `melee_ranged`. Healer is the friendly override, no class's default. The first-run seed stores the class default alone (R4-RM-02; before, it added the class's own preset after a spec override and then `ORDER`, `melee_ranged`, `caster40`, `healer`, `hunter`); `ORDER` is now the Band sets picker's Shipped presets · General list. `NS.BandSets.Create(name, key)` takes any key the client has (`NS.BandSetPresets.CLASS_KEYS`). `NS.BandSetPresets.SpecDependent(classFile)` says whether a class's first set waits on its spec (Demon Hunter, where the client has its preset). `SPEC_KEYS[classFile]` lists a class's spec presets on this client, and `CLASS_OF[key]` names the class a class or spec preset belongs to.
+Class defaults (`NS.BandSetPresets.DefaultFor(classFile, specID)`, the spec from `NS.Compat.PlayerSpecID`): a spec preset comes first; then the class's own preset on the running client; a class the client lacks, or an unreadable one → `melee_ranged`. Healer is the friendly override, no class's default. The first-run seed stores the class default alone (R4-RM-02; before, it added the class's own preset after a spec override and then `ORDER`, `melee_ranged`, `caster40`, `healer`, `hunter`); `ORDER` is now the Band sets picker's Shipped presets · General list. `NS.BandSets.Create(name, key)` takes any key the client has (`NS.BandSetPresets.CLASS_KEYS`, `SPEC_KEYS` and `ORDER`). `NS.BandSetPresets.SpecDependent(classFile)` says whether a class's first set waits on its spec (Demon Hunter, where the client has its preset). `SPEC_KEYS[classFile]` lists a class's spec presets on this client, and `CLASS_OF[key]` names the class a class or spec preset belongs to.
 
 **What the load pass repairs.** A member that is not a table, or is stored under a key that is not a
 positive integer, is dropped (a numeric string key is moved to its number); every member is backfilled
@@ -166,13 +166,16 @@ set when its `bandSet` names none, and sets `seeded` to `false` when absent. Aft
 this character's band set pass), `Database.SeedStarters` writes a brand-new profile's starter
 containers, the Simple preset, through `NS.CM.Create` (The starter seed, above).
 
-- **Band set picks and assignments** (`db.char`, not the profile): `bandSetChoice[<profile>][<container id>]`
-  and `bandSetAssigned[<profile>]`. Runtime writer `modules/BandSetChoice.lua` (`Set`, `Assign`,
+- **Band set picks and assignments** (`db.char`, not the profile): `bandSetChoice[<profile>][<container id>]`,
+  `bandSetAssigned[<profile>]` and `bandSetHeld[<profile>]` (the player chose the assignment; written by
+  `Assign` and `Forget`, copied and cleared with the profile). Runtime writer `modules/BandSetChoice.lua` (`Set`, `Assign`,
   `EnsureAssigned`, `Forget`, `CopyContainer`, `CopyProfile`, `ForgetProfile`, `Prepare`, schema v5's
   `Migrate` and v6's `MigrateAssigned`). It holds the band set each character is assigned on each profile
   and the Band set and Friendly band set each character picked. `EnsureAssigned` runs in the load pass
-  and, for a character whose default waits on its spec, from `PLAYER_ENTERING_WORLD` and the spell and
-  spec events; it may create the character's class set there, through `NS.BandSets.Create`.
+  and, for every character, from `PLAYER_ENTERING_WORLD` and the spell and spec events. It writes a first
+  assignment (one that waited on its spec included), and it moves an unedited shipped set nobody chose to
+  the spec's own (RangeMaster#25). Either may create the set through `NS.BandSets.Create`, or turn the
+  profile's one set into it through `NS.BandSets.ReplaceWithPreset`.
   `NS.BandSets.ForUnit(container, unit, id)` reads them (The character store, below).
 - **Band sets**: `bandSets`, `bandSetOrder`, `nextBandSetId`. Runtime writer `modules/BandSets.lua`
   (`Create`, `Delete`, `Duplicate`, `Rename`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`,

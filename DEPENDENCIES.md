@@ -61,7 +61,7 @@ marked as such rather than listed as a requirement.
 | `bash` | any recent | running the vendored automated-test runner and the text tools it pipes through (`sed`, `grep`, `awk`, `date`, `find`, `wc`, `sort`, `head`, `tail`, `tr`) | `tests/_kit/run-automated-tests.sh` is `#!/usr/bin/env bash` |
 | `nproc` (coreutils) | any | *optional* — how `--jobs auto` picks its shard count; absent (and no `sysctl -n hw.ncpu`), `auto` runs one shard | `tests/_kit/framework.lua`'s `cpuCount` |
 | POSIX shell with `ls` and `grep` | any | suites that list or scan source files by shelling out | `tests/test_locale.lua` (`ls -1`), `tests/_kit/framework.lua` (`ls -A`) |
-| `python3` (3.8+) with `pytest` | any recent | the seed tool `tools/seeds/seeds.py` and its suite `python3 -m pytest -q -p no:cacheprovider tools/seeds`, part of the commit gate; the tool itself is standard library only | `docs/validate-seeds.md`, `## Gate` |
+| `python3` (3.8+) with `pytest` | any recent | the seed tool `tools/seeds/seeds.py` and its suite `python3 -m pytest -q -p no:cacheprovider tools/seeds`, part of the commit gate; and `tools/seeds/spec_reach.py`, which writes the all-spec check's data after a Retail seed run. Both tools are standard library only | `docs/validate-seeds.md`, `## Gate` and `### After` |
 
 **Lua 5.1 is a requirement, not a preference.** The harness sandboxes each source file with
 `setfenv`, which was removed in 5.2. WoW's own client is Lua 5.1 too, which is why the harness can

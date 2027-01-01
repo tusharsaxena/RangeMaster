@@ -61,7 +61,7 @@ It proves what can be proved without a client: the setup files' descriptors and 
 stubs (loaded for real with LibKa0s absent, `tests/degraded_env.lua`), the schema and its write seam,
 the latch and the disabled state, the range engine over a scripted LibRangeCheck and Compat ladder
 (secrets, raises, a unit vanishing mid-tick), the ticker's rate and stop, the anchor resolver and its
-rebuild triggers, the band-set normalizer and resolver with its spell, dead-zone and beyond rules (the
+rebuild triggers, where each of the 40 Retail specs goes out of range (`tests/test_spec_reach.lua`), the band-set normalizer and resolver with its spell, dead-zone and beyond rules (the
 owner's Hawk Eye case among them), the v1 -> v2 band-rule migration, the container registry and the presets, the renderer's elements, the four anchor modes
 (screen drag, unit frames missing and then loaded, combat-held writes, nameplate recycling, the
 cursor), the visibility and sound rules, Test mode and Sim mode (a chip answered only as live would
