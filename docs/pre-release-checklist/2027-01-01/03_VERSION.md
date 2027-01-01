@@ -13,6 +13,10 @@ No breaking change found: `proposal.flags` is empty, the schema did not change, 
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| ab6a0f3 | docs: sync after RangeMaster#25: spec spell lists, and a band set that follows the spec | none | touches only paths .pkgmeta ignores |
+| f43ef1d | TS6-1 + TS6-2 + TS6-3: test and sim re-look 2027-01-01: the modes on a spec's own ranges | patch | changes the README Tests badge only, nothing for a player |
+| a065c4e | docs: debug coverage check after RangeMaster#25: three rows for the owner | none | touches only paths .pkgmeta ignores |
+| 511b679 | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 962f1e8 | Record automated tests 20270101-144458 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | 546299d | Perf: raise bandSetDialogCopy's byte ceiling, 103700 to 106500 | none | touches only paths .pkgmeta ignores |
 | 4cb9103 | Ranges: each spec reads its own, and a shipped set follows the spec (#25) | minor | adds three band sets, and a shipped set that follows the spec |
@@ -95,9 +99,11 @@ No breaking change found: `proposal.flags` is empty, the schema did not change, 
 
 ## Release notes
 
-- Fixed on Retail: some specs were shown in range at the wrong distance. Devourer now stops at 25 yards instead of 30, Survival at 40 instead of 50, and Holy Paladin reaches 40 instead of 30. Death Knights with Death's Reach and Augmentation with Arcane Reach are corrected too<br>- On Retail, Devourer, Outlaw, and Balance and Restoration Druid have band sets of their own. When you change spec, a shipped set you have not edited or chosen yourself changes with it<br>- Added two sliders for each display's band sounds: how long a unit must stay in a band before its sound plays, and the shortest time between two sounds<br>- Added a Spacing slider for the gap between spell chips, and a Simulator tab under General that sets how fast Sim mode steps through your bands<br>- Added Tool window scale under General → Window. It resizes the skin picker, the debug window and the Sim mode panel, and leaves your displays alone
+- Fixed on Retail: some specs were shown in range at the wrong distance. Devourer now stops at 25 yards instead of 30, Survival at 40 instead of 50, and Holy Paladin reaches 40 instead of 30. Death Knights with Death's Reach and Augmentation with Arcane Reach are corrected too<br>- On Retail, Devourer, Outlaw, and Balance and Restoration Druid have band sets of their own. When you change spec, a shipped set you have not edited or chosen yourself changes with it. A set you picked with Use for this character before this version may change once; pick it again to keep it<br>- Added two sliders for each display's band sounds: how long a unit must stay in a band before its sound plays, and the shortest time between two sounds<br>- Added a Spacing slider for the gap between spell chips, and a Simulator tab under General that sets how fast Sim mode steps through your bands<br>- Added Tool window scale under General → Window. It resizes the skin picker, the debug window and the Sim mode panel, and leaves your displays alone
 
-Drafted by the chain's version step, not by the owner. They replace the morning's draft, to lead with the per-spec ranges. A
-de-AI read of the cell here found nothing to change.
+Drafted by the chain's version step, not by the owner. The one change since the earlier record of the day is the last sentence of
+the second highlight, about a set picked before this version. The version step read the cell for AI-writing patterns and changed
+nothing.
 
-No perf sentence: the perf suite ran and passed in the release battery.
+No perf sentence: the perf suite ran and passed in battery 20270101-144458 and in the trial on ab6a0f3. The battery made for the
+release has to show it again.

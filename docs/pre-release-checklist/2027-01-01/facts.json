@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/RangeMaster",
   "addon": "RangeMaster",
-  "head": "962f1e87246b0d1010f266485a1b3805ac8eb227",
+  "head": "ab6a0f33eaf90ead1e7ac7e7fe2120cd03b8a161",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 79,
+  "commits_since_tag": 83,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 236,
@@ -213,7 +213,7 @@
       },
       {
         "id": "RANGE-22",
-        "line": 599,
+        "line": 600,
         "state": "blank",
         "results": [
           {
@@ -227,7 +227,7 @@
       },
       {
         "id": "RANGE-23",
-        "line": 603,
+        "line": 604,
         "state": "blank",
         "results": [
           {
@@ -241,7 +241,7 @@
       },
       {
         "id": "RANGE-24",
-        "line": 606,
+        "line": 607,
         "state": "blank",
         "results": [
           {
@@ -255,7 +255,7 @@
       },
       {
         "id": "RANGE-25",
-        "line": 608,
+        "line": 609,
         "state": "blank",
         "results": [
           {
@@ -269,7 +269,7 @@
       },
       {
         "id": "DRAW-14",
-        "line": 682,
+        "line": 683,
         "state": "blank",
         "results": [
           {
@@ -283,7 +283,7 @@
       },
       {
         "id": "CONT-25",
-        "line": 833,
+        "line": 834,
         "state": "blank",
         "results": [
           {
@@ -297,7 +297,7 @@
       },
       {
         "id": "CONT-26",
-        "line": 844,
+        "line": 845,
         "state": "blank",
         "results": [
           {
@@ -311,7 +311,7 @@
       },
       {
         "id": "BANDS-46",
-        "line": 1150,
+        "line": 1155,
         "state": "blank",
         "results": [
           {
@@ -325,7 +325,7 @@
       },
       {
         "id": "BANDS-47",
-        "line": 1157,
+        "line": 1162,
         "state": "blank",
         "results": [
           {
@@ -339,7 +339,7 @@
       },
       {
         "id": "BANDS-48",
-        "line": 1161,
+        "line": 1166,
         "state": "blank",
         "results": [
           {
@@ -353,7 +353,7 @@
       },
       {
         "id": "BANDS-49",
-        "line": 1164,
+        "line": 1169,
         "state": "blank",
         "results": [
           {
@@ -367,7 +367,7 @@
       },
       {
         "id": "PRESET-8",
-        "line": 1236,
+        "line": 1241,
         "state": "blank",
         "results": [
           {
@@ -381,7 +381,7 @@
       },
       {
         "id": "PRESET-9",
-        "line": 1243,
+        "line": 1248,
         "state": "blank",
         "results": [
           {
@@ -395,7 +395,7 @@
       },
       {
         "id": "SOUND-3",
-        "line": 1464,
+        "line": 1469,
         "state": "blank",
         "results": [
           {
@@ -409,7 +409,7 @@
       },
       {
         "id": "FADE-1",
-        "line": 1479,
+        "line": 1484,
         "state": "cleared",
         "results": [
           {
@@ -423,7 +423,7 @@
       },
       {
         "id": "FADE-5",
-        "line": 1503,
+        "line": 1508,
         "state": "cleared",
         "results": [
           {
@@ -437,7 +437,7 @@
       },
       {
         "id": "FADE-11",
-        "line": 1530,
+        "line": 1535,
         "state": "cleared",
         "results": [
           {
@@ -451,7 +451,7 @@
       },
       {
         "id": "FADE-12",
-        "line": 1537,
+        "line": 1542,
         "state": "cleared",
         "results": [
           {
@@ -465,7 +465,7 @@
       },
       {
         "id": "FADE-13",
-        "line": 1541,
+        "line": 1546,
         "state": "blank",
         "results": [
           {
@@ -617,6 +617,30 @@
       }
     ],
     "commits": [
+      {
+        "sha": "ab6a0f33ea",
+        "subject": "docs: sync after RangeMaster#25: spec spell lists, and a band set that follows the spec",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "f43ef1d137",
+        "subject": "TS6-1 + TS6-2 + TS6-3: test and sim re-look 2027-01-01: the modes on a spec's own ranges",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "a065c4eeb0",
+        "subject": "docs: debug coverage check after RangeMaster#25: three rows for the owner",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "511b679eb4",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "962f1e8724",
         "subject": "Record automated tests 20270101-144458 for 2.3.0",
@@ -1626,6 +1650,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "f43ef1d137",
+        "date": "2027-01-01",
+        "subject": "TS6-1 + TS6-2 + TS6-3: test and sim re-look 2027-01-01: the modes on a spec's own ranges"
+      },
+      {
         "sha": "4cb91039ab",
         "date": "2027-01-01",
         "subject": "Ranges: each spec reads its own, and a shipped set follows the spec (#25)"
@@ -1934,6 +1963,10 @@
     "version": null,
     "interface": null,
     "waivers": [],
-    "open_questions": []
+    "open_questions": [
+      "DEBUG:missing:modules/BandSetChoice.lua:followSpec",
+      "DEBUG:missing:diagnostics:bandsets:held",
+      "DEBUG:noise:modules/BandSetChoice.lua:followSpec"
+    ]
   }
 }

@@ -1,47 +1,51 @@
 # RangeMaster: checklist, 2027-01-01
 
 Moment check, standard v2.154.0 (`STANDARDS.md` fetched and identical to the clean sibling checkout at the remote's head,
-e0d5927, whose section files were read). HEAD 962f1e8. This replaces the
-morning's record of the same day, made before the per-spec ranges of RangeMaster#25 (4cb9103, 546299d).
+e0d5927, whose section files were read). HEAD ab6a0f3. This replaces the day's earlier record, made at 962f1e8 before the debug,
+sim and docs steps covered RangeMaster#25 (a065c4e, f43ef1d, ab6a0f3). No addon code has changed since that record.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0; branch feat/2026-12-30-pre-release |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:39 names v1.152.0, the newest remote tag; the payload byte-identity case passed in the gate (B4) |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; both quirks files stamped v2.154.0, the current version |
-| releasing-§2.B4 | Four-suite battery | pass | Quick gate at HEAD green (totals below). `docs/automated-tests/20270101-144458/manifest.json`, release 2.3.0: lint, tests, perf and complexity `pass`, 0 failed, 0 complexity warnings, blindFiles 0, crashedFiles 0; its ANALYSIS.md records Forever at 0 failed. `prerelease.py holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | block | Quick gate at HEAD green (totals below). The newest 2.3.0 battery, docs/automated-tests/20270101-144458, passed all four suites at 546299d, but no longer covers the tree: `holds --step tests --version 2.3.0` prints "no longer covers the tree; changed since: tests/test_spec_reach.lua". The tests step ran a trial on ab6a0f3, green in all four suites, and recorded no bundle: it is waiting for DEBUG:missing:modules/BandSetChoice.lua:followSpec (DC-1) |
 | releasing-§2.B5 | Interface numbers current | pass | RangeMaster.toc:1 reads 120107, 16001. Retail 120107 was worked out by the chain and passed as `retail=120107`; Forever 16001 is clients-§1's number; `badges_match` true |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md both present, stamped v2.154.0 |
-| releasing-§2.B7 | Loads clean on each client | block | docs/smoke-tests.md:1636, REL-LOAD-1: `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`, before the 2.2.0-release date 2026-12-26. It has to be run on this build |
+| releasing-§2.B7 | Loads clean on each client | block | docs/smoke-tests.md:1642, REL-LOAD-1: `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`, before the 2.2.0-release date 2026-12-26. It has to be run on this build |
 | releasing-§2.B8 | No smoke debt since the last release | block | 26 of 32 new checks have a blank Result (list below); seven of them are new with RangeMaster#25 |
 | releasing-§2.B9 | No open critical or high bug | block | `gh issue list`, bug + severity:critical: none; bug + severity:high: #25, "Band sets do not match each Retail spec's real ability range (Devourer shows in range at 25 to 30 yards)", state:untriaged. The fix is in the branch (4cb9103), and the issue is still open |
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | The helper could not tell, so the diff was read: core/Database.lua:446-469 changes only when the upgrade writes its log lines. The ladder ends at step 6 at the tag and at HEAD, and no step was added. `db.char.bandSetHeld` (RangeMaster#25) is a new key with no step: absent reads as "not chosen" |
 | releasing-§2.B11 | Changed hot paths have a fresh capture | block | The `UNIT_SPELLCAST_*` and `PLAYER_REGEN_*` handlers run changed code (list below). The newest capture, docs/perf-analysis/20261210-121945 (313823e, 2026-12-10), is older. No waiver in the attempt file |
 | releasing-§2.B12 | Version named everywhere | owed | after the bump; the TOC still reads 2.2.0 |
-| releasing-§2.B13 | No doc drift outside the README | block | 11 findings since RangeMaster#25, listed below with their lines. `holds --step docs` agrees: the docs sync at 20e2f47 is older than that code |
+| releasing-§2.B13 | No doc drift outside the README | pass | the 11 findings of the earlier record are fixed (ab6a0f3; docs/known-limitations.md:58-70 in f43ef1d) and were read again against the code; the files changed since 962f1e8 show no new one (below). `holds --step docs` prints `holds` |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | after the bump (`/dev-copilot:wow-update-curseforge-project apply`); published (RangeMaster.toc:13, id 1864883), docs/curseforge.json present |
-| releasing-§2.B15 | Test and sim data re-looked at | pass | the bundle's ANALYSIS.md, *Preview and simulation data*: Current. docs/test-sim/2026-12-31-2/ has no P1 row ("Nothing to fix") but is older than RangeMaster#25; for 4cb9103 and 546299d the test step read the code and the suites itself, and `holds --step sim` still prints that the bundle is behind. It left one P3, a doc line, which is under B13 |
-| releasing-§2.B16 | README passes the README check | pass | 224 lines, no finding (table below) |
+| releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-144458/ANALYSIS.md:78, *Preview and simulation data*: Current. The newer bundle docs/test-sim/2027-01-01/03_FIX_LIST.md covers RangeMaster#25: no P1, no P2, its three P3 rows done. The next battery writes the section again |
+| releasing-§2.B16 | README passes the README check | pass | 224 lines, no finding (table below); since the earlier record only the Tests badge changed, 1080 to 1082, as docs/test-cases.md says |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31 (standard v2.154.0): 0 High, 0 Medium, 3 Low |
-| releasing-§2.B18 | The log can explain a bug | not evaluated | `holds --step debug`: "4cb91039ab changed code since docs/debug-coverage/2026-12-31-2" in six files. That check found nothing to fix, but it no longer covers the tree. The fix is `/dev-copilot:wow-debug-coverage` |
+| releasing-§2.B18 | The log can explain a bug | block | docs/debug-coverage/2027-01-01 covers the tree (`holds --step debug` prints `holds`) and has one blocking row open: DC-1, DEBUG:missing:modules/BandSetChoice.lua:followSpec, modules/BandSetChoice.lua:321. When a spec change does not move the band set, the log does not say why |
 | releasing-§2.W1 | Older smoke debt | warn | 18 older checks not cleared (list below) |
 | releasing-§2.W2 | Open lesser bugs and enhancements | warn | medium and low bugs: 0; enhancements: 3 (#23, #11, #9) |
 | releasing-§2.W3 | Screenshots older than the look | warn | newest screenshot commit 2026-12-27; settings pages and band sets changed after it (list below). Showcase: captured at 5f91a74 (2026-12-13), 54 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
 | releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players` false |
 | releasing-§2.W5 | Seed lists against the current build | pass | `seeds.py status`: retail CURRENT 12.1.7.71586, forever CURRENT 1.60.1.71619. Four ids joined the Retail lists after that run (note below) |
 | releasing-§2.W6 | Open MUST deviations graded Low | warn | 2: RM-31 and RM-31a, open in form only (below) |
-| releasing-§2.W7 | Noise and small gaps in the debug output | not evaluated | it reads the same bundle as B18, which is behind the code; that bundle had no open row |
+| releasing-§2.W7 | Noise and small gaps in the debug output | warn | 2 open rows that do not block: DC-2 (a gap in the report, modules/Diagnostics.lua:128) and DC-3 (noise, modules/BandSetChoice.lua:330). Counts below |
 
-Verdict: blocked by B7, B8, B9, B11, B13, B18.
+Verdict: blocked by B4, B7, B8, B9, B11, B18, and by three open questions: `DEBUG:missing:modules/BandSetChoice.lua:followSpec`, `DEBUG:missing:diagnostics:bandsets:held`, `DEBUG:noise:modules/BandSetChoice.lua:followSpec`.
 
 ## B4, the commit gate at HEAD
 
 Each through `ka0s-bounded`:
 
-- `lua tests/run.lua`, Retail and `KA0S_KIT_CLIENT=forever`: 1080 passed, 0 failed, 1 skipped, each
-- the same two with `--jobs 4` in place of `--jobs auto`, to leave the machine room: 1080 passed, 0 failed, 1 skipped, each
+- `lua tests/run.lua`, Retail and `KA0S_KIT_CLIENT=forever`: 1082 passed, 0 failed, 1 skipped, each
+- the same two with `--jobs 4` in place of `--jobs auto`, to leave the machine room: 1082 passed, 0 failed, 1 skipped, each
 - `luacheck .`: 0 warnings / 0 errors in 139 files
 - `python3 -m pytest -q -p no:cacheprovider tools/seeds`: 25 passed
+
+The tests step's trial on ab6a0f3, which is not a record: lint 0/0, tests 1082 passed on each client, perf 56 of 56 budgets,
+complexity 0 functions above 15. Any accepted debug row changes code, so a battery recorded before that work would be out of date
+at once.
 
 ## B8, the checks new since the tag
 
@@ -58,27 +62,27 @@ Each through `ka0s-bounded`:
 | DIAG-12 | docs/smoke-tests.md:392 | blank | new since tag |
 | DIAG-13 | docs/smoke-tests.md:398 | blank | new since tag |
 | DIAG-14 | docs/smoke-tests.md:406 | blank | new since tag |
-| RANGE-22 | docs/smoke-tests.md:599 | blank | new since tag |
-| RANGE-23 | docs/smoke-tests.md:603 | blank | new since tag |
-| RANGE-24 | docs/smoke-tests.md:606 | blank | new since tag |
-| RANGE-25 | docs/smoke-tests.md:608 | blank | new since tag |
-| DRAW-14 | docs/smoke-tests.md:682 | blank | new since tag |
-| CONT-25 | docs/smoke-tests.md:833 | blank | new since tag |
-| CONT-26 | docs/smoke-tests.md:844 | blank | new since tag |
-| BANDS-46 | docs/smoke-tests.md:1150 | blank | new since tag |
-| BANDS-47 | docs/smoke-tests.md:1157 | blank | new since tag |
-| BANDS-48 | docs/smoke-tests.md:1161 | blank | new since tag |
-| BANDS-49 | docs/smoke-tests.md:1164 | blank | new since tag |
-| PRESET-8 | docs/smoke-tests.md:1236 | blank | new since tag |
-| PRESET-9 | docs/smoke-tests.md:1243 | blank | new since tag |
-| SOUND-3 | docs/smoke-tests.md:1464 | blank | new since tag |
-| FADE-13 | docs/smoke-tests.md:1541 | blank | new since tag |
+| RANGE-22 | docs/smoke-tests.md:600 | blank | new since tag |
+| RANGE-23 | docs/smoke-tests.md:604 | blank | new since tag |
+| RANGE-24 | docs/smoke-tests.md:607 | blank | new since tag |
+| RANGE-25 | docs/smoke-tests.md:609 | blank | new since tag |
+| DRAW-14 | docs/smoke-tests.md:683 | blank | new since tag |
+| CONT-25 | docs/smoke-tests.md:834 | blank | new since tag |
+| CONT-26 | docs/smoke-tests.md:845 | blank | new since tag |
+| BANDS-46 | docs/smoke-tests.md:1155 | blank | new since tag |
+| BANDS-47 | docs/smoke-tests.md:1162 | blank | new since tag |
+| BANDS-48 | docs/smoke-tests.md:1166 | blank | new since tag |
+| BANDS-49 | docs/smoke-tests.md:1169 | blank | new since tag |
+| PRESET-8 | docs/smoke-tests.md:1241 | blank | new since tag |
+| PRESET-9 | docs/smoke-tests.md:1248 | blank | new since tag |
+| SOUND-3 | docs/smoke-tests.md:1469 | blank | new since tag |
+| FADE-13 | docs/smoke-tests.md:1546 | blank | new since tag |
 | PANEL-2 | docs/smoke-tests.md:144 | cleared 2026-12-16 | id line changed since tag |
 | PERF-3 | docs/smoke-tests.md:432 | cleared 2026-12-25 | id line changed since tag |
-| FADE-1 | docs/smoke-tests.md:1479 | cleared 2026-12-16 | id line changed since tag |
-| FADE-5 | docs/smoke-tests.md:1503 | cleared 2026-12-16 | id line changed since tag |
-| FADE-11 | docs/smoke-tests.md:1530 | cleared 2026-12-29 | new since tag |
-| FADE-12 | docs/smoke-tests.md:1537 | cleared 2026-12-29 | new since tag |
+| FADE-1 | docs/smoke-tests.md:1484 | cleared 2026-12-16 | id line changed since tag |
+| FADE-5 | docs/smoke-tests.md:1508 | cleared 2026-12-16 | id line changed since tag |
+| FADE-11 | docs/smoke-tests.md:1535 | cleared 2026-12-29 | new since tag |
+| FADE-12 | docs/smoke-tests.md:1542 | cleared 2026-12-29 | new since tag |
 
 ## B11, the handlers and the files
 
@@ -110,33 +114,24 @@ Judged not a hot path:
   files are not used by this addon. `OptionsDefaultLine.lua` adds a sentence to a settings row's tooltip, which is not play.
 - The other changed files are settings pages, presets, the band set editor, the report, defaults and seeds.
 
-## B13, the findings
+## B13, what was read
 
-Read: every file changed since 20e2f47, the live docs that describe them, and every `file:line` citation in the docs and the code.
-
-| At | What is out of step |
-|---|---|
-| docs/module-map.md:42 | the `NS.SpellSeeds` shape leaves out `specs`, a spec's own spell list (defaults/SpellSeeds.lua:7) |
-| docs/module-map.md:43 | the `NS.BandSetPresets` members leave out `SPEC_KEYS` and `CLASS_OF` (defaults/BandSetPresets.lua:11-12) |
-| docs/module-map.md:45 | the `NS.BandSetChoice` row leaves out the held mark, `db.char.bandSetHeld`, and that an assignment follows the spec |
-| docs/module-map.md:46 | `Anchor` is described as one list per role; a spec's own list is now asked first (modules/Range.lua:459) |
-| docs/schema.md:169-176 | the writer list for `db.char` names two keys, not `bandSetHeld`, and says `EnsureAssigned` runs on the spec events only for a character whose default waits on its spec. It now also moves an assignment there |
-| docs/ARCHITECTURE.md:160-161, docs/data-flow.md:41-43 | the spell and spec events are shown as a range rebuild only. `addon:OnSpellsChanged` also runs `ensureAssigned`, which can change the band set |
-| docs/settings-panel.md:307 | cites modules/Range.lua:108 for the 0.5 s wait; it is now line 110 |
-| docs/settings-panel.md:309 | cites modules/Range.lua:131 for the 8 yd limit; it is now line 133 |
-| docs/validate-seeds.md:31 | `ranged-reach` is said to cover `anchors.ranged`; the tool now checks a spec's list by it too (tools/seeds/seeds.py:517) |
-| docs/known-limitations.md:58-70 | the features with no sweep step leave out a spec change that swaps the band set (the battery's own note, a P3) |
-| docs/smoke-tests.md:563-564, 937, 942-944, 1580 | RANGE-16 and BANDS-15 still expect a Devourer on Caster 40 and the class bands on Outlaw and the caster Druids, and the amendments table sends the reader to BANDS-38, itself superseded by BANDS-47. Their results are not in question |
-
-No finding elsewhere: docs/test-cases.md, the README badge and the gate agree on 1080; RESULTS.md's new row matches its manifest;
-the command table is unchanged and agrees with the README; the other sixteen citations of docs/settings-panel.md, *Fixed by
-design*, point at the right lines; no new function is without a caller.
+- Every finding of the earlier record, at its line: docs/module-map.md:42, 43, 45 and 46; docs/schema.md:169-178;
+  docs/ARCHITECTURE.md:151, 162-164 and 253-256; docs/data-flow.md:41-46; docs/settings-panel.md:307 and 309 (modules/Range.lua:110
+  and :133); docs/validate-seeds.md:31 (tools/seeds/seeds.py:517); docs/known-limitations.md:68-71; the superseded notes of RANGE-16,
+  BANDS-15 and BANDS-20 in docs/smoke-tests.md. Each now says what the code does (core/RangeMaster.lua:246-280,
+  modules/BandSetChoice.lua:258-337).
+- The new limitation about **Use for this character** in 2.2.0: docs/known-limitations.md:140-145.
+- Counts: docs/test-cases.md, the README badge and the gate agree on 1082.
+- Citations: no `file:line` in the live docs or the code points past the end of its file. Paths that are not in this repo name a
+  file of LibKa0s, another addon or the collection workspace.
+- No Lua outside tests/ changed since the earlier record, which found no dead export and the command table in step.
 
 ## B16, the README check
 
 | Rule | Result |
 |---|---|
-| H1, badges (Midnight 12.1.7, Forever 1.60.1, Tests 1080/1080), description, clients sentence | pass |
+| H1, badges (Midnight 12.1.7, Forever 1.60.1, Tests 1082/1082), description, clients sentence | pass |
 | Usage | pass: 6 sub-sections, no lead, no table, first-run path first, skin sentence and configuration line present |
 | How it works, FAQ, Troubleshooting, Reporting a bug, Issues | pass |
 | Version History | pass; top row 2.2.0 = the TOC |
@@ -159,10 +154,22 @@ design*, point at the right lines; no new function is without a caller.
 
 - **A choice made before this version is not marked.** `bandSetHeld` is written only from now on, so a character who pressed **Use
   for this character** on a shipped, unedited set of its class in 2.2.0 is moved to its spec's own set at the next login on
-  Devourer, Outlaw, Balance or Restoration (modules/BandSetChoice.lua:319). Pressing the button again holds it. No doc says this.
+  Devourer, Outlaw, Balance or Restoration (modules/BandSetChoice.lua:319). Pressing the button again holds it.
+  docs/known-limitations.md and the release notes now say so.
 - **W5: four Retail ids are newer than the seed run.** 56222, 259495, 193265 and 20473 are not in
   docs/seed-research/2026-12-30-retail/. tests/test_spec_reach.lua walks them on the same build's data; the next seed run checks
   their names and classes.
+
+## B18 and W7, the debug rows
+
+| Row | Question id | At | Kind | Blocks |
+|---|---|---|---|---|
+| DC-1 | DEBUG:missing:modules/BandSetChoice.lua:followSpec | modules/BandSetChoice.lua:321 | missing | yes |
+| DC-2 | DEBUG:missing:diagnostics:bandsets:held | modules/Diagnostics.lua:128 | missing | no |
+| DC-3 | DEBUG:noise:modules/BandSetChoice.lua:followSpec | modules/BandSetChoice.lua:330 | noise | no |
+
+None has a ruling or a commit. The bundle's counts, the same on both clients: 171 lines in a normal session, 0 in a steady state,
+78 in the report.
 
 ## B17 and W6, the audit rows
 
@@ -173,6 +180,8 @@ design*, point at the right lines; no new function is without a caller.
 
 The last two stay on the W6 list because 0bff3eb is filed under the debug step's ids, DC-1 and DC-2, and a row closes only on a
 commit that names its own id. No code is owed.
+
+The audit is older than RangeMaster#25 (4cb9103), so it did not read that code. The rule reads the newest audit only.
 
 ## W1, older smoke debt
 
