@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20270101-144458`](20270101-144458/) | `546299d` | clean | 2.2.0 → 2.3.0 | 0/0 | 139 | 1080/1/1081 | pass (budgets 56/56) | 34030 | 5095 | 6.3 | 2.2 | 15 | 0 | **green** |
 | [`20270101-022123`](20270101-022123/) | `20e2f47` | clean | 2.2.0 → 2.3.0 | 0/0 | 137 | 1074/1/1075 | pass (budgets 56/56) | 33341 | 5063 | 6.2 | 2.2 | 15 | 0 | **green** |
 | [`20261226-135401`](20261226-135401/) | `71452a3` | clean | 2.1.1 → 2.2.0 | 0/0 | 127 | 1008/1/1009 | pass (budgets 55/55) | 31188 | 4692 | 6.3 | 2.2 | 15 | 0 | **green** |
 | [`20261226-112921`](20261226-112921/) | `c102b25` | clean | 2.1.0 → 2.1.1 | 0/0 | 127 | 1008/1/1009 | pass (budgets 55/55) | 31188 | 4692 | 6.3 | 2.2 | 15 | 0 | **green** |
@@ -48,18 +49,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1075 cases** — 1074 passed, 0 failed, 1 skipped. The generated inventory
-[`20270101-022123/test-cases.md`](20270101-022123/test-cases.md) is the authority on which cases existed at this run;
+**1081 cases** — 1080 passed, 0 failed, 1 skipped. The generated inventory
+[`20270101-144458/test-cases.md`](20270101-144458/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1009 → 1075** since the previous run.
+Moved **1075 → 1081** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 137 files** (`luacheck .`).
+**0 warnings / 0 errors over 139 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 7 path(s) from it — `libs/`, `tests/_kit/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `docs/automated-tests/`, `_dev/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -69,25 +70,25 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **15 scenarios** from `tests/perf.lua`; the measurements are in
-[`20270101-022123/perf.json`](20270101-022123/perf.json).
+[`20270101-144458/perf.json`](20270101-144458/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `total-ms` | `bytes/iter` |
 |---|---|---|---|---|
-| `combatEdge` | 1000 | 0.00149 | 1.491 | 0.0 |
-| `settingsRead` | 10000 | 0.00048 | 4.839 | 0.0 |
-| `range.get` | 10000 | 0.00075 | 7.460 | 0.0 |
-| `range.get.hit` | 10000 | 0.00007 | 0.704 | 0.0 |
-| `ticker.tick` | 1000 | 0.02200 | 22.000 | 16.8 |
-| `ticker.tick.moving` | 1000 | 0.02840 | 28.402 | 16.4 |
-| `render.quiet` | 1000 | 0.04722 | 47.215 | 34.4 |
-| `container.render` | 1000 | 0.09646 | 96.457 | 959.8 |
-| `render.plates.quiet` | 1000 | 0.10448 | 104.484 | 2.6 |
-| `render.plates` | 1000 | 0.22243 | 222.434 | 1918.8 |
-| `render.plates.rules.quiet` | 1000 | 0.20837 | 208.368 | 0.6 |
-| `render.plates.rules` | 1000 | 0.43203 | 432.029 | 7673.0 |
-| `cursor.follow` | 10000 | 0.00174 | 17.424 | 0.0 |
-| `probeOverheadOff` | 1000 | 0.00147 | 1.467 | 0.0 |
-| `probeOverheadOn` | 1000 | 0.00175 | 1.750 | 0.0 |
+| `combatEdge` | 1000 | 0.00171 | 1.705 | 0.0 |
+| `settingsRead` | 10000 | 0.00058 | 5.795 | 0.0 |
+| `range.get` | 10000 | 0.00092 | 9.227 | 0.0 |
+| `range.get.hit` | 10000 | 0.00009 | 0.886 | 0.0 |
+| `ticker.tick` | 1000 | 0.02995 | 29.949 | 16.8 |
+| `ticker.tick.moving` | 1000 | 0.03221 | 32.208 | 16.4 |
+| `render.quiet` | 1000 | 0.05103 | 51.031 | 34.4 |
+| `container.render` | 1000 | 0.11388 | 113.879 | 959.8 |
+| `render.plates.quiet` | 1000 | 0.13707 | 137.074 | 2.6 |
+| `render.plates` | 1000 | 0.26338 | 263.379 | 1918.8 |
+| `render.plates.rules.quiet` | 1000 | 0.24127 | 241.275 | 0.6 |
+| `render.plates.rules` | 1000 | 0.49912 | 499.116 | 7673.0 |
+| `cursor.follow` | 10000 | 0.00194 | 19.431 | 0.0 |
+| `probeOverheadOff` | 1000 | 0.00152 | 1.524 | 0.0 |
+| `probeOverheadOn` | 1000 | 0.00192 | 1.921 | 0.0 |
 
 **Frame budgets: 56 of 56 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
@@ -95,69 +96,69 @@ their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `debugConsoleFirstOpen` | open | ok | `ms=0.540/100 bytes=146393/149100 api=54/56 frames=17/18 widgets=0/0` |
-| `debugConsoleReopen` | frame | ok | `ms=0.011/32 bytes=336/350 api=0/0 frames=0/0 widgets=0/0` |
-| `perfPanelFirstOpen` | open | ok | `ms=0.343/100 bytes=109378/111200 api=61/63 frames=13/14 widgets=0/0` |
-| `perfPanelReopen` | frame | ok | `ms=0.030/32 bytes=7248/7300 api=0/0 frames=0/0 widgets=0/0` |
-| `simPanelFirstOpen` | open | ok | `ms=1.289/100 bytes=486804/494600 api=222/227 frames=56/58 widgets=0/0` |
-| `simPanelReopen` | frame | ok | `ms=0.119/32 bytes=32159/32500 api=0/0 frames=0/0 widgets=0/0` |
-| `skinPickerFirstOpen` | open | ok | `ms=1.108/100 bytes=418157/426400 api=58/60 frames=20/21 widgets=5/6` |
-| `skinPickerReopen` | frame | ok | `ms=0.343/32 bytes=75978/77500 api=22/23 frames=0/0 widgets=5/6` |
-| `presetPickerFirstOpen` | open | ok | `ms=2.696/100 bytes=687525/697900 api=242/247 frames=48/49 widgets=0/0` |
-| `presetPickerReopen` | frame | ok | `ms=1.047/32 bytes=88065/90900 api=72/74 frames=0/0 widgets=0/0` |
-| `presetPickSimple` | transition | ok | `ms=0.975/32 bytes=99770/107100 api=66/68 frames=0/0 widgets=0/0` |
-| `presetPickText` | transition | ok | `ms=1.053/32 bytes=133910/139400 api=90/92 frames=4/5 widgets=0/0` |
-| `presetPickNumbers` | transition | ok | `ms=1.254/32 bytes=109108/116600 api=86/88 frames=0/0 widgets=0/0` |
-| `presetPickAdvanced` | transition | ok | `ms=1.187/32 bytes=115289/123000 api=102/105 frames=0/0 widgets=0/0` |
-| `presetPickExpert` | transition | ok | `ms=2.563/32 bytes=473800/482300 api=286/288 frames=32/33 widgets=0/0` |
-| `presetPickKa0s` | transition | ok | `ms=1.287/32 bytes=130941/136300 api=120/123 frames=0/0 widgets=0/0` |
-| `presetPickerDismiss` | transition | ok | `ms=0.879/32 bytes=108613/114400 api=47/48 frames=0/0 widgets=5/6` |
-| `aboutPageFirstOpen` | open | ok | `ms=0.514/100 bytes=332497/338800 api=3/4 frames=0/0 widgets=32/33` |
-| `generalPageFirstOpen` | open | ok | `ms=0.510/100 bytes=336187/343000 api=9/9 frames=7/7 widgets=25/26` |
-| `generalPageReshow` | repaint | ok | `ms=0.047/32 bytes=1824/1900 api=1/2 frames=0/0 widgets=0/0` |
-| `generalTabSimulator` | transition | ok | `ms=0.229/32 bytes=56709/57900 api=1/2 frames=0/0 widgets=3/4` |
-| `generalTabWindow` | transition | ok | `ms=0.591/32 bytes=104426/107300 api=1/2 frames=0/0 widgets=8/9` |
-| `generalTabPresets` | transition | ok | `ms=1.203/32 bytes=697004/708800 api=1/2 frames=0/0 widgets=66/70` |
-| `generalTabAppearance` | transition | ok | `ms=1.064/32 bytes=566208/577600 api=1/2 frames=0/0 widgets=48/49` |
-| `generalTabMastercontrols` | transition | ok | `ms=0.766/32 bytes=265603/271000 api=1/2 frames=0/0 widgets=23/24` |
-| `containersPageFirstOpen` | open | ok | `ms=1.252/100 bytes=601794/614400 api=13/14 frames=7/8 widgets=55/56` |
-| `containersPageReshow` | repaint | ok | `ms=0.012/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0` |
-| `containersGeneralTabPosition` | transition | ok | `ms=0.791/32 bytes=251709/252400 api=5/6 frames=0/0 widgets=23/24` |
-| `containersGeneralTabGeneral` | transition | ok | `ms=1.294/32 bytes=687139/701400 api=5/6 frames=0/0 widgets=53/54` |
-| `containersRailDisplay` | transition | ok | `ms=2.550/32 bytes=773567/779100 api=32/33 frames=22/23 widgets=29/33` |
-| `containersDisplayTabFrame` | transition | ok | `ms=1.344/32 bytes=395837/422900 api=9/10 frames=0/0 widgets=37/38` |
-| `containersDisplayTabNumber` | transition | ok | `ms=1.070/32 bytes=343483/344100 api=5/6 frames=0/0 widgets=31/32` |
-| `containersDisplayTabText` | transition | ok | `ms=1.759/32 bytes=701887/716500 api=5/6 frames=0/0 widgets=60/62` |
-| `containersDisplayTabDot` | transition | ok | `ms=1.343/32 bytes=625259/637800 api=5/6 frames=0/0 widgets=26/27` |
-| `containersDisplayTabSpellchips` | transition | ok | `ms=0.876/32 bytes=257187/584600 api=14/15 frames=0/0 widgets=22/24` |
-| `containersDisplayTabLayout` | transition | ok | `ms=2.002/32 bytes=646790/659800 api=5/6 frames=0/0 widgets=29/33` |
-| `containersRailGeneral` | transition | ok | `ms=1.577/32 bytes=523619/534600 api=6/7 frames=0/0 widgets=53/54` |
-| `containersBannerSwitch` | transition | ok | `ms=1.725/32 bytes=531899/543100 api=6/7 frames=0/0 widgets=53/54` |
-| `containersStructuralWrite` | repaint | ok | `ms=2.360/32 bytes=562837/574700 api=38/39 frames=0/0 widgets=53/54` |
-| `bandSetsPageFirstOpen` | open | ok | `ms=1.086/100 bytes=329278/341700 api=17/18 frames=4/5 widgets=25/26` |
-| `bandSetsPageReshow` | repaint | ok | `ms=0.022/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0` |
-| `bandSetsTabBands` | transition | ok | `ms=1.323/32 bytes=382619/414000 api=15/18 frames=4/7 widgets=32/33` |
-| `bandSetsTabGeneral` | transition | ok | `ms=1.318/32 bytes=267730/279800 api=11/12 frames=0/0 widgets=23/24` |
-| `bandSetsSwitchSet` | transition | ok | `ms=1.588/32 bytes=267912/274100 api=12/13 frames=0/0 widgets=23/24` |
-| `bandSetsSelectBand` | transition | ok | `ms=2.080/32 bytes=450288/650100 api=17/20 frames=4/7 widgets=39/40` |
-| `bandSetDialogNewFirstOpen` | open | ok | `ms=1.033/100 bytes=170859/175300 api=24/25 frames=5/6 widgets=10/11` |
-| `bandSetDialogNew` | frame | ok | `ms=0.680/32 bytes=129367/133800 api=15/16 frames=0/0 widgets=10/11` |
-| `bandSetDialogCopy` | frame | ok | `ms=0.771/32 bytes=103041/103700 api=11/12 frames=0/0 widgets=9/10` |
-| `bandSetDialogRestore` | frame | ok | `ms=0.328/32 bytes=66949/72800 api=4/5 frames=0/0 widgets=6/7` |
-| `reportDiagnostics` | frame | ok | `ms=1.982/32 bytes=152748/156800 api=90/92 frames=1/2 lines=72/74 widgets=0/0` |
-| `reportList` | frame | ok | `ms=0.896/32 bytes=80175/81800 api=2/3 frames=0/0 lines=135/137 widgets=0/0` |
-| `reportProfile` | frame | ok | `ms=0.048/32 bytes=1832/1900 api=0/0 frames=0/0 lines=3/4 widgets=0/0` |
-| `reportContainers` | frame | ok | `ms=0.123/32 bytes=4179/4300 api=0/0 frames=0/0 lines=5/6 widgets=0/0` |
-| `reportBands` | frame | ok | `ms=0.088/32 bytes=2258/2900 api=0/0 frames=0/0 lines=3/4 widgets=0/0` |
-| `testModeStart` | transition | ok | `ms=0.958/32 bytes=32390/34000 api=11/13 frames=0/0 widgets=0/0` |
-| `simModeStart` | transition | ok | `ms=1.798/32 bytes=252065/257400 api=47/49 frames=5/6 widgets=0/0` |
+| `debugConsoleFirstOpen` | open | ok | `ms=0.642/100 bytes=146393/149100 api=54/56 frames=17/18 widgets=0/0` |
+| `debugConsoleReopen` | frame | ok | `ms=0.015/32 bytes=336/350 api=0/0 frames=0/0 widgets=0/0` |
+| `perfPanelFirstOpen` | open | ok | `ms=0.437/100 bytes=109378/111200 api=61/63 frames=13/14 widgets=0/0` |
+| `perfPanelReopen` | frame | ok | `ms=0.047/32 bytes=7248/7300 api=0/0 frames=0/0 widgets=0/0` |
+| `simPanelFirstOpen` | open | ok | `ms=1.378/100 bytes=486804/494600 api=222/227 frames=56/58 widgets=0/0` |
+| `simPanelReopen` | frame | ok | `ms=0.140/32 bytes=32159/32500 api=0/0 frames=0/0 widgets=0/0` |
+| `skinPickerFirstOpen` | open | ok | `ms=1.161/100 bytes=418157/426400 api=58/60 frames=20/21 widgets=5/6` |
+| `skinPickerReopen` | frame | ok | `ms=0.490/32 bytes=75978/77500 api=22/23 frames=0/0 widgets=5/6` |
+| `presetPickerFirstOpen` | open | ok | `ms=3.147/100 bytes=687525/697900 api=242/247 frames=48/49 widgets=0/0` |
+| `presetPickerReopen` | frame | ok | `ms=1.016/32 bytes=88065/90900 api=72/74 frames=0/0 widgets=0/0` |
+| `presetPickSimple` | transition | ok | `ms=1.424/32 bytes=99770/107100 api=66/68 frames=0/0 widgets=0/0` |
+| `presetPickText` | transition | ok | `ms=1.284/32 bytes=133910/139400 api=90/92 frames=4/5 widgets=0/0` |
+| `presetPickNumbers` | transition | ok | `ms=1.498/32 bytes=109108/116600 api=86/88 frames=0/0 widgets=0/0` |
+| `presetPickAdvanced` | transition | ok | `ms=1.480/32 bytes=115289/123000 api=102/105 frames=0/0 widgets=0/0` |
+| `presetPickExpert` | transition | ok | `ms=3.634/32 bytes=473880/482300 api=286/288 frames=32/33 widgets=0/0` |
+| `presetPickKa0s` | transition | ok | `ms=1.896/32 bytes=130941/136300 api=120/123 frames=0/0 widgets=0/0` |
+| `presetPickerDismiss` | transition | ok | `ms=0.987/32 bytes=108613/114400 api=47/48 frames=0/0 widgets=5/6` |
+| `aboutPageFirstOpen` | open | ok | `ms=0.702/100 bytes=332497/338800 api=3/4 frames=0/0 widgets=32/33` |
+| `generalPageFirstOpen` | open | ok | `ms=0.525/100 bytes=336187/343000 api=9/9 frames=7/7 widgets=25/26` |
+| `generalPageReshow` | repaint | ok | `ms=0.050/32 bytes=1824/1900 api=1/2 frames=0/0 widgets=0/0` |
+| `generalTabSimulator` | transition | ok | `ms=0.334/32 bytes=56709/57900 api=1/2 frames=0/0 widgets=3/4` |
+| `generalTabWindow` | transition | ok | `ms=0.598/32 bytes=104426/107300 api=1/2 frames=0/0 widgets=8/9` |
+| `generalTabPresets` | transition | ok | `ms=1.288/32 bytes=697004/708800 api=1/2 frames=0/0 widgets=66/70` |
+| `generalTabAppearance` | transition | ok | `ms=1.338/32 bytes=566208/577600 api=1/2 frames=0/0 widgets=48/49` |
+| `generalTabMastercontrols` | transition | ok | `ms=1.536/32 bytes=265603/271000 api=1/2 frames=0/0 widgets=23/24` |
+| `containersPageFirstOpen` | open | ok | `ms=1.482/100 bytes=601794/614400 api=13/14 frames=7/8 widgets=55/56` |
+| `containersPageReshow` | repaint | ok | `ms=0.031/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0` |
+| `containersGeneralTabPosition` | transition | ok | `ms=0.955/32 bytes=251709/252400 api=5/6 frames=0/0 widgets=23/24` |
+| `containersGeneralTabGeneral` | transition | ok | `ms=1.925/32 bytes=687139/701400 api=5/6 frames=0/0 widgets=53/54` |
+| `containersRailDisplay` | transition | ok | `ms=3.306/32 bytes=773567/779100 api=32/33 frames=22/23 widgets=29/33` |
+| `containersDisplayTabFrame` | transition | ok | `ms=1.790/32 bytes=395837/422900 api=9/10 frames=0/0 widgets=37/38` |
+| `containersDisplayTabNumber` | transition | ok | `ms=1.768/32 bytes=343483/344100 api=5/6 frames=0/0 widgets=31/32` |
+| `containersDisplayTabText` | transition | ok | `ms=2.483/32 bytes=701887/716500 api=5/6 frames=0/0 widgets=60/62` |
+| `containersDisplayTabDot` | transition | ok | `ms=1.901/32 bytes=625259/637800 api=5/6 frames=0/0 widgets=26/27` |
+| `containersDisplayTabSpellchips` | transition | ok | `ms=1.465/32 bytes=257187/584600 api=14/15 frames=0/0 widgets=22/24` |
+| `containersDisplayTabLayout` | transition | ok | `ms=2.826/32 bytes=646790/659800 api=5/6 frames=0/0 widgets=29/33` |
+| `containersRailGeneral` | transition | ok | `ms=2.576/32 bytes=523619/534600 api=6/7 frames=0/0 widgets=53/54` |
+| `containersBannerSwitch` | transition | ok | `ms=1.893/32 bytes=531899/543100 api=6/7 frames=0/0 widgets=53/54` |
+| `containersStructuralWrite` | repaint | ok | `ms=3.951/32 bytes=562837/574700 api=38/39 frames=0/0 widgets=53/54` |
+| `bandSetsPageFirstOpen` | open | ok | `ms=1.717/100 bytes=331383/341700 api=17/18 frames=4/5 widgets=25/26` |
+| `bandSetsPageReshow` | repaint | ok | `ms=0.102/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0` |
+| `bandSetsTabBands` | transition | ok | `ms=2.008/32 bytes=384603/414000 api=15/18 frames=4/7 widgets=32/33` |
+| `bandSetsTabGeneral` | transition | ok | `ms=1.533/32 bytes=269714/279800 api=11/12 frames=0/0 widgets=23/24` |
+| `bandSetsSwitchSet` | transition | ok | `ms=1.722/32 bytes=269896/274100 api=12/13 frames=0/0 widgets=23/24` |
+| `bandSetsSelectBand` | transition | ok | `ms=2.641/32 bytes=452272/650100 api=17/20 frames=4/7 widgets=39/40` |
+| `bandSetDialogNewFirstOpen` | open | ok | `ms=1.185/100 bytes=174699/175300 api=24/25 frames=5/6 widgets=10/11` |
+| `bandSetDialogNew` | frame | ok | `ms=0.989/32 bytes=133207/133800 api=15/16 frames=0/0 widgets=10/11` |
+| `bandSetDialogCopy` | frame | ok | `ms=0.713/32 bytes=104961/106500 api=11/12 frames=0/0 widgets=9/10` |
+| `bandSetDialogRestore` | frame | ok | `ms=0.464/32 bytes=66981/72800 api=4/5 frames=0/0 widgets=6/7` |
+| `reportDiagnostics` | frame | ok | `ms=2.586/32 bytes=152748/156800 api=90/92 frames=1/2 lines=72/74 widgets=0/0` |
+| `reportList` | frame | ok | `ms=1.204/32 bytes=80175/81800 api=2/3 frames=0/0 lines=135/137 widgets=0/0` |
+| `reportProfile` | frame | ok | `ms=0.077/32 bytes=1832/1900 api=0/0 frames=0/0 lines=3/4 widgets=0/0` |
+| `reportContainers` | frame | ok | `ms=0.188/32 bytes=4179/4300 api=0/0 frames=0/0 lines=5/6 widgets=0/0` |
+| `reportBands` | frame | ok | `ms=0.129/32 bytes=2258/2900 api=0/0 frames=0/0 lines=3/4 widgets=0/0` |
+| `testModeStart` | transition | ok | `ms=1.010/32 bytes=32390/34000 api=11/13 frames=0/0 widgets=0/0` |
+| `simModeStart` | transition | ok | `ms=2.489/32 bytes=252069/257400 api=47/49 frames=5/6 widgets=0/0` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20270101-022123`](20270101-022123/) — **this run's measurement, not its diff.** Max CCN **15** across 5063
+Current as of [`20270101-144458`](20270101-144458/) — **this run's measurement, not its diff.** Max CCN **15** across 5095
 functions, **0** of them warned on; 5 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -177,9 +178,9 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `modules/BandSets.lua` | 1022 | newly crossed at the 2.3.0 release run: 936 → 1022, mostly the edit and band log lines (DC-1, DC-2, DC-5); accepted, first release run: one registry writer, 677 NLOC in 74 functions, avg CCN 5.8, max 15; split the resolver (`Resolve`, `ForUnit`, `Explain` and their helpers) out before 1500 |
+| 1000–1500 (on notice) | `modules/BandSets.lua` | 1027 | newly crossed at the 2.3.0 release run: 936 → 1022, mostly the edit and band log lines (DC-1, DC-2, DC-5), then 1027 with the spec presets (RangeMaster#25); accepted, first release (its second run): one registry writer, 680 NLOC in 74 functions, avg CCN 5.9, max 15; split the resolver (`Resolve`, `ForUnit`, `Explain` and their helpers) out before 1500 |
 | 1000–1500 (on notice) | `modules/Container.lua` | 1267 | the renderer in one file, grown by RNG-2's named helpers, then 1133 → 1247 by 2.1.0 (the fade, FF-2; the preview strips through a fade-out, TS2-1 and TS2-2; the showStrips split, REL-FIX), and 1247 → 1267 by 2.3.0 (log lines, DC-1, DC-2); 821 NLOC in 97 functions, avg CCN 4.5; tracked as RM-28 (`docs/audits/2026-12-30/`), owner Tushar: split the layout block out before 1500 |
-| 1000–1500 (on notice) | `settings/BandSets.lua` | 1002 | newly crossed at the 2.3.0 release run: 986 → 1002 with tooltip words and refusal log lines; accepted, first release run: length, not tangle (697 NLOC in 111 functions, avg CCN 2.7); split the page header and its picker from the Bands tab before 1500 |
+| 1000–1500 (on notice) | `settings/BandSets.lua` | 1002 | newly crossed at the 2.3.0 release run: 986 → 1002 with tooltip words and refusal log lines; accepted, first release (its second run): length, not tangle (697 NLOC in 111 functions, avg CCN 2.7); split the page header and its picker from the Bands tab before 1500 |
 | 1000–1500 (on notice) | `tests/test_modes.lua` | 1230 | newly crossed at the 2.1.0 release run: 927 → 1129 with the chip cases (TS-1, TS-2), the real-name guard (RV-RM) and the fade-out strip case (TS2-1), then 1129 → 1230 by 2.3.0 with the sweep cases (TS4-1, TS5-1); case count, not tangle (1078 NLOC in 141 functions, avg CCN 2.1); tracked as RM-28 (`docs/audits/2026-12-30/`), owner Tushar: split by mode (Test mode, the sweep, the unlock) before 1500 |
 | 1000–1500 (on notice) | `tests/test_range.lua` | 1343 | case count, not tangle; unchanged at 1343 since 2.0.0; tracked as RM-28 (`docs/audits/2026-12-30/`), owner Tushar: split the anchors' and rules' cases from the range engine's before 1500 |
 
