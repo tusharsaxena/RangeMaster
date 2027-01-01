@@ -990,7 +990,7 @@
       "blocks_release": true,
       "answer": "yes",
       "date": "2027-01-01",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:diagnostics:bandsets:held",
@@ -1006,7 +1006,7 @@
       "blocks_release": false,
       "answer": "yes",
       "date": "2027-01-01",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:modules/BandSetChoice.lua:followSpec",
@@ -1022,7 +1022,7 @@
       "blocks_release": false,
       "answer": "yes",
       "date": "2027-01-01",
-      "applied": false
+      "applied": true
     }
   ],
   "version": null,
