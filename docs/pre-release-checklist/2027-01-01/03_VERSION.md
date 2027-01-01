@@ -13,6 +13,13 @@ No breaking change found: `proposal.flags` is empty, the schema did not change, 
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| 527b44e | Record automated tests 20270101-154915 for 2.3.0 | none | touches only paths .pkgmeta ignores |
+| fe471e4 | docs: sync after DC-1 to DC-3: the report says whether a band set follows the spec | none | touches only paths .pkgmeta ignores |
+| 2246a67 | docs: test and sim re-look after DC-1 to DC-3: nothing to fix | none | touches only paths .pkgmeta ignores |
+| 8ac431f | docs: the debug check of 2027-01-01 is closed, all three rows built | none | touches only paths .pkgmeta ignores |
+| 4d65070 | DC-1 + DC-2 + DC-3: say why a band set stays through a spec change | patch | adds log and report text, nothing for play |
+| e94345d | Pre-release: the owner's answers on the debug check, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 4402ae1 | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | ab6a0f3 | docs: sync after RangeMaster#25: spec spell lists, and a band set that follows the spec | none | touches only paths .pkgmeta ignores |
 | f43ef1d | TS6-1 + TS6-2 + TS6-3: test and sim re-look 2027-01-01: the modes on a spec's own ranges | patch | changes the README Tests badge only, nothing for a player |
 | a065c4e | docs: debug coverage check after RangeMaster#25: three rows for the owner | none | touches only paths .pkgmeta ignores |
@@ -101,9 +108,7 @@ No breaking change found: `proposal.flags` is empty, the schema did not change, 
 
 - Fixed on Retail: some specs were shown in range at the wrong distance. Devourer now stops at 25 yards instead of 30, Survival at 40 instead of 50, and Holy Paladin reaches 40 instead of 30. Death Knights with Death's Reach and Augmentation with Arcane Reach are corrected too<br>- On Retail, Devourer, Outlaw, and Balance and Restoration Druid have band sets of their own. When you change spec, a shipped set you have not edited or chosen yourself changes with it. A set you picked with Use for this character before this version may change once; pick it again to keep it<br>- Added two sliders for each display's band sounds: how long a unit must stay in a band before its sound plays, and the shortest time between two sounds<br>- Added a Spacing slider for the gap between spell chips, and a Simulator tab under General that sets how fast Sim mode steps through your bands<br>- Added Tool window scale under General → Window. It resizes the skin picker, the debug window and the Sim mode panel, and leaves your displays alone
 
-Drafted by the chain's version step, not by the owner. The one change since the earlier record of the day is the last sentence of
-the second highlight, about a set picked before this version. The version step read the cell for AI-writing patterns and changed
-nothing.
+Drafted by the chain's version step, not by the owner. They are unchanged since the earlier record of the day, and were read for
+AI-writing patterns then. 4d65070, the one change to player code since, adds log and report text and needs no highlight.
 
-No perf sentence: the perf suite ran and passed in battery 20270101-144458 and in the trial on ab6a0f3. The battery made for the
-release has to show it again.
+No perf sentence: the perf suite ran and passed in battery 20270101-154915.

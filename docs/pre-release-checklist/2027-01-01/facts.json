@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/RangeMaster",
   "addon": "RangeMaster",
-  "head": "ab6a0f33eaf90ead1e7ac7e7fe2120cd03b8a161",
+  "head": "527b44e594ebdbdab75eabf263e7853f9b8d04ad",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 83,
+  "commits_since_tag": 90,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 236,
@@ -353,7 +353,7 @@
       },
       {
         "id": "BANDS-49",
-        "line": 1169,
+        "line": 1171,
         "state": "blank",
         "results": [
           {
@@ -367,7 +367,7 @@
       },
       {
         "id": "PRESET-8",
-        "line": 1241,
+        "line": 1243,
         "state": "blank",
         "results": [
           {
@@ -381,7 +381,7 @@
       },
       {
         "id": "PRESET-9",
-        "line": 1248,
+        "line": 1250,
         "state": "blank",
         "results": [
           {
@@ -395,7 +395,7 @@
       },
       {
         "id": "SOUND-3",
-        "line": 1469,
+        "line": 1471,
         "state": "blank",
         "results": [
           {
@@ -409,7 +409,7 @@
       },
       {
         "id": "FADE-1",
-        "line": 1484,
+        "line": 1486,
         "state": "cleared",
         "results": [
           {
@@ -423,7 +423,7 @@
       },
       {
         "id": "FADE-5",
-        "line": 1508,
+        "line": 1510,
         "state": "cleared",
         "results": [
           {
@@ -437,7 +437,7 @@
       },
       {
         "id": "FADE-11",
-        "line": 1535,
+        "line": 1537,
         "state": "cleared",
         "results": [
           {
@@ -451,7 +451,7 @@
       },
       {
         "id": "FADE-12",
-        "line": 1542,
+        "line": 1544,
         "state": "cleared",
         "results": [
           {
@@ -465,7 +465,7 @@
       },
       {
         "id": "FADE-13",
-        "line": 1546,
+        "line": 1548,
         "state": "blank",
         "results": [
           {
@@ -617,6 +617,48 @@
       }
     ],
     "commits": [
+      {
+        "sha": "527b44e594",
+        "subject": "Record automated tests 20270101-154915 for 2.3.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "fe471e45bd",
+        "subject": "docs: sync after DC-1 to DC-3: the report says whether a band set follows the spec",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "2246a6721d",
+        "subject": "docs: test and sim re-look after DC-1 to DC-3: nothing to fix",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "8ac431f2e6",
+        "subject": "docs: the debug check of 2027-01-01 is closed, all three rows built",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "4d6507056b",
+        "subject": "DC-1 + DC-2 + DC-3: say why a band set stays through a spec change",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "e94345d638",
+        "subject": "Pre-release: the owner's answers on the debug check, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "4402ae1199",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "ab6a0f33ea",
         "subject": "docs: sync after RangeMaster#25: spec spell lists, and a band set that follows the spec",
@@ -1650,6 +1692,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "4d6507056b",
+        "date": "2027-01-01",
+        "subject": "DC-1 + DC-2 + DC-3: say why a band set stays through a spec change"
+      },
+      {
         "sha": "f43ef1d137",
         "date": "2027-01-01",
         "subject": "TS6-1 + TS6-2 + TS6-3: test and sim re-look 2027-01-01: the modes on a spec's own ranges"
@@ -1963,10 +2010,6 @@
     "version": null,
     "interface": null,
     "waivers": [],
-    "open_questions": [
-      "DEBUG:missing:modules/BandSetChoice.lua:followSpec",
-      "DEBUG:missing:diagnostics:bandsets:held",
-      "DEBUG:noise:modules/BandSetChoice.lua:followSpec"
-    ]
+    "open_questions": []
   }
 }
