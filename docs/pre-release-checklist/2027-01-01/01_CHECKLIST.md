@@ -1,26 +1,26 @@
 # RangeMaster: checklist, 2027-01-01
 
 Moment check, standard v2.154.0 (`STANDARDS.md` fetched and identical to the clean sibling checkout at the remote's head,
-e0d5927, whose section files were read). HEAD 527b44e. This replaces the day's earlier record, made at ab6a0f3 (4402ae1). Since
-then the only player files to change are modules/BandSetChoice.lua, modules/Diagnostics.lua and the README's Tests badge (4d65070,
-DC-1 to DC-3). The evidence below was read again for that difference, and stands from the earlier record where nothing it rests on
-changed.
+e0d5927, whose section files were read). HEAD fe93cfd. This replaces the day's earlier record, made at 527b44e (53000cc). Since
+then only two files outside the record changed: docs/smoke-tests.md, in its Result text alone, and the attempt file, which gained
+the owner's waiver of B11. The evidence below was read again where those or the outside world could change it, and stands from the
+earlier record everywhere else.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0; branch feat/2026-12-30-pre-release |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:39 names v1.152.0, the newest remote tag; the payload byte-identity case passed in the gate (B4) |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:39 names v1.152.0, the newest remote tag; the payload byte-identity case passed in the gate at 527b44e, and libs/ has not changed since |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; both quirks files stamped v2.154.0, the current version |
-| releasing-§2.B4 | Four-suite battery | pass | Quick gate at HEAD green (totals below). Battery docs/automated-tests/20270101-154915, release 2.3.0, at fe471e4: lint, tests, perf and complexity `pass`, 0 failed, 0 complexity warnings, blindFiles 0, crashedFiles 0; its ANALYSIS.md records the Forever pass at 0 failed of 1085. `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | not evaluated | The battery half passes: docs/automated-tests/20270101-154915, release 2.3.0, at fe471e4: lint, tests, perf and complexity `pass`, 0 failed, 0 complexity warnings, blindFiles 0, crashedFiles 0; its ANALYSIS.md records the Forever pass at 0 failed of 1085; `holds --step tests --version 2.3.0` prints `holds`. The commit gate was **not run at HEAD**: this run was told to run no suite, and the row asks for it at HEAD every time. It was last recorded green at 527b44e (below) |
 | releasing-§2.B5 | Interface numbers current | pass | RangeMaster.toc:1 reads 120107, 16001. Retail 120107 was worked out by the chain and passed as `retail=120107`; Forever 16001 is clients-§1's number; `badges_match` true |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md both present, stamped v2.154.0 |
-| releasing-§2.B7 | Loads clean on each client | block | docs/smoke-tests.md:1644, REL-LOAD-1: `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`, before the 2.2.0-release date 2026-12-26. It has to be run on this build |
-| releasing-§2.B8 | No smoke debt since the last release | block | 26 of 32 new checks have a blank Result (list below); seven of them are new with RangeMaster#25 |
-| releasing-§2.B9 | No open critical or high bug | block | `gh issue list`, bug + severity:critical: none; bug + severity:high: #25, "Band sets do not match each Retail spec's real ability range (Devourer shows in range at 25 to 30 yards)", state:untriaged. The fix is in the branch (4cb9103), and the issue is still open |
+| releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:1644, REL-LOAD-1: `Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)`, after the 2.2.0-release date 2026-12-26 |
+| releasing-§2.B8 | No smoke debt since the last release | pass | `smoke.blocking` empty: all 32 checks new since the tag are cleared (list below), 26 of them on the owner's word of 2027-01-01 |
+| releasing-§2.B9 | No open critical or high bug | pass | `gh issue list`, bug + severity:critical: none; bug + severity:high: none. #25 was closed on 2027-01-01, state:done |
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | The helper could not tell, so the diff was read: core/Database.lua:446-469 changes only when the upgrade writes its log lines. The ladder ends at step 6 at the tag and at HEAD, and no step was added. `db.char.bandSetHeld` (RangeMaster#25) is a new key with no step: absent reads as "not chosen" |
-| releasing-§2.B11 | Changed hot paths have a fresh capture | block | The `UNIT_SPELLCAST_*` and `PLAYER_REGEN_*` handlers run changed code (list below). The newest capture, docs/perf-analysis/20261210-121945 (313823e, 2026-12-10), is older. No waiver in the attempt file |
+| releasing-§2.B11 | Changed hot paths have a fresh capture | block (waived by the owner 2027-01-01: "skip perf", no further reason given) | The `UNIT_SPELLCAST_*` and `PLAYER_REGEN_*` handlers run changed code (list below). The newest capture, docs/perf-analysis/20261210-121945 (313823e, 2026-12-10), is older. The waiver is in the attempt file (2590671), so the row does not stop the release |
 | releasing-§2.B12 | Version named everywhere | owed | after the bump; the TOC still reads 2.2.0 |
-| releasing-§2.B13 | No doc drift outside the README | pass | `holds --step docs` prints `holds`. The files changed since ab6a0f3 were read against the code; the two lines that had drifted (docs/debug.md, docs/module-map.md) are fixed in fe471e4. One note, below |
+| releasing-§2.B13 | No doc drift outside the README | pass | `holds --step docs` prints `holds`. The files changed since ab6a0f3 were read against the code at 527b44e, and nothing but Result text changed after it. Two notes, below |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | after the bump (`/dev-copilot:wow-update-curseforge-project apply`); published (RangeMaster.toc:13, id 1864883), docs/curseforge.json present |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-154915/ANALYSIS.md:78, *Preview and simulation data*: Current. docs/test-sim/2027-01-01-2/03_FIX_LIST.md reads "Nothing to fix.", so no P1 is open; `holds --step sim` prints `holds` |
 | releasing-§2.B16 | README passes the README check | pass | 224 lines, no finding (table below). The counter was run again; since the earlier record only the Tests badge changed, 1082 to 1084, as docs/test-cases.md:1413 says |
@@ -30,13 +30,16 @@ changed.
 | releasing-§2.W2 | Open lesser bugs and enhancements | warn | medium and low bugs: 0; enhancements: 3 (#23, #11, #9) |
 | releasing-§2.W3 | Screenshots older than the look | warn | newest screenshot commit 2026-12-27; settings pages and band sets changed after it (list below). Showcase: captured at 5f91a74 (2026-12-13), 55 UI commits since. Re-run /dev-copilot:wow-screenshot-showcase to refresh the screenshots. |
 | releasing-§2.W4 | Nothing for players changed | pass | `pkgmeta.nothing_for_players` false |
-| releasing-§2.W5 | Seed lists against the current build | pass | `seeds.py status`: retail CURRENT 12.1.7.71586, forever CURRENT 1.60.1.71619. Run again today. Four ids joined the Retail lists after the newest seed bundle (note below) |
+| releasing-§2.W5 | Seed lists against the current build | pass | `seeds.py status`, run again: retail CURRENT 12.1.7.71586, forever CURRENT 1.60.1.71619. Four ids joined the Retail lists after the newest seed bundle (note below) |
 | releasing-§2.W6 | Open MUST deviations graded Low | warn | 2: RM-31 and RM-31a, open in form only (below) |
 | releasing-§2.W7 | Noise and small gaps in the debug output | pass | no row open: DC-2 (modules/Diagnostics.lua:134) and DC-3 (modules/BandSetChoice.lua:359) are closed by 4d65070. Counts below |
 
-Verdict: blocked by B7, B8, B9, B11. No question is open in the attempt file.
+Verdict: blocked by B4 (commit gate not run at HEAD). B11 is waived. No question is open in the attempt file.
 
-## B4, the commit gate at HEAD
+## B4, the commit gate, last run at 527b44e
+
+Not run for this record. The figures are the earlier record's. Since 527b44e no code, test or setting changed, but the suites read
+docs/smoke-tests.md, so a green run at HEAD still has to be seen.
 
 Each through `ka0s-bounded`:
 
@@ -52,38 +55,38 @@ over. The game client was running, so its timings may read high.
 
 | Check | At | State | Why |
 |---|---|---|---|
-| PANEL-7 | docs/smoke-tests.md:168 | blank | new since tag |
-| PANEL-8 | docs/smoke-tests.md:175 | blank | new since tag |
-| MODES-18 | docs/smoke-tests.md:293 | blank | new since tag |
-| MODES-19 | docs/smoke-tests.md:298 | blank | new since tag |
-| DIAG-8 | docs/smoke-tests.md:362 | blank | new since tag |
-| DIAG-9 | docs/smoke-tests.md:371 | blank | new since tag |
-| DIAG-10 | docs/smoke-tests.md:377 | blank | new since tag |
-| DIAG-11 | docs/smoke-tests.md:384 | blank | new since tag |
-| DIAG-12 | docs/smoke-tests.md:392 | blank | new since tag |
-| DIAG-13 | docs/smoke-tests.md:398 | blank | new since tag |
-| DIAG-14 | docs/smoke-tests.md:406 | blank | new since tag |
-| RANGE-22 | docs/smoke-tests.md:600 | blank | new since tag |
-| RANGE-23 | docs/smoke-tests.md:604 | blank | new since tag |
-| RANGE-24 | docs/smoke-tests.md:607 | blank | new since tag |
-| RANGE-25 | docs/smoke-tests.md:609 | blank | new since tag |
-| DRAW-14 | docs/smoke-tests.md:683 | blank | new since tag |
-| CONT-25 | docs/smoke-tests.md:834 | blank | new since tag |
-| CONT-26 | docs/smoke-tests.md:845 | blank | new since tag |
-| BANDS-46 | docs/smoke-tests.md:1155 | blank | new since tag |
-| BANDS-47 | docs/smoke-tests.md:1162 | blank | new since tag |
-| BANDS-48 | docs/smoke-tests.md:1166 | blank | new since tag |
-| BANDS-49 | docs/smoke-tests.md:1171 | blank | new since tag |
-| PRESET-8 | docs/smoke-tests.md:1243 | blank | new since tag |
-| PRESET-9 | docs/smoke-tests.md:1250 | blank | new since tag |
-| SOUND-3 | docs/smoke-tests.md:1471 | blank | new since tag |
-| FADE-13 | docs/smoke-tests.md:1548 | blank | new since tag |
 | PANEL-2 | docs/smoke-tests.md:144 | cleared 2026-12-16 | id line changed since tag |
+| PANEL-7 | docs/smoke-tests.md:168 | cleared 2027-01-01 | new since tag |
+| PANEL-8 | docs/smoke-tests.md:175 | cleared 2027-01-01 | new since tag |
+| MODES-18 | docs/smoke-tests.md:293 | cleared 2027-01-01 | new since tag |
+| MODES-19 | docs/smoke-tests.md:298 | cleared 2027-01-01 | new since tag |
+| DIAG-8 | docs/smoke-tests.md:362 | cleared 2027-01-01 | new since tag |
+| DIAG-9 | docs/smoke-tests.md:371 | cleared 2027-01-01 | new since tag |
+| DIAG-10 | docs/smoke-tests.md:377 | cleared 2027-01-01 | new since tag |
+| DIAG-11 | docs/smoke-tests.md:384 | cleared 2027-01-01 | new since tag |
+| DIAG-12 | docs/smoke-tests.md:392 | cleared 2027-01-01 | new since tag |
+| DIAG-13 | docs/smoke-tests.md:398 | cleared 2027-01-01 | new since tag |
+| DIAG-14 | docs/smoke-tests.md:406 | cleared 2027-01-01 | new since tag |
 | PERF-3 | docs/smoke-tests.md:432 | cleared 2026-12-25 | id line changed since tag |
+| RANGE-22 | docs/smoke-tests.md:600 | cleared 2027-01-01 | new since tag |
+| RANGE-23 | docs/smoke-tests.md:604 | cleared 2027-01-01 | new since tag |
+| RANGE-24 | docs/smoke-tests.md:607 | cleared 2027-01-01 | new since tag |
+| RANGE-25 | docs/smoke-tests.md:609 | cleared 2027-01-01 | new since tag |
+| DRAW-14 | docs/smoke-tests.md:683 | cleared 2027-01-01 | new since tag |
+| CONT-25 | docs/smoke-tests.md:834 | cleared 2027-01-01 | new since tag |
+| CONT-26 | docs/smoke-tests.md:845 | cleared 2027-01-01 | new since tag |
+| BANDS-46 | docs/smoke-tests.md:1155 | cleared 2027-01-01 | new since tag |
+| BANDS-47 | docs/smoke-tests.md:1162 | cleared 2027-01-01 | new since tag |
+| BANDS-48 | docs/smoke-tests.md:1166 | cleared 2027-01-01 | new since tag |
+| BANDS-49 | docs/smoke-tests.md:1171 | cleared 2027-01-01 | new since tag |
+| PRESET-8 | docs/smoke-tests.md:1243 | cleared 2027-01-01 | new since tag |
+| PRESET-9 | docs/smoke-tests.md:1250 | cleared 2027-01-01 | new since tag |
+| SOUND-3 | docs/smoke-tests.md:1471 | cleared 2027-01-01 | new since tag |
 | FADE-1 | docs/smoke-tests.md:1486 | cleared 2026-12-16 | id line changed since tag |
 | FADE-5 | docs/smoke-tests.md:1510 | cleared 2026-12-16 | id line changed since tag |
 | FADE-11 | docs/smoke-tests.md:1537 | cleared 2026-12-29 | new since tag |
 | FADE-12 | docs/smoke-tests.md:1544 | cleared 2026-12-29 | new since tag |
+| FADE-13 | docs/smoke-tests.md:1548 | cleared 2027-01-01 | new since tag |
 
 ## B11, the handlers and the files
 
@@ -126,6 +129,9 @@ Judged not a hot path:
 - Dead exports: the one new function, `Choice.FollowText`, is used at modules/Diagnostics.lua:134.
 - Note, not counted as drift: the function list in the header comment of modules/BandSetChoice.lua does not name `FollowText`. The
   docs step left it, as cosmetic.
+- Note, not counted as drift: the *Pending sign-off* table in docs/smoke-tests.md still lists the 26 checks the owner passed today
+  and why each was owed. It is a history table, earlier passed checks (FADE-11, FADE-12) stand there the same way, and the Result
+  lines hold the state.
 
 ## B16, the README check
 

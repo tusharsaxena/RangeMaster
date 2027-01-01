@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "527b44e594ebdbdab75eabf263e7853f9b8d04ad",
+  "evaluated_head": "fe93cfd97783923871de3e807c946085c5be24de",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -17,12 +17,12 @@
     "B1": "pass",
     "B2": "pass",
     "B3": "pass",
-    "B4": "pass",
+    "B4": "not evaluated",
     "B5": "pass",
     "B6": "pass",
-    "B7": "block",
-    "B8": "block",
-    "B9": "block",
+    "B7": "pass",
+    "B8": "pass",
+    "B9": "pass",
     "B10": "n/a",
     "B11": "block",
     "B12": "owed",
@@ -66,7 +66,14 @@
       "read_at": "docs/ARCHITECTURE.md:104"
     }
   ],
-  "waivers": [],
+  "waivers": [
+    {
+      "id": "B11",
+      "by": "owner",
+      "date": "2027-01-01",
+      "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+    }
+  ],
   "questions": [
     {
       "id": "RM-26",
@@ -1220,42 +1227,5 @@
       "waiting": false
     }
   ],
-  "steps": [
-    {
-      "id": "debug",
-      "status": "unchanged",
-      "head": "8ac431f2e6cef5acfc49ebf9952b2f81203ee7dc",
-      "commits": []
-    },
-    {
-      "id": "sim",
-      "status": "done",
-      "head": "2246a6721df50a1ac5a0c441c7ef909788747d67",
-      "commits": [
-        "2246a6721df50a1ac5a0c441c7ef909788747d67"
-      ]
-    },
-    {
-      "id": "docs",
-      "status": "done",
-      "head": "fe471e45bd0f43ce4daba9a2e6ab948ceb77864d",
-      "commits": [
-        "fe471e45bd0f43ce4daba9a2e6ab948ceb77864d"
-      ]
-    },
-    {
-      "id": "version",
-      "status": "done",
-      "head": "fe471e45bd0f43ce4daba9a2e6ab948ceb77864d",
-      "commits": []
-    },
-    {
-      "id": "tests",
-      "status": "done",
-      "head": "527b44e594ebdbdab75eabf263e7853f9b8d04ad",
-      "commits": [
-        "527b44e594ebdbdab75eabf263e7853f9b8d04ad"
-      ]
-    }
-  ]
+  "steps": []
 }
