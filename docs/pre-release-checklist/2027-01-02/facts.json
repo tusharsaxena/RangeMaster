@@ -1,22 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/RangeMaster",
   "addon": "RangeMaster",
-  "head": "f385e9cbcef645ed5a17a41772594fc764f0ab60",
+  "head": "fc8f77928c396a407eee71466e71bb4f7e979b40",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/RangeMaster"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      " M docs/pre-release-checklist/attempt.json"
-    ],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "record": [],
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -26,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 98,
+  "commits_since_tag": 100,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 236,
@@ -562,10 +560,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -592,6 +590,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "936cb956b9",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "bb57394c83",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "f385e9cbce",
         "subject": "Docs: last sync before 2.3.0 (the launcher menu's library entries and the seed files' size)",
@@ -1226,6 +1236,13 @@
         ]
       },
       {
+        "path": "core/Namespace.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
         "path": "core/PerfSetup.lua",
         "vendored": false,
         "debug_named": false,
@@ -1715,6 +1732,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "936cb956b9",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
+      {
         "sha": "4d6507056b",
         "date": "2027-01-01",
         "subject": "DC-1 + DC-2 + DC-3: say why a band set stays through a spec change"
@@ -1936,6 +1958,7 @@
       "core/Database.lua",
       "core/DebugLogSetup.lua",
       "core/LifecycleSetup.lua",
+      "core/Namespace.lua",
       "core/PerfSetup.lua",
       "core/RangeMaster.lua",
       "core/SkinSetup.lua",
