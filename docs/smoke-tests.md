@@ -171,11 +171,11 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   `Range Master - SIM`; the preset picker (`/rm preset`) → `Choose a preset`; the band set dialogs
   (Band sets) → `New band set`, `Copy bands from` and `Restore <name> preset`. **Fail:** `Ka0s` in any
   title bar (the preset picker's line under its title is not one, and does read Ka0s Range Master).
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **PANEL-8. General > Window, top to bottom (settings review 2026-12-30, D-5).** General → **Window** →
   the tab reads, left to right and down: **Fade windows and displays**, **Fade-in duration (s)**,
   **Fade-out duration (s)**, **Tool window scale**. `/rm list` prints the four in the same order.
-  **Fail:** the scale first, or the fade switch last. Result:
+  **Fail:** the scale first, or the fade switch last. Result: pass (the owner's word, 2027-01-01)
 
 ## Profiles
 
@@ -294,7 +294,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   tab after Master controls → **Simulation step delay (seconds)** reads 1. `/rm sim` → a step a second.
   While it runs, set the slider to 0.2 → the sweep runs fast from the next step; to 5 → it waits five
   seconds between steps. The header **Defaults** puts it back to 1. **Fail:** a change that waits for
-  the next sweep, or the row on another tab. Result:
+  the next sweep, or the row on another tab. Result: pass (the owner's word, 2027-01-01)
 - **MODES-19. A sweep's sounds at its pace (test-sim re-look 2026-12-31, TS-1).** Give all five bands of a
   Melee / Ranged set a sound and put a Target container on it, with **Play band sounds** ticked, Sound
   delay 0.2 and Sound interval 1. General → **Simulator** → **Simulation step delay (seconds)** to 2,
@@ -302,7 +302,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   1 → count them again and write the number down: a step and the interval are both one second here.
   At 0.2 → fewer than eight, never two within a second. At 0.2 with Sound delay and Sound interval both
   0 → eight again, fast. **Fail:** fewer than eight at a step delay of 2, a sound on `Range unknown`, or
-  a count that ignores the two sound sliders. Result:
+  a count that ignores the two sound sliders. Result: pass (the owner's word, 2027-01-01)
 
 ## Combat
 
@@ -367,20 +367,20 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   `[Visibility] ... hidden: no unit`; target again → `shown`. Set its reaction to Hostile only and target
   a friend → `hidden: not hostile`. Do it once in combat too. Retail and WoW Forever. **Fail:** a line per
   step inside one band, lines while standing still, a line for each nameplate, a Lua error, or no line
-  when the band on screen changes. Result:
+  when the band on screen changes. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-9. What the login did (DC-3, DC-4, DC-6).** On a character with no Range Master settings yet,
   log in, `/rm debug on`, `/rm debug` → after the `[Init]` line, once each: the profile seeded with
   Simple, the band set given to the character, and `[Range] spells for <class> spec <id>:` with the
   spell IDs of each role. `/rm debug off`, `/rm debug on` → none of them again. Change spec or a talent
   that adds or removes a range spell → one new `spells for` line, and none for a talent that touches no
-  range spell. Retail and WoW Forever. **Fail:** a line missing, repeated, or above `[Init]`. Result:
+  range spell. Retail and WoW Forever. **Fail:** a line missing, repeated, or above `[Init]`. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-10. One act, one line (DC-5, DC-15, DC-18).** Logging on, the console open. On Band sets → Bands
   move a band's edge, change its label and Defined by, add a band and remove it → one `[BandSets]` line
   each. Drag a Frame color through the picker for a few seconds → one line, a second after you stop, with
   the color as `#RRGGBB`. Duplicate the set, then delete the copy → one line each. Apply Expert and undo
   it, then `/rm resetposition` → one line per act, none per display. Create a display, drag it and delete
   it → a line each. Delete a spare profile → `[Profile] deleted <name>`. Retail and WoW Forever.
-  **Fail:** an edit with no line, or a line for every display of a preset. Result:
+  **Fail:** an edit with no line, or a line for every display of a preset. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-11. Where a display sits (DC-7, DC-8, DC-10).** Logging on. Put a Target container on its
   nameplate, then target something far off with no plate → `[Anchor] ... no nameplate for target`; walk up
   until the plate shows → `on target's nameplate`. With an All nameplates container, pull a pack → no
@@ -388,13 +388,13 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   strip)`. With a container on the target's unit frame, change that container's settings during a fight →
   a deferred line, and one `held apply done` line when the fight ends; a fight in which nothing was
   changed adds neither. Retail and WoW Forever. **Fail:** a line per nameplate, or a held line with no
-  line at the end of the fight. Result:
+  line at the end of the fight. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-12. The report's displays and band sets (DC-11, DC-12).** With a target in range, `/rm diagnostics`
   → a `[Displays]` pair of lines for each display: its settings, then the range, the band and whether it
   shows, the same as on screen. Hide one by a rule and run it again → the rule is named. Under
   `[BandSets]`: your class and spec, the set you were given, a line per set with its bands, and the spells
   asked, all yours. `/rm disable`, `/rm diagnostics` → both sections still print. Retail and WoW Forever.
-  **Fail:** a `section ... failed` line, or a range, band or spell that is not the one in play. Result:
+  **Fail:** a `section ... failed` line, or a range, band or spell that is not the one in play. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-13. What did not happen (DC-13, DC-14, DC-16, DC-17, DC-19).** Logging on. `/rm new banana`,
   `/rm delete nothing`, `/rm preset nonsense`, `/rm preset undo` with nothing to undo → chat answers as
   before, and one `[Cmd] refused` line each. Create a new profile during a fight → `[Presets] first-run
@@ -402,14 +402,14 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   switch off, `/reload`, logging on, cross into the band twice → one `[Sound] ... not found` line.
   `/rm test on`, `/rm test off` → two `[Mode]` lines, not four. `/rm unlock` → the `[Set]` line alone;
   enter a fight → `show-all ended`. Retail and WoW Forever. **Fail:** a refusal seen in chat alone, or
-  two lines for one act. Result:
+  two lines for one act. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-14. The spell list, and what a page turns down (DC-1, DC-2 of 2026-12-31).** Logging on, the
   console open. On Containers → Display → Spell chips drag a spell, remove one, add one and press Use
   class defaults → one `[Containers] <id> spell chips (<CLASS>) =` line each, with the list as it now
   shows, the last reading `class defaults`. Add a spell that is already listed → chat answers, and one
   `refused: already listed` line. On Band sets → Bands, in a band defined by a spell, type a word in
   Spell IDs and press Enter → chat answers, and one `spell IDs refused` line. Retail and WoW Forever.
-  **Fail:** an edit with no line, two lines for one edit, or a refusal seen in chat alone. Result:
+  **Fail:** an edit with no line, two lines for one edit, or a refusal seen in chat alone. Result: pass (the owner's word, 2027-01-01)
 
 ## Frame budgets
 
@@ -684,7 +684,7 @@ spec's shipped set.
   spell chips** ticked and three spells or more → the chips stand 2 px apart, as before this build.
   Display → Spell chips → **Spacing (px)** to 0 → they touch; to 20 → they spread, and the container's
   border and background widen with them; `/rm set container.elements.spells.spacing 2` → back. **Fail:**
-  a stored container looking different after the update, or chips past the border. Result:
+  a stored container looking different after the update, or chips past the border. Result: pass (the owner's word, 2027-01-01)
 
 ## Containers page
 
@@ -841,14 +841,14 @@ spec's shipped set.
   chips: **Show spell chips** → Style and Size, while the Spell list still takes a drag. **Number and
   text on one line** is gray until the number and the band label are both on. On an All nameplates
   container, General shows no **Hide with no unit**. **Fail:** a row that stays gray after its switch is
-  on, or a gray swatch. Result:
+  on, or a gray swatch. Result: pass (the owner's word, 2027-01-01)
 - **CONT-26. What the tooltips say (settings review 2026-12-30, D-7 to D-14).** Hover five rows on
   Containers, among them **Band set**, **Frame level (0 = automatic)**, Display > Layout > **Container
   scale**, Frame > **Border style** and Text > Caption > **Spacing (px)** → each says what it changes,
   then its default once (`Default: Default band set.`, `Default: 0.`, `Default: 1.`, `Default: Solid.`,
   `Default: 2 px.`), then any **Needs** or **Multiplied by** sentence last. Layout > Element order names
   **Band label**, as its switch does. **Fail:** a default said twice, missing, or after a Needs
-  sentence. Result:
+  sentence. Result: pass (the owner's word, 2027-01-01)
 
 ## Band sets page
 
@@ -1158,7 +1158,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   window's usual size and in the skin you use; the picker still shows the set's name. General: hover
   **Match band by** → `Default: Upper bound (farthest range).`, and **Unknown label** → its default.
   Bands: hover a band's **Label** → *The band's name, which Show band label draws.* **Fail:** a button
-  wrapped to a second row or cut off. Result:
+  wrapped to a second row or cut off. Result: pass (the owner's word, 2027-01-01)
 - **BANDS-47. A shipped set follows your spec (Retail; a Demon Hunter, a Rogue or a Druid).** On a
   character whose band set is unedited, change to Devourer (or Outlaw, or Balance) → the display and
   Band sets use **Devourer** (Outlaw, Caster Druid), marked `(default)`, with no /reload. Change back →
@@ -1246,12 +1246,12 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   the skin picker goes away and the preset picker shows, the displays still in test mode. **Not now** →
   the preset picker closes, Test mode is off (the Master controls box is clear, no amber strip) and your
   displays read live ranges. **Fail:** Test mode still on after **Not now**, both pickers on screen at
-  once, or a Lua error. Result:
+  once, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PRESET-9. The cards' lines, and Undo with no heading (settings review 2026-12-30, D-6).** General →
   **Presets** → six headings, one per card; **Undo last preset** stands last with no *Undo* heading over
   it. The Advanced card reads `Dot, range number and band label`, and the Expert card `Target on its own
   nameplate, and a dot on every other plate, friend or foe`. **Fail:** a seventh heading, or a plus sign
-  in a card's lines. Result:
+  in a card's lines. Result: pass (the owner's word, 2027-01-01)
 
 ## Anchors
 
@@ -1474,7 +1474,7 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
   2 and walk out again → it comes two seconds after the crossing; step out and back within two seconds →
   silence. Give two neighboring bands a sound, set the delay to 0 and the interval to 0, and cross both
   quickly → each sounds at once; set the interval to 10 → the second is skipped. **Fail:** a chime at
-  the old timing after a change, or the labels cut off. Result:
+  the old timing after a change, or the labels cut off. Result: pass (the owner's word, 2027-01-01)
 
 ## Fade
 
@@ -1549,7 +1549,7 @@ set both durations to 1.0 first, and put them back after.
   **Tool window scale** → "Scales this addon's debug console, copy, simulator, performance and skin picker
   windows. Separate from Master scale.", then "Default: 1." Open each: `/rm debug`, the console's **Copy**,
   `/rm sim panel`, `/rm perf` and `/rm skin`. **Fail:** an export or icon window named, one of the five
-  missing, or a Lua error. Result:
+  missing, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Pending sign-off
 
@@ -1641,4 +1641,4 @@ set both durations to 1.0 first, and put them back after.
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
