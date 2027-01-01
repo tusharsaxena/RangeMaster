@@ -28,9 +28,9 @@ against what the addon's code assumes of that id's range, and every disagreement
 | `no-range` | every id | the spell has a reach, so `IsSpellInRange` can answer it |
 | `ladder-min` | `ladder` | `core/Compat.lua`'s `spellRung` adds a rung only for a max range above 0 with **no min range** |
 | `melee-reach` | `anchors.melee` (and the druid's `cat`/`bear`) | no min range, and a reach no farther than `MELEE_REACH_YD` (`modules/Range.lua`; the resolver drops a melee seed past it) |
-| `ranged-reach` | `anchors.ranged` | a reach past `MELEE_REACH_YD` |
+| `ranged-reach` | `anchors.ranged`, and a spec's own `ranged` list (`ranged.<specID>`, RangeMaster#25) | a reach past `MELEE_REACH_YD` |
 | `tier-reach` | `anchors.tier<N>` (RangeMaster#20) | the spell reaches exactly N yd: a tier names its yards, and the class preset's band for it ends there |
-| `band-reach` | each class's `ranged`, `friendly` and `tier<N>` roles | the longest reach the role has (the anchor `longerFirst` puts first) is the far edge of the band the class's default preset gives that role (`defaults/BandSetPresets.lua`: the class's own `<CLASS>_BY_CLIENT` list for the flavor, else Melee / Ranged; `friendly` against the Healer preset), and a tier anchor's min range is no farther than its band's near edge (Charge's 8 yd under an 8-25 CHARGE band). Past that reach the anchor says false and `beyond` reads OOR, whatever the band's yards say |
+| `band-reach` | each class's `ranged`, `friendly` and `tier<N>` roles | the longest reach the role has (the anchor `longerFirst` puts first) is the far edge of the band the class's default preset gives that role (`defaults/BandSetPresets.lua`: the class's own `<CLASS>_BY_CLIENT` list for the flavor, else Melee / Ranged; `friendly` against the Healer preset), and a tier anchor's min range is no farther than its band's near edge (Charge's 8 yd under an 8-25 CHARGE band). Past that reach the anchor says false and `beyond` reads OOR, whatever the band's yards say. A spec's own list is left out: where its bands end is `tests/test_spec_reach.lua`'s to check (*After*, below) |
 | `unseeded` | a role the class's default preset asks (key id `0`) | the class has an anchor list for it; a band asking a role with none only ever reads its yards |
 | `gap-fit` | a class whose default preset has a gap band (the Forever hunter) | every min-range ranged anchor's min is the gap's far edge, every melee anchor's reach its near edge, and at least one ranged anchor has a min range (`Range.Near`) |
 
@@ -57,7 +57,7 @@ Range Master serves Retail and WoW Forever (the roster's Clients column), so bot
   `tools/seeds/forever_rulings.json`, written only by `seeds.py rule`. A key is
   `shipped:<kind>:<CLASS>.<list>:<id>`; the list is `chips`, `ladder`, `melee`, `melee.cat`,
   `melee.bear`, `ranged`, `friendly` or a tier (`tier10`, `tier13`, `tier15`, `tier20`, `tier25`,
-  `tier30`). An id flag (`unnamed`, `renamed`, `class`, `rank`, `no-range`, `ladder-min`, `melee-reach`,
+  `tier30`), or a spec's own list (`ranged.1480`, the class's `specs`; RangeMaster#25). An id flag (`unnamed`, `renamed`, `class`, `rank`, `no-range`, `ladder-min`, `melee-reach`,
   `ranged-reach`, `tier-reach`) is ruled `keep` or `remove`. A role flag (`band-reach`, `gap-fit`,
   `unseeded`) is ruled `keep`: it is about a preset's yards, which the tool never writes, and a change
   there is the owner's. A ruling is never keyed by build: it holds until the thing it ruled on stops
@@ -140,11 +140,16 @@ file's CRLF and every other byte, and a second `apply` changes nothing.
   the bundles. Add a comment beside a list a removal emptied or changed the meaning of.
 - When an id left or joined a list, roll the pins in `tests/test_range.lua` (*no ladder seed is a
   min-range spell*, *the anchors carry the critic's corrections*).
+- Roll the data behind the all-spec check on the same build, then run the suite:
+  `python3 tools/seeds/spec_reach.py --build <build>` writes `tests/spec_reach.lua`, and
+  `tests/test_spec_reach.lua` walks all 40 Retail specs from 1 to 60 yd. A failure names the spec whose
+  bands no longer end where its main spell does: fix its `specs` list or its preset, never the data. A
+  new spec stops the tool until its main spell joins `MAIN`.
 - Write the bundle's `ANALYSIS.md` by hand: what was checked, the flags and their rulings, and a
   *Judgment calls applied* section naming every shipped-data change with its evidence. A run that
   changes nothing still says so.
 - For each shipped-data change, add a smoke check to `docs/smoke-tests.md`'s *Range engine* theme
-  (the next free `RANGE-<n>`, after RANGE-18), with its *Pending sign-off* row. A run that changes
+  (the next free `RANGE-<n>`, after the highest one in its index row), with its *Pending sign-off* row. A run that changes
   nothing adds none.
 
 ### Stage

@@ -1,7 +1,7 @@
 local _, NS = ...
 -- settings/BandSets.lua — the Band sets page: the shared band sets every container colors by.
 --
---     header [Band set v picker      ] [New…] [Duplicate] [Copy bands from…] [Delete…]
+--     header [Band set v picker ] [New band set…] [Duplicate band set] [Copy bands from…] [Delete band set…]
 --            From the Paladin preset · modified (band 2 label)     [Restore Paladin preset…]
 --     strip  [ General ][ Bands ]
 --     General  -- Name and matching -- [Name] [Match band by]
@@ -40,7 +40,7 @@ local _, NS = ...
 -- preset VIEWED shows instead that it is read-only, with Use this preset… (the New dialog, prefilled)
 -- and Copy into a set of mine… (Copy bands from, the preset as the source). While a preset is viewed
 -- both tabs show its values with every control disabled, Duplicate, Copy bands from and Delete are
--- disabled, and `/rm set bandSet.*` is refused. The three dialogs (New…, Copy bands from…, Restore
+-- disabled, and `/rm set bandSet.*` is refused. The three dialogs (New band set…, Copy bands from…, Restore
 -- <Preset> preset…) and the Undo after a copy or a restore are settings/BandSetDialogs.lua's
 -- (NS.ShowNewBandSetDialog, NS.ShowCopyBandsDialog, NS.ShowRestoreBandSetDialog, NS.UndoBandSets);
 -- this file reaches them at click time and hands them its preset names through NS.BandSetsPage.
@@ -86,6 +86,13 @@ local _, NS = ...
 local L = NS.L
 local H = NS.Helpers
 local print = NS.Print
+
+--- An error behind a band set button, menu or dialog, caught so the page stays up: chat as ever, and
+--- the log once per distinct error.
+function NS.BandSetError(err)
+    print(tostring(err))
+    if NS.State.debug then NS.DebugOnce("band set error:" .. tostring(err), "BandSets", "button failed: %s", err) end
+end
 local printf = NS.Printf
 
 local PAGE = "bandsets"
@@ -171,7 +178,10 @@ StaticPopupDialogs["RANGEMASTER_DELETE_BANDSET"] = {
 local function doDelete()
     local set, id = NS.SelectedBandSet()
     if not id then return end
-    if #NS.BandSets.List() <= 1 then return print(L["The last band set cannot be deleted."]) end
+    if #NS.BandSets.List() <= 1 then
+        NS.Debug("BandSets", "delete %s refused: the last set", id)
+        return print(L["The last band set cannot be deleted."])
+    end
     local popup = StaticPopup_Show("RANGEMASTER_DELETE_BANDSET", tostring(set.name))
     if popup then popup.data = id end
 end
@@ -410,7 +420,10 @@ local function spellIdsItem(id, i)
         end,
         set = function(v)
             local ids = parseIds(v)
-            if ids == false then return print(L["Spell IDs are whole numbers, separated by commas."]) end
+            if ids == false then
+                NS.Debug("BandSets", "set %s band %s: spell IDs refused: not whole numbers", id, i)
+                return print(L["Spell IDs are whole numbers, separated by commas."])
+            end
             local r = setOf(id).bands[i].rule
             NS.BandSets.SetBandRule(id, i, { type = "spell", role = r.role, spells = ids })
         end,
@@ -426,7 +439,7 @@ end
 local function bandTail(id, i)
     return {
         { type = "string", dialogControl = "EditBox", maxLetters = 12, label = L["Label"],
-          tooltip = L["The band's name, which the text label shows."],
+          tooltip = L["The band's name, which Show band label draws."],
           get = function() return setOf(id).bands[i].label end,
           set = function(v) NS.BandSets.SetBand(id, i, "label", v) end },
         colorItem(id, i, "frameColor", L["Frame color"], L["The border and background color in this band, while Color from is Band color."]),
@@ -512,7 +525,7 @@ local function renderBands(ctx)
     -- Remove band is disabled while the set has one band (a viewed preset's page is drawn disabled whole).
     local remove = pair and pair.children and pair.children[2]
     if remove and #set.bands <= 1 then remove:SetDisabled(true) end
-    H.TextRow(ctx, L["Sounds play on entering a band, after it has held for 0.2 seconds, at most once a second, and never on the first band after the unit changes."],
+    H.TextRow(ctx, L["A sound plays on entering a band, never on the first band after the unit changes. How long the band must hold, and the time between two sounds, are set on Containers > General > General, under Sounds."],
         { fontObject = "GameFontDisableSmall" })
 end
 
@@ -537,7 +550,7 @@ end
 
 --- A class preset's name in its class color (RAID_CLASS_COLORS), or plain when the client has none.
 local function classColored(key, text)
-    local c = type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[key:upper()] or nil
+    local c = type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[NS.BandSetPresets.CLASS_OF[key] or ""] or nil
     if type(c) ~= "table" then return text end
     return colored(text, c.r, c.g, c.b)
 end
@@ -588,7 +601,7 @@ local function dressHeader(item)
         -- AceGUI:Release calls OnRelease raw: a failed undress must never keep the pooled item from
         -- its own release, which every other addon's dropdown relies on (R5-REV).
         local ok, err = pcall(undressHeader, self)
-        if not ok then print(tostring(err)) end
+        if not ok then NS.BandSetError(err) end
         local orig = self.OnRelease
         if type(orig) == "function" then return orig(self, ...) end
     end
@@ -612,10 +625,10 @@ local function dressHeaders(dd)
 end
 NS.__dressBandSetHeaders = dressHeaders
 
---- Whether preset key `origin` is a class's, on either client (BY_CLIENT), so a Retail class's set
+--- Whether preset key `origin` is a class's or its spec's, on either client (CLASS_OF), so a Retail class's set
 --- opened on WoW Forever still counts; classColored leaves it plain where the client has no color.
 local function fromClass(origin)
-    return type(origin) == "string" and NS.BandSetPresets.BY_CLIENT[origin:upper()] ~= nil
+    return type(origin) == "string" and NS.BandSetPresets.CLASS_OF[origin] ~= nil
 end
 
 --- The player's sets into `list` and `order`, all but `except`, in order: this character's default
@@ -787,25 +800,27 @@ local function doCopyBands()
     if id then NS.ShowCopyBandsDialog({ into = id }) end
 end
 
---- The header's four acts. While a preset is viewed only New… is enabled; Delete is disabled on the
---- last set.
+--- The header's four acts. While a preset is viewed only New band set… is enabled; Delete is disabled on the
+--- last set. Each names its noun (options-ui-§21, *Acts on an instance*), and `width`, its share of the
+--- row, follows its text.
 local function headerActs()
     local viewing = NS.ViewedPreset() ~= nil
     return {
-        { text = L["New\226\128\166"], onClick = function() NS.ShowNewBandSetDialog({}) end,
+        { text = L["New band set\226\128\166"], width = 0.15, onClick = function() NS.ShowNewBandSetDialog({}) end,
           tooltip = L["Make a new band set: from a shipped preset, a copy of one of yours, or blank."] },
-        { text = L["Duplicate"], onClick = doDuplicate, disabled = viewing,
+        { text = L["Duplicate band set"], width = 0.19, onClick = doDuplicate, disabled = viewing,
           tooltip = L["Make a copy of this band set to edit."] },
-        { text = L["Copy bands from\226\128\166"], onClick = doCopyBands, disabled = viewing,
+        { text = L["Copy bands from\226\128\166"], width = 0.17, onClick = doCopyBands, disabled = viewing,
           tooltip = L["Replace this set's bands with another set's or a preset's. Its name and the containers using it stay. Asks first."] },
-        { text = L["Delete\226\128\166"], onClick = doDelete, disabled = viewing or #NS.BandSets.List() <= 1,
+        { text = L["Delete band set\226\128\166"], width = 0.17, onClick = doDelete,
+          disabled = viewing or #NS.BandSets.List() <= 1,
           tooltip = L["Delete this band set. The containers using it move to the default band set. Asks first."] },
     }
 end
 
 -- The header's one row (the picker and the acts' shares) and, under it, the origin line's.
 local HEADER_H, ORIGIN_H = 44, 32
-local PICKER_W, ACT_W = 0.35, 0.16
+local PICKER_W = 0.30   -- each act's share is beside its text (headerActs)
 -- The origin line's shares by how many acts it has: its text, then each act.
 local ORIGIN_W = { { text = 0.68, act = 0.3 }, { text = 0.58, act = 0.2 } }
 
@@ -824,7 +839,7 @@ local function headerButton(act, width)
     btn:SetCallback("OnClick", function()
         if refused("banner action", act.text) then return end
         local ok, err = pcall(act.onClick)
-        if not ok then print(tostring(err)) end
+        if not ok then NS.BandSetError(err) end
     end)
     H.AttachTooltip(btn, act.text, act.tooltip)
     return btn
@@ -845,7 +860,7 @@ local function headerPicker(value)
         -- A change of subject is a structural redraw: refused in combat, as PageBanner's is.
         if refused("banner select", v) or v == value then return dd:SetValue(value) end
         local ok, err = pcall(choose, v)
-        if not ok then print(tostring(err)) end
+        if not ok then NS.BandSetError(err) end
         if not ok or (type(v) == "string" and v:find(HEADER_KEY, 1, true) == 1) then dd:SetValue(value) end
     end)
     H.AttachTooltip(dd, L["Band set"], L["Which band set this page edits, or a shipped preset to look at. Band sets are shared: every container on one changes with it."])
@@ -876,7 +891,7 @@ local function buildHeader(ctx, block, value, line)
     local band = { block = block, picker = headerPicker(value), acts = {} }
     block:AddChild(band.picker)
     for i, act in ipairs(headerActs()) do
-        band.acts[i] = headerButton(act, ACT_W)
+        band.acts[i] = headerButton(act, act.width)
         block:AddChild(band.acts[i])
     end
     if line then addOrigin(band, block, line) end
@@ -975,6 +990,7 @@ local function build(mainCategory)
     })
     ctx.panel.defaultsOnClick = function()
         if NS.ViewedPreset() then
+            NS.Debug("BandSets", "defaults refused: a shipped preset is viewed")
             return print(L["A shipped preset is being viewed, and it is read-only: choose one of your band sets first (/rm bands lists them)."])
         end
         H.RestoreDefaults(PAGE, ctx)

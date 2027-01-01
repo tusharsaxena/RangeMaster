@@ -64,6 +64,87 @@ local function tickerSection(out)
         c.ticks, c.forced, c.forcedReads)
 end
 
+-- THE DISPLAYS: what each one holds, never a read made for the report. A range printed here is the last
+-- one the ticker gave the display, and with the addon switched off there is none.
+
+--- How many live nameplate displays container `id` has.
+local function platesOf(id)
+    local n = 0
+    NS.Container.ForEachPlate(function(_, cid) if cid == id then n = n + 1 end end)
+    return n
+end
+
+--- The band `inst` draws, in words: "band 3 RANGE", "unknown band", or none.
+local function bandText(inst)
+    local band = inst.bandIndex
+    if type(band) ~= "number" then return tostring(band or "no") .. " band" end
+    local row = inst.ctx and inst.ctx.row
+    return ("band %d %s"):format(band, row and tostring(row.label) or "")
+end
+
+local function rangeText(inst)
+    if inst.state ~= "known" then return tostring(inst.state or "not read") end
+    if inst.hi then return ("known %s-%s yd"):format(NS.SafeToString(inst.lo), NS.SafeToString(inst.hi)) end
+    return ("known %s+ yd"):format(NS.SafeToString(inst.lo))
+end
+
+local WAITS = { frame = ", waits for its frame", combat = ", its anchor is held until combat ends" }
+
+--- What container `id` shows now, as its second line.
+local function nowText(id, c)
+    if NS.CM.IsPlates(c.unit) then
+        return ("on %d nameplate(s), refused %d"):format(platesOf(id), NS.Plates.Refusals(id))
+    end
+    local inst = NS.Container.Get(id)
+    if not inst then return "not drawn" end
+    local why = inst.why and (" (%s)"):format(NS.Trace.HideReason(inst.why)) or ""
+    local waits = WAITS[NS.Anchors.Frame.WaitsFor(inst) or ""] or ""
+    return ("%s, %s, shown=%s%s%s"):format(rangeText(inst), bandText(inst), tostring(inst.shown == true), why, waits)
+end
+
+local function displaysSection(out)
+    local ids, plates = NS.CM.List(), 0
+    NS.Container.ForEachPlate(function() plates = plates + 1 end)
+    out:add("Displays", "stored=%d nameplate displays=%d unlocked=%s apply owed=%s", #ids, plates,
+        NS.Container.Unlocked(), NS.CM.ApplyOwed())
+    for _, id in ipairs(ids) do
+        local c = NS.CM.Get(id)
+        out:add("Displays", "%s '%s' unit=%s enabled=%s anchor=%s set=%s friendly=%s", id, c.name, c.unit, c.enabled,
+            c.anchor and c.anchor.mode, NS.BandSetChoice.Hostile(id, c), NS.BandSetChoice.Friendly(id, c) or "none")
+        out:add("Displays", "  now: %s", nowText(id, c))
+    end
+end
+
+-- THE BAND SETS: who the character is, the set it was given, each set's bands and the spells asked.
+
+--- One band in words: its yards, its label and its rule ("15-30 RANGE ranged").
+local function oneBand(b)
+    local rule = type(b.rule) == "table" and (b.rule.role or b.rule.type) or "yards"
+    local own = type(b.rule) == "table" and type(b.rule.spells) == "table" and "/" .. table.concat(b.rule.spells, "/") or ""
+    local yards = b.to and ("%s-%s"):format(tostring(b.from), tostring(b.to)) or tostring(b.from) .. "+"
+    return ("%s %s %s%s"):format(yards, tostring(b.label), tostring(rule), own)
+end
+
+local function assignedText()
+    local id = NS.BandSetChoice.Assigned()
+    local set = id and NS.BandSets.Get(id)
+    if not set then return "no set assigned" end
+    return ("assigned set %s '%s' (from %s, edited=%s, follows the spec=%s)"):format(tostring(id), tostring(set.name),
+        tostring(set.origin or "no preset"), tostring(NS.BandSets.IsModified(id) == true),
+        tostring(NS.BandSetChoice.FollowText()))
+end
+
+local function bandSetsSection(out)
+    out:add("BandSets", "class %s spec %s; %s", NS.Compat.PlayerClass() or "unknown",
+        NS.Compat.PlayerSpecID() or "unknown", assignedText())
+    for _, id in ipairs(NS.BandSets.List()) do
+        local set, bands = NS.BandSets.Get(id), {}
+        for i, b in ipairs(set.bands) do bands[i] = oneBand(b) end
+        out:joined("BandSets", ("%s '%s':"):format(tostring(id), tostring(set.name)), bands)
+    end
+    out:add("BandSets", "spells: %s", NS.Range.SpellsText() or "not chosen yet")
+end
+
 local function settingsSection(out)
     out:nonDefaults(NS.Schema,
         function(row) return NS.GetSetting(row.path) end,
@@ -117,6 +198,8 @@ local SECTIONS = {
     { "state",     stateSection },
     { "lifecycle", lifecycleSection },
     { "ticker",    tickerSection },
+    { "displays",  displaysSection },
+    { "band sets", bandSetsSection },
     { "settings",  settingsSection },
     { "events",    eventsSection },
     { "rejected",  rejectedSection },

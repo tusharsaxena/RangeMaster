@@ -61,14 +61,15 @@ It proves what can be proved without a client: the setup files' descriptors and 
 stubs (loaded for real with LibKa0s absent, `tests/degraded_env.lua`), the schema and its write seam,
 the latch and the disabled state, the range engine over a scripted LibRangeCheck and Compat ladder
 (secrets, raises, a unit vanishing mid-tick), the ticker's rate and stop, the anchor resolver and its
-rebuild triggers, the band-set normalizer and resolver with its spell, dead-zone and beyond rules (the
+rebuild triggers, where each of the 40 Retail specs goes out of range (`tests/test_spec_reach.lua`), the band-set normalizer and resolver with its spell, dead-zone and beyond rules (the
 owner's Hawk Eye case among them), the v1 -> v2 band-rule migration, the container registry and the presets, the renderer's elements, the four anchor modes
 (screen drag, unit frames missing and then loaded, combat-held writes, nameplate recycling, the
 cursor), the visibility and sound rules, Test mode and Sim mode (a chip answered only as live would
 ask it, the class's own chip row, a preview on every frame provider, the marker kept through a
-preview's fade-out), the slash surface, the launcher, the
+preview's fade-out, a sweep's band sounds at each pace), the slash surface, the launcher, the
 skin seam, the settings pages and their selection-relative rows, and the documentation gates. The
-anchor suites share `tests/anchors_env.lua`, the renderer suites (`test_container_render`,
+anchor suites share `tests/anchors_env.lua`, the debug-line suites (`test_debug_*`; `test_debug_cost`
+reads the source instead) `tests/debug_env.lua`, the renderer suites (`test_container_render`,
 `test_container_art`, `test_container_caption`) `tests/container_render_env.lua`, and the settings
 suites `tests/settings_env.lua`.
 
@@ -92,8 +93,8 @@ kit's `vendor_sync.lua` against the tag on `CLAUDE.md`'s Bundles line) and `test
 subscription, the one-way cast-bar and Settings panel hooks, and `/rm debug diagnostics`). The kit's own suites are wired too: `test_prose`, `test_eol`,
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`,
 `test_skin_switch`, `test_client_globals`, `test_foreverdb_loads` (no addon code loads ForeverDB itself, performance-§14) and `test_toc_paths` (every `core\`, `modules\` or
-`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 82, vendored with
-LibKa0s v1.145.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
+`settings\` path a TOC comment names must exist, toc-file-§5). The kit is revision 84, vendored with
+LibKa0s v1.152.0 (`Kit.VERSION` in `tests/_kit/framework.lua`).
 
 ## Suite order and `--jobs`
 

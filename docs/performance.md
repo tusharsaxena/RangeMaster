@@ -78,14 +78,14 @@ container apply, a write's coalesced panel refresh) is measured with that work i
 | Library windows the addon configures | debug console, perf panel, sim step panel, first-run skin picker: first open and re-open |
 | Containers page | first open, re-show, every tab of the General and Display entries, the rail both ways, the banner's container switch, a structural write's refresh (five containers) |
 | Band sets page | first open, re-show, both tabs, a set switch, a band select on the band rail |
-| Library-drawn pages | About first open; General first open, re-show and each of its four tabs (the host-drawn Presets tab among them) |
+| Library-drawn pages | About first open; General first open, re-show and each of its five tabs (the host-drawn Presets tab among them) |
 | Report verbs | `/rm diagnostics`, `/rm list`, `/rm profile`, `/rm containers`, `/rm bands` |
 | Mode starts | `/rm test on` and `/rm sim on` |
 
 Not covered offline: the Profiles page (AceDBOptions' rows, not mocked, so the page self-skips) and
 the frame picker overlay (built once; its OnUpdate walks a few parents a frame). Nothing in the addon
-is stepped, so there is no stepped check. The largest figures are on the Containers page (the
-Display entry's Text tab, 60 widgets; a rail or banner switch redraws the whole page, 49), which the
+is stepped, so there is no stepped check. The slowest draws are on the Containers page (the
+Display entry's Text tab, 60 widgets; a rail or banner switch redraws the whole page, 53), which the
 in-game `[TIMING]` lines settle. The Display entry's two drag lists (the element order and the spell
 list) are LibKa0s-Widgets' `ReorderPool` (LibKa0s#161, 2026-12-22): the first draw builds the pool
 (the Display rail's first Layout draw, 22 frames; the spell list's first draw, about 573 KB), and a
@@ -138,16 +138,16 @@ does not include; the long-frame watch names that frame if it runs long.
 
 None. RangeMaster loads no LoadOnDemand addon and calls no ForeverDB, ForeverDB_Full, Locales or
 QuestieDB function (`tests/_kit/test_foreverdb_loads.lua` is wired in `tests/run.lua`). Its own data
-files (`defaults/BandSetPresets.lua`, `SpellSeeds.lua`, `Profile.lua`; 36 KB) and `RangeMasterDB` are
+files (`defaults/BandSetPresets.lua`, `SpellSeeds.lua`, `Profile.lua`; 40 KB) and `RangeMasterDB` are
 small. Since LibKa0s v1.138.0 (LibKa0s#153) the library's Forever data files (`ForeverDB.lua`,
 `RecipesForever.lua` and the rest of `LibKa0sForever.xml`) are opt-in, and this addon declares
 `LibKa0s forever: no.`, so they are neither vendored nor parsed at load (2026-12-22). With no large load there is no load line in diagnostics.
 
 ### Report verbs
 
-No console report passes the library's `REPORT_SYNC_LINES` (100): `/rm diagnostics` writes 57 lines
-offline, so the DebugLog descriptor does not opt into `stepReports`. `/rm list` prints about 130
-lines, but to chat, where the report-routing ruling of 2026-11-08 keeps `/x list`; it measures 1.3 ms
+No console report passes the library's `REPORT_SYNC_LINES` (100): `/rm diagnostics` writes 72 lines
+offline, so the DebugLog descriptor does not opt into `stepReports`. `/rm list` prints about 135
+lines, but to chat, where the report-routing ruling of 2026-11-08 keeps `/x list`; it measures 1.5 ms
 offline.
 
 ### Deferred: the conditional fixes (01_AUDIT.md §5, RangeMaster item 2)
@@ -158,7 +158,7 @@ The audit's item 2 is conditional on the in-game timers, and no in-game figure e
   structural redraw over 16 ms: redraw only the tab body on a tab switch and keep the banner and rail,
   or adopt the library's kept tabs (`O.RenderTabbedSchema` `opts.keep`, `O.ViewSwitch`). The page's
   Display tabs hold drag lists and style tiles the clear releases, so keeping them needs its own care.
-  Offline every redraw is 1.0-4.7 ms, 23-60 widgets.
+  Offline every redraw is 1.0-4.7 ms, 22-60 widgets.
 - **Preset pick split.** Only if `[TIMING] Preset pick` (or the long-frame watch on the frame after
   it) shows over 16 ms: move the container sync's plate half to the next frame, or diff a preset swap
   instead of clearing and rebuilding. Offline a pick is 1.2-3.3 ms.

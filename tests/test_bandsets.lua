@@ -186,7 +186,7 @@ test("bandsets: normalize turns an empty set into one band over everything", fun
     assertEqual(#B.Get(id).bands, 1)
     assertWellFormed(id)
     B.Get(id).bands = { "junk", { from = "x", to = {} } }
-    B.Normalize(id)
+    B.NormalizeSet(B.Get(id))
     assertWellFormed(id)
   end)
 end)
@@ -197,7 +197,7 @@ test("bandsets: normalize fills a band's colors and repairs matchBy and the unkn
     local set = B.Get(id)
     set.matchBy, set.unknown = "nearest", nil
     set.bands[1].frameColor = nil
-    B.Normalize(id)
+    B.NormalizeSet(B.Get(id))
     assertEqual(set.matchBy, "max", "an unknown matchBy reads max")
     assertEqual(set.unknown.label, "?")
     assertEqual(type(set.bands[1].frameColor), "table", "a missing color is filled")
@@ -524,11 +524,20 @@ test("bandsets: DefaultFor picks the class's own preset, and an unknown class ge
     assertEqual(P.DefaultFor("EVOKER"), "melee_ranged", "a class the client lacks: Melee / Ranged")
   else
     -- red under: a class-only pick (Devourer, a 25 yd Intellect spec, got Melee / Ranged; owner 2026-11-19).
-    assertEqual(P.DefaultFor("DEMONHUNTER", 1480), "caster40", "Devourer reads as a caster")
+    assertEqual(P.DefaultFor("DEMONHUNTER", 1480), "devourer", "Devourer has its own 25 yd set (RangeMaster#25)")
+    assertEqual(P.DefaultFor("ROGUE", 260), "outlaw", "Outlaw has no Shadowstep")
+    assertEqual(P.DefaultFor("ROGUE", 259), "rogue")
+    assertEqual(P.DefaultFor("DRUID", 102), "casterdruid", "Balance has no Skull Bash")
+    assertEqual(P.DefaultFor("DRUID", 105), "casterdruid", "nor has Restoration")
+    assertEqual(P.DefaultFor("DRUID", 103), "druid")
     assertEqual(P.DefaultFor("DEMONHUNTER", 577), "demonhunter", "Havoc keeps its class's set")
     assertEqual(P.DefaultFor("DEMONHUNTER"), "demonhunter", "no spec answer: the class's set")
   end
-  assertEqual(P.DefaultFor("DEMONHUNTER", 1480), "caster40", "the spec override holds on any client")
+  if NS.Compat.ClientKey() == "forever" then
+    assertEqual(P.DefaultFor("ROGUE", 260), "rogue", "WoW Forever has no specs: the class's set")
+    assertNil(next(P.SPEC_KEYS), "and no spec preset")
+    assertNil(B.Create(nil, "outlaw"))
+  end
 end)
 
 test("bandsets: SetBandSound writes one band's sound, announces, and refuses a bad set or band", function()
@@ -631,8 +640,9 @@ local function diffWords(diff)
   return table.concat(out, ",")
 end
 
---- The class preset count per client (the spec: 9 on WoW Forever, 13 on Retail).
-local CLASS_COUNT = { forever = 9, retail = 13 }
+--- The class preset count per client (the spec: 9 on WoW Forever, 13 on Retail, and the three spec
+--- presets of RangeMaster#25).
+local CLASS_COUNT = { forever = 9, retail = 16 }
 
 test("bandsets: a set made from a preset remembers it as origin; Duplicate copies it, a bands array has none", function()
   -- Red before RangeMaster#21: no stored set remembers its preset.
@@ -669,7 +679,12 @@ end)
 test("bandsets: PresetKeys lists every class preset, then the generic ones, each once", function()
   local keys = B.PresetKeys()
   assertEqual(#keys.classes, CLASS_COUNT[NS.Compat.ClientKey()], "the client's class preset count")
-  assertEqual(table.concat(keys.classes, ","), table.concat(P.CLASS_KEYS, ","), "in class order")
+  local wanted = {}
+  for _, key in ipairs(P.CLASS_KEYS) do
+    wanted[#wanted + 1] = key
+    for _, own in ipairs(P.SPEC_KEYS[key:upper()] or {}) do wanted[#wanted + 1] = own end
+  end
+  assertEqual(table.concat(keys.classes, ","), table.concat(wanted, ","), "in class order, each spec's after its class")
   assertEqual(table.concat(keys.general, ","), "melee_ranged,caster40,healer",
     "the Hunter preset is a class's, so it is listed once, under the classes")
   local seen = {}

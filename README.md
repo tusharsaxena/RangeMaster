@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1013%2F1013_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1084%2F1084_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Range Master: See your range at a glance](https://media.forgecdn.net/attachments/2505/609/rangemaster-showcase-webp.webp)
 
@@ -14,16 +14,15 @@ Range Master lets you build your own range displays. Each one is a
 container that watches one unit: your target, your focus, your pet, whatever is under your mouse, or
 every enemy nameplate on screen. You pick what it shows: the distance as a number, a word such as
 "Melee" or "Out of range", a colored dot or shape, and a row of your own spells that light up when
-each one would reach.
+each one would reach. A display can sit anywhere on screen, hang off a unit frame (Blizzard's,
+EllesmereUI's, ElvUI's, Shadowed Unit Frames' or any frame you name), ride on a nameplate or its cast
+bar, or follow your cursor.
 
 The distance is split into bands, and each band has its own colors and, if you want one, a sound, so
 a glance tells you whether you can hit the thing in front of you. A band can follow one of your
 spells instead of a fixed number of yards, so a range talent or gear that adds range moves it
 with nothing to change. Every class starts with a band set built around its own abilities.
 Band sets are shared, so one change to your caster bands updates every display that uses them.
-
-A display can sit anywhere on screen, hang off a unit frame (Blizzard's, EllesmereUI's, ElvUI's,
-Shadowed Unit Frames' or any frame you name), ride on a nameplate or its cast bar, or follow your cursor.
 
 Supports Retail and WoW Forever.
 
@@ -71,9 +70,9 @@ starting sets, each placing displays for those four units free on screen:
 Picking one previews it on your screen with sample ranges. **Apply** keeps it; **Not now**, Escape
 or the close button puts your own displays back. The skin picker comes up next. `/rm preset` opens the
 window again, `/rm preset simple` applies one by name (`text`, `numbers`, `advanced`, `expert` and
-`ka0s` work too), and General → Presets has a card for each. If you have displays of your own,
-applying a preset asks first (an untouched Simple start doesn't), and **Undo last preset** (or
-`/rm preset undo`) brings them back. The Profiles page shares or copies a setup between characters,
+`ka0s` work too), and General → Presets has a card for each. Applying a preset
+asks first when it would replace displays you have, except in that first-run window while the Simple
+start is untouched. **Undo last preset** (or `/rm preset undo`) brings the old ones back. The Profiles page shares or copies a setup between characters,
 and `/rm profile` lists your profiles or switches to one by name.
 
 ### Containers
@@ -83,7 +82,7 @@ To build a display yourself, type `/rm` (or `/rm config`) to open the settings, 
 by number or name, after asking. Each display has two entries, General and Display, each with its own
 tabs:
 
-- General → General names the display and picks its unit, its band set and a Friendly band set for friendly units. It decides when the display shows (always, in or out of combat, for enemies or friends, hidden when the unit isn't there, and how faded out of combat) and whether it plays band sounds. Duplicate, delete and copy settings from another display sit at the bottom.
+- General → General names the display and picks its unit, its band set and a Friendly band set for friendly units. It decides when the display shows (always, in or out of combat, for enemies or friends, hidden when the unit isn't there, and how faded out of combat) and whether it plays band sounds, how soon and how often. Duplicate, delete and copy settings from another display sit at the bottom.
 - General → Position places it on the screen, on a unit frame, on a nameplate, or at your cursor. For a unit frame choose Blizzard, EllesmereUI, ElvUI, Shadowed Unit Frames or a frame by name, or press **Pick on screen** and point at it (`/rm pick` does the same; Enter picks, Escape cancels). On a nameplate it can sit on the plate, on its cast bar, or on the cast bar only while the unit casts.
 
 ### A display's look
@@ -105,9 +104,9 @@ dead zone between melee and your ranged spell (a WoW Forever hunter's gap before
 at each range its abilities really have, such as a paladin's 10 yard Hammer of Justice or a warrior's
 Charge. The picker at the top lists your own sets, then every class's shipped set and the general ones
 (Melee / Ranged, Caster 40, Healer). A set's General tab picks which end of a range reading matches a
-band and what an unknown range shows. A shipped set is read-only; **Use this preset…** makes your own copy. Beside the picker, **New…** starts
-a set from a shipped one, one of yours or blank, **Duplicate** copies the one shown, **Copy bands
-from…** swaps in another set's bands, and **Delete…** removes it. A set made from a shipped one marks
+band and what an unknown range shows. A shipped set is read-only; **Use this preset…** makes your own copy. Beside the picker, **New band set…** starts
+a set from a shipped one, one of yours or blank, **Duplicate band set** copies the one shown, **Copy bands
+from…** swaps in another set's bands, and **Delete band set…** removes it. A set made from a shipped one marks
 itself modified once you change it, and its Restore button (**Restore Paladin preset…** on a paladin's
 set) puts it back after showing what changes. `/rm bands undo` takes back the last copy or restore.
 
@@ -124,7 +123,8 @@ on a unit frame stays with its frame, its handle name grayed. `/rm lock` locks t
 
 Test mode (`/rm test`, or the box on General → Master controls) fills every display with a sample
 range so you can place and style it without a target. Sim mode (`/rm sim`) walks a pretend target
-through your bands so you see every color and hear every sound, ending on an unknown range (the gray `?`). While either is on, displays carry an amber TEST or cyan SIM strip (on an unlocked
+through your bands so you see every color and hear your band sounds, ending on an unknown range (the gray `?`).
+If a sound gets skipped, slow the walk down under General → Simulator. While either is on, displays carry an amber TEST or cyan SIM strip (on an unlocked
 one, the handle name says so). Neither starts in combat, and combat ends both.
 
 `/rm skin` opens the skin picker, which sets how Range Master's windows, settings pages and displays
@@ -136,6 +136,8 @@ mode, or open the skin picker. `/rm disable` and `/rm enable` do the same from c
 
 Displays and windows fade in and out. General → Window sets how long each way takes (0.2 seconds to
 start, 0 for none), and unticking **Fade windows and displays** makes them appear and vanish at once.
+**Tool window scale**, on the same tab, resizes the skin picker, the debug window and the Sim mode panel
+without touching your displays.
 
 Everything else is on the addon's page under Settings → AddOns, which `/rm` on its own (or `/rm config`) opens, and
 `/rm help` (or `/rangemaster help`) lists every command.
@@ -166,7 +168,7 @@ Everything else is on the addon's page under Settings → AddOns, which `/rm` on
 | Does it work on WoW Forever? | Yes, from the same download. Range Master uses each client's own spells and items to measure distance, and every WoW Forever class has its own band set. Profiles don't carry over between the two games, because each keeps its own saved settings. |
 | Can I track my party or raid? | Not yet. Target, focus, pet, mouseover and nameplates work today. |
 | Can I have a different band set for friends? | Yes. Each display has a Friendly band set, used whenever its unit is friendly. The Expert and Ka0s presets set it to your Healer set when you have one (make one from **Shipped presets · General → Healer** → **Use this preset…**); a preset never makes it for you. |
-| My characters share a profile. Does each one keep its own band set? | Yes. Each character is given its own class's band set the first time it loads a profile, so a hunter and a paladin on one profile see the Hunter and Paladin sets. It stays that character's until you change it: Band sets → pick a set → **Use for this character**. A Band set or Friendly band set you pick for one display also belongs to the character you are on. |
+| My characters share a profile. Does each one keep its own band set? | Yes. Each character is given its own class's band set the first time it loads a profile, so a hunter and a paladin on one profile see the Hunter and Paladin sets. Devourer, Outlaw, and Balance and Restoration Druid have sets of their own, and a shipped set you have not edited follows your spec. To keep one set on every spec: Band sets → pick a set → **Use for this character**. A Band set or Friendly band set you pick for one display also belongs to the character you are on. |
 | Why does a new profile list only one band set? | A new profile starts with its creator's class set. Each character that loads it adds its own, and any set you make joins the list. Every shipped set is still under **Shipped presets** in the picker. |
 | Does it follow range talents such as Hawk Eye? | Yes, on bands defined by a spell. The shipped band sets use them, so a WoW Forever hunter with Hawk Eye sees Auto Shot's band reach past 35 yards without changing anything. A band you set to yards stays at its yards. |
 | I changed my class's band set. Can I get the original back? | Yes, with its Restore button on the Band sets page (see Usage). It lists what changes first and can keep the sounds you added. |
@@ -210,6 +212,7 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| 2.3.0 | 2027-01-02 | - Fixed on Retail: some specs were shown in range at the wrong distance. Devourer now stops at 25 yards instead of 30, Survival at 40 instead of 50, and Holy Paladin reaches 40 instead of 30. Death Knights with Death's Reach and Augmentation with Arcane Reach are corrected too<br>- On Retail, Devourer, Outlaw, and Balance and Restoration Druid have band sets of their own. When you change spec, a shipped set you have not edited or chosen yourself changes with it. A set you picked with Use for this character before this version may change once; pick it again to keep it<br>- Added two sliders for each display's band sounds: how long a unit must stay in a band before its sound plays, and the shortest time between two sounds<br>- Added a Spacing slider for the gap between spell chips, and a Simulator tab under General that sets how fast Sim mode steps through your bands<br>- Added Tool window scale under General → Window. It resizes the skin picker, the debug window and the Sim mode panel, and leaves your displays alone |
 | 2.2.0 | 2026-12-26 | - The first-run preset and skin pickers now open a few seconds after you log in and out of combat, instead of during the loading screen or the moment combat ends<br>- `/rm preset` is refused while Sim mode runs, and a first-run picker due during a sweep waits until it stops<br>- Fixed: closing the preset picker no longer turns Test mode off when you had it on<br>- The element order and spell chip lists draw faster, and icons are trimmed the same way as in the other Ka0s addons |
 | 2.1.0 | 2026-12-17 | - Displays can now sit on ElvUI and Shadowed Unit Frames target, focus and pet frames<br>- Spell chips gained a spell list for each class: add a spell by ID, link or name, drag to reorder or remove one, up to 12. Alts on a shared profile keep their own lists, and Use class defaults goes back to the shipped spells<br>- Displays and the preset picker fade in and out. General gained a Window tab to turn the fade off or set how long it takes<br>- Test mode and the sweep light a spell chip only for a spell your character knows, as a live display does<br>- General's Defaults no longer brings back the first-run skin picker |
 | 2.0.0 | 2026-12-13 | - First release, on Retail and WoW Forever: range displays for your target, focus, pet, mouseover and every enemy nameplate, showing the range as a number, a band name, a colored shape or a row of your own spells<br>- A band set for every class on both clients, with a band at each range the class's abilities reach<br>- A band set manager: make a set from any shipped one, copy bands between sets, restore a preset after seeing what changes, and give each character its own set inside a shared profile<br>- Displays sit anywhere on screen, on Blizzard or EllesmereUI unit frames, on nameplates (or their cast bar while the unit casts) or at the cursor<br>- Six presets offered on first run, with Undo, and a new profile starts on Simple |

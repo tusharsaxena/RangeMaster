@@ -121,4 +121,18 @@ function E.railLabels(ctx)
   return out
 end
 
+--- The rows of `group` on the Display entry in schema order: their fields (after `container.`),
+--- and the subgroup runs as they come.
+function E.displayFields(group)
+  local fields, runs = {}, {}
+  for _, row in ipairs(NS.SchemaForPage("containers_display")) do
+    if row.group == group then
+      fields[#fields + 1] = row.path:match("^container%.(.+)$")
+      local sub = row.subgroup or "-"
+      if runs[#runs] ~= sub then runs[#runs + 1] = sub end
+    end
+  end
+  return fields, runs
+end
+
 return E

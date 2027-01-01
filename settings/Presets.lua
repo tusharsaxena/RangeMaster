@@ -93,6 +93,7 @@ end
 --- Put back what the last preset replaced. Answers whether there was anything to undo.
 function NS.UndoPreset()
     if not Presets.Undo() then
+        NS.Debug("Cmd", "refused preset undo: nothing to undo")
         print(L["No preset to undo."])
         return false
     end
@@ -125,7 +126,7 @@ local function renderTab(ctx)
     H.TextRow(ctx, L["Start from a preset. Applying one replaces this profile's containers (you are asked first; Undo restores the previous set). Every container uses your class's default band set."],
         { fontObject = "GameFontHighlightSmall" })
     for _, key in ipairs(Presets.ORDER) do renderCard(ctx, key) end
-    H.Section(ctx, L["Undo"])
+    -- No heading over it: the button names its own object (options-ui-§7), and six cards are §34's six sections.
     H.InlineButtonPair(ctx, {
         text = L["Undo last preset"],
         tooltip = Presets.CanUndo() and L["Put back the containers and band sets the last preset replaced."]
@@ -135,7 +136,8 @@ local function renderTab(ctx)
 end
 
 -- A host tab (options-ui-§13): presets are acts, not settings, so the tab holds no row and the
--- page's Defaults does not reach it. Placed after the schema-drawn tabs (Master controls, Window) and
+-- page's Defaults does not reach it. Placed after the schema-drawn tabs (Master controls, Simulator, Window)
+-- and
 -- before the Skin tab, keyed "Appearance" (`before`: a host tab otherwise lands after the Skin tab,
 -- which takes its group's place among the schema-drawn ones; skinning-§3 keeps Skin last).
 NS.PRESETS_TAB = {
@@ -167,8 +169,8 @@ NS.PRESETS_TAB = {
 -- player emptied) it previews Simple, its selection, as it opens, so the screen is never empty under
 -- it. APPLY keeps the pick behind the confirm when the player has containers of their own (the window
 -- stays up under it), except on the first-run showing over the untouched seed
--- (NS.Presets.SeedUntouched: nothing of the player's is lost, as AuraMaster's), then locks and turns
--- test mode off; with nothing picked it keeps what is there. NOT NOW, the close mark and Escape
+-- (NS.Presets.SeedUntouched: nothing of the player's is lost, as AuraMaster's), then locks and puts
+-- Test mode back as the window found it; with nothing picked it keeps what is there. NOT NOW, the close mark and Escape
 -- restore the player's set (on a new profile, the seed) and put back the lock the window found. Every close the player makes offers the skin picker next,
 -- except the settings mark's, which opens General > Presets (the skin picker is modal and would cover
 -- the panel; it stays due). This addon's own hides (NS.HidePresetPicker: the stand-down, a profile
@@ -346,8 +348,8 @@ local function pick(key)
     t:Done(key)
 end
 
---- The player's close of any kind: the window down with its confirm, test mode off and the lock set
---- to `locked`, the unlock hint once per showing, then the skin picker's turn.
+--- The player's close of any kind: the window down with its confirm, Test mode put back as the window found
+--- it and the lock set to `locked`, the unlock hint once per showing, then the skin picker's turn.
 local function finish(locked)
     dropConfirm()
     settle(locked)
@@ -681,6 +683,7 @@ function NS.MaybeShowPresetPicker()
         if holdTarget then return true end
         holdTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not holdTarget then return false end
+        NS.Debug("Presets", "first-run picker held: in combat")
         -- The showing runs a frame after the combat edge (performance-§13): PLAYER_REGEN_ENABLED's
         -- frame carries every addon's deferred combat work. Held until then; a handle dropHold cancels.
         NS.SafeRegisterEvent(holdTarget, "PLAYER_REGEN_ENABLED", function()
@@ -703,6 +706,7 @@ function NS.MaybeShowPresetPicker()
         if simHoldTarget then return true end
         simHoldTarget = NS.NewBusTarget and NS.NewBusTarget()
         if not simHoldTarget then return false end
+        NS.Debug("Presets", "first-run picker held: Sim mode is on")
         simHoldTarget:RegisterMessage(NS.MSG.MODE_CHANGED, function(_, mode, on)
             if mode ~= "sim" or on then return end
             simHoldTarget:UnregisterMessage(NS.MSG.MODE_CHANGED)
@@ -735,11 +739,13 @@ function NS.PresetPickerShowings() return showings end
 --- addon stands down. Answers the window, or nil.
 function NS.ShowPresetPicker()
     if InCombatLockdown() then
+        NS.Debug("Cmd", "refused preset: in combat")
         return sayGray(L["cannot open the preset picker during combat; a preview rebuilds your range displays"])
     end
     if NS.IsStoodDown() then return print(L["Range Master disabled \226\128\148 /rm enable turns it back on"]) end
     -- Beside a running sweep, as Test mode is (core/RangeMaster.lua's startRefusal; test-sim TS-1).
     if NS.IsSimMode and NS.IsSimMode() then
+        NS.Debug("Cmd", "refused preset: Sim mode is on")
         return sayGray(L["cannot open the preset picker while Sim mode runs; /rm sim off ends it"])
     end
     return show()
@@ -771,12 +777,6 @@ function NS.PresetPickerCombat()
         NS.SelectContainer(nil)
     end
     refresh()
-end
-
---- True while the window is up or a showing is held: the skin picker waits behind it.
-function NS.PresetPickerHolding()
-    local f = Picker.frame
-    return holdTarget ~= nil or simHoldTarget ~= nil or (f ~= nil and shown(f))
 end
 
 --- Open the General page on tab `tabKey`. Refused in combat by the open itself (options-ui-§2).

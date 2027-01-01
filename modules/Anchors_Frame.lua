@@ -28,6 +28,7 @@ Anchors.Frame = Frame
 
 local waiting = {}    -- [inst] = true: its frame was missing
 local deferred = {}   -- [inst] = true: an anchor write combat held
+local released = 0    -- held writes that ran since the last leave edge (FlushDeferred's line)
 
 local function cfgOf(c)
     return c.anchor.frame or {}
@@ -42,7 +43,7 @@ end
 local function defer(inst)
     if deferred[inst] then return end
     deferred[inst] = true
-    NS.Debug("Anchor", "container %s: anchoring held until combat ends", tostring(inst.id))
+    NS.Debug("Anchor", "container %s: anchoring held until combat ends", inst.id)
 end
 
 --- The frame is missing (or refused the anchor): on its screen point, hidden, one line per frame.
@@ -52,15 +53,17 @@ local function missing(inst, c, why)
     inst.anchorTarget = nil
     inst:SetAnchorHidden(true)
     waiting[inst] = true
+    if not NS.State.debug then return end
     local key = tostring(f.provider) .. ":" .. tostring(f.name) .. ":" .. tostring(c.unit)
     if inst.missingKey == key then return end
     inst.missingKey = key
-    NS.Debug("Anchor", "container %s: %s frame %s %s; hidden until it appears", tostring(inst.id),
-        tostring(f.provider), tostring(NS.FrameProviders.NameFor(f.provider, c.unit, f.name) or c.unit), why)
+    local name = NS.FrameProviders.NameFor(f.provider, c.unit, f.name) or c.unit
+    NS.Debug("Anchor", "container %s: %s frame %s %s; hidden until it appears", inst.id, f.provider, name, why)
 end
 
 function Frame.Apply(inst, c)
     if InCombatLockdown() then return defer(inst) end
+    if deferred[inst] then released = released + 1 end
     deferred[inst] = nil
     local f = cfgOf(c)
     local target = NS.FrameProviders.Resolve(f.provider, c.unit, f.name)
@@ -98,12 +101,13 @@ function Frame.Retry(why)
     for i = 1, n do
         local inst = pass[i]
         pass[i] = nil
-        NS.Debug("Anchor", "container %s: frame found (%s)", tostring(inst.id), tostring(why))
+        NS.Debug("Anchor", "container %s: frame found (%s)", inst.id, why)
         Frame.Apply(inst, inst.container)
     end
 end
 
---- The leave edge: every anchor write combat held runs now.
+--- The leave edge: every anchor write combat held runs now, those a held container apply has already
+--- run counted with them in the one line.
 function Frame.FlushDeferred()
     local n = 0
     for inst in pairs(deferred) do
@@ -115,11 +119,21 @@ function Frame.FlushDeferred()
         pass[i] = nil
         if deferred[inst] and inst.container then Anchors.Apply(inst, inst.container) end
     end
+    if released > 0 then NS.Debug("Anchor", "held anchors done: %s container(s)", released) end
+    released = 0
 end
 
 function Frame.StandDown()
     for inst in pairs(waiting) do waiting[inst] = nil end
     for inst in pairs(deferred) do deferred[inst] = nil end
+    released = 0
+end
+
+--- What `inst` waits for: "frame" while its frame is missing, "combat" while a fight holds its anchor,
+--- or nil. Read by the report (modules/Diagnostics.lua).
+function Frame.WaitsFor(inst)
+    if deferred[inst] then return "combat" end
+    return waiting[inst] and "frame" or nil
 end
 Frame.__reset = Frame.StandDown
 

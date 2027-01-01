@@ -40,7 +40,7 @@ NS.Perf = lib:New({
     -- the two strings diverge would hand the library a path into nowhere, which draws
     -- nothing and raises nothing.
     addonName = addonName,
-    title   = "Range Master",
+    title   = NS.Constants.BRAND_SHORT,
     slash   = "/rm",
     version = NS.version,
     sv      = "RangeMasterPerfDB",

@@ -361,7 +361,28 @@ def test_real_seed_file_carries_the_tiers():
     for flavor in ("retail", "forever"):
         for cls, lists in parsed[flavor]["classes"].items():
             for name in lists:
-                assert name in seeds.LIST_NAMES, "%s.%s.%s is a list the tool checks" % (flavor, cls, name)
+                assert name in seeds.LIST_NAMES + seeds.spec_lists(lists), "%s.%s.%s is a list the tool checks" % (flavor, cls, name)
+
+
+# ── a spec's own list (RangeMaster#25) ─────────────────────────────────────────────────
+
+def test_real_seed_file_keeps_spec_lists_apart():
+    demon_hunter = seeds.read_seeds(seeds.SEEDS_FILE)["retail"]["classes"]["DEMONHUNTER"]
+    assert demon_hunter["ranged"] == [185123, 185245], "the class's own list"
+    assert demon_hunter["ranged.1480"] == [473662, 1226019], "Devourer's"
+    assert seeds.spec_lists(demon_hunter) == ("ranged.1480",)
+
+
+def test_apply_removes_from_the_list_named(tmp_path):
+    path = tmp_path / "SpellSeeds.lua"
+    path.write_bytes(seeds.SEEDS_FILE.read_bytes())
+    said = seeds.apply_seeds(path, "retail", {("DEMONHUNTER", "ranged.1480"): {1226019}})
+    assert said == ["retail DEMONHUNTER.ranged.1480: -1226019"]
+    lists = seeds.read_seeds(path)["retail"]["classes"]["DEMONHUNTER"]
+    assert lists["ranged.1480"] == [473662] and lists["ranged"] == [185123, 185245]
+    assert seeds.apply_seeds(path, "retail", {("PALADIN", "ranged"): {20271}}) == ["retail PALADIN.ranged: -20271"]
+    lists = seeds.read_seeds(path)["retail"]["classes"]["PALADIN"]
+    assert lists["ranged.65"] == [20473, 20271] and lists["ranged"] == [31935], "Holy's own is untouched"
 
 
 def test_tier_reach_flag(tmp_path):

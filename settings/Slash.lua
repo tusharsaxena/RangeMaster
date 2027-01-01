@@ -172,20 +172,30 @@ end
 
 local ON_OFF = { on = true, off = false }
 
+--- A verb's own refusal, for the log: chat has its line already. The dispatcher's refusals (an unknown
+--- verb, a stood-down addon) are the library's `[Cmd]` lines.
+local function refuse(verb, why)
+    NS.Debug("Cmd", "refused %s: %s", verb, why)
+end
+
 --- Read `[on|off]`: the wanted state, or the toggle of `current` for a bare verb, or nil plus the
 --- usage line for any other word.
-local function readOnOff(rest, current, usage)
+local function readOnOff(verb, rest, current, usage)
     local word = firstWord(rest)
     local want = ON_OFF[word]
     if want ~= nil then return want end
-    if word ~= "" then print(usage) return nil end
+    if word ~= "" then
+        refuse(verb, word)
+        print(usage)
+        return nil
+    end
     return not current
 end
 
 -- `/rm test` toggles; `on` / `off` set. Through NS.SetTestMode, the one writer the Master controls
 -- checkbox, the launcher and the skin picker's eye use, which refuses a start in combat.
 function runTest(rest)
-    local want = readOnOff(rest, NS.IsTestMode(), L["Usage: /rm test [on|off]"])
+    local want = readOnOff("test", rest, NS.IsTestMode(), L["Usage: /rm test [on|off]"])
     if want == nil then return end
     if NS.SetTestMode(want, "/rm test") then
         print(want and L["Test mode on \226\128\148 every range display shows placeholder ranges"] or L["Test mode off"])
@@ -198,7 +208,7 @@ end
 function runSim(rest)
     local word = firstWord(rest)
     if word ~= "" and ON_OFF[word] == nil then return NS.Sim.RunVerb(rest) end
-    local want = readOnOff(rest, NS.IsSimMode(), L["Usage: /rm sim [on|off]"])
+    local want = readOnOff("sim", rest, NS.IsSimMode(), L["Usage: /rm sim [on|off]"])
     if want == nil then return end
     if NS.SetSimMode(want, "/rm sim") then
         print(want and L["Sim mode on \226\128\148 a simulated target walks through your range bands"] or L["Sim mode off"])
@@ -228,12 +238,14 @@ local function resolveIn(ids, arg, nameOf)
     return found
 end
 
---- The id `arg` names among the containers, or nil after saying why not.
-local function containerArg(arg)
+--- The id `arg` names among the containers, or nil after saying why not (`verb` for the log).
+local function containerArg(verb, arg)
     local id, why = resolveIn(NS.CM.List(), arg, function(cid) return NS.CM.Get(cid).name end)
     if why then
+        NS.Debug("Cmd", "refused %s: more than one display '%s'", verb, arg)
         printf(L["More than one range display is named '%s' \226\128\148 use its number from /rm containers"], arg)
     elseif not id then
+        NS.Debug("Cmd", "refused %s: no display '%s'", verb, arg)
         printf(L["No range display '%s' \226\128\148 /rm containers lists them"], arg)
     end
     return id
@@ -254,8 +266,11 @@ end
 
 function runSelect(rest)
     local arg = trimmed(rest)
-    if arg == "" then return print(L["Usage: /rm select <number or name> \226\128\148 /rm containers lists them"]) end
-    local id = containerArg(arg)
+    if arg == "" then
+        refuse("select", "no name given")
+        return print(L["Usage: /rm select <number or name> \226\128\148 /rm containers lists them"])
+    end
+    local id = containerArg("select", arg)
     if not id then return end
     NS.ShowContainer(id)
     printf(L["Selected '%s': container.* settings now mean this display."], containerName(id))
@@ -265,14 +280,20 @@ function runNew(rest)
     local unit = firstWord(rest)
     if unit == "" then unit = "target" end
     local id = NS.NewContainer(unit)
-    if not id then return print(L["Usage: /rm new [target|focus|pet|mouseover|nameplates|nameplatesExceptTarget]"]) end
+    if not id then
+        refuse("new", unit)
+        return print(L["Usage: /rm new [target|focus|pet|mouseover|nameplates|nameplatesExceptTarget]"])
+    end
     printf(L["Created '%s' and selected it."], containerName(id))
 end
 
 function runDelete(rest)
     local arg = trimmed(rest)
-    if arg == "" then return print(L["Usage: /rm delete <number or name> \226\128\148 /rm containers lists them"]) end
-    local id = containerArg(arg)
+    if arg == "" then
+        refuse("delete", "no name given")
+        return print(L["Usage: /rm delete <number or name> \226\128\148 /rm containers lists them"])
+    end
+    local id = containerArg("delete", arg)
     if not id then return end
     -- The panel's confirmation (settings/Containers.lua): its Yes deletes and prints the line.
     NS.ConfirmDeleteContainer(id)
@@ -294,9 +315,13 @@ function runBands(rest)
     if arg ~= "" then
         local id, why = resolveIn(ids, arg, bandSetName)
         if why then
+            NS.Debug("Cmd", "refused bands: more than one band set '%s'", arg)
             return printf(L["More than one band set is named '%s' \226\128\148 use its number from /rm bands"], arg)
         end
-        if not id then return printf(L["No band set '%s' \226\128\148 /rm bands lists them"], arg) end
+        if not id then
+            NS.Debug("Cmd", "refused bands: no band set '%s'", arg)
+            return printf(L["No band set '%s' \226\128\148 /rm bands lists them"], arg)
+        end
         NS.ShowBandSet(id)
         return printf(L["Selected band set '%s': bandSet.* settings now mean this set."], bandSetName(id))
     end
@@ -314,7 +339,7 @@ function runReset(rest)
     local path = (rest or ""):match("^(%S+)")
     local why = path and NS.SelectionRefusal and NS.SelectionRefusal(path)
     if why then
-        NS.Debug("Cmd", "refused reset %s: %s", path, "selection refuses writes")
+        NS.Debug("Cmd", "refused reset %s: selection refuses writes", path)
         return print(why)
     end
     cli:CliReset(rest)
@@ -332,7 +357,10 @@ function runPreset(rest)
     local word = firstWord(rest)
     if word == nil or word == "" then return NS.ShowPresetPicker() end
     if word == "undo" then return NS.UndoPreset() end
-    if not isPresetKey(word) then return print(L["Usage: /rm preset [simple|text|numbers|advanced|expert|ka0s|undo]"]) end
+    if not isPresetKey(word) then
+        refuse("preset", word)
+        return print(L["Usage: /rm preset [simple|text|numbers|advanced|expert|ka0s|undo]"])
+    end
     NS.ConfirmPreset(word)
 end
 

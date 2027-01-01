@@ -3,7 +3,8 @@ local _, NS = ...
 --
 --   NS.SpellSeeds[client][classFile] = { chips = { spellID, ... }, ladder = { spellID, ... },
 --                                        anchors = { melee = {...}, ranged = {...}, friendly = {...},
---                                                    tier<N> = {...}, ... } }
+--                                                    tier<N> = {...}, ... },
+--                                        specs = { [specID] = { <role> = {...} } } }
 --
 -- `client` is "retail" or "forever" (NS.Compat.ClientKey()), `classFile` the uppercase class token
 -- UnitClass answers second. DATA ONLY: nothing here asks the client anything.
@@ -36,16 +37,22 @@ local _, NS = ...
 --                        Justice 853). Resolved and asked as ranged is.
 --            No reactive spell (Mongoose Bite answers only after a dodge) and no long-range role
 --            (the owner ruled no Hunter's Mark band).
+--   specs    a spec's own list for a role, in place of the class's (RangeMaster#25): a class list asks
+--            its longest spell first, so a 30 yd Throw Glaive answered for a Devourer whose spells
+--            reach 25. Only where a spec's main spells end elsewhere than the class's. With none of its
+--            spells known, the class's list answers. A spec's list is one line, `[id] = { role = {..} }`,
+--            which is the shape tools/seeds/seeds.py reads. tests/test_spec_reach.lua walks every
+--            Retail spec from 1 to 60 yd.
 --
 -- Forever is a vanilla world: no Death Knight, Monk, Demon Hunter or Evoker, and vanilla spell IDs
 -- (rank 1, which is what the spellbook range check reads). The IDs are the classic, long-stable
 -- ones; docs/smoke-tests.md carries the in-game check that each one resolves on both clients.
 --
 -- RE-VALIDATED against each client's own DB2 (clients-§10) by tools/seeds/seeds.py, the contract
--- docs/validate-seeds.md: retail on wow 12.1.5.70961 and forever on wowf 1.60.1.71091, 2026-11-25
--- (docs/seed-research/2026-11-25-retail/ and 2026-11-25-forever/). The tool writes the lists'
--- ids; this header is rolled by hand. The tier lists (RangeMaster#20, 2026-11-25) were read off the same
--- two builds' tables and are checked by the same tool (`tier-reach`, `band-reach`).
+-- docs/validate-seeds.md: retail on wow 12.1.7.71586 and forever on wowf 1.60.1.71619, 2026-12-30
+-- (docs/seed-research/2026-12-30-retail/ and 2026-12-30-forever/). The tool writes the lists'
+-- ids; this header is rolled by hand. The tier lists (RangeMaster#20) are checked by the same
+-- tool (`tier-reach`, `band-reach`).
 
 NS.SpellSeeds = {
     retail = {
@@ -53,18 +60,29 @@ NS.SpellSeeds = {
                         anchors = { melee = { 1464, 6552 }, ranged = { 57755, 355, 100 }, tier25 = { 100 } } },
         PALADIN     = { chips = { 20271, 62124, 19750 },      ladder = { 20271, 19750 },
                         anchors = { melee = { 35395, 96231 }, ranged = { 20271, 31935 },
-                                    friendly = { 19750 }, tier10 = { 853 } } },
+                                    friendly = { 19750 }, tier10 = { 853 } },
+                        -- Holy: Holy Shock 20473 reaches 40, past the 30 yd Judgment.
+                        specs = {
+                            [65] = { ranged = { 20473, 20271 } },
+                        } },
         HUNTER      = { chips = { 185358, 56641, 147362 },    ladder = { 185358, 147362 },
                         anchors = { melee = { 186270, 195645, 187707 },
-                                    ranged = { 185358, 56641, 75, 193455 } } },
+                                    ranged = { 185358, 56641, 75, 193455 } },
+                        -- Survival: Wildfire Bomb 259495 and Hatchet Toss 193265 reach 40. Steady Shot
+                        -- is Kill Command there, the pet's 50 yd, so it is left out.
+                        specs = {
+                            [255] = { ranged = { 259495, 193265, 75 } },
+                        } },
         ROGUE       = { chips = { 185565, 36554, 1766 },      ladder = { 185565, 36554 },
                         anchors = { melee = { 193315, 1766 }, ranged = { 185763, 114014, 185565 },
                                     tier25 = { 36554 } } },
         -- Holy Fire 14914 stands in for Shadow Word: Pain on Holy (12.0); Shadow's Smite resolves to Mind Flay.
         PRIEST      = { chips = { 585, 589, 2061 },           ladder = { 585, 2061 },
                         anchors = { ranged = { 585, 589, 8092, 47540, 14914 }, friendly = { 2061 } } },
+        -- Dark Command 56222 stands where Death Grip 49576 did: both are free and reach 30, and Death's
+        -- Reach makes the Grip 40 while every attack stays at 30.
         DEATHKNIGHT = { chips = { 49576, 47541, 47528 },      ladder = { 49576, 47528 },
-                        anchors = { melee = { 49998, 206930 }, ranged = { 47541, 49184, 49576 },
+                        anchors = { melee = { 49998, 206930 }, ranged = { 47541, 49184, 56222 },
                                     tier15 = { 47528 } } },
         -- Restoration has Healing Wave 77472 in place of Healing Surge (12.0).
         SHAMAN      = { chips = { 188196, 57994, 8004 },      ladder = { 188196, 57994 },
@@ -84,13 +102,21 @@ NS.SpellSeeds = {
         -- Disrupt 183752 is Combat Range 0-5 in 12.1.5, not the 20 yd LibRangeCheck still labels
         -- it: a chip, never a ladder rung, and the last melee anchor (Improved Disrupt makes it 10 yd,
         -- Guile 25, and a melee anchor reported past 8 yd is skipped). Vengeance's own strikes
-        -- (Fracture 263642, Shear 203782, Soul Cleave 228477) come first; Devourer's 25 yd Consume
-        -- 473662 and Reap 1226019 close the ranged list.
+        -- (Fracture 263642, Shear 203782, Soul Cleave 228477) come first. Devourer asks its own 25 yd
+        -- Consume 473662 and Reap 1226019 (RangeMaster#25).
         DEMONHUNTER = { chips = { 185123, 185245, 183752 },   ladder = { 185123, 185245 },
                         anchors = { melee = { 162243, 162794, 263642, 203782, 228477, 183752 },
-                                    ranged = { 185123, 185245, 473662, 1226019 }, tier15 = { 232893 } } },
+                                    ranged = { 185123, 185245 }, tier15 = { 232893 } },
+                        specs = {
+                            [1480] = { ranged = { 473662, 1226019 } },
+                        } },
         EVOKER      = { chips = { 362969, 361469, 351338 },   ladder = { 362969, 351338 },
-                        anchors = { ranged = { 362969, 361469, 356995 }, friendly = { 361469 } } },
+                        anchors = { ranged = { 362969, 361469, 356995 }, friendly = { 361469 } },
+                        -- Augmentation: Arcane Reach makes Living Flame 361469 30 yd, and Eruption (what
+                        -- Disintegrate 356995 is there) stays at 25.
+                        specs = {
+                            [1473] = { ranged = { 362969, 356995 } },
+                        } },
     },
     forever = {
         -- ladder emptied: Throw 2764 is 8-30, never a rung (seed-research 2026-11-25-forever).

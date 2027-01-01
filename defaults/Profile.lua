@@ -39,8 +39,9 @@ NS.defaults.profile = {
     -- The window fade (General > Window, options-ui-§24; LibKa0s#98, LibKa0s v1.134.0): how this
     -- addon's windows and range displays fade in and out. LibKa0s-Widgets-1.0's FADE_DEFAULTS (on,
     -- 0.2 s, 0.2 s); new keys with defaults, so no schema step. `toolScale` (Tool window scale,
-    -- LibKa0s#167) is the scale of the library's own windows, on the same terms.
-    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1 },
+    -- LibKa0s#167) is the scale of the library's own windows, on the same terms. `simStepDelay`: the
+    -- seconds between two steps of a simulation (General > Simulator, modules/Sim.lua).
+    general = { fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1, simStepDelay = 1 },
 }
 
 NS.defaults.global = {
@@ -124,11 +125,14 @@ NS.CONTAINER_TEMPLATE = {
                       color = white(), spellID = nil, colorFromSkin = false },
         -- `list` is the player's own chips, keyed by class token: `list.MAGE = { spellID, ... }`
         -- (RangeMaster#14). A class with no list shows its seeds for this client (NS.CM.SpellChips),
-        -- so it is empty here and the load pass has nothing to fill into it.
-        spells = { enabled = false, list = {}, style = "chip", size = 20 },
+        -- so it is empty here and the load pass has nothing to fill into it. `spacing`: the px between
+        -- two chips (SETTINGS D-1, docs/settings/2026-12-30/; 2 was typed into the renderer before).
+        spells = { enabled = false, list = {}, style = "chip", size = 20, spacing = 2 },
     },
     visibility = { combat = "any", reaction = "any", hideNoUnit = true, oocAlpha = 1 },
-    sounds = { enabled = false, channel = "Master" },
+    -- delay: the seconds a band must hold before its sound; interval: the shortest seconds between two
+    -- sounds, 0 for no limit (modules/Sounds.lua; SETTINGS D-2, docs/settings/2026-12-30/).
+    sounds = { enabled = false, channel = "Master", delay = 0.2, interval = 1 },
     -- attachTo: "plate"|"castbar"|"castbarWhenCasting", what on the plate the point and offsets pin
     -- to: the plate, its cast bar (EllesmereUI's, else the client's own; the plate while it has
     -- none), or the cast bar only while the plate's unit casts.

@@ -92,7 +92,7 @@ test("presets: test_first_run_picker_once — the picker shows once per profile,
     assertTrue(NS.MaybeShowPresetPicker(), "in combat it is held, which keeps the skin picker back too")
     assertFalse(shownNow(), "nothing shows in combat")
     assertTrue(NS.__presetPickerHeld())
-    assertTrue(NS.PresetPickerHolding())
+    assertFalse(NS.PresetPickerShown(), "held, not up")
     M.InCombatLockdown = function() return false end
     M.__fireEvent("PLAYER_REGEN_ENABLED")
     -- Never in the regen frame (performance-§13): every addon's deferred combat work runs there.
@@ -126,6 +126,24 @@ test("presets: the picker opens unlocked in test mode, a pick previews, and Not 
     assertEqual(asks, 1, "the skin picker is offered next")
     assertFalse(Presets.CanUndo(), "a preview never kept leaves nothing to undo")
   end)
+end)
+
+test("presets: the picker's title carries no brand (standalone-windows, Title text)", function()
+  -- The addon's name is on the owner line under it, which is not a title and keeps the brand.
+  -- red under: a "Ka0s ..." title in settings/Presets.lua's buildChrome.
+  -- The window is built afresh with the painting mock on (the plain one keeps no text), then put back.
+  local restore, built = dofile("tests/_kit/mock_paint.lua")(M), P.frame
+  P.frame = nil
+  local ok, err = pcall(withPicker, function()
+    CM.Create("pet")
+    NS.MaybeShowPresetPicker()
+    assertTrue(shownNow(), "precondition: the window is up")
+    assertEqual(P.frame.title:GetText(), "Choose a preset")
+    assertEqual(P.frame.owner:GetText(), NS.Constants.BRAND)
+  end)
+  restore()
+  P.frame = built
+  assertTrue(ok, tostring(err))
 end)
 
 test("presets: the picker's Apply asks over the player's containers, keeps the pick and locks", function()
@@ -398,7 +416,7 @@ test("presets: [TS-1] the preset picker never opens under a running sweep; the f
       assertFalse(shownNow(), "the idle job shows no picker under the sweep")
       assertEqual(asks, 0, "nor the skin picker: it waits behind the held preset picker")
       assertEqual(p.seeded, false, "the first run is still owed")
-      assertTrue(NS.PresetPickerHolding(), "the showing is held")
+      assertTrue(NS.__presetPickerHeld(), "the showing is held")
       E.capture(function() NS.SetSimMode(false, "suite") end)
       assertFalse(shownNow(), "not in the stop's own frame")
       E.capture(function() M.__fireTimers() end)
@@ -461,6 +479,29 @@ test("presets: test_presets_tab_five — the Presets tab draws the five cards wi
     end
     ctx.activeTab = "Master controls"
     NS.Helpers.RefreshPanel(ctx, true)
+  end)
+end)
+
+test("presets: SETTINGS:move:general/presets — the tab draws six headings, the cards', and none over Undo", function()
+  -- red under: H.Section(ctx, L["Undo"]) over the one button that names its own object (a seventh
+  -- section, past options-ui-§34's six), and card lines joined with a plus sign.
+  E.with(function()
+    local ctx = E.page("general", "General")
+    if ctx.panel and ctx.panel.Show then ctx.panel:Show() end
+    ctx.activeTab = "Presets"
+    NS.Helpers.RefreshPanel(ctx, true)
+    local headings, labels = {}, E.labels(ctx)
+    for _, child in ipairs(ctx.scroll.children) do
+      if child.type == "Heading" then headings[#headings + 1] = tostring(child.text) end
+    end
+    ctx.activeTab = "Master controls"
+    NS.Helpers.RefreshPanel(ctx, true)
+    assertEqual(#headings, 6, "one heading a card: " .. table.concat(headings, "; "))
+    assertTrue(labels["Undo last preset"], "the button is still drawn")
+    for text in pairs(labels) do
+      assertTrue(not tostring(text):find(" + ", 1, true), "no plus sign in the player's words: " .. tostring(text))
+    end
+    assertTrue(labels["  Dot, range number and band label"], "the Advanced card's line")
   end)
 end)
 

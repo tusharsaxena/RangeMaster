@@ -448,22 +448,22 @@ local function controls(ctx)
   return out
 end
 
-test("bandsets: the header holds the picker and New, Duplicate, Copy bands from and Delete; General has none", function()
-  -- red under: the picker and New band set in the banner, Duplicate and Delete under General.
+test("bandsets: the header holds the picker and New, Duplicate and Delete band set and Copy bands from; General has none", function()
+  -- red under: the picker and New band set in the banner, Duplicate and Delete under General; and acts
+  -- that name no noun (New…, Duplicate, Delete…: SR-27 of docs/settings/2026-12-30/).
   E.with(function()
     local _, labels, hdr = drawPage()
     assertTrue(hdr ~= nil, "the page draws its header")
     assertEqual(hdr.picker.labelText, "Band set")
     local texts = actTexts(hdr)
     assertEqual(#texts, 4)
-    assertEqual(texts[1], "New" .. ELLIPSIS)
-    assertEqual(texts[2], "Duplicate")
+    assertEqual(texts[1], "New band set" .. ELLIPSIS)
+    assertEqual(texts[2], "Duplicate band set")
     assertEqual(texts[3], "Copy bands from" .. ELLIPSIS)
-    assertEqual(texts[4], "Delete" .. ELLIPSIS)
+    assertEqual(texts[4], "Delete band set" .. ELLIPSIS)
     for _, w in ipairs(hdr.acts) do assertFalse(w.disabled, w.text .. " is enabled on one of your sets") end
     assertNil(labels["Duplicate band set"], "General no longer carries Duplicate")
     assertNil(labels["Delete band set" .. ELLIPSIS], "nor Delete")
-    assertNil(labels["Duplicate"], "nor the header's")
     for _, id in ipairs(B.List()) do
       if id ~= B.DefaultId() then NS.DeleteBandSet(id) end
     end
@@ -519,7 +519,8 @@ test("bandsets: the picker lists your sets, then the class presets, then the gen
   E.with(function()
     local list, order, headers = NS.__bandSetPickerEntries()
     local keys = B.PresetKeys()
-    assertEqual(#keys.classes, NS.Compat.ClientKey() == "forever" and 9 or 13, "every class preset this client has")
+    assertEqual(#keys.classes, NS.Compat.ClientKey() == "forever" and 9 or 16,
+      "every class preset this client has, and its specs' own")
     assertEqual(#headers, 3, "three group rows")
     assertEqual(order[1], headers[1], "Your band sets leads")
     assertTrue(list[headers[1]]:find("Your band sets", 1, true) ~= nil)

@@ -80,6 +80,9 @@ Recipes for the changes made most often here. Each names the real files; run the
   reach first (seed order among equals), a melee list in seed order without any seed reported past
   8 yd, and the first candidate that can vouch (known and usable now) answers. Never a reactive spell (one
   usable only after a dodge or a crit); druid melee is keyed by form (`cat`, `bear`).
+- A spec whose main spells end elsewhere than its class's gets its own list, `specs = { [specID] =
+  { ranged = { ... } } }` (RangeMaster#25). After any Retail anchor change, run
+  `python3 tools/seeds/spec_reach.py --build <build>` and the suite (`docs/validate-seeds.md` `### After`).
 - A Forever item or interact rung: add it to `FOREVER_ITEMS` or `FOREVER_INTERACT` in
   `core/Compat.lua`, only at a yard Forever answers reliably, and update the table in
   `docs/compat-layer.md`. `tests/test_range.lua`'s `test_forever_ladder` holds the yards.
@@ -96,8 +99,8 @@ Recipes for the changes made most often here. Each names the real files; run the
   preset key joins `ORDER`, its name and labels join
   `locales/enUS.lua`, and the table in `docs/schema.md` follows. Presets are copied into a profile
   only on a fresh profile (the seed: the creator's own set alone), at a character's first load on a
-  profile that lacks its class set (`NS.BandSetChoice.EnsureAssigned`), by `NS.BandSets.Create(name, key)`, or when the player asks
-  (`CopyFrom` from a preset, `RestorePreset`); otherwise a stored set is the player's and is never rewritten (the one exception is the v1 -> v2 step, which gave every stored
+  profile that lacks its class set or after a spec change to a spec with a set of its own (`NS.BandSetChoice.EnsureAssigned`), by `NS.BandSets.Create(name, key)`, or when the player asks
+  (`CopyFrom` from a preset, `RestorePreset`); otherwise a stored set is the player's and is never rewritten (the exceptions: a profile's one untouched shipped set follows its one character's spec in place, RangeMaster#25, and the v1 -> v2 step, which gave every stored
   band the rule its yards suggest, `docs/schema.md`). A stored set made from the preset you changed
   then reads `· modified` on the Band sets page, and its Restore preset… takes the new bands. A preset
   renamed in `locales/enUS.lua` no longer matches by name in schema step 4's back-fill. `tests/test_bandsets.lua` holds the shapes.

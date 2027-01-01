@@ -140,6 +140,9 @@ COMBAT_RANGE = (2, 5.0)  # SpellRange 2, "Combat Range", reaches 5 yd on both cl
 FLAVOR_OPEN = re.compile(r"^    (retail|forever) = \{\s*$")
 CLASS_OPEN = re.compile(r"^\s+([A-Z]+)\s*=\s*\{")
 FLAT_LIST = re.compile(r"\b(chips|ladder|melee|ranged|friendly|cat|bear|tier\d+)\s*=\s*\{([\d,\s]*)\}")
+# A spec's own list for a role (RangeMaster#25): `[1480] = { ranged = { 473662 } },` on one line, read as
+# the list `ranged.1480`, never as the class's own.
+SPEC_LIST = re.compile(r"\[(\d+)\] = \{ (ranged) = \{([\d,\s]*)\} \}")
 COMMENT_NAME = re.compile(r"((?:[A-Z][\w':-]*)(?: (?:of|the|[A-Z][\w':-]*))*) (\d{3,7})\b")
 BAND_CALL = re.compile(r'band\((\d+),\s*(nil|\d+),\s*L\["([^"]+)"\],\s*\w+'
                        r'(?:,\s*(?:spell\("(\w+)"\)|(gap)\(\)|(beyond)\(\)))?\)')
@@ -292,7 +295,9 @@ def read_seeds(path: Path) -> dict:
             out[flavor]["classes"][cls] = {}
         if cls is None:
             continue
-        for key, body in FLAT_LIST.findall(code):
+        for spec, role, body in SPEC_LIST.findall(code):
+            out[flavor]["classes"][cls]["%s.%s" % (role, spec)] = [int(i) for i in re.findall(r"\d+", body)]
+        for key, body in FLAT_LIST.findall(SPEC_LIST.sub("", code)):
             lst = "melee." + key if key in ("cat", "bear") else key
             out[flavor]["classes"][cls][lst] = [int(i) for i in re.findall(r"\d+", body)]
     for flavor_name in FLAVORS:
@@ -509,12 +514,18 @@ def verdict(facts: Facts, flavor: str, cls: str, lst: str, spell: int, comment_n
         flag("ladder-min", "%g-%g yd: a min range, so spellRung never makes it a rung" % (lo, hi))
     if lst.startswith("melee") and (lo > 0 or hi > reach):
         flag("melee-reach", "%g-%g yd: a melee anchor must reach 0 to %d yd" % (lo, hi, reach))
-    if lst == "ranged" and hi <= reach:
+    if lst.split(".")[0] == "ranged" and hi <= reach:
         flag("ranged-reach", "%g yd: a ranged anchor must reach past %d yd" % (hi, reach))
     tier = TIER_LIST.match(lst)
     if tier and hi != int(tier.group(1)):
         flag("tier-reach", "%g-%g yd: a %s anchor must reach %s yd" % (lo, hi, lst, tier.group(1)))
     return v
+
+
+def spec_lists(lists: dict) -> tuple:
+    """A class's spec lists (`ranged.1480`), by spec id. Where each spec's bands end is
+    tests/test_spec_reach.lua's to check, from tools/seeds/spec_reach.py's data."""
+    return tuple(sorted((k for k in lists if k.startswith("ranged.")), key=lambda k: int(k.split(".")[1])))
 
 
 def role_flags(facts: Facts, cls: str, lists: dict, preset_key: str, bands: list, healer: list) -> list:
@@ -582,7 +593,7 @@ def derive_doc(tables: dict, flavor: str, build: str, date: str, seeds_path: Pat
         key = preset_for(presets, flavor, cls)
         preset_of[cls] = key
         bands = presets["presets"][key]
-        for lst in LIST_NAMES:
+        for lst in LIST_NAMES + spec_lists(lists):
             for spell in lists.get(lst, []):
                 v = verdict(facts, flavor, cls, lst, spell, seeds["names"], healer if lst == "friendly" else bands, reach)
                 verdicts.append(v)
@@ -775,9 +786,13 @@ def apply_seeds(path: Path, flavor: str, removals: dict) -> list:
         if cls is None:
             continue
 
-        def repl(m):
+        spec = SPEC_LIST.search(code)
+
+        def repl(m, spec=spec):
             key = m.group(1)
             lst = "melee." + key if key in ("cat", "bear") else key
+            if spec:
+                lst = "%s.%s" % (key, spec.group(1))
             drop = removals.get((cls, lst), set())
             present = {int(x) for x in re.findall(r"\d+", m.group(2))}
             gone = sorted(present & drop)

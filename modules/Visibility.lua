@@ -2,12 +2,14 @@ local _, NS = ...
 -- modules/Visibility.lua — the visibility rules (design spec 5.5): whether a container shows, and at
 -- what opacity, from its own rules inside the Master controls' two addon-wide rows.
 --
---   NS.Visibility.Evaluate(container, unit, state?) -> shown, alpha
+--   NS.Visibility.Evaluate(container, unit, state?) -> shown, alpha, why
 --       shown  the Master controls' General visibility (always, inCombat, outOfCombat, never), then
 --              the container's `visibility.combat` (any, in, out), then, with no unit (`state`
 --              "none", or UnitExists false when no state is given), `hideNoUnit`; with a unit, its
 --              `visibility.reaction` (any, hostile, friendly)
 --       alpha  the Master opacity, times `visibility.oocAlpha` out of combat (1 in combat)
+--       why    nil when it shows, else the rule that hid it: "general" (General visibility), "only in
+--              combat", "only out of combat", "no unit", "not hostile" or "not friendly"
 --   NS.Visibility.SetCombat(on)    the combat edge (core/RangeMaster.lua's OnCombatChanged)
 --   NS.Visibility.InCombat()       the edge's flag, or the client's lockdown
 --   NS.Visibility.StandDown()      the lifecycle stand-down: the edge's flag is dropped
@@ -60,16 +62,18 @@ local function masterAllows(combat)
     return true
 end
 
-local function combatAllows(rule, combat)
-    if rule == "in" then return combat end
-    if rule == "out" then return not combat end
-    return true
+--- What the combat rule hides for right now, or nil.
+local function combatHides(rule, combat)
+    if rule == "in" and not combat then return "only in combat" end
+    if rule == "out" and combat then return "only out of combat" end
+    return nil
 end
 
-local function reactionAllows(rule, unit)
-    if rule == "hostile" then return NS.Compat.CanAttack(unit) == true end
-    if rule == "friendly" then return NS.Compat.IsFriend(unit) == true end
-    return true
+--- What the reaction rule hides `unit` for, or nil.
+local function reactionHides(rule, unit)
+    if rule == "hostile" and NS.Compat.CanAttack(unit) ~= true then return "not hostile" end
+    if rule == "friendly" and NS.Compat.IsFriend(unit) ~= true then return "not friendly" end
+    return nil
 end
 
 local function exists(unit, state)
@@ -94,12 +98,18 @@ end
 
 --- Whether container `c` shows for `unit` (its range `state` when the caller has it), and at what
 --- opacity. See the file header for the order the rules are asked in.
---- @return boolean shown, number alpha
+--- @return boolean shown, number alpha, string|nil why  (what hid it: the header)
 function Visibility.Evaluate(c, unit, state)
     local vis = type(c) == "table" and type(c.visibility) == "table" and c.visibility or {}
     local combat = Visibility.InCombat()
     local alpha = alphaFor(vis, combat)
-    if not masterAllows(combat) or not combatAllows(vis.combat, combat) then return false, alpha end
-    if not exists(unit, state) then return not vis.hideNoUnit, alpha end
-    return reactionAllows(vis.reaction, unit), alpha
+    local why = not masterAllows(combat) and "general" or combatHides(vis.combat, combat)
+    if not why then
+        if exists(unit, state) then
+            why = reactionHides(vis.reaction, unit)
+        elseif vis.hideNoUnit then
+            why = "no unit"
+        end
+    end
+    return why == nil, alpha, why
 end

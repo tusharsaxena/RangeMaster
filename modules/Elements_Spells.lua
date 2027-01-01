@@ -24,7 +24,6 @@ local Style = NS.Style
 local C = NS.Constants
 local Pool = NS.Pool
 
-local GAP = 2
 local NO_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 local UNSET = {}   -- a chip that has drawn no answer yet
 
@@ -69,7 +68,7 @@ local function dress(chip, parent, id, size, x, edged)
 end
 
 function Spells.Style(el, cfg, c)
-    local size = tonumber(cfg.size) or 20
+    local size, gap = tonumber(cfg.size) or 20, tonumber(cfg.spacing) or 2
     -- The stored list once chosen, else the logged-in class's seeds (modules/ContainerManager.lua).
     local list = NS.CM.SpellChips(c)
     local edged = cfg.style ~= "icon"
@@ -77,10 +76,10 @@ function Spells.Style(el, cfg, c)
     local parent = el.frame
     local function make() return newChip(parent) end
     for i, id in ipairs(list) do
-        dress(Pool.Acquire(el.pool, make), parent, id, size, (i - 1) * (size + GAP), edged)
+        dress(Pool.Acquire(el.pool, make), parent, id, size, (i - 1) * (size + gap), edged)
     end
     el.chips, el.edged = el.pool.active, edged
-    el.w = #list > 0 and (#list * size + (#list - 1) * GAP) or 0
+    el.w = #list > 0 and (#list * size + (#list - 1) * gap) or 0
     el.h = #list > 0 and size or 0
 end
 

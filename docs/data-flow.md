@@ -30,7 +30,7 @@ the ticker (one C_Timer.NewTicker, 10 Hz idle / 20 Hz in combat, stopped while n
                                       (an edge inside a bracket)
   ─► modules/Container.lua: the instances watching that unit, and no other (bucket container.render)
         NS.Range.InSpellRange per spell chip → inst:Render(state, minYd, maxYd, spellResults)
-        the anchor's say, then NS.Visibility.Evaluate → shown, alpha (hidden: stop here)
+        the anchor's say, then NS.Visibility.Evaluate → shown, alpha, why (hidden: stop here)
         NS.BandSets.ForUnit (the friendly override) → NS.BandSets.Resolve(…, unit) → band index
           (a rule band asks NS.Range.RoleInRange / NS.Range.Near; the spell memo, one ask a tick)
         band or set changed → recolor the border, the fill and every element (else nothing)
@@ -38,9 +38,12 @@ the ticker (one C_Timer.NewTicker, 10 Hz idle / 20 Hz in combat, stopped while n
         sounds on           → NS.Sounds.OnBand(inst, band, GetTime()) (also on each steady read;
                               never for the unlocked placeholder)
 the combat edge, a General visibility or Master opacity write ─► NS.Container.RefreshVisibility
-SPELLS_CHANGED ─► NS.Range.Rebuild()  0.5 s after the last one: the known-spell cache again, the ladder dropped (rebuilt on the next Forever walk),
-                                      the anchors resolved again (ANCHORS_CHANGED ─► Container.Repaint, only when they moved); the talent, spec,
-                                      level, form, gear, rank-cvar and pet events and LibRangeCheck's CHECKERS_CHANGED ask for the same rebuild
+SPELLS_CHANGED ─► NS.BandSetChoice.EnsureAssigned()  at once: a first assignment that waited on the spec, or an unedited shipped set moved to
+                                      the spec's own (RangeMaster#25); a write ─► NS.CM.RequestApply, the containers redraw on it
+               ─► NS.Range.Rebuild()  0.5 s after the last one: the known-spell cache again, the ladder dropped (rebuilt on the next Forever walk),
+                                      the anchors resolved again (ANCHORS_CHANGED ─► Container.Repaint, only when they moved)
+the talent, spec, level, form and gear events ─► the same two; PLAYER_ENTERING_WORLD ─► EnsureAssigned alone;
+the rank-cvar and pet events and LibRangeCheck's CHECKERS_CHANGED ─► the rebuild alone
 ```
 
 Every container instance watches its unit through `NS.Ticker.Watch` when it is acquired and
@@ -58,7 +61,7 @@ NS.SetTestMode / NS.SetSimMode (the one writer each) ─► MODE_CHANGED (mode, 
         NS.Container.SetPreview(kind)   stand-ins for nameplates containers, strips, every
                                         instance redrawn from the source, sound state forgotten
         NS.Ticker.Refresh()             the live ticker carries the fake range from here
-sweep step (1 s) ─► the distance ─► NS.Ticker.Refresh ─► RANGE_UPDATED ─► the render above
+sweep step (general.simStepDelay) ─► the distance ─► NS.Ticker.Refresh ─► RANGE_UPDATED ─► the render above
 session ends (last step, stop, combat, stand-down) ─► OnStop ─► Refresh ─► NS.SetSimMode(false)
 ```
 
@@ -113,7 +116,9 @@ login ─► OnInitialize: InitDB → RunMigrations → ApplySkinChoice → slas
                    ─► if up: RegisterLifecycleEvents
                    ─► NS.CM.RequestApply (the first draw of the stored containers, next frame;
                       stood down, it is owed to the stand-up), whatever the skin did
-                   ─► CreateOptionsPanel (eager category) ─► MaybeShowSkinPicker
+                   ─► CreateOptionsPanel (eager category)
+                   ─► queueFirstRunPickers (Stepper.WhenIdle: 5 s after PLAYER_ENTERING_WORLD, out of
+                      combat) ─► MaybeShowPresetPicker, else MaybeShowSkinPicker
 ```
 
 - **Settings.** Every write, from the panel or `/rm set`, goes through `NS.SetByPath`: validate,
@@ -158,7 +163,7 @@ re-read through `UnitExists` every tick. `NS.Ticker.Changed(unit)` is the unit-c
 different unit now sits behind the token, so the triple is sent even when it did not move. A read
 whose triple did not move reaches the `NS.Ticker.OnSteady` listeners instead (the renderer re-asks
 its spell chips there). The stand-down cancels the ticker and the debounced spell
-rebuild; the stand-up re-reads and re-announces every watched unit. Pipeline: `docs/data-flow.md`.
+rebuild; the stand-up re-reads and re-announces every watched unit. Pipeline: *The range pipeline*, above.
 
 ### Band sets
 
@@ -171,7 +176,7 @@ normalized on each write and on load (sorted, contiguous from 0, last band open-
 band, at least one band), so `Resolve` is total over [0, infinity). `ForUnit(container, unit)` picks
 the container's `bandSetFriendly` when it is set, exists and `NS.Compat.IsFriend` says the unit is
 friendly, else its `bandSet`, else the default. The default set is the first in `bandSetOrder`; the
-first-run seed puts the creating character's class (and spec) default there, alone (`NS.BandSetPresets.DefaultFor`: the class's own preset on the running client, RangeMaster#20; Devourer reads Caster 40; R4-RM-02). With a character scope, a container with no pick of its own reads the character's assigned set instead (`modules/BandSetChoice.lua`, R4-RM-01). Deleting a set moves
+first-run seed puts the creating character's class (and spec) default there, alone (`NS.BandSetPresets.DefaultFor`: the class's own preset on the running client, RangeMaster#20; its spec's own where there is one, RangeMaster#25; R4-RM-02). With a character scope, a container with no pick of its own reads the character's assigned set instead (`modules/BandSetChoice.lua`, R4-RM-01). Deleting a set moves
 every container on it to the named replacement or the default (a friendly override on it falls away
 unless a replacement was named), and the last set cannot be deleted. Names stay unique, case-blind:
 `Create`, `Duplicate` (`"<name> copy"`) and `Rename` all go through `UniqueName` (`Caster 40 copy`,
@@ -227,7 +232,7 @@ friendly override on target, focus and mouseover (the set named Healer, else the
 `NS.BandSets.SetBandSound` when it has no sound), plus target on its own nameplate (diamond + number)
 and every other nameplate, friendly ones too (`nameplatesExceptTarget` with `includeFriendly`, dot + the `max` number), both
 shown whenever their unit is there. Ka0s (five containers, every one frameless: no border, no background): the four with the number
-above the band name (`layout.direction = "column"`, `joinText` off) on the class's own band set (by name, else created), the player's Healer set (as Expert's) on friendly target, focus and
+above the band name (`layout.direction = "column"`, `joinText` off) on this character's assigned band set (with none assigned, its class default by name, else created), the player's Healer set (as Expert's) on friendly target, focus and
 mouseover, and the target's own plate with the number alone; no every-plate container and no sound. `Describe(key)` feeds the
 preset cards on General › Presets. `PickerDue` / `MarkPickerSeen` are the one runtime reader and
 writer of `profile.seeded`, the first-run preset picker's sentinel (`settings/Presets.lua` shows the
@@ -236,7 +241,7 @@ picker and marks it seen as it shows). The picker's picks preview through `Begin
 before it builds, so what one preview added to the band sets never outlives it), restored on Not now, combat,
 the take-down and AceDB's shutdowns, or made the Undo slot when Apply keeps it. Its own take-down
 (`NS.HidePresetPicker`: the stand-down, every profile event, the shutdowns) closes it quietly and
-offers no skin picker; the player's close does, and a profile event asks for both prompts afresh, the skin picker still behind. A running sweep holds the picker: `/rm preset` is refused with one gray line, and a first-run showing (the idle job or a profile event) waits for the sweep's stop (`MODE_CHANGED` sim off) and shows the frame after it. The picker turns Test mode on as it opens and puts it back at its close as it found it, so a Test mode the player had on stays on.
+offers no skin picker; the player's close does, and a profile event asks for both prompts afresh, the skin picker still behind. A running sweep holds the picker: `/rm preset` is refused with one gray line, and a first-run showing (the idle job or a profile event) waits for the sweep's stop (`MODE_CHANGED` sim off) and shows the frame after it. The picker turns Test mode on as it opens and puts it back at its close as it found it, so a Test mode the player had on stays on. Opened over the skin picker, it takes that one down first, so the Test mode it finds is the player's and not the skin picker's preview.
 
 ### Rendering
 
@@ -316,7 +321,7 @@ is missing (`inst:SetAnchorHidden`), and the renderer tells the anchors each sho
   the unit frame. A missing frame hides the container at its screen point with
   one debug line, and is looked for again on `ADDON_LOADED` and `PLAYER_ENTERING_WORLD`. No anchor
   write onto a unit frame happens in combat: it is held and runs on `PLAYER_REGEN_ENABLED`
-  (`FlushDeferred`). Mouseover has no frame from either addon, so a mouseover container with no custom
+  (`FlushDeferred`). Mouseover has no frame from any provider, so a mouseover container with no custom
   frame follows the cursor instead.
 - **nameplate** (`modules/Anchors_Nameplate.lua`): on the unit's own plate
   (`NS.Plates.Get(unit)`), at the container's `nameplate` point, re-placed on a unit change and on a
@@ -374,7 +379,7 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
 ### Behavior and modes
 
 - **Visibility** (`modules/Visibility.lua`): `NS.Visibility.Evaluate(container, unit, state?)` answers
-  `shown, alpha`. The Master controls' General visibility (always, inCombat, outOfCombat, never) wraps
+  `shown, alpha, why` (`why`: the rule that hid it, for the log and the report). The Master controls' General visibility (always, inCombat, outOfCombat, never) wraps
   the container's `visibility.combat` (any, in, out); with no unit `hideNoUnit` decides; with one,
   `visibility.reaction` (any, hostile, friendly) through `NS.Compat.CanAttack` / `IsFriend`, an
   unreadable reaction passing neither. The opacity is Master opacity times `oocAlpha` out of combat,
@@ -387,10 +392,11 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   render and every steady read (`NS.Ticker.OnSteady`) to `NS.Sounds.OnBand(inst, band, now)`, except
   the unlocked placeholder (`inst.stand`), which is no real read and reports on neither path. State
   lives on the render instance (`inst.sound`): a band plays its LibSharedMedia sound once it has held
-  0.2 s, not within 1 s of the container's last sound, never for the first band after the unit
+  the container's `sounds.delay` (0.2 s), not within its `sounds.interval` (1 s; 0 is no limit) of the
+  last sound, never for the first band after the unit
   changed (`NS.Container.UnitChanged`, or the unit going away), and a flicker back into the band that
   had settled is quiet. `NS.Sounds.Reset` (a unit change, a faction change, a preview starting or
-  ending) forgets the bands but keeps the last sound's time, so the 1 s gap is the container's and
+  ending) forgets the bands but keeps the last sound's time, so the interval is the container's and
   survives a retarget. A `nameplates` container never sounds: its per-plate instances keep no state,
   and its Test or Sim mode stand-in is turned down by `NS.Sounds.Wants`. The Expert preset's out-of-range key is built in (`NS.Sounds.BUILTIN`: the raid warning
   chime, file id 567397) and registered with LibSharedMedia at load.
@@ -423,13 +429,14 @@ keyboard only (frame-layering-§4 retired the full-screen click catcher). It is 
   fade (TS-2). Disabling or deleting the container, and the stand-down, still park it at once. The ticker, the memo, `RANGE_UPDATED` and the render are the live
   ones.
 - **Sim mode** (`modules/Sim.lua`): a LibKa0s-Sim-1.0 session on an empty seam (it simulates no
-  client read), one scenario `sweep`: 0, 5, 7, 10, … 50, … 10, 7, 5, 0 yd, one step a second, then
-  the step that ends it. The 7 yd step (`Sim.EXTRA_YD`) draws a 5–8 band the 5 yd steps jump (the
+  client read), one scenario `sweep`: 0, 5, 7, 10, … 50, … 10, 7, 5, 0 yd, one step every
+  `general.simStepDelay` seconds (1 by default), then the step that ends it. The 7 yd step (`Sim.EXTRA_YD`) draws a 5–8 band the 5 yd steps jump (the
   Forever Hunter's DEAD, the Warrior's CLOSE); it is fixed, so the sweep is the same on every run,
   client and character. The step before the end, *Range unknown*, makes the fake range answer
   `unknown` and every chip and band rule no answer, so each container draws its set's unknown label
   and color and every chip its no-answer look through the live renderer; the unknown band carries no
-  sound, and the stop clears the flag with the distance. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
+  sound, and the stop clears the flag with the distance. Band sounds are the live ones, on each container's
+  own Sound delay and Sound interval, so a pace quicker than either skips some of them. The range is the bracket a yard either side (`50+` at the far end); a chip is in range while the
   distance is inside the spell's own range, and a chip `NS.Range.ChipAsks` says no to (unnamed, or not
   known) has no answer at any distance. The step panel shows for the whole session and is pinned
   while it runs by its descriptor: no window strip marks this addon's session, so `panel.close =

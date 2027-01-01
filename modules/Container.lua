@@ -276,6 +276,12 @@ local function faderOf(inst)
     return inst.fader
 end
 
+--- Remember what hides this instance (nil: it shows), for the log and the report. Written on a change
+--- only: Lua gives an absent key a slot even for a nil.
+local function setWhy(inst, why)
+    if inst.why ~= why then inst.why = why end
+end
+
 --- Show or hide the root (through its fader), and tell the anchors when that changed. A root that
 --- starts fading out as a preview ends keeps that preview's strip (`inst.trail`) until its real Hide;
 --- any later show takes it off at once (THE FADE).
@@ -456,7 +462,12 @@ function Instance:SetAnchorHidden(hidden)
         -- A preview shows it anyway, at its screen point (the frame or plate it belongs on is missing).
         return NS.Anchors.Screen.Place(self, self.container)
     end
-    if hidden then return setShown(self, false) end
+    if hidden then
+        setWhy(self, "anchor")
+        setShown(self, false)
+        if NS.State.debug then NS.Trace.Shown(self) end
+        return
+    end
     if self.applying or not self.container then return end
     self:Invalidate()
     self:Rerender()
@@ -811,14 +822,17 @@ local function present(inst, state)
     if showsAll() then
         if inst.anchorHidden then NS.Anchors.Screen.Place(inst, inst.container) end
         setAlpha(inst, 1)
+        setWhy(inst, nil)
         setShown(inst, true)
         return true
     end
-    local show, alpha = NS.Visibility.Evaluate(inst.container, inst.unit, state)
+    local show, alpha, why = NS.Visibility.Evaluate(inst.container, inst.unit, state)
     show = show and not inst.anchorHidden
+    setWhy(inst, why or (not show and "anchor") or nil)
     -- The opacity first, so a fade-in starts out for the alpha it ends at.
     if show then setAlpha(inst, alpha) end
     setShown(inst, show)
+    if NS.State.debug then NS.Trace.Shown(inst) end
     return show
 end
 
@@ -858,7 +872,9 @@ function Instance:Render(state, lo, hi, spellResults)
     ctx.state, ctx.lo, ctx.hi, ctx.spells = state, lo, hi, spellResults or NO_SPELLS
     ctx.unit = self.unit
     ctx.standIn = standInFor(stand)
-    local moved = resolveBand(self, state, lo, hi) and self:Paint(ctx) or false
+    local changed = resolveBand(self, state, lo, hi)
+    if NS.State.debug then NS.Trace.Band(self) end
+    local moved = changed and self:Paint(ctx) or false
     reportBand(self, c, stand)
     for name, mod in pairs(ELEMENT) do
         local el = self.elements[name]
@@ -927,10 +943,12 @@ end
 local function park(inst)
     if NS.Anchors and NS.Anchors.Detach then NS.Anchors.Detach(inst) end
     unwatch(inst)
+    if NS.State.debug and not inst.plateToken then NS.Trace.Forget(inst.id) end
     inst.key, inst.id, inst.container, inst.pool, inst.plateToken = nil, nil, nil, nil, nil
     inst.state, inst.lo, inst.hi, inst.shown, inst.anchorHidden = nil, nil, nil, nil, nil
     inst.bandIndex, inst.setId, inst.sound, inst.alpha, inst.stand = nil, nil, nil, nil, nil
     inst.trail, inst.leaving = nil, nil
+    setWhy(inst, nil)
     for _, s in pairs(inst.strips or {}) do
         if s then s:Hide() end
     end
@@ -1084,18 +1102,19 @@ local restage   -- below: every instance drawn again under the show-all rule as 
 
 function Container.RefreshVisibility()
     -- The combat edge ends (and the leave edge brings back) the unlocked show-all.
-    if unlockedNow() ~= unlockShow then return Container.RefreshLock() end
+    if unlockedNow() ~= unlockShow then return Container.RefreshLock(true) end
     for _, inst in pairs(pool.active) do revisit(inst) end
     for _, inst in pairs(platePool.active) do revisit(inst) end
 end
 
 --- The `locked` setting moved (settings/General.lua), or the combat edge crossed it: every container
---- shows while unlocked out of combat, and goes back to its own rules otherwise.
-function Container.RefreshLock()
+--- shows while unlocked out of combat, and goes back to its own rules otherwise. `edge` true: a fight
+--- did it, which the log is told; a press of the lock has its own [Set] line.
+function Container.RefreshLock(edge)
     local on = unlockedNow()
     if on == unlockShow then return end
     unlockShow = on
-    NS.Debug("Containers", on and "unlocked: every container shows" or "show-all ended: own rules")
+    if edge then NS.Debug("Containers", on and "unlocked: every container shows" or "show-all ended: own rules") end
     -- A cursor or own-plate container waits at its screen point while unlocked (modules/Anchors.lua).
     for _, inst in pairs(pool.active) do NS.Anchors.Refresh(inst) end
     restage()
@@ -1212,6 +1231,7 @@ local function onSteady(unit)
     local now
     for inst in pairs(set) do
         inst:PollSpells()
+        if NS.State.debug then NS.Trace.Steady(inst, showsAll()) end
         local snd = inst.shown and not inst.stand and inst.container and inst.container.sounds
         if snd and snd.enabled then
             now = now or GetTime()

@@ -80,7 +80,7 @@ Total.
 - database: test_template_fill_missing_keys — a stored container gains what a later build added
 - database: the load pass repairs a container whose band set ids name no stored set
 - database: test_first_run_seeds_presets — a fresh profile gets the creating class's own set alone
-- database: a Devourer's seed is its caster default alone
+- database: a Devourer's seed is its spec's set alone
 - database: the load pass normalizes a stored band set and repairs its counter and order
 - database: the active profile was prepared at load
 - database: step 1 writes border opacity 100% and the plain dot onto every stored container, in every profile
@@ -144,7 +144,7 @@ Total.
 - bandsets: CopyFrom refuses copying into itself, an unknown target, source or preset, and announces nothing
 - bandsets: a Snapshot taken before RestorePreset or CopyFrom undoes it whole, origin included
 
-### test_bandset_choice.lua (28)
+### test_bandset_choice.lua (29)
 
 - bandset choice: two characters sharing one profile keep separate selections
 - bandset choice: a new character with no pick gets its own class preset
@@ -155,7 +155,7 @@ Total.
 - bandset choice: with no character store the profile fields are read and written as before (spec C8)
 - bandset choice: the AceDB profile events reach every character's picks
 - bandset choice: the load pass drops a pick on a deleted container
-- bandset choice: a respec never moves the assignment (R4-RM-01)
+- bandset choice: a shipped set follows the spec, and an edited or chosen one stays (RangeMaster#25)
 - bandset choice: Copy settings without the band-set sections leaves the picks alone
 - bandset choice: other characters' picks are counted for the Used by line
 - bandset assignment: written at a character's first load on a profile, and shown as its default
@@ -170,8 +170,9 @@ Total.
 - bandset assignment: a Devourer whose spec is not readable yet is assigned at the first event that reads it
 - bandset assignment: the schema is v6, and no character store means no assignment (spec C8)
 - bandset seeding: a new profile holds its creator's set alone, and grows as characters arrive
-- bandset seeding: a Devourer's new profile, seeded before the spec reads, holds Caster 40 alone
+- bandset seeding: a Devourer's new profile, seeded before the spec reads, holds its own set alone
 - bandset seeding: a Devourer leaves a Demon Hunter set alone once it is edited or someone uses it
+- bandset choice: the Caster 40 a Devourer was given before #25 becomes Devourer; a deleted preset stays gone
 - bandset seeding: a container preset adds no set; only the class's set is ever made for you
 - bandset seeding: an existing profile keeps every set it has (owner: new profiles only)
 
@@ -242,7 +243,7 @@ Total.
 - number: a known state with no far bound and no near bound reads unknown, not 0
 - number: every format writes the bracket trimmed to the drawn band's span (the owner, 2026-11-24)
 
-### test_container_render.lua (45)
+### test_container_render.lua (46)
 
 - render: an enabled container gets one pooled instance, watching its unit, drawn at once
 - render: Release returns the frame to the pool cleanly, and the next Acquire reuses it
@@ -287,6 +288,7 @@ Total.
 - render: a LibSharedMedia border draws on a backdrop of its own, band-colored, its tiling tracked
 - render: a stored container draws at login, whatever the skin settings are
 - render: a container with no stored chip list draws the logged-in character's class chips
+- render: test_chip_spacing — the chips stand `spells.spacing` px apart, 2 by default, and the row's width follows
 - render: test_unknown_chip_spell — a listed spell this client cannot name draws the question mark and reads as unknown
 - render: test_hud_icons_cropped — the spell chips and the indicator's icon shape crop 0.08 a side, the shapes draw whole
 
@@ -379,7 +381,7 @@ Total.
 - picker: Escape cancels
 - frame picker: test_picker_label_skin — the label draws in the skin's accent and the skin's body face
 
-### test_anchors_nameplate.lua (33)
+### test_anchors_nameplate.lua (32)
 
 - plates: test_nameplate_own_plate_follows_target_change — the target container moves to the new target's plate
 - plates: test_expert_plates_out_of_combat — Expert's plate containers show out of combat
@@ -393,7 +395,6 @@ Total.
 - plates: test_nameplate_recycle — REMOVED releases the plate's instance, and the stale token errs nowhere
 - plates: a plate not populated at ADDED is picked up by the next frame's re-check
 - plates: test_forbidden_plate_skipped — a forbidden plate gets no instance and no anchor
-- plates: ForEachHostile walks the hostile plates, and every plate with includeFriendly
 - plates: deleting the nameplates container releases every plate instance
 - plates: the stand-down releases every plate instance and leaves no re-check armed; the stand-up rescans
 - plates: test_except_target_skips_the_target_plate — no instance on the target's plate, one on every other
@@ -448,7 +449,7 @@ Total.
 - visibility: writing General visibility or Master opacity re-evaluates every container
 - visibility: Master scale multiplies each container's own scale on the next apply
 
-### test_sounds.lua (13)
+### test_sounds.lua (15)
 
 - sounds: test_settle_200ms — a band's sound waits out the settle, then plays once
 - sounds: a band left inside the settle never plays, and coming back to the settled one is quiet
@@ -461,6 +462,8 @@ Total.
 - sounds: a key LibSharedMedia does not know plays nothing, and a raising client is contained
 - sounds: through the render path, a band change plays after the next steady read
 - sounds: a hidden container plays nothing
+- sounds: test_delay_and_interval — the container's own Sound delay and Sound interval time its sounds
+- sounds: the Sound delay and Sound interval rows, in range, and backfilled into a stored container
 - sounds: the out-of-range key the Expert preset uses is built in
 - sounds: an unlocked placeholder's steady reads touch no band sound state
 
@@ -544,6 +547,16 @@ Total.
 - rules: a min-range anchor's false inside its min is not OOR (a 5-8 bracket, no gap band)
 - rules: every spell out of range beats a yard band's yards (owner, 2026-11-19: Evoker healer NEAR)
 
+### test_spec_reach.lua (7)
+
+- spec reach: the data was made for the spells shipped now
+- spec reach: every Retail spec reads out of range right where its main spell stops
+- spec reach: a talent that lengthens another spell never moves a spec's edge
+- spec reach: no spec's set has a band named for a spell the spec cannot have
+- spec reach: a spec with none of its own spells learned asks its class's list
+- spec reach: test_sim_ends_where_the_spec_does — a sweep reads each Retail spec out of range where live play does
+- spec reach: test_modes_follow_a_spec_change — a spec change redraws Test mode and a held sweep on the new spec's set
+
 ### test_ticker.lua (13)
 
 - ticker: test_rate_idle_10hz — out of combat one ticker runs at 10 Hz and re-arms
@@ -610,6 +623,63 @@ Total.
 - /rm debug on writes an [Init] summary naming our version, schema and profile
 - the console checkbox label the library renders is prose, not its own STRINGS key
 
+### test_debug_displays.lua (8)
+
+- debug: a display's band is one line per change of band, and none for a move inside it
+- debug: a band with no range says why: a raise, no answer, a secret
+- debug: a spell band names the spell that answered, and beyond the one that refused
+- debug: 100 steady reads write nothing, and a flap writes one line and then the last band
+- debug: a display hides and shows with the rule that did it, once per change
+- debug: no line for a plate's display, a preview or the unlocked placeholder
+- debug: turning logging on, and Clear, say each display's band again
+- debug: with logging off the trace is never entered, and no timer outlives a stand-down
+
+### test_debug_login.lua (8)
+
+- debug login: an upgrade says one line, after [Init], however many steps it took
+- debug login: a step that raises names its error, and a current store says nothing
+- debug login: a new character's band set and first displays wait for logging, once
+- debug login: no spec yet is said once, and the assignment once it comes
+- debug login: the spells asked are said once logging starts, and again only when they change
+- debug login: a spell change while the addon is off is owed, and says so once
+- debug login: a band set that stays through a spec change says why, once per change
+- debug login: a spec change that moves the band set says one line
+
+### test_debug_acts.lua (8)
+
+- debug acts: every band set writer says one line, done or refused
+- debug acts: deleting a set names how many displays moved, and the last set is refused
+- debug acts: a color dragged through its picker is one line, the color it ended on
+- debug acts: a preset, its undo, the first preview and a kept one are one line each
+- debug acts: a display made, moved or deleted by hand keeps its line, Reset position has one
+- debug acts: a deleted profile is one line
+- debug acts: an edit of the spell chips list on the page is one line, with the list it left
+- debug acts: with logging off an edit of the spell chips list writes nothing and builds no line
+
+### test_debug_anchors.lua (5)
+
+- debug anchors: a display on its unit's plate says no plate, on it, and refused, each once
+- debug anchors: a container on every plate says its first refusal alone, and nothing for plates in and out
+- debug anchors: the drag strip's close mark writes the switch it made
+- debug anchors: work a fight held says that it ran, and a fight that held nothing says nothing
+- debug anchors: with logging off no key is joined and no frame name is looked up for a line
+
+### test_debug_cost.lua (3)
+
+- debug cost: no debug call works for its arguments before the check that logging is on
+- debug cost: the scan is falsifiable
+- debug cost: a drawing that changes asks the modes nothing for its line while logging is off
+
+### test_debug_refusals.lua (7)
+
+- debug refusals: each refused verb writes one line, and an accepted one none
+- debug refusals: the first-run picker held by a fight says so once
+- debug refusals: the skin picker says held, queued and shown, once each
+- debug refusals: an error caught behind a band set control is in the log, once per error
+- debug refusals: a sound that cannot be heard says why once, however often its band is entered
+- debug refusals: a mode is one line on and one off, and the lock is said by its own write
+- debug refusals: what a settings page or a band set dialog turns down is in the log, once each
+
 ### test_slash.lua (19)
 
 - NS.Print survives AceConsole's embed and stays the [RM]-prefixed printer
@@ -642,7 +712,7 @@ Total.
 - a refused `update` publishes nothing on the bus
 - /rm profile <name> switches while the addon is disabled
 
-### test_perf.lua (19)
+### test_perf.lua (20)
 
 - debug: the flag still flips and acks with LibKa0s absent
 - debug: /rm debug names the missing library instead of erroring
@@ -662,6 +732,7 @@ Total.
 - perf: every declared bucket is reached by a real bracket
 - perf: suspend unregisters the lifecycle events, and resume restores them
 - perf: the suspended state is session-only, never persisted
+- perf: the performance panel's title is the bare name (standalone-windows, Title text)
 - perf: the slash verb dispatches into the lib
 
 ### test_bus.lua (8)
@@ -720,7 +791,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_modes.lua (34)
+### test_modes.lua (36)
 
 - modes: each writer sets its mode, announces once on a change, and a repeat is silent
 - modes: test_refuse_in_combat — a start is refused in combat with one gray line, and nothing changes
@@ -741,6 +812,7 @@ Total.
 - modes: test_preview_chip_matches_live — Test mode and the sweep draw a question-mark chip and a spell the character does not know in the unknown color, a known spell lit
 - modes: test_test_mode_draws_the_class_list — Test mode draws the logged-in class's stored list, re-styles on an editor write, and a full list draws 12 chips in one row
 - modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through every band, with sounds
+- modes: test_sim_paces_sounds — a sweep plays the band sounds its pace leaves room for, by the container's own delay and interval
 - modes: test_sim_shows_unknown — the sweep's last step draws the set's unknown label and color, and every chip reads no answer
 - modes: the sweep's run plays on its own timers, and Sim mode off stops it
 - modes: Test mode is refused while a sim runs
@@ -754,11 +826,14 @@ Total.
 - modes: Sim mode answers band rules from its distance and the anchors' reported ranges
 - modes: Sim reads a melee anchor reported at 0 yd as melee reach, and walks through the dead zone (review D6)
 - modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band after a melee rule (the Forever Hunter's DEAD, the Warrior's CLOSE)
+- modes: test_sim_draws_every_shipped_band — the sweep draws every band of every shipped band set, by rule and by yards
 - modes: Test mode draws its placeholder band on a set of band rules
 - modes: test_no_real_name — Test mode, an unlock and a whole Sim sweep never draw the player's name
 
-### test_sim_start_panel.lua (7)
+### test_sim_start_panel.lua (9)
 
+- sim: the step delay is General > Simulator's, 1 second by default, and reaches the next step
+- sim panel: its title is the bare name and the mode word (standalone-windows, Title text)
 - sim start panel: a bare /rm sim shows the step panel, pinned
 - sim start panel: /rm sim on shows the step panel, pinned
 - sim start panel: a typed /rm sim start sweep shows the step panel, pinned
@@ -799,10 +874,10 @@ Total.
 - the General page registered a real Blizzard subcategory at build time
 - first OnShow builds the General Defaults button, with the collection's reset tooltip
 - the General page's Defaults tooltip says what the page reset restores and keeps (options-ui-§12, §13)
-- the General page draws Master controls first, then Window, Presets, and the Skin tab last
+- the General page draws Master controls first, then Simulator, Window, Presets, and the Skin tab last
 - the General page is covered in combat on the sidebar path, and the window stays open (options-ui-§2)
 
-### test_settings_containers.lua (49)
+### test_settings_containers.lua (27)
 
 - settings: surface parity — every Containers and Band sets row answers /rm get and /rm set, through its registry's writer
 - settings: surface parity — every Containers row is drawn on its rail entry's tab
@@ -823,13 +898,24 @@ Total.
 - settings: test_element_tick — the tick turns an element on at the end of the drawn ones, the cross off at the head of the rest
 - settings: the element order list leaves its slot before the next render clears it, and is bound again, not rebuilt (options-ui-§18, LibKa0s#161)
 - settings: test_position_rows — each attach mode reads as AuraMaster's: its anchor point, this container's, then X and Y
+- settings: test_element_order_dot — the element order list calls the indicator Dot
+- settings: test_plate_part_and_level_rows — Attach to part opens On the nameplate wherever it shows; Frame level sits under Attach to in every mode
+- settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
+- settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
+- settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
+- settings: test_layout_tab_order — Arrangement, then Size and opacity, then the element order; Width and Height only for Fixed size
+- settings: the Layout tab has no flush note (the element order's note over its drag list)
+- settings: the General tab has no flush note (the Sounds note over the acts)
+
+### test_settings_containers_display.lua (23)
+
 - settings: Display > Frame > Border ends with Border opacity, a percent slider after the color pair
 - settings: test_display_tabs — Display carries Layout, Frame, Number, Text, Dot and Spell chips; the rail has no Indicator
 - settings: test_label_tab — the Text tab's Caption block, in order: show, text, position, align, gap, the Caption font block
 - settings: test_label_tab_rows — the Caption rows' controls, Align's shownWhen and the /rm set round trip
-- settings: test_element_order_dot — the element order list calls the indicator Dot
 - settings: test_dot_style_row — the Style row is a dropdown in the schema, reached by /rm set, hidden for Bar and Spell icon
 - settings: test_dot_style_tiles — the Dot tab draws a tile per style in the stored shape, and a click writes the style
+- settings: the style tiles gray in place while Show dot is off, and a click then writes nothing
 - settings: test_dot_style_tiles_off — for Bar and Spell icon the Style subsection is not drawn
 - settings: test_dot_style_tiles_scope — stock while Ignore settings panel is on, the skin's with it cleared, live
 - settings: the style tiles are handed back before the next render clears the scroll
@@ -837,22 +923,27 @@ Total.
 - settings: test_dot_style_tiles_refresh — a Shape or color write repaints the tiles in place, a move to or from Bar redraws the tab
 - settings: test_dot_style_tiles_onrelease — a release the page does not see still takes the tiles off their slot
 - settings: test_dot_shape_row — the Shape row offers the seven shapes, Bar and Spell icon, and /rm set takes the new ones
-- settings: test_plate_part_and_level_rows — Attach to part opens On the nameplate wherever it shows; Frame level sits under Attach to in every mode
-- settings: test_frame_name_row — Frame name is drawn only on the unit frame, with a custom frame chosen
-- settings: test_element_tick_tip — the tick's tooltip is owned by the tick, one line in gtip.value, placed
-- settings: test_element_tick_tip_owner — leaving the tick leaves another frame's tooltip up
-- settings: test_layout_tab_order — Arrangement, then Size and opacity, then the element order; Width and Height only for Fixed size
 - settings: test_number_text_tab_order — Show number leads, Reading holds the join; Uppercase closes the band label's Font run
 - settings: test_display_order_unique — no two rows of a Display tab share an order (S-3)
 - settings: test_dot_tab_order — Show dot leads, then Shape and size, Style, Color
-- settings: the Layout tab has no flush note (the element order's note over its drag list)
-- settings: the General tab has no flush note (the Sounds note over the acts)
 - settings: test_spell_list_editor — the Spell chips tab lists the class's seeds, and a drag stores the class's own list through the writer
 - settings: test_spell_list_pool — the spell list is LibKa0s-Widgets' ReorderPool, bound again on a repaint, never rebuilt (LibKa0s#161)
 - settings: test_spell_list_remove_add_defaults — remove, add by ID, and Use class defaults return to the seeds
 - settings: test_spell_chips_tab_names_the_sweep — the Spell chips tab draws a note naming /rm sim, above the Spell list
 - settings: test_spell_list_unknown_row — a stored spell this client cannot name is listed as unknown, with its ID
 - settings: test_spell_list_paths_get_set — /rm get|set container.elements.spells.list reads the chips and stores the class's list
+
+### test_settings_words.lua (9)
+
+- settings words: every drawn Containers and Band sets row says its default once
+- settings words: the tails follow the default, and a blank default is said in words
+- settings words: Hide with no unit shows for a single unit only
+- settings words: Sound channel, delay and interval gray while Play band sounds is off
+- settings words: each Display element's rows gray while its own switch is off, swatches aside
+- settings words: Font shadow keeps its own gray under Use the skin's shadow
+- settings words: Number and text on one line grays until both elements are on
+- settings words: Band tint opacity shows only while the background's Color from is Band color
+- settings words: the Display rows' defaults and tails read in the standard's order
 
 ### test_settings_bandsets.lua (31)
 
@@ -872,7 +963,7 @@ Total.
 - bandsets: removing a band selects its neighbor, and Add band selects the new band
 - bandsets: an edge change keeps the selected band, and a band the set lost is clamped
 - bandsets: switching band set resets the band selection to band 1
-- bandsets: the header holds the picker and New, Duplicate, Copy bands from and Delete; General has none
+- bandsets: the header holds the picker and New, Duplicate and Delete band set and Copy bands from; General has none
 - bandsets: the header is O.PageHeader's own Flow group, shown, and released one render late
 - bandsets: the header's acts reach Duplicate, Delete and the dialogs' call sites
 - bandsets: the picker lists your sets, then the class presets, then the general ones, under group rows
@@ -905,12 +996,13 @@ Total.
 - bandset dialogs: /rm bands lists undo in its help line
 - bandset dialogs: Add band and Remove band share one row; Remove leaves the band's controls
 
-### test_settings_presets.lua (22)
+### test_settings_presets.lua (24)
 
 - presets: test_preset_apply_confirms — Apply asks first when there is something to replace, and Undo puts it back
 - presets: an empty profile applies at once, with nothing to confirm
 - presets: test_first_run_picker_once — the picker shows once per profile, marks it seen as it shows, and waits out combat
 - presets: the picker opens unlocked in test mode, a pick previews, and Not now restores
+- presets: the picker's title carries no brand (standalone-windows, Title text)
 - presets: the picker's Apply asks over the player's containers, keeps the pick and locks
 - presets: test_picker_lists_six — the picker's dropdown offers the six presets, each pick previewed with its blurb
 - presets: test_picker_previews_on_empty_profile — a picker over an empty profile puts Simple on screen as it opens
@@ -926,6 +1018,7 @@ Total.
 - presets: [TS-2] a picker opened over Test mode leaves it on at its close
 - presets: [TS-2] a picker opened over the skin picker's preview turns Test mode off at its close
 - presets: test_presets_tab_five — the Presets tab draws the five cards with Apply and the Undo button
+- presets: SETTINGS:move:general/presets — the tab draws six headings, the cards', and none over Undo
 - presets: the Presets tab has no flush note (each card's last item line over its Apply button)
 - presets: test_unlock_with_nothing_says_so — /rm unlock on an empty profile points at /rm preset; with containers it shows them
 - presets: the picker dropdown's selected row stands off its plain rows, under every skin walked
@@ -938,10 +1031,11 @@ Total.
 - refuse combat: Reset all settings' Yes in combat resets nothing
 - refuse combat: the Presets tab's Apply, accepted in combat, applies nothing; /rm preset keeps its rule
 
-### test_fade.lua (21)
+### test_fade.lua (22)
 
 - fade: the General page's Window tab carries the library's fade rows, on the profile at 0.2 s
-- fade: the Window tab is the strip's second, after Master controls and before the host tabs
+- fade: the Window tab is the strip's third, after Master controls and Simulator and before the host tabs
+- window tab: SETTINGS:move:general/window — Fade windows and displays leads, then the durations, then the scale
 - fade: the addon registers its profile with the fader, read at every show and hide
 - fade: /rm set general.fadeOut writes the profile, and holds it within the slider's 0 to 1 s
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
@@ -1094,7 +1188,7 @@ Total.
 - events: one unknown lifecycle name costs only itself, and is listed once
 - events: the registered set is exactly the one lifecycle list
 
-### test_disabled.lua (21)
+### test_disabled.lua (22)
 
 - disabled 1: the enabled addon registers something to stand down from
 - disabled 2: the hold follows the STORED path, read when the addon comes up
@@ -1106,6 +1200,7 @@ Total.
 - disabled 5: a preview mode cannot be started while disabled, so nothing can be shown
 - disabled 6: every baseline event, fired anyway, reaches its handler and writes, prints and shows nothing
 - disabled 6: the one-way hooks, fired while disabled, write, print and show nothing
+- disabled 6: the first-run job, run at its idle moment while disabled, writes, prints and shows nothing
 - disabled 7: every reserved verb answers, and only a feature verb refuses
 - disabled 7: a refused feature verb reaches no write seam
 - disabled 7: under the perf hold alone a feature verb answers the capture line, not the enable one
@@ -1118,7 +1213,7 @@ Total.
 - disabled 10: a disabled hold taken in combat and released after it stands up out of combat
 - disabled 10: a perf hold taken in combat and released after it stands up out of combat
 
-### test_diagnostics.lua (9)
+### test_diagnostics.lua (12)
 
 - diagnostics: the report carries every section's facts, and no section fails
 - diagnostics: stood down, the events section says so rather than listing nothing
@@ -1129,6 +1224,9 @@ Total.
 - diagnostics: an over-cap report ends in the truncated line, then the end marker
 - diagnostics: the chat line is ours to localize and names the line count
 - diagnostics: with the library absent both forms print the one absent line
+- diagnostics: the displays section says what each one shows and why, and reads no range for it
+- diagnostics: the band sets section names the class, the spec, each set's bands and the spells
+- diagnostics: stood down, the displays and band sets sections still answer
 
 ### test_open_timing.lua (5)
 
@@ -1237,47 +1335,56 @@ Total.
 | test_schema.lua | 36 |
 | test_database.lua | 32 |
 | test_bandsets.lua | 40 |
-| test_bandset_choice.lua | 28 |
+| test_bandset_choice.lua | 29 |
 | test_container_manager.lua | 20 |
 | test_presets.lua | 17 |
 | test_seed.lua | 12 |
 | test_number_format.lua | 6 |
-| test_container_render.lua | 45 |
+| test_container_render.lua | 46 |
 | test_container_art.lua | 2 |
 | test_container_caption.lua | 20 |
 | test_container_layout.lua | 1 |
 | test_anchors_screen.lua | 26 |
 | test_anchors_frame.lua | 25 |
-| test_anchors_nameplate.lua | 33 |
+| test_anchors_nameplate.lua | 32 |
 | test_anchors_cursor.lua | 7 |
 | test_anchors_mockplate.lua | 6 |
 | test_visibility.lua | 11 |
-| test_sounds.lua | 13 |
+| test_sounds.lua | 15 |
 | test_compat.lua | 14 |
 | test_range.lua | 60 |
+| test_spec_reach.lua | 7 |
 | test_ticker.lua | 13 |
 | test_envsetup.lua | 6 |
 | test_coresetup.lua | 8 |
 | test_mediasetup.lua | 10 |
 | test_debuglog.lua | 14 |
+| test_debug_displays.lua | 8 |
+| test_debug_login.lua | 8 |
+| test_debug_acts.lua | 8 |
+| test_debug_anchors.lua | 5 |
+| test_debug_cost.lua | 3 |
+| test_debug_refusals.lua | 7 |
 | test_slash.lua | 19 |
 | test_slashgate.lua | 7 |
-| test_perf.lua | 19 |
+| test_perf.lua | 20 |
 | test_bus.lua | 8 |
 | test_layers.lua | 5 |
 | test_launcher.lua | 30 |
 | test_launcher_skin_entry.lua | 1 |
-| test_modes.lua | 34 |
-| test_sim_start_panel.lua | 7 |
+| test_modes.lua | 36 |
+| test_sim_start_panel.lua | 9 |
 | test_sample_names.lua | 2 |
 | test_optionssetup.lua | 16 |
 | test_realpages.lua | 8 |
-| test_settings_containers.lua | 49 |
+| test_settings_containers.lua | 27 |
+| test_settings_containers_display.lua | 23 |
+| test_settings_words.lua | 9 |
 | test_settings_bandsets.lua | 31 |
 | test_settings_bandset_dialogs.lua | 14 |
-| test_settings_presets.lua | 22 |
+| test_settings_presets.lua | 24 |
 | test_settings_refuse_combat.lua | 5 |
-| test_fade.lua | 21 |
+| test_fade.lua | 22 |
 | test_skinsetup.lua | 12 |
 | test_skin_picker.lua | 18 |
 | test_skin_picker_preview.lua | 9 |
@@ -1290,8 +1397,8 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_lintconfig.lua | 4 |
 | test_events.lua | 3 |
-| test_disabled.lua | 21 |
-| test_diagnostics.lua | 9 |
+| test_disabled.lua | 22 |
+| test_diagnostics.lua | 12 |
 | test_open_timing.lua | 5 |
 | test_diagnostics_contract.lua | 8 |
 | test_eol.lua | 2 |
@@ -1303,4 +1410,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1013** |
+| **Total** | **1084** |

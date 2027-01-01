@@ -746,6 +746,52 @@ test("modes: test_sim_sweeps_bands — Sim mode walks 0 to 50 to 0 yd through ev
   off()
 end)
 
+test("modes: test_sim_paces_sounds — a sweep plays the band sounds its pace leaves room for, by the container's own delay and interval", function()
+  -- red under: a sweep that stops reading the step delay, or band sounds timed by anything but the
+  -- container's own Sound delay and Sound interval (test-sim re-look 2026-12-31, TS-1).
+  off()
+  --- Sounds heard over one sweep of the five Melee / Ranged bands (eight crossings) at `pace` seconds a
+  --- step, the ticker reading every 0.1 s between steps as it does live.
+  local function heardAt(pace, delay, interval)
+    local played = 0
+    withEnv(function()
+      local savedPlay, savedNow = M.PlaySoundFile, M.__now
+      M.PlaySoundFile = function() played = played + 1 return true end
+      local ok, err = pcall(function()
+        local setId = NS.BandSets.Create("Paced", "melee_ranged")
+        for i = 1, 5 do NS.BandSets.SetBandSound(setId, i, NS.Presets.OOR_SOUND) end
+        H.container("target", { bandSet = setId, sounds = { enabled = true, delay = delay, interval = interval } })
+        NS.SetByPath("general.simStepDelay", pace)
+        M.__now = 50
+        assertTrue(NS.SetSimMode(true, "test"))
+        local session = NS.Sim.Session()
+        local reads = math.floor(NS.Sim.StepDelay() * 10 + 0.5)
+        for step = 1, 60 do
+          if not session:IsActive() then break end
+          for tick = 1, reads do
+            M.__now = 50 + ((step - 1) * reads + tick) / 10
+            NS.Ticker.Refresh()
+          end
+          session:Step()
+        end
+        assertFalse(session:IsActive(), "the sweep ran to its end")
+      end)
+      M.PlaySoundFile, M.__now = savedPlay, savedNow
+      NS.db.profile.general.simStepDelay = 1
+      if not ok then error(err, 0) end
+    end)
+    off()
+    return played
+  end
+  assertEqual(heardAt(2, 0.2, 1), 8, "a slow sweep plays every crossing")
+  assertEqual(heardAt(0.2, 0, 0), 8, "so does the fastest, on a container with no delay and no interval")
+  local fast = heardAt(0.2, 0.2, 1)
+  assertTrue(fast > 0 and fast < 8, "the fastest sweep skips what comes inside the interval: " .. fast)
+  local late = heardAt(1, 2, 1)
+  assertTrue(late > 0 and late < 8, "a delay longer than the step skips a band one step wide: " .. late)
+  assertEqual(heardAt(5, 2, 1), 8, "and a slower pace brings them all back")
+end)
+
 test("modes: test_sim_shows_unknown — the sweep's last step draws the set's unknown label and color, and every chip reads no answer", function()
   -- red under: a sweep with no unknown step (the fake range always answers known, so the gray ? and
   -- a chip's no-answer look are reachable only live).
@@ -1079,6 +1125,61 @@ test("modes: test_sim_draws_the_dead_zone — the shipped sweep draws a 5-8 band
     end)
   end)
   off()
+end)
+
+--- The reach each of `set`'s band rules asks for, as its anchor would report it: a tier its number, melee
+--- 5 yd, any other role its band's far edge; from 8 yd where the set has a dead zone.
+local function reachOf(set)
+  local gap, reach = false, {}
+  for _, b in ipairs(set.bands) do gap = gap or (b.rule and b.rule.type == "gap") end
+  for _, b in ipairs(set.bands) do
+    local role = b.rule and b.rule.role
+    if role then
+      reach[role] = { id = 1, minRange = role ~= "melee" and gap and 8 or 0,
+        maxRange = tonumber(role:match("^tier(%d+)$")) or (role == "melee" and 5) or b.to }
+    end
+  end
+  return reach
+end
+
+test("modes: test_sim_draws_every_shipped_band — the sweep draws every band of every shipped band set, by rule and by yards", function()
+  -- red under: a shipped band the sweep's steps jump (EXTRA_YD without 7 loses the 5-8 bands), so a
+  -- preset added or re-cut later owes the sweep a yard inside its bands.
+  off()
+  local realAnchor = NS.Range.Anchor
+  local keys, missed = {}, {}
+  for key, v in pairs(NS.BandSetPresets) do
+    if type(v) == "table" and v.bands then keys[#keys + 1] = key end
+  end
+  table.sort(keys)
+  local ok, err = pcall(withEnv, function()
+    for _, key in ipairs(keys) do
+      local setId = NS.BandSets.Create("Every band " .. key, key)
+      local set = NS.BandSets.Get(setId)
+      local id, inst = H.container("target", { bandSet = setId })
+      for _, how in ipairs({ "rule", "yards" }) do
+        local reach = how == "rule" and reachOf(set) or {}
+        NS.Range.Anchor = function(role) return reach[role] end
+        assertTrue(NS.SetSimMode(true, "test"))
+        local session, seen = NS.Sim.Session(), {}
+        for _ = 1, 60 do
+          seen[inst.bandIndex or "none"] = true
+          session:Step()
+          if not session:IsActive() then break end
+        end
+        for i, b in ipairs(set.bands) do
+          if not seen[i] then missed[#missed + 1] = ("%s by %s: %s"):format(key, how, b.label) end
+        end
+      end
+      NS.CM.Delete(id)
+      NS.CM.FlushPending()
+    end
+  end)
+  NS.Range.Anchor = realAnchor
+  off()
+  if not ok then error(err, 0) end
+  assertTrue(#keys >= #NS.BandSetPresets.CLASS_KEYS + 3, "this client's class sets and the general ones: " .. #keys)
+  assertEqual(table.concat(missed, "; "), "", "bands the sweep never draws")
 end)
 
 test("modes: Test mode draws its placeholder band on a set of band rules", function()

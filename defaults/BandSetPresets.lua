@@ -8,6 +8,8 @@ local _, NS = ...
 --   NS.BandSetPresets.ORDER          the generic keys, listed under Shipped presets · General
 --   NS.BandSetPresets.CLASS_KEYS     every class preset key this client has, in class order
 --   NS.BandSetPresets.BY_CLIENT      [classFile] = <CLASS>_BY_CLIENT (both clients' lists, for tests)
+--   NS.BandSetPresets.SPEC_KEYS      [classFile] = the class's spec preset keys on this client
+--   NS.BandSetPresets.CLASS_OF       [key] = classFile, for every class and spec preset of either client
 --   NS.BandSetPresets.DefaultFor(classFile, specID?) -> key   the class default the seed puts first
 --   NS.BandSetPresets.SpecDependent(classFile) -> boolean     its default needs the spec to be read
 --
@@ -228,8 +230,8 @@ local DRUID_BY_CLIENT = {
     }),
 }
 
--- Retail only: Felblade 232893 is 0-15, Throw Glaive and Torment 0-30. Devourer keeps its spec
--- override (SPEC_DEFAULT).
+-- Retail only: Felblade 232893 is 0-15, Throw Glaive and Torment 0-30. Devourer has a set of its own
+-- (SPEC_PRESETS).
 local DEMONHUNTER_BY_CLIENT = {
     retail = preset(L["Demon Hunter"], {
         band(0, 5, L["MELEE"], GREEN, spell("melee")), band(5, 15, L["BLADE"], LIME, spell("tier15")),
@@ -257,14 +259,35 @@ local BY_CLIENT = {
 Presets.BY_CLIENT = BY_CLIENT
 Presets.HUNTER_BY_CLIENT = HUNTER_BY_CLIENT
 
+-- The specs whose bands are not their class's (RangeMaster#25), Retail only: WoW Forever has no specs.
+-- Devourer's Consume 473662 and Reap 1226019 are 0-25 (it read Caster 40 until #25; the owner,
+-- 2026-11-19: a 25 yd Intellect spec). Outlaw has no Shadowstep for a STEP band, and its Pistol Shot
+-- 185763 is 0-20 (30 with Precision Shot: the band follows the spell). Balance and Restoration have no
+-- Skull Bash for a BASH band. A spec whose bands fit but whose class spells do not (Holy Paladin,
+-- Survival, Augmentation) has a spell list of its own instead (defaults/SpellSeeds.lua `specs`).
+local SPEC_PRESETS = {
+    { key = "outlaw", class = "ROGUE", specs = { 260 }, set = preset(L["Outlaw"], {
+        band(0, 5, L["MELEE"], GREEN, spell("melee")), band(5, 20, L["RANGE"], YELLOW, spell("ranged")),
+        band(20, nil, L["OOR"], RED, beyond()),
+    }) },
+    { key = "casterdruid", class = "DRUID", specs = { 102, 105 }, set = preset(L["Caster Druid"], {
+        band(0, 5, L["MELEE"], GREEN, spell("melee")), band(5, 40, L["RANGE"], YELLOW, spell("ranged")),
+        band(40, nil, L["OOR"], RED, beyond()),
+    }) },
+    { key = "devourer", class = "DEMONHUNTER", specs = { 1480 }, set = preset(L["Devourer"], {
+        band(0, 8, L["CLOSE"], ORANGE), band(8, 25, L["CAST"], GREEN, spell("ranged")),
+        band(25, nil, L["OOR"], RED, beyond()),
+    }) },
+}
+
 -- The client's own list of each class, picked once. Any client but Forever reads Retail's.
 local CLIENT = NS.Compat.ClientKey() == "forever" and "forever" or "retail"
 local CLASS_DEFAULT = {}
-Presets.CLASS_KEYS = {}
+Presets.CLASS_KEYS, Presets.SPEC_KEYS, Presets.CLASS_OF = {}, {}, {}
 for _, classFile in ipairs(CLASS_ORDER) do
-    local own = BY_CLIENT[classFile][CLIENT]
+    local own, key = BY_CLIENT[classFile][CLIENT], classFile:lower()
+    Presets.CLASS_OF[key] = classFile
     if own then
-        local key = classFile:lower()
         Presets[key] = own
         CLASS_DEFAULT[classFile] = key
         Presets.CLASS_KEYS[#Presets.CLASS_KEYS + 1] = key
@@ -275,10 +298,19 @@ end
 --- The first-run seed no longer adds them (R4-RM-02: a new profile holds its creator's set alone).
 Presets.ORDER = { "melee_ranged", "caster40", "healer", "hunter" }
 
--- A spec that plays unlike its class: Devourer, the Demon Hunter's 25 yd Intellect spec (the owner,
--- 2026-11-19), reads as a caster.
-local SPEC_DEFAULT = { [1480] = "caster40" }
--- The classes one of those specs belongs to.
+-- The spec presets, on the client that has specs: [specID] = key.
+local SPEC_DEFAULT = {}
+for _, p in ipairs(SPEC_PRESETS) do
+    Presets.CLASS_OF[p.key] = p.class
+    if CLIENT == "retail" then
+        Presets[p.key] = p.set
+        local keys = Presets.SPEC_KEYS[p.class] or {}
+        Presets.SPEC_KEYS[p.class], keys[#keys + 1] = keys, p.key
+        for _, specID in ipairs(p.specs) do SPEC_DEFAULT[specID] = p.key end
+    end
+end
+-- The class whose first set waits for its spec: a Devourer is a caster in a melee class. Any other
+-- spec's set follows once the spec reads (modules/BandSetChoice.lua, RangeMaster#25).
 local SPEC_CLASS = { DEMONHUNTER = true }
 
 --- The preset key the first-run seed makes the default for `classFile` (and `specID`, when known):
@@ -289,8 +321,8 @@ function Presets.DefaultFor(classFile, specID)
     return SPEC_DEFAULT[specID or 0] or CLASS_DEFAULT[classFile] or "melee_ranged"
 end
 
---- Whether `classFile`'s default can depend on its spec on this client (a class with a spec override
---- and a preset of its own here): until the spec is read, its default is not known yet
+--- Whether `classFile`'s first set waits for its spec on this client (SPEC_CLASS, with a preset of its
+--- own here): until the spec is read, its default is not known yet
 --- (modules/BandSetChoice.lua defers the character's assignment; R4-RM-01).
 --- @return boolean
 function Presets.SpecDependent(classFile)

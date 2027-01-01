@@ -31,6 +31,10 @@ C.LOGO_ICON_PATH = "Interface\\AddOns\\RangeMaster\\media\\logos\\rangemaster.lo
 -- title. Not the TOC's `## Title` and not the folder name.
 C.BRAND = "Ka0s Range Master"
 
+-- The bare name, for every window title this addon owns or hands the library (standalone-windows,
+-- Title text): the debug console, the performance panel and the sim panel.
+C.BRAND_SHORT = "Range Master"
+
 -- The minimap button's visibility, as the path a player types (launcher-§3). The row reads SHOWN; the
 -- storage is LibDBIcon's own `global.minimap.hide`, inverted once at the read/write seam in
 -- core/Data.lua, so no `shown` key is ever stored (anti-pattern #81). GLOBAL, because a minimap button

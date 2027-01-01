@@ -1,8 +1,8 @@
 local addonName, NS = ...
--- settings/Containers_SpellChips.lua — the Display entry's Spell chips tab, below its three rows: the
+-- settings/Containers_SpellChips.lua — the Display entry's Spell chips tab, below its four rows: the
 -- list editor for which spells the selected container's chips show (RangeMaster#14).
 --
---     Spell chips  [Show spell chips] [Style] / [Size (px)]
+--     Spell chips  [Show spell chips] [Style] / [Size (px)] [Spacing (px)]
 --                  a note naming /rm sim, the one preview that draws a chip out of range or
 --                  lit then dimmed (test-sim re-look 2026-12-14, TS-4)
 --                  -- Spell list --  a note naming whose list it is, then a drag list, one row per
@@ -80,6 +80,26 @@ local function writeList(list)
     return CM.SetField(id, "elements.spells.list." .. class, list)
 end
 
+--- Store an edit made on the page, and say it in the log: these writes have no `[Set]` line, which is
+--- the settings seam's (debug-logging-§10). Answers whether it was stored.
+local function storeEdit(list)
+    if not writeList(list) then return false end
+    if NS.State.debug then
+        local _, id = NS.SelectedContainer()
+        local class = classKey()
+        local shown = #list > 0 and table.concat(list, ", ") or "class defaults"
+        NS.Debug("Containers", "%s spell chips (%s) = %s", id, class, shown)
+    end
+    return true
+end
+
+--- Say in the log that the page did not add spell `spell`, and why.
+local function refuseChip(spell, why)
+    local _, id = NS.SelectedContainer()
+    NS.Debug("Containers", "%s spell chips: %s refused: %s", id, spell, why)
+    return false
+end
+
 --- Copy the list the chips show (the stored one, else the seeds), hand it to `fn`, and store it
 --- unless `fn` answers false; then redraw the page.
 local function editList(fn)
@@ -88,7 +108,7 @@ local function editList(fn)
     local list = {}
     for i, id in ipairs(CM.SpellChips(c)) do list[i] = id end
     if fn(list) == false then return end
-    if writeList(list) then NS.RequestPanelRefresh() end
+    if storeEdit(list) then NS.RequestPanelRefresh() end
 end
 
 --- Move the spell at `from` to `to`: the drag list's drop.
@@ -113,12 +133,12 @@ local function addChip(id)
         for _, have in ipairs(list) do
             if have == id then
                 NS.Printf(L["Spell %d is already in the list."], id)
-                return false
+                return refuseChip(id, "already listed")
             end
         end
         if #list >= CM.MAX_SPELL_CHIPS then
             NS.Printf(L["The list holds at most %d spells: remove one first."], CM.MAX_SPELL_CHIPS)
-            return false
+            return refuseChip(id, "the list is full")
         end
         list[#list + 1] = id
     end)
@@ -126,7 +146,7 @@ end
 
 --- Back to the class's seeds: the empty list, which the writer stores as none.
 local function useDefaults()
-    if writeList({}) then NS.RequestPanelRefresh() end
+    if storeEdit({}) then NS.RequestPanelRefresh() end
 end
 
 --- The spells the add box searches by name: every class's seeds for this client, then the list shown.

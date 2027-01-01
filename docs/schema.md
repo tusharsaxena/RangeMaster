@@ -32,6 +32,7 @@ Two globals, both declared in `RangeMaster.toc` and `.luacheckrc`:
 | `general.fadeIn` | `0.2` | Fade-in duration (s) | 0–1 in 0.05 steps; 0 is no fade |
 | `general.fadeOut` | `0.2` | Fade-out duration (s) | 0–1 in 0.05 steps; 0 is no fade |
 | `general.toolScale` | `1` | Tool window scale | 0.5–2 in 0.05 steps (LibKa0s#167, v1.148.0); the size of the library's own windows, resized at once when it changes |
+| `general.simStepDelay` | `1` | Simulation step delay (seconds) | 0.2–5 in 0.1 steps (General > Simulator); read at each step of a sweep (`NS.Sim.StepDelay`) |
 
 ## The registries (`db.profile`, not AceDB defaults)
 
@@ -41,7 +42,7 @@ addresses them, and an AceDB default with no row is a setting nobody can reach (
 
 | Key | Fresh profile | Writer | Notes |
 |---|---|---|---|
-| `bandSets` | one set: the creating character's class (or spec) preset (R4-RM-02), Melee / Ranged for an unreadable class or one this client has no preset for, Caster 40 for a Devourer (spec 1480). Other sets join as characters are assigned or pick them (The character store, below); a profile seeded before R4-RM-02 keeps the five the older seed gave | `modules/BandSets.lua` | `[id] = NS.BANDSET_TEMPLATE` shape: `name`, `matchBy` (`"max"`/`"min"`), `unknown = { label = "?", color }`, `bands = { { from, to, label, frameColor, textColor, indicatorColor, sound, rule }, ... }` (`rule`: below), and `origin` (schema v4: below) |
+| `bandSets` | one set: the creating character's class (or spec) preset (R4-RM-02), Melee / Ranged for an unreadable class or one this client has no preset for, or the spec's own for Devourer, Outlaw, and Balance and Restoration Druid (RangeMaster#25). Other sets join as characters are assigned or pick them (The character store, below); a profile seeded before R4-RM-02 keeps the five the older seed gave | `modules/BandSets.lua` | `[id] = NS.BANDSET_TEMPLATE` shape: `name`, `matchBy` (`"max"`/`"min"`), `unknown = { label = "?", color }`, `bands = { { from, to, label, frameColor, textColor, indicatorColor, sound, rule }, ... }` (`rule`: below), and `origin` (schema v4: below) |
 | `bandSetOrder` | `{ 1 }` | `modules/BandSets.lua` | the first id is the **default set**; the seed puts the class default (or the spec's override) first |
 | `nextBandSetId` | `2` | `modules/BandSets.lua` | the id counter, bumped past the highest stored id on load |
 | `containers` | the Simple preset's four (target, focus, pet, mouseover), seeded once (below) | `modules/ContainerManager.lua` (`NS.CM`) | `[id] = NS.CONTAINER_TEMPLATE` shape (design spec 5.2) |
@@ -114,7 +115,15 @@ lowercase class token. The bands sit at the class's range tiers in that client's
 | `demonhunter` | 0-5 MELEE [melee], 5-15 BLADE [tier15], 15-30 RANGE [ranged], 30+ OOR [beyond] | (none) |
 | `evoker` | 0-8 CLOSE, 8-25 CAST [ranged], 25+ OOR [beyond] | (none) |
 
-Class defaults (`NS.BandSetPresets.DefaultFor(classFile, specID)`, the spec from `NS.Compat.PlayerSpecID`): a spec that plays unlike its class comes first, so Devourer (the Demon Hunter's 25 yd Intellect spec, 1480) → `caster40`; then the class's own preset on the running client; a class the client lacks, or an unreadable one → `melee_ranged`. Healer is the friendly override, no class's default. The first-run seed stores the class default alone (R4-RM-02; before, it added the class's own preset after a spec override and then `ORDER`, `melee_ranged`, `caster40`, `healer`, `hunter`); `ORDER` is now the Band sets picker's Shipped presets · General list. `NS.BandSets.Create(name, key)` takes any key the client has (`NS.BandSetPresets.CLASS_KEYS`). `NS.BandSetPresets.SpecDependent(classFile)` says whether a class's default waits on its spec (Demon Hunter, where the client has its preset).
+**The spec presets** (RangeMaster#25), Retail only, for a spec its class's bands do not fit:
+
+| Key | Specs | Bands |
+|---|---|---|
+| `outlaw` | 260 | 0-5 MELEE [melee], 5-20 RANGE [ranged], 20+ OOR [beyond] |
+| `casterdruid` | 102, 105 | 0-5 MELEE [melee], 5-40 RANGE [ranged], 40+ OOR [beyond] |
+| `devourer` | 1480 | 0-8 CLOSE, 8-25 CAST [ranged], 25+ OOR [beyond] |
+
+Class defaults (`NS.BandSetPresets.DefaultFor(classFile, specID)`, the spec from `NS.Compat.PlayerSpecID`): a spec preset comes first; then the class's own preset on the running client; a class the client lacks, or an unreadable one → `melee_ranged`. Healer is the friendly override, no class's default. The first-run seed stores the class default alone (R4-RM-02; before, it added the class's own preset after a spec override and then `ORDER`, `melee_ranged`, `caster40`, `healer`, `hunter`); `ORDER` is now the Band sets picker's Shipped presets · General list. `NS.BandSets.Create(name, key)` takes any key the client has (`NS.BandSetPresets.CLASS_KEYS`, `SPEC_KEYS` and `ORDER`). `NS.BandSetPresets.SpecDependent(classFile)` says whether a class's first set waits on its spec (Demon Hunter, where the client has its preset). `SPEC_KEYS[classFile]` lists a class's spec presets on this client, and `CLASS_OF[key]` names the class a class or spec preset belongs to.
 
 **What the load pass repairs.** A member that is not a table, or is stored under a key that is not a
 positive integer, is dropped (a numeric string key is moved to its number); every member is backfilled
@@ -157,17 +166,20 @@ set when its `bandSet` names none, and sets `seeded` to `false` when absent. Aft
 this character's band set pass), `Database.SeedStarters` writes a brand-new profile's starter
 containers, the Simple preset, through `NS.CM.Create` (The starter seed, above).
 
-- **Band set picks and assignments** (`db.char`, not the profile): `bandSetChoice[<profile>][<container id>]`
-  and `bandSetAssigned[<profile>]`. Runtime writer `modules/BandSetChoice.lua` (`Set`, `Assign`,
+- **Band set picks and assignments** (`db.char`, not the profile): `bandSetChoice[<profile>][<container id>]`,
+  `bandSetAssigned[<profile>]` and `bandSetHeld[<profile>]` (the player chose the assignment; written by
+  `Assign` and `Forget`, copied and cleared with the profile). Runtime writer `modules/BandSetChoice.lua` (`Set`, `Assign`,
   `EnsureAssigned`, `Forget`, `CopyContainer`, `CopyProfile`, `ForgetProfile`, `Prepare`, schema v5's
   `Migrate` and v6's `MigrateAssigned`). It holds the band set each character is assigned on each profile
   and the Band set and Friendly band set each character picked. `EnsureAssigned` runs in the load pass
-  and, for a character whose default waits on its spec, from `PLAYER_ENTERING_WORLD` and the spell and
-  spec events; it may create the character's class set there, through `NS.BandSets.Create`.
+  and, for every character, from `PLAYER_ENTERING_WORLD` and the spell and spec events. It writes a first
+  assignment (one that waited on its spec included), and it moves an unedited shipped set nobody chose to
+  the spec's own (RangeMaster#25). Either may create the set through `NS.BandSets.Create`, or turn the
+  profile's one set into it through `NS.BandSets.ReplaceWithPreset`.
   `NS.BandSets.ForUnit(container, unit, id)` reads them (The character store, below).
 - **Band sets**: `bandSets`, `bandSetOrder`, `nextBandSetId`. Runtime writer `modules/BandSets.lua`
-  (`Create`, `Delete`, `Duplicate`, `Rename`, `Normalize`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`,
-  `RestoreSnapshot`); its
+  (`Create`, `Delete`, `Duplicate`, `Rename`, `SetBandSound`, `SetBandRule`, `RestorePreset`, `CopyFrom`,
+  `ReplaceWithPreset`, `SetField`, `SetBand`, `AddBand`, `RemoveBand`, `RestoreSnapshot`); its
   seed routine `BandSets.Seed` and its
   per-set repair `BandSets.NormalizeSet` are shared with the load pass, and its v1 -> v2 conversion
   `BandSets.ConvertSet` with the migration ladder (Migrations, below). `Delete` also moves the
@@ -208,7 +220,7 @@ The member shapes are `NS.CONTAINER_TEMPLATE`, `NS.BANDSET_TEMPLATE` and `NS.BAN
 angle); the owner is `core/LauncherSetup.lua`, and its writers are LibDBIcon itself and
 `NS.SetMinimapShown` (`core/Data.lua`), which the `global.minimap.shown` row's `set` calls.
 `global.skinNotice` is the one-time skin notice's record, written by `NS.MaybeShowSkinNotice`
-(`core/SkinSetup.lua`) through the library's store. Session-only state (`NS.State.debug`,
+(`core/SkinSetup.lua`) through the library's store, and never while the addon is stood down. Session-only state (`NS.State.debug`,
 `testMode`, `simMode`, `rejectedEvents`) is never persisted (`core/State.lua`).
 
 ## The selection-relative rows (`container.<field>`, `bandSet.<field>`)
@@ -242,11 +254,13 @@ keeps its meaning) and `outsideTop`, `outsideBottom`, `outsideLeft`, `outsideRig
 border; an unknown value reads as inside top (`NS.Container.CaptionSide`).
 
 Later template fields, backfilled by the load pass with no migration step: `anchor.level = 0`
-(Frame level; 0 is Auto, 1..100 a fixed place in the strata), `layout.sizing = "fit"` with
+(Frame level (0 = automatic); 1..100 a fixed place in the strata), `layout.sizing = "fit"` with
 `width = 120` and `height = 28`, `layout.joinText = true` (the number writes the band's label on its
 line, so a stored container showing both Number and Text draws them as one line after the
 backfill), `layout.align = "center"` (`left`, `center`, `right`), and `nameplate.attachTo = "plate"`
-(`plate`, `castbar`, `castbarWhenCasting`). `unit` also takes `nameplatesExceptTarget`, and
+(`plate`, `castbar`, `castbarWhenCasting`), and `elements.spells.spacing = 2` (px between two
+spell chips, 0 to 20; `docs/settings/2026-12-30/`, D-1), and `sounds.delay = 0.2` and `sounds.interval = 1` (seconds a
+band holds before its sound, 0 to 2; the shortest time between two sounds, 0 to 10, 0 is no limit; D-2 there). `unit` also takes `nameplatesExceptTarget`, and
 `elements.number.format` takes `band` (the drawn band's span).
 
 **Every look starts as its own** (the owner, 2026-11-23, over R-2 of 2026-11-20; `docs/ARCHITECTURE.md`,
@@ -279,6 +293,7 @@ defaults: an absent key is "no pick" or "not assigned yet".
 | Key | Shape | Notes |
 |---|---|---|
 | `bandSetAssigned[<profile name>]` | a set id, or absent | the band set this character uses on that profile wherever a container has no pick of its own (schema v6) |
+| `bandSetHeld[<profile name>]` | `true`, or absent | the player chose the assigned set (**Use for this character**, or a delete that moved it), so no spec change moves it (RangeMaster#25) |
 | `bandSetChoice[<profile name>][<container id>].hostile` | a set id, or absent | this character's Band set for that container; absent: no pick |
 | `bandSetChoice[<profile name>][<container id>].friendly` | a set id, `false`, or absent | a set id is the Friendly band set; `false` is Same as Band set; absent: the profile's `bandSetFriendly` |
 
@@ -289,9 +304,12 @@ included, else a new set made from that preset. A class whose default waits on i
 (`SpecDependent`: a Devourer) is not assigned while the spec reads nil; `PLAYER_ENTERING_WORLD` and the
 spell and spec events try again. The seed cannot wait, so a Devourer's new profile is seeded with the
 Demon Hunter set; when the deferred write finds that set alone, unmodified and no other character's, it
-turns it into Caster 40 in place (`NS.BandSets.ReplaceWithPreset`, its id kept), so the profile holds
-the one set (R4-REV). It then never moves by itself, not on a respec, a profile swap or a
-login: **Use for this character** on the Band sets page (`Assign`) changes it (and releases this
+turns it into Devourer in place (`NS.BandSets.ReplaceWithPreset`, its id kept), so the profile holds
+the one set (R4-REV). It then moves by itself in one case (RangeMaster#25; the owner, 2027-01-01): at a
+spec event or a login, when the spec's preset is another one and the assigned set is a shipped set of
+the character's class with no band, sound or name changed, and `bandSetHeld` is not set. It moves to the
+profile's first set from that preset, else the profile's one set is turned into it in place, else a new
+one is made. A Devourer's Caster 40, its default before #25, counts as a set of its class. Otherwise **Use for this character** on the Band sets page (`Assign`) changes it (and releases this
 character's `hostile` picks on the set it used until then, so the containers the v5 step pinned to the
 old default follow the new one; a pick on any other set stays), and a delete of the set
 moves it to where the delete moved the containers (the set it names, else the profile's first set),

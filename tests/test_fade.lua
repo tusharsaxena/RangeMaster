@@ -58,9 +58,9 @@ test("fade: the General page's Window tab carries the library's fade rows, on th
   assertEqual(rows[2].min .. "/" .. rows[2].max .. "/" .. rows[2].step, "0/1/0.05", "0 to 1 s in 0.05 s steps")
 end)
 
-test("fade: the Window tab is the strip's second, after Master controls and before the host tabs", function()
+test("fade: the Window tab is the strip's third, after Master controls and Simulator and before the host tabs", function()
   -- red under: the rows filed under another group, or PRESETS_TAB without `before` (the strip read
-  -- Master controls, Window, Skin, Presets: options-ui-§24 puts Window before the host tabs and
+  -- Master controls, Simulator, Window, Skin, Presets: options-ui-§24 puts Window before the host tabs and
   -- skinning-§3 keeps Skin last).
   local panel = M.__subcategories["General"]
   -- On screen first, as the client shows a page before its OnShow: SelectTab re-renders only a shown
@@ -77,8 +77,8 @@ test("fade: the Window tab is the strip's second, after Master controls and befo
   end
   local order = {}
   for i, b in ipairs(tabs) do order[i] = tostring(b.__ka0sTabTipLabel) end
-  assertEqual(table.concat(order, ","), "Master controls,Window,Presets,Skin", "the strip's order")
-  assertFalse(tabs[2].__enabled, "the selected tab is the second")
+  assertEqual(table.concat(order, ","), "Master controls,Simulator,Window,Presets,Skin", "the strip's order")
+  assertFalse(tabs[3].__enabled, "the selected tab is the third")
   local labels = {}
   local function walk(w)
     for _, child in ipairs(w.children or {}) do
@@ -94,6 +94,16 @@ test("fade: the Window tab is the strip's second, after Master controls and befo
   -- Off screen again, so the library lets go of its combat events (tests/test_disabled.lua counts them).
   panel:Hide()
   panel:__fire("OnHide")
+end)
+
+test("window tab: SETTINGS:move:general/window — Fade windows and displays leads, then the durations, then the scale", function()
+  -- red under: NS.SchemaForPage's sort with no tie-break, which drew the library's four rows (none
+  -- carries an `order`) as the scale, the two durations and the switch last.
+  local paths = {}
+  for _, row in ipairs(NS.SchemaForPage("general")) do
+    if row.group == "Window" then paths[#paths + 1] = row.path end
+  end
+  assertEqual(table.concat(paths, " "), "general.fade general.fadeIn general.fadeOut general.toolScale")
 end)
 
 test("fade: the addon registers its profile with the fader, read at every show and hide", function()
@@ -444,7 +454,7 @@ test("fade: the preset picker fades in and out, and its own close is not read as
     live(function()
       local out = E.capture(function() P.__controls.dismiss() end)
       assertEqual(W.FadeIsFading(f), "out", "Not now fades it out")
-      assertFalse(NS.PresetPickerHolding(), "logically down: the skin picker may have its turn")
+      assertFalse(NS.PresetPickerShown() or NS.__presetPickerHeld(), "logically down: the skin picker may have its turn")
       assertEqual(#out, 1, "one unlock hint")
       local later = E.capture(function()
         W.FadeStep(1)
@@ -470,7 +480,7 @@ test("fade: /rm preset during the picker's fade-out reverses it rather than hidi
       W.FadeStep(1)
       assertTrue(f:IsShown() and W.FadeShown(f), "still up")
       assertFalse(NS.GetSetting("locked"), "and opened fresh: the containers unlocked again")
-      assertTrue(NS.PresetPickerHolding(), "up, so the skin picker waits")
+      assertTrue(NS.PresetPickerShown(), "up, so the skin picker waits")
     end)
   end)
 end)

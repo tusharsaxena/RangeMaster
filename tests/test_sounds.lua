@@ -1,5 +1,6 @@
 -- tests/test_sounds.lua — the band sounds (modules/Sounds.lua, NS.Sounds; design spec 5.5): a band's
--- sound plays once the band has held for the settle (0.2 s), never within the gap (1 s) of the last
+-- sound plays once the band has held for the settle (`sounds.delay`, 0.2 s), never within the gap
+-- (`sounds.interval`, 1 s) of the last
 -- one, never for the first band after the unit changed, and never for a `nameplates` container. The
 -- state lives on the render instance. The v0.1.0 plan, Task 7.
 --
@@ -53,7 +54,7 @@ end
 local function settledOn(inst, band, t)
   S.Reset(inst)
   S.OnBand(inst, band, t)
-  S.OnBand(inst, band, t + S.SETTLE)
+  S.OnBand(inst, band, t + inst.container.sounds.delay)
 end
 
 test("sounds: test_settle_200ms — a band's sound waits out the settle, then plays once", function()
@@ -236,6 +237,43 @@ test("sounds: a hidden container plays nothing", function()
     M.__now = 102
     NS.Ticker.Refresh("target")
     assertEqual(#played, 0)
+  end)
+end)
+
+test("sounds: test_delay_and_interval — the container's own Sound delay and Sound interval time its sounds", function()
+  -- red under: the delay and the gap typed into modules/Sounds.lua (SC-2 of docs/settings/2026-12-30/).
+  withSounds(function(played, inst)
+    local s = inst.container.sounds
+    assertEqual(s.delay .. "/" .. s.interval, "0.2/1", "the defaults are the timing every container had")
+    s.delay, s.interval = 1, 3
+    settledOn(inst, 1, 0)
+    S.OnBand(inst, 2, 10)
+    assertFalse(S.OnBand(inst, 2, 10.9), "not before the delay")
+    assertTrue(S.OnBand(inst, 2, 11), "at the delay")
+    S.OnBand(inst, 3, 12)
+    assertFalse(S.OnBand(inst, 3, 13), "settled, but within the interval")
+    S.OnBand(inst, 2, 14)
+    assertTrue(S.OnBand(inst, 2, 15), "past it")
+    s.delay, s.interval = 0, 0
+    assertTrue(S.OnBand(inst, 1, 15.1), "0 plays at the first report, and 0 is no limit")
+    assertTrue(S.OnBand(inst, 2, 15.1), "even at the same moment")
+    assertEqual(#played, 4)
+  end)
+end)
+
+test("sounds: the Sound delay and Sound interval rows, in range, and backfilled into a stored container", function()
+  -- red under: no rows.
+  withSounds(function(_, inst)
+    NS.SelectContainer(inst.id)
+    local d, i = NS.FindSchemaRow("container.sounds.delay"), NS.FindSchemaRow("container.sounds.interval")
+    assertEqual(d.min .. "/" .. d.max .. "/" .. d.step, "0/2/0.1")
+    assertEqual(i.min .. "/" .. i.max .. "/" .. i.step, "0/10/0.5")
+    NS.SetByPath("container.sounds.delay", 0.5)
+    assertEqual(inst.container.sounds.delay, 0.5, "the write reaches the record the instance reads")
+    inst.container.sounds.delay, inst.container.sounds.interval = nil, nil
+    NS.Database.PrepareProfile(NS.db.profile)
+    assertEqual(inst.container.sounds.delay, 0.2)
+    assertEqual(inst.container.sounds.interval, 1)
   end)
 end)
 

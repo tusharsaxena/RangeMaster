@@ -3,8 +3,6 @@ local _, NS = ...
 --
 --   NS.Plates.Get(unit) -> plate|nil         the plate behind a token (a tracked plate token, else
 --                                            the client's answer for "target", "focus", ...)
---   NS.Plates.ForEachHostile(fn(token, plate), includeFriendly?)   every tracked hostile plate (every
---                                            tracked plate with includeFriendly)
 --   NS.Plates.Added(token), Removed(token)   NAME_PLATE_UNIT_ADDED / _REMOVED (core/RangeMaster.lua)
 --   NS.Plates.SyncAll()                      every `nameplates` container's per-plate instances, from
 --                                            the renderer's Sync (modules/Container.lua)
@@ -155,17 +153,46 @@ local function attach(inst, c, plate)
     return true
 end
 
---- On `plate`, shown; with no plate (or one refusing the anchor), hidden.
+--- On `plate`, shown; with no plate (or one refusing the anchor), hidden. Answers whether it sits there.
 local function placeOn(inst, c, plate)
-    if plate and attach(inst, c, plate) then return inst:SetAnchorHidden(false) end
+    if plate and attach(inst, c, plate) then
+        inst:SetAnchorHidden(false)
+        return true
+    end
     unpin(inst)
     inst:SetAnchorHidden(true)
+    return false
+end
+
+--- Say where a container on its unit's own plate sits, when that is not what was last said for it.
+--- With no unit there is no plate to miss, so nothing is said.
+local function sayOwn(inst, unit, plate, on)
+    if type(unit) ~= "string" or not UnitExists(unit) then return end
+    local fmt = on and "container %s: on %s's nameplate"
+        or plate and "container %s: the client refused %s's nameplate; hidden"
+        or "container %s: no nameplate for %s; hidden until one appears"
+    NS.DebugChanged("plate:" .. tostring(inst.id), "Anchor", fmt, inst.id, unit)
 end
 
 local function placeOwn(inst)
     local c = inst.container
     if not c then return end
-    placeOn(inst, c, Plates.Get(c.unit))
+    local plate = Plates.Get(c.unit)
+    local on = placeOn(inst, c, plate)
+    if NS.State.debug then sayOwn(inst, c.unit, plate, on) end
+end
+
+-- [container id] = how often the client refused one of its displays a nameplate this session. The log
+-- has the first alone (plates come and go by the dozen); the report has the count.
+local refusals = {}
+
+function Plates.Refusals(id) return refusals[id] or 0 end
+
+local function refusedPlate(id)
+    refusals[id] = Plates.Refusals(id) + 1
+    if not NS.State.debug then return end
+    NS.DebugOnce("plate refused:" .. tostring(id), "Anchor",
+        "container %s: the client refused a nameplate anchor (%s so far)", id, refusals[id])
 end
 
 local function refreshOwn(unit)
@@ -176,10 +203,10 @@ end
 
 local Own = {}
 
-function Own.Apply(inst, c)
+function Own.Apply(inst)
     own[inst] = true
     unpin(inst)                 -- a re-apply re-places: the offsets may have changed
-    placeOn(inst, c, Plates.Get(c.unit))
+    placeOwn(inst)
 end
 
 function Own.Detach(inst)
@@ -196,7 +223,8 @@ local Each = {}
 function Each.Apply(inst, c)
     plateInsts[inst] = true
     unpin(inst)
-    placeOn(inst, c, tokens[inst.plateToken])
+    local plate = tokens[inst.plateToken]
+    if not placeOn(inst, c, plate) and plate then refusedPlate(inst.id) end
 end
 
 function Each.Detach(inst)
@@ -215,12 +243,6 @@ end
 
 local function hostile(token)
     return NS.Compat.CanAttack(token) == true
-end
-
-function Plates.ForEachHostile(fn, includeFriendly)
-    for token, plate in pairs(tokens) do
-        if includeFriendly or hostile(token) then fn(token, plate) end
-    end
 end
 
 local function isPlates(c)

@@ -405,6 +405,38 @@ test("disabled 6: the one-way hooks, fired while disabled, write, print and show
   end)
 end)
 
+test("disabled 6: the first-run job, run at its idle moment while disabled, writes, prints and shows nothing", function()
+  -- OnEnable queues the first-run prompts in either state (core/RangeMaster.lua) and the job runs off
+  -- a game event, some seconds after PLAYER_ENTERING_WORLD. Another Ka0s addon that already claimed
+  -- the skin notice this session is the one case where the library would record it for this addon.
+  -- red under: O.SkinNotice(nil, noticeStore, true) back in the stood-down branch of
+  -- NS.MaybeShowSkinNotice (core/SkinSetup.lua): it writes db.global.skinNotice.
+  local Stepper = M.LibStub("LibKa0s-Stepper-1.0", true)
+  local picker = M.LibStub("LibKa0s-Options-1.0", true)
+  local g = NS.db.global
+  local savedNotice, savedClaim = g.skinNotice, picker.__noticeClaimed
+  bringUp()
+  local ok, err = pcall(function()
+    disable()
+    NS.addon:OnEnable()
+    g.skinNotice, picker.__noticeClaimed = nil, picker.SKIN_NOTICE_VERSION
+    M.__resetSvWrites()
+    M.__resetPrinted()
+    -- The queue's own idle timer is the library's and is armed by OnEnable; the job may add none.
+    local shown, timers = M.__shownFrames(), #addonTimers()
+    assertTrue(Stepper.RunIdle(NS.FIRST_RUN_IDLE_KEY), "precondition: the first-run job was queued")
+    assertEqual(g.skinNotice, nil, "the disabled addon recorded the skin notice")
+    assertEqual(#M.__svWrites(), 0, "SavedVariables writes from the idle job")
+    assertEqual(#M.__printed(), 0, "lines printed from the idle job: " .. joined(M.__printed()))
+    assertEqual(newlyShown(shown), 0, "a frame was shown by the idle job while disabled")
+    assertEqual(#addonTimers(), timers, "the idle job armed a timer on a stood-down addon")
+  end)
+  Stepper.__resetIdle()
+  g.skinNotice, picker.__noticeClaimed = savedNotice, savedClaim
+  enable()
+  assertTrue(ok, tostring(err))
+end)
+
 test("disabled 7: every reserved verb answers, and only a feature verb refuses", function()
   local LIVE = {
     help = true, config = true, version = true, enable = true, disable = true,
@@ -489,7 +521,7 @@ test("disabled 7: under the perf hold alone a feature verb answers the capture l
   NS.SetByPath("locked", true)
   NS.Perf.Suspend()
   local ok, err = pcall(function()
-    assertTrue(NS.IsStoodDown() and not NS.IsDisabled(), "precondition: the perf hold alone")
+    assertTrue(NS.IsStoodDown() and not NS.lifecycle:IsHeld(NS.HOLD_DISABLED), "precondition: the perf hold alone")
     T.assertLibraryConstant(PERF_LINE, "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
     local refusal = NS.Slash:DisabledLine()
     for _, verb in ipairs({ "unlock", "test", "skin" }) do
@@ -573,16 +605,25 @@ test("disabled 8: the left click opens the panel; the menu grays the rest and st
     assertEqual(#M.__svWrites(), 0, "opening the menu wrote SavedVariables")
     assertEqual(newlyShown(before), 0, "opening the menu showed a frame")
     assertTrue(menu:Find("Enabled").enabled, "Enabled is live while disabled")
-    for _, entry in ipairs({ "Locked", "Test mode", "Sim mode" }) do
-      assertFalse(menu:Find(entry).enabled, entry .. " is grayed while disabled")
+    -- red under: the library's Open skin selector row drawn ungated (Launcher.lua's
+    -- `actionRow(root, text("MENU_SKIN"), true, ...)` with its gate off).
+    for _, entry in ipairs({ "Locked", "Test mode", "Sim mode", "Open skin selector" }) do
+      local row = menu:Find(entry)
+      assertTrue(row ~= nil, entry .. " is on the menu")
+      assertFalse(row.enabled, entry .. " is grayed while disabled")
     end
     menu:Click("Test mode")
     assertFalse(NS.IsTestMode(), "a grayed Test mode started nothing")
+    local beforeSkin = M.__shownFrames()
+    menu:Click("Open skin selector")
+    assertEqual(newlyShown(beforeSkin), 0, "a grayed Open skin selector showed a frame")
     assertEqual(#M.__svWrites(), 0, "a grayed entry wrote SavedVariables")
 
     object.OnClick(object, "RightButton")
     Menu.last:Click("Enabled")
     assertTrue(NS.GetSetting("enabled") ~= false, "the menu's Enabled re-enabled the addon")
+    object.OnClick(object, "RightButton")
+    assertTrue(Menu.last:Find("Open skin selector").enabled, "and Open skin selector is live again")
   end)
   Menu.remove()
   enable()

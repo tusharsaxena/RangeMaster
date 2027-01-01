@@ -38,13 +38,18 @@ local _, NS = ...
 --     sessionOnly = true,                             -- value is NOT in the profile; see
 --                                                     -- the row carries its own get / set
 --     skipRender  = true,                             -- keep it in the schema; the host draws it
+--     defaultAfter = "words",                         -- panel only: the tooltip's words the library's
+--                                                     -- "Default: ..." sentence goes after (stamped too)
+--     defaultText = "Solid",                          -- the default in words, where the value reads blank
+--     tail        = "Needs Play band sounds.",        -- container.* / bandSet.*: the tooltip's sentence
+--                                                     -- after the default (options-ui-§32's order)
 --   }
 --
 -- NO COLOR ROW CARRIES `disabledIf`, and none ever may (options-ui-§17, anti-pattern #74): a
 -- swatch is still read for its ALPHA while its class-color companion is on, so graying it would
--- tell the player something untrue. The rows that do carry it are the Display entry's: Width and
--- Height, grayed while Size fits the content, and the Dot tab's Style, grayed while the shape is Bar
--- or Spell icon; nothing reads them then.
+-- tell the player something untrue. The rows that do carry it are the ones under a switch of their
+-- own section (NS.ContainerValues.GrayWhileOff: a sound's, a number's, a caption's, ...), whose
+-- tooltip ends "Needs <the switch>.", and the composers' rows under a skin companion.
 
 NS.Schema = NS.Schema or {}
 
@@ -458,6 +463,11 @@ NS.ConsumeResetCount = S.ConsumeResetCount
 -- Lookup
 -- ---------------------------------------------------------------------
 
+-- [row] = its place in NS.Schema. Rows with the same `order` (or none) keep that place: the library's
+-- Window rows carry none, and table.sort alone drew them upside down (options-ui-§24). One table for
+-- every call, because a page's draw asks for its rows many times.
+local seat = setmetatable({}, { __mode = "k" })
+
 --- Rows for one page. `unit` (optional) filters to the rows carrying that `unit` tag plus every
 --- untagged row; no row carries one today, and omitting it returns every row of the page, which is
 --- what RestoreDefaults / RestoreAllDefaults / `/rm list` want.
@@ -467,7 +477,8 @@ function NS.SchemaForPage(pageKey, unit)
     -- were registered. Sorting purely on row.order would interleave groups (every group's
     -- order=10 row clustering before any order=20 row), which breaks the section-header layout.
     local groupIndex = {}
-    for _, row in ipairs(NS.Schema) do
+    for i, row in ipairs(NS.Schema) do
+        seat[row] = i
         if row.page == pageKey and (unit == nil or not row.unit or row.unit == unit) then
             out[#out + 1] = row
             local g = row.group or ""
@@ -479,7 +490,9 @@ function NS.SchemaForPage(pageKey, unit)
     table.sort(out, function(a, b)
         local ga, gb = groupIndex[a.group or ""], groupIndex[b.group or ""]
         if ga ~= gb then return ga < gb end
-        return (a.order or 100) < (b.order or 100)
+        local oa, ob = a.order or 100, b.order or 100
+        if oa ~= ob then return oa < ob end
+        return seat[a] < seat[b]
     end)
     return out
 end
@@ -713,6 +726,17 @@ local function stampValidate(row, sel)
     end
 end
 
+--- Finish `row`'s tooltip in options-ui-§32's order: its words, the default (the library puts it after
+--- `defaultAfter` at the hover, from the live default, so it cannot go stale), then `row.tail`. A row
+--- a composer stamped keeps its stamp.
+local function stampTooltip(row)
+    local key = row.tooltip ~= nil and "tooltip" or "desc"
+    local words = row[key]
+    if type(words) ~= "string" then return end
+    row.defaultAfter = row.defaultAfter or words
+    if row.tail then row[key] = words .. " " .. row.tail end
+end
+
 --- Make `rows` selection-relative: each row's get, set and validate as above, its default from the
 --- registry's template (the row's own only where the template holds nil), and a declared no-op reaction where it has none (the
 --- writer asks for the apply itself). Answers `rows`, for NS.RegisterSchemaRows.
@@ -729,6 +753,7 @@ function NS.StampSelectionRows(rows)
             row.default = copyValue(v)
             row.get, row.set = stampGet(row, sel, field), stampSet(row, sel, field)
             row.validate = stampValidate(row, sel)
+            stampTooltip(row)
             row.onChange = row.onChange or noop
         end
     end

@@ -7,7 +7,7 @@ local _, NS = ...
 --   NS.BandSets.Delete(id, reassignTo?) -> boolean        never the last set
 --   NS.BandSets.Duplicate(id) -> id, Rename(id, name) -> boolean
 --   NS.BandSets.UniqueName(base, exceptId?) -> name   every writer's name: unique, case-blind
---   NS.BandSets.List() -> { id, ... }, Get(id) -> set, DefaultId() -> id, Normalize(id) -> boolean
+--   NS.BandSets.List() -> { id, ... }, Get(id) -> set, DefaultId() -> id
 --   NS.BandSets.SetBandSound(id, bandIndex, sound?) -> boolean   one band's LSM sound key (nil clears)
 --   NS.BandSets.SetField(id, field, value) -> boolean    matchBy, unknown.label, unknown.color
 --   NS.BandSets.SetBand(id, bandIndex, field, value) -> boolean   to, label, frameColor, textColor, indicatorColor
@@ -42,7 +42,7 @@ local _, NS = ...
 -- EVERY STORED SET IS NORMALIZED: bands sorted by edge, contiguous from 0 (band n's `from` is band
 -- n-1's `to`), the last one open-ended, none of zero width, at least one. That is what makes Resolve
 -- total over [0, infinity) whatever the editor or a hand-edited SavedVariables file handed in. Create,
--- Duplicate, Normalize and RestoreSnapshot normalize on write; core/Database.lua's load pass normalizes
+-- Duplicate and RestoreSnapshot normalize on write; core/Database.lua's load pass normalizes
 -- every stored set. SetBandSound and SetBandRule touch no edge, so they have nothing to normalize; SetBand, AddBand
 -- and RemoveBand, which can, normalize after the write.
 --
@@ -268,6 +268,7 @@ local NONE = {}
 local answers = {}
 local answeredBy = {}   -- [i] = the anchor that gave band i's answer (its min range matters)
 local cur = { bands = nil, unit = nil, state = nil, minYd = nil, maxYd = nil, gap = nil }
+local lastRuled   -- the bands the last Resolve read through their rules, false for yards alone (Explain)
 
 local function answerOf(i, rule)
     local v = answers[i]
@@ -382,7 +383,32 @@ local function resolveRules(bands, pick, state, minYd, maxYd, unit)
     end
     if out == "unknown" and pick and not contradicts(pick) then out = pick end
     cur.bands, cur.unit = nil, nil
+    lastRuled = bands
     return out
+end
+
+--- The farthest spell band's index in `bands`, or nil.
+local function lastSpellBand(bands)
+    for i = #bands, 1, -1 do
+        local r = ruleOf(bands[i])
+        if r and r.type == "spell" then return i end
+    end
+    return nil
+end
+
+--- What gave the last Resolve its answer `band`: "in" or "out", then the spell band's role and the
+--- spell that answered; "gap" for a dead zone; nil for the yards. Read straight after a Resolve
+--- (modules/Trace.lua): it reads what that one kept, and asks no spell again.
+--- @return string|nil how, string|nil role, number|nil spellID
+function BandSets.Explain(band)
+    local bands = lastRuled
+    local rule = bands and bands[band] and ruleOf(bands[band])
+    if not rule then return nil end
+    if rule.type == "gap" then return cur.gap and "gap" or nil end
+    local i = rule.type == "beyond" and lastSpellBand(bands) or band
+    local how = answers[i] == true and "in" or answers[i] == false and "out"
+    if not how or (rule.type == "beyond") ~= (how == "out") then return nil end
+    return how, ruleOf(bands[i]).role, answeredBy[i] and answeredBy[i].id
 end
 
 --- The band a bracket falls in. `state` is NS.Range.Get's: "none" answers nil, "unknown" (or a set
@@ -396,7 +422,10 @@ function BandSets.Resolve(setId, state, minYd, maxYd, unit)
     local set = BandSets.Get(setId) or BandSets.Get(BandSets.DefaultId())
     if not set or #set.bands == 0 then return "unknown" end
     local pick = state == "known" and yardPick(set, minYd, maxYd) or nil
-    if not hasRule(set.bands) then return pick or "unknown" end
+    if not hasRule(set.bands) then
+        lastRuled = false
+        return pick or "unknown"
+    end
     return resolveRules(set.bands, pick, state, minYd, maxYd, unit)
 end
 
@@ -459,12 +488,12 @@ function BandSets.UniqueName(base, exceptId)
     return ("%s %d"):format(base, n)
 end
 
---- Whether `key` names a shipped preset on this client: one of CLASS_KEYS or ORDER that holds bands
+--- Whether `key` names a shipped preset on this client: one of CLASS_KEYS, ORDER or SPEC_KEYS that holds bands
 --- (a class WoW Forever lacks has a nil key there; the module's own fields are never a preset).
 local function isPresetKey(key)
     local P = NS.BandSetPresets
     if type(key) ~= "string" or type(P[key]) ~= "table" or type(P[key].bands) ~= "table" then return false end
-    for _, list in ipairs({ P.CLASS_KEYS, P.ORDER }) do
+    for _, list in ipairs({ P.CLASS_KEYS, P.ORDER, P.SPEC_KEYS[P.CLASS_OF[key] or ""] }) do
         for _, k in ipairs(list) do
             if k == key then return true end
         end
@@ -501,16 +530,58 @@ function BandSets.Create(name, bandsOrPresetKey)
     return id
 end
 
+-- THE LOG'S LINES. A writer the player reaches with no settings path behind it says what it did, or
+-- that it refused, in one line. Rename and SetField say nothing: the settings seam's [Set] line names
+-- the write. Create says nothing: whoever asked for the set does. A bulk act passes `quiet` and has a
+-- line of its own.
+
+--- `value` of band field `field` in words: a color as #RRGGBB, a rule by its type, role and spells.
+local function valueText(field, value)
+    if field == "rule" then
+        if type(value) ~= "table" then return "yards" end
+        local spells = type(value.spells) == "table" and (" (%s)"):format(table.concat(value.spells, ", ")) or ""
+        return tostring(value.type) .. (value.role and " " .. tostring(value.role) or "") .. spells
+    end
+    if type(value) == "table" then
+        local function byte(v) return math.floor((tonumber(v) or 0) * 255 + 0.5) end
+        return ("#%02X%02X%02X"):format(byte(value.r), byte(value.g), byte(value.b))
+    end
+    if value == nil then return "none" end
+    return value
+end
+
+--- Say what a write of `field` on band `index` of set `id` came to; answers `ok`. A color is written
+--- again and again while its picker is dragged, so its line waits for the last one.
+local function told(ok, id, index, field, value)
+    if not NS.State.debug then return ok end
+    local set = BandSets.Get(id)
+    local how = ok and "" or " refused"
+    if not set then
+        NS.Debug("BandSets", "set %s: no such set", id)
+    elseif type(value) == "table" and field ~= "rule" then
+        NS.Trace.Settled(("%s|%s|%s"):format(id, index, field), "BandSets", "set %s '%s': band %s %s = %s%s",
+            id, set.name, index, field, valueText(field, value), how)
+    else
+        NS.Debug("BandSets", "set %s '%s': band %s %s = %s%s", id, set.name, index, field,
+            valueText(field, value), how)
+    end
+    return ok
+end
+
 --- Duplicate set `id` (deep-copied) right after it, named "<name> copy" (made unique). Answers the
 --- new id, or nil.
-function BandSets.Duplicate(id)
+function BandSets.Duplicate(id, quiet)
     local p = profile()
     local src = p and p.bandSets and p.bandSets[id]
-    if not src then return nil end
+    if not src then
+        if not quiet then NS.Debug("BandSets", "duplicate %s refused: no such set", id) end
+        return nil
+    end
     local set = BandSets.NormalizeSet(copy(src))
     set.name = BandSets.UniqueName(L["%s copy"]:format(src.name))
     local newId = insert(p, set, id)
     announce()
+    if not quiet then NS.Debug("BandSets", "duplicated %s -> %s", id, newId) end
     return newId
 end
 
@@ -524,24 +595,18 @@ function BandSets.Rename(id, name)
     return true
 end
 
---- Re-normalize set `id` after an edit to its bands.
-function BandSets.Normalize(id)
-    local set = BandSets.Get(id)
-    if not set then return false end
-    BandSets.NormalizeSet(set)
-    announce()
-    return true
-end
-
 --- Put LSM sound key `sound` on band `bandIndex` of set `id` (nil clears it). Refuses an unknown set,
---- a band the set does not have and a sound that is neither a string nor nil.
-function BandSets.SetBandSound(id, bandIndex, sound)
+--- a band the set does not have and a sound that is neither a string nor nil. `quiet` writes no line
+--- (a preset's own sound, modules/Presets.lua).
+function BandSets.SetBandSound(id, bandIndex, sound, quiet)
     local set = BandSets.Get(id)
     local band = set and set.bands[bandIndex]
-    if not band or (sound ~= nil and type(sound) ~= "string") then return false end
+    if not band or (sound ~= nil and type(sound) ~= "string") then
+        return told(false, id, bandIndex, "sound", sound)
+    end
     band.sound = sound
     announce()
-    return true
+    return quiet or told(true, id, bandIndex, "sound", sound)
 end
 
 --- The set fields SetField writes, and the check each value passes. The name is Rename's.
@@ -583,18 +648,16 @@ end
 function BandSets.SetBand(id, bandIndex, field, value)
     local set = BandSets.Get(id)
     local band = set and set.bands[bandIndex]
-    if not band then return false end
-    if field == "to" then
-        if not edgeFits(set.bands, bandIndex, value) then return false end
+    if band and field == "to" and edgeFits(set.bands, bandIndex, value) then
         band.to = value
         BandSets.NormalizeSet(set)
-    elseif BAND_FIELDS[field] and type(value) == BAND_FIELDS[field] then
+    elseif band and BAND_FIELDS[field] and type(value) == BAND_FIELDS[field] then
         band[field] = copy(value)
     else
-        return false
+        return told(false, id, bandIndex, field, value)
     end
     announce()
-    return true
+    return told(true, id, bandIndex, field, value)
 end
 
 --- The roles a spell rule names (defaults/SpellSeeds.lua's anchor lists): the three, and the tier
@@ -629,7 +692,7 @@ end
 function BandSets.SetBandRule(id, bandIndex, rule)
     local set = BandSets.Get(id)
     local band = set and set.bands[bandIndex]
-    if not (band and ruleFits(rule)) then return false end
+    if not (band and ruleFits(rule)) then return told(false, id, bandIndex, "rule", rule) end
     if rule == nil then
         band.rule = nil
     elseif rule.type == "spell" then
@@ -638,7 +701,7 @@ function BandSets.SetBandRule(id, bandIndex, rule)
         band.rule = { type = rule.type }
     end
     announce()
-    return true
+    return told(true, id, bandIndex, "rule", rule)
 end
 
 --- How wide a band AddBand splits off the open-ended last one, in yards.
@@ -648,7 +711,10 @@ local NEW_BAND_WIDTH = 5
 --- the ramp. Answers the new band's index, or nil.
 function BandSets.AddBand(id)
     local set = BandSets.Get(id)
-    if not set then return nil end
+    if not set then
+        NS.Debug("BandSets", "add a band to %s refused: no such set", id)
+        return nil
+    end
     local bands = set.bands
     local last = bands[#bands]
     local band = copy(NS.BAND_TEMPLATE)
@@ -661,32 +727,50 @@ function BandSets.AddBand(id)
     table.insert(bands, #bands, band)
     BandSets.NormalizeSet(set)
     announce()
-    return #set.bands - 1
+    local index = #set.bands - 1
+    NS.Debug("BandSets", "set %s '%s': band %s added", id, set.name, index)
+    return index
 end
 
 --- Remove band `bandIndex` of set `id`; the band after it starts where the removed one did. Refuses
 --- the last band left.
 function BandSets.RemoveBand(id, bandIndex)
     local set = BandSets.Get(id)
-    if not (set and set.bands[bandIndex]) or #set.bands <= 1 then return false end
+    if not (set and set.bands[bandIndex]) or #set.bands <= 1 then
+        NS.Debug("BandSets", "set %s: remove band %s refused: %s", id, bandIndex,
+            not (set and set.bands[bandIndex]) and "no such band" or "the last band")
+        return false
+    end
     table.remove(set.bands, bandIndex)
     BandSets.NormalizeSet(set)
     announce()
+    NS.Debug("BandSets", "set %s '%s': band %s removed", id, set.name, bandIndex)
     return true
 end
 
 --- Point every container reference to `id` at `target`. The friendly override follows only a set the
 --- caller named; otherwise it falls away, and the container uses its own set for every reaction.
 --- Through the container registry's one writer, NS.CM.SetField (architecture-§5), whose type check
---- passes: `id` is already gone and `target` is a survivor. Its apply request coalesces.
+--- passes: `id` is already gone and `target` is a survivor. Its apply request coalesces. Answers how
+--- many containers it touched.
 local function reassign(id, target, named)
-    local CM = NS.CM
+    local CM, n = NS.CM, 0
     for _, cid in ipairs(CM.List()) do
         local c = CM.Get(cid)
         if type(c) == "table" then
+            if c.bandSet == id or c.bandSetFriendly == id then n = n + 1 end
             if c.bandSet == id then CM.SetField(cid, "bandSet", target) end
             if c.bandSetFriendly == id then CM.SetField(cid, "bandSetFriendly", named and target or nil) end
         end
+    end
+    return n
+end
+
+--- Take set `id` out of profile `p`: the set and its place in the order.
+local function drop(p, id)
+    p.bandSets[id] = nil
+    for i = #p.bandSetOrder, 1, -1 do
+        if p.bandSetOrder[i] == id then table.remove(p.bandSetOrder, i) end
     end
 end
 
@@ -694,18 +778,20 @@ end
 --- the default. Refuses an unknown id and the last set.
 function BandSets.Delete(id, reassignTo)
     local p = profile()
-    if not (p and p.bandSets and p.bandSets[id]) or #p.bandSetOrder <= 1 then return false end
-    p.bandSets[id] = nil
-    for i = #p.bandSetOrder, 1, -1 do
-        if p.bandSetOrder[i] == id then table.remove(p.bandSetOrder, i) end
+    local set = p and p.bandSets and p.bandSets[id]
+    if not set or #p.bandSetOrder <= 1 then
+        NS.Debug("BandSets", "delete %s refused: %s", id, set and "the last set" or "no such set")
+        return false
     end
+    drop(p, id)
     local named = reassignTo ~= nil and reassignTo ~= id and p.bandSets[reassignTo] ~= nil
     local target = named and reassignTo or defaultIdOf(p)
-    reassign(id, target, named)
+    local moved = reassign(id, target, named)
     -- Every character's pick on it (modules/BandSetChoice.lua) moves with the named set, else clears;
     -- every character's assignment on it moves where the containers went (R4-RM-01).
     if NS.BandSetChoice then NS.BandSetChoice.Forget(id, named and reassignTo or nil, target) end
     announce()
+    NS.Debug("BandSets", "deleted %s '%s': %s container(s) moved to set %s", id, set.name, moved, target)
     return true
 end
 
@@ -730,7 +816,8 @@ end
 --- Make stored set `id` a fresh copy of preset `key` in place: same id, so every reference to it
 --- stays. The seed a deferred spec left (R4-REV): Seed cannot wait for the spec, so a Devourer's new
 --- profile is seeded with the Demon Hunter set, and modules/BandSetChoice.lua turns that seed, while
---- it is still unmodified and no other character's, into the Caster 40 the Devourer is assigned.
+--- it is still unmodified and no other character's, into the Devourer set. A spec change does the same
+--- to a profile's one set (RangeMaster#25).
 --- Refuses an unknown id or key.
 function BandSets.ReplaceWithPreset(id, key)
     local p, set = profile(), build(nil, key)
@@ -745,7 +832,8 @@ end
 -- Origins: a set's preset, how it differs, Restore and Copy bands from (RangeMaster#21)
 -- ---------------------------------------------------------------------------
 
---- Every shipped preset on this client, each once: the class presets (CLASS_KEYS, in class order),
+--- Every shipped preset on this client, each once: the class presets (CLASS_KEYS, in class order,
+--- each followed by its specs' own, SPEC_KEYS),
 --- then the generic ones (ORDER) that are not a class's own. The Hunter preset is in both lists, and
 --- it is the class's, so it is listed under the classes.
 --- @return table { classes = { key, ... }, general = { key, ... } }
@@ -757,7 +845,10 @@ function BandSets.PresetKeys()
             list[#list + 1], listed[key] = key, true
         end
     end
-    for _, key in ipairs(P.CLASS_KEYS) do add(out.classes, key) end
+    for _, key in ipairs(P.CLASS_KEYS) do
+        add(out.classes, key)
+        for _, own in ipairs(P.SPEC_KEYS[P.CLASS_OF[key]] or {}) do add(out.classes, own) end
+    end
     for _, key in ipairs(P.ORDER) do add(out.general, key) end
     return out
 end

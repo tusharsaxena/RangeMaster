@@ -1,0 +1,78 @@
+Ka0s Range Master — offline perf  (v2.2.0, label 'offline')
+
+scenario                        iters      ms/iter     total-ms   bytes/iter
+combatEdge                       1000      0.00171        1.705          0.0
+settingsRead                    10000      0.00058        5.795          0.0
+range.get                       10000      0.00092        9.227          0.0
+range.get.hit                   10000      0.00009        0.886          0.0
+ticker.tick                      1000      0.02995       29.949         16.8
+ticker.tick.moving               1000      0.03221       32.208         16.4
+render.quiet                     1000      0.05103       51.031         34.4
+container.render                 1000      0.11388      113.879        959.8
+render.plates.quiet              1000      0.13707      137.074          2.6
+render.plates                    1000      0.26338      263.379       1918.8
+render.plates.rules.quiet        1000      0.24127      241.275          0.6
+render.plates.rules              1000      0.49912      499.116       7673.0
+cursor.follow                   10000      0.00194       19.431          0.0
+probeOverheadOff                 1000      0.00152        1.524          0.0
+probeOverheadOn                  1000      0.00192        1.921          0.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+budget: debugConsoleFirstOpen open ok ms=0.642/100 bytes=146393/149100 api=54/56 frames=17/18 widgets=0/0
+budget: debugConsoleReopen frame ok ms=0.015/32 bytes=336/350 api=0/0 frames=0/0 widgets=0/0
+budget: perfPanelFirstOpen open ok ms=0.437/100 bytes=109378/111200 api=61/63 frames=13/14 widgets=0/0
+budget: perfPanelReopen frame ok ms=0.047/32 bytes=7248/7300 api=0/0 frames=0/0 widgets=0/0
+budget: simPanelFirstOpen open ok ms=1.378/100 bytes=486804/494600 api=222/227 frames=56/58 widgets=0/0
+budget: simPanelReopen frame ok ms=0.140/32 bytes=32159/32500 api=0/0 frames=0/0 widgets=0/0
+budget: skinPickerFirstOpen open ok ms=1.161/100 bytes=418157/426400 api=58/60 frames=20/21 widgets=5/6
+budget: skinPickerReopen frame ok ms=0.490/32 bytes=75978/77500 api=22/23 frames=0/0 widgets=5/6
+budget: presetPickerFirstOpen open ok ms=3.147/100 bytes=687525/697900 api=242/247 frames=48/49 widgets=0/0
+budget: presetPickerReopen frame ok ms=1.016/32 bytes=88065/90900 api=72/74 frames=0/0 widgets=0/0
+budget: presetPickSimple transition ok ms=1.424/32 bytes=99770/107100 api=66/68 frames=0/0 widgets=0/0
+budget: presetPickText transition ok ms=1.284/32 bytes=133910/139400 api=90/92 frames=4/5 widgets=0/0
+budget: presetPickNumbers transition ok ms=1.498/32 bytes=109108/116600 api=86/88 frames=0/0 widgets=0/0
+budget: presetPickAdvanced transition ok ms=1.480/32 bytes=115289/123000 api=102/105 frames=0/0 widgets=0/0
+budget: presetPickExpert transition ok ms=3.634/32 bytes=473880/482300 api=286/288 frames=32/33 widgets=0/0
+budget: presetPickKa0s transition ok ms=1.896/32 bytes=130941/136300 api=120/123 frames=0/0 widgets=0/0
+budget: presetPickerDismiss transition ok ms=0.987/32 bytes=108613/114400 api=47/48 frames=0/0 widgets=5/6
+budget: aboutPageFirstOpen open ok ms=0.702/100 bytes=332497/338800 api=3/4 frames=0/0 widgets=32/33
+budget: generalPageFirstOpen open ok ms=0.525/100 bytes=336187/343000 api=9/9 frames=7/7 widgets=25/26
+budget: generalPageReshow repaint ok ms=0.050/32 bytes=1824/1900 api=1/2 frames=0/0 widgets=0/0
+budget: generalTabSimulator transition ok ms=0.334/32 bytes=56709/57900 api=1/2 frames=0/0 widgets=3/4
+budget: generalTabWindow transition ok ms=0.598/32 bytes=104426/107300 api=1/2 frames=0/0 widgets=8/9
+budget: generalTabPresets transition ok ms=1.288/32 bytes=697004/708800 api=1/2 frames=0/0 widgets=66/70
+budget: generalTabAppearance transition ok ms=1.338/32 bytes=566208/577600 api=1/2 frames=0/0 widgets=48/49
+budget: generalTabMastercontrols transition ok ms=1.536/32 bytes=265603/271000 api=1/2 frames=0/0 widgets=23/24
+budget: containersPageFirstOpen open ok ms=1.482/100 bytes=601794/614400 api=13/14 frames=7/8 widgets=55/56
+budget: containersPageReshow repaint ok ms=0.031/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: containersGeneralTabPosition transition ok ms=0.955/32 bytes=251709/252400 api=5/6 frames=0/0 widgets=23/24
+budget: containersGeneralTabGeneral transition ok ms=1.925/32 bytes=687139/701400 api=5/6 frames=0/0 widgets=53/54
+budget: containersRailDisplay transition ok ms=3.306/32 bytes=773567/779100 api=32/33 frames=22/23 widgets=29/33
+budget: containersDisplayTabFrame transition ok ms=1.790/32 bytes=395837/422900 api=9/10 frames=0/0 widgets=37/38
+budget: containersDisplayTabNumber transition ok ms=1.768/32 bytes=343483/344100 api=5/6 frames=0/0 widgets=31/32
+budget: containersDisplayTabText transition ok ms=2.483/32 bytes=701887/716500 api=5/6 frames=0/0 widgets=60/62
+budget: containersDisplayTabDot transition ok ms=1.901/32 bytes=625259/637800 api=5/6 frames=0/0 widgets=26/27
+budget: containersDisplayTabSpellchips transition ok ms=1.465/32 bytes=257187/584600 api=14/15 frames=0/0 widgets=22/24
+budget: containersDisplayTabLayout transition ok ms=2.826/32 bytes=646790/659800 api=5/6 frames=0/0 widgets=29/33
+budget: containersRailGeneral transition ok ms=2.576/32 bytes=523619/534600 api=6/7 frames=0/0 widgets=53/54
+budget: containersBannerSwitch transition ok ms=1.893/32 bytes=531899/543100 api=6/7 frames=0/0 widgets=53/54
+budget: containersStructuralWrite repaint ok ms=3.951/32 bytes=562837/574700 api=38/39 frames=0/0 widgets=53/54
+budget: bandSetsPageFirstOpen open ok ms=1.717/100 bytes=331383/341700 api=17/18 frames=4/5 widgets=25/26
+budget: bandSetsPageReshow repaint ok ms=0.102/32 bytes=0/200 api=1/2 frames=0/0 widgets=0/0
+budget: bandSetsTabBands transition ok ms=2.008/32 bytes=384603/414000 api=15/18 frames=4/7 widgets=32/33
+budget: bandSetsTabGeneral transition ok ms=1.533/32 bytes=269714/279800 api=11/12 frames=0/0 widgets=23/24
+budget: bandSetsSwitchSet transition ok ms=1.722/32 bytes=269896/274100 api=12/13 frames=0/0 widgets=23/24
+budget: bandSetsSelectBand transition ok ms=2.641/32 bytes=452272/650100 api=17/20 frames=4/7 widgets=39/40
+budget: bandSetDialogNewFirstOpen open ok ms=1.185/100 bytes=174699/175300 api=24/25 frames=5/6 widgets=10/11
+budget: bandSetDialogNew frame ok ms=0.989/32 bytes=133207/133800 api=15/16 frames=0/0 widgets=10/11
+budget: bandSetDialogCopy frame ok ms=0.713/32 bytes=104961/106500 api=11/12 frames=0/0 widgets=9/10
+budget: bandSetDialogRestore frame ok ms=0.464/32 bytes=66981/72800 api=4/5 frames=0/0 widgets=6/7
+budget: reportDiagnostics frame ok ms=2.586/32 bytes=152748/156800 api=90/92 frames=1/2 lines=72/74 widgets=0/0
+budget: reportList frame ok ms=1.204/32 bytes=80175/81800 api=2/3 frames=0/0 lines=135/137 widgets=0/0
+budget: reportProfile frame ok ms=0.077/32 bytes=1832/1900 api=0/0 frames=0/0 lines=3/4 widgets=0/0
+budget: reportContainers frame ok ms=0.188/32 bytes=4179/4300 api=0/0 frames=0/0 lines=5/6 widgets=0/0
+budget: reportBands frame ok ms=0.129/32 bytes=2258/2900 api=0/0 frames=0/0 lines=3/4 widgets=0/0
+budget: testModeStart transition ok ms=1.010/32 bytes=32390/34000 api=11/13 frames=0/0 widgets=0/0
+budget: simModeStart transition ok ms=2.489/32 bytes=252069/257400 api=47/49 frames=5/6 widgets=0/0
+budget: 56 checks, 0 over (factor 2)
+wrote docs/automated-tests/20270101-144458/perf.json

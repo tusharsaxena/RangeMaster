@@ -27,7 +27,7 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
   No migration removes it: such a set is byte for byte the set the player gets from Shipped presets
   · General → Healer → Use this preset…, a container's friendly field pointing at it is written the
   same by a preset and by a pick made before the band set per character, and nothing records which
-  made it. The player deletes it on the Band sets page (Delete…; the containers on it fall back to
+  made it. The player deletes it on the Band sets page (Delete band set…; the containers on it fall back to
   their own set for friends).
 - A set's `origin` on a profile stored before schema v4 is a guess by name: a set still named after one
   preset (case-blind, trimmed) gets that preset, and a renamed one, or a name two presets share, gets
@@ -52,7 +52,11 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
   presets do not have; a disabled addon that is enabled later is not offered it on first run.
 - Sim mode's sweep moves every container through one simulated distance; it does not simulate a
   unit's reaction, class or existence. Its one scenario walks the distance (every band, its sound and
-  the chips lighting and dimming) and ends on an unknown range. The other event-driven features have
+  the chips lighting and dimming) and ends on an unknown range. Its sounds keep each container's own
+  Sound delay and Sound interval, as live ones do: a band crossed quicker than the delay, or sooner after
+  the last sound than the interval, is silent. At the defaults a step and the interval are both one
+  second; a Simulation step delay (General > Simulator) longer than both leaves room for every sound. The
+  other event-driven features have
   no step, each for a reason (preview-mode, *Kept current at every release*, Coverage):
   - **A target change** (the re-read and the band sound's state forgotten): the sweep has one
     distance for every container and no unit identity, so a step could only fake the read.
@@ -61,6 +65,10 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
     stand-in plate shows the look.
   - **A talent, rank or form change moving a spell band's reach**: the reach is the client's at the
     last rebuild, and the sweep already reads it, so a change made before a sweep shows in it.
+  - **A spec change that moves the band set** (RangeMaster#25): the spec is the character's own, and a
+    sweep writes nothing to saved data, so a step cannot change it. A real spec change while Test mode
+    or a sweep runs is followed: the display redraws on the new spec's set, and its spells are read
+    half a second later. A sweep started on a spec ends its range where that spec does.
   - **Entering combat**: the sweep is refused in combat and ended by it.
   - **A late unit frame re-anchoring**: it waits on another addon's frame. Test mode draws a
     container whose frame is missing at its screen point.
@@ -118,15 +126,23 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
 - A role's candidates are ordered at rebuild by the range the client reports; a buff that stretches a
   ranged spell for a few seconds (Spatial Paradox, Sniper Shot) is read through that spell's own
   in-range answer, but does not reorder the candidates until the next rebuild.
-- A character's band set is assigned at its first load on a profile, by class, and by spec only for
-  Devourer (Caster 40); a later spec change never moves it (R4-RM-01), so a Demon Hunter who respecs
-  picks its set with **Use for this character**. A Devourer whose spec the client cannot read at load
+- A character's band set is assigned at its first load on a profile, by class and spec. A spec change
+  moves it only while it is a shipped set nobody edited, renamed or chose (RangeMaster#25); an edited
+  one stays, so a Demon Hunter who edited it picks Devourer with **Use for this character**, and that
+  choice then stays too. A container with a **Band set** of its own keeps it through a spec change. Only
+  Devourer, Outlaw, and Balance and Restoration Druid have sets of their own. A Devourer whose spec the client cannot read at load
   is assigned at the first event that can. Deleting a set with no replacement named moves every other
   character's assignment on it to the profile's first set, which may be another class's (their classes
   are not stored; the deleting character's own goes to its class set or a generic one): that
   character picks its own again with **Use for this character** (the assignment is never cleared, so
   a deleted class set is never re-created behind the player's back). A profile made before R4-RM-02
   keeps every set the older seed gave it (the owner: "New profiles only").
+- **Use for this character** pressed in 2.2.0 or earlier on an unedited class set is not known as a
+  choice: those versions did not record it (`db.char.bandSetHeld` is new with RangeMaster#25). Such a
+  character, on a spec with a set of its own (a Devourer on Demon Hunter or Caster 40, say), is moved
+  once to its spec's set, at the first login on the new version or at the next change to such a
+  spec. Pressing the button again records the choice, and the set then stays; without that, it follows
+  the spec like any set nobody chose. An edited or renamed set is not moved.
 - A tier band (`tier10` ... `tier30`) asks a spell the class learns at some level or through a talent
   (Shadowstep, Felblade, Skull Bash, WoW Forever's Drain Life); until it is learned, and while it is
   unusable (WoW Forever's spell 20271 with no seal up, Charge in combat), the band reads its yards.

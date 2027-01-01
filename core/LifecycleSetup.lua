@@ -33,6 +33,8 @@ local DOWN_STEPS = {
     { "FramePicker", "Stop" },
     -- The range containers: every instance parked and hidden, its watch dropped, before the ticker.
     { "Container", "StandDown" },
+    -- The debug lines held back a second (modules/Trace.lua): their timers.
+    { "Trace", "StandDown" },
     -- The anchors' waits and timers: the plate registry and its re-checks, the frame waits, the follow.
     { "Plates", "StandDown" },
     { "Anchors", "StandDown" },
@@ -131,12 +133,6 @@ NS.HOLD_PERF = lib and lib.HOLD_PERF or "perf"
 --- Is the addon inert right now, for ANY reason (the player's switch or a perf capture).
 function NS.IsStoodDown()
     return NS.lifecycle:IsDown()
-end
-
---- Is the addon inert because the PLAYER switched it off. Only this hold may print the refusal that
---- names `/rm enable`: a perf capture is not something `/rm enable` fixes.
-function NS.IsDisabled()
-    return NS.lifecycle:IsHeld(NS.HOLD_DISABLED)
 end
 
 --- Is the addon enabled, from the stored path? EXPLICITLY false only: before core/Database.lua

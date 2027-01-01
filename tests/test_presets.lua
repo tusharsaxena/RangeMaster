@@ -266,11 +266,11 @@ test("presets: Describe answers each preset's name, container count and bullet i
     simple = { onScreen, L["A dot colored by band"], oneSet, noSounds },
     text = { onScreen, L["The band's label as text"], oneSet, noSounds },
     numbers = { onScreen, L["The range number"], oneSet, noSounds },
-    advanced = { onScreen, L["Dot + range number + text label"], oneSet, noSounds },
+    advanced = { onScreen, L["Dot, range number and band label"], oneSet, noSounds },
     expert = {
       L["Everything in Advanced, with spell-range chips (class spells)"],
       L["Your Healer band set, if you have one, for friendly target, focus and mouseover"],
-      L["Target on its own nameplate + dot on every other plate, friend or foe"],
+      L["Target on its own nameplate, and a dot on every other plate, friend or foe"],
       L["Band-change sound on target (out-of-range warning)"],
       L["Visibility rules: any unit, friend or foe"],
     },

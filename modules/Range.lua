@@ -8,6 +8,7 @@ local _, NS = ...
 --                        raised, or an answer was a secret value (minYd, maxYd nil)
 --             "known"    minYd is a number (0 at the closest rung), maxYd a number or nil for
 --                        open-ended ("40+")
+--   NS.Range.Why(unit)                 -> why the last read has no bracket, in words (debug, report)
 --   NS.Range.InSpellRange(id, unit)    -> true | false | nil (nil: not known, no unit, no answer)
 --   NS.Range.ChipAsks(id)              -> boolean: whether the live engine would ask the client about
 --                                         chip `id` at all (the client names it and the character knows
@@ -17,6 +18,7 @@ local _, NS = ...
 --                                         tier role "tier<N>", core/Constants.lua TIER_ROLES) asks
 --                                         first right now, of the candidates the last rebuild
 --                                         resolved (see THE ANCHORS below)
+--   NS.Range.SpellsText()              -> the spells each role asks, in words (the log, the report)
 --   NS.Range.AnchorFor(role, spells?)  -> the anchor a band rule asks: its own `spells` list's, or
 --                                         the role's (Anchor); what the Band sets page names
 --   NS.Range.RoleInRange(role, unit, spells?) -> true | false | nil, anchor: the first candidate's
@@ -60,7 +62,9 @@ local _, NS = ...
 -- THE ANCHORS (dynamic-bands plan D2). A band rule names a ROLE; the class's ordered anchor lists
 -- (defaults/SpellSeeds.lua) name the spells. The roles are melee, ranged, friendly and the tier roles
 -- (RangeMaster#20: `tier10` is the class's 10 yd spells, the Forever paladin's Judgment), which
--- resolve and answer exactly as ranged does. Each rebuild takes, per role, every seed the player
+-- resolve and answer exactly as ranged does. A spec with a list of its own for a role is asked that one
+-- (RangeMaster#25: a Devourer's 25 yd Consume, not the class's 30 yd Throw Glaive). Each rebuild takes,
+-- per role, every seed the player
 -- knows once NS.Compat.CurrentSpellID has resolved it to the learned rank and a known override (a
 -- Forever seed is rank 1, and the rank-1 ID may not read as known once a higher rank is learned),
 -- with the name and the min and max range the client reports for that ID, a secret read as none.
@@ -184,24 +188,29 @@ end
 -- ---------------------------------------------------------------------------
 
 --- LibRangeCheck's answer, guarded: minYd, maxYd, or nil, nil for none; false for "unusable"
---- (raised or secret), which no fallback may paper over.
+--- (raised or secret), which no fallback may paper over, then which of the two (Range.Why).
 local function estimator(unit)
     if not LRC then return nil, nil end
     local ok, lo, hi = pcall(LRC.GetRange, LRC, unit, true, nil, 0)
-    if not ok or Compat.IsSecret(lo) or Compat.IsSecret(hi) then return false end
+    if not ok then return false, "the range library raised an error" end
+    if Compat.IsSecret(lo) or Compat.IsSecret(hi) then return false, "the client gave no range (secret)" end
     return lo, hi
 end
 
 local function bracket(lo, hi)
-    if type(lo) ~= "number" and type(hi) ~= "number" then return "unknown" end
+    if type(lo) ~= "number" and type(hi) ~= "number" then
+        return "unknown", nil, nil, "the client gave no range"
+    end
     return "known", type(lo) == "number" and lo or 0, type(hi) == "number" and hi or nil
 end
 
+local whys = {}   -- [unit] = why its last read has no bracket (Range.Why), apart from the memo it sits by
+
 local function query(unit)
     if source then return source.Get(unit) end
-    if not UnitExists(unit) then return "none" end
+    if not UnitExists(unit) then return "none", nil, nil, "no unit" end
     local lo, hi = estimator(unit)
-    if lo == false then return "unknown" end
+    if lo == false then return "unknown", nil, nil, hi end
     if lo == nil and hi == nil and Compat.IsForever() then lo, hi = walkLadder(unit) end
     return bracket(lo, hi)
 end
@@ -217,14 +226,22 @@ function Range.Get(unit)
     local m = memo[unit]
     if m and m[1] == tickId then return m[2], m[3], m[4] end
     local t0 = Perf.on and debugprofilestop()
-    local state, lo, hi = query(unit)
+    local state, lo, hi, why = query(unit)
     if t0 then Perf.Note("range.get", debugprofilestop() - t0, perfParent) end
     if not m then
         m = {}
         memo[unit] = m
     end
     m[1], m[2], m[3], m[4] = tickId, state, lo, hi
+    if whys[unit] ~= why then whys[unit] = why end
     return state, lo, hi
+end
+
+--- Why `unit`'s last read has no bracket ("no unit", a raise, no answer), in words for the log and the
+--- report. Reads what that read kept: it asks the client nothing.
+--- @return string
+function Range.Why(unit)
+    return whys[unit] or "the client gave no range"
 end
 
 --- A chip's read: known (cached until the next rebuild), usable now, then the range answer.
@@ -388,17 +405,74 @@ local function signature()
     return table.concat(parts, ";")
 end
 
---- Resolve every role from this client's seed for the player's class. Answers whether anything a
---- band reads moved since the last resolve.
+-- THE SPELLS IN WORDS, for the log and the report: each role's candidates in the order a read asks
+-- them ("melee 162243"), a druid's melee by form, the tier roles only when they have one.
+local SAID_ORDER = { "melee", "ranged" }
+for _, role in ipairs(NS.Constants.TIER_ROLES) do SAID_ORDER[#SAID_ORDER + 1] = role end
+SAID_ORDER[#SAID_ORDER + 1] = "friendly"
+
+local function idsText(list)
+    local ids = {}
+    for i, a in ipairs(list or {}) do ids[i] = tostring(a.id) end
+    return #ids > 0 and table.concat(ids, "/") or "none"
+end
+
+local function slotText(slot)
+    if not (slot and slot.forms) then return idsText(slot) end
+    local keys = {}
+    for key in pairs(slot.forms) do keys[#keys + 1] = key end
+    table.sort(keys)
+    for i, key in ipairs(keys) do keys[i] = key .. " " .. idsText(slot.forms[key]) end
+    return #keys > 0 and table.concat(keys, " and ") or "none"
+end
+
+--- The spells each role asks, as the last resolve left them, or nil before the first one.
+--- @return string|nil
+function Range.SpellsText()
+    if not anchorsResolved then return nil end
+    local parts = {}
+    for _, role in ipairs(SAID_ORDER) do
+        if anchors[role] or not role:find("^tier") then
+            parts[#parts + 1] = role .. " " .. slotText(anchors[role])
+        end
+    end
+    return table.concat(parts, ", ")
+end
+
+local spellsSaid   -- the last [Range] spells line, so a rebuild that chose the same ones is silent
+
+--- Say which spells are asked, when they are not the ones last said. Called behind the gate by a
+--- resolve, and by the console as logging turns on (core/DebugLogSetup.lua), which holds the line
+--- until its [Init] line is written.
+function Range.SaySpells()
+    local text = Range.SpellsText()
+    if not text then return end
+    text = ("spells for %s spec %s: %s"):format(tostring(Compat.PlayerClass()),
+        tostring(Compat.PlayerSpecID() or "unknown"), text)
+    if text == spellsSaid then return end
+    spellsSaid = text
+    NS.DebugAtEnable("Range", "%s", text)
+end
+
+--- One role's resolution for spec lists `own` over the class's `lists`: the spec's own list when the
+--- player knows a spell of it (RangeMaster#25), else the class's.
+local function resolveFor(own, lists, role)
+    return own and own[role] and resolveRole(own[role], role) or resolveRole(lists[role], role)
+end
+
+--- Resolve every role from this client's seed for the player's class and spec. Answers whether
+--- anything a band reads moved since the last resolve.
 local function resolveAnchors()
     local byClass = NS.SpellSeeds and NS.SpellSeeds[Compat.ClientKey() or "retail"]
     local seed = byClass and byClass[Compat.PlayerClass() or ""]
     local lists = seed and seed.anchors or {}
-    for _, role in ipairs(ROLES) do anchors[role] = resolveRole(lists[role], role) end
+    local own = seed and seed.specs and seed.specs[Compat.PlayerSpecID() or 0]
+    for _, role in ipairs(ROLES) do anchors[role] = resolveFor(own, lists, role) end
     anchorsResolved = true
     local sig = signature()
     local moved = sig ~= anchorSig
     anchorSig = sig
+    if NS.State.debug then Range.SaySpells() end
     return moved
 end
 
@@ -606,8 +680,10 @@ function Range.__rebuildCount() return rebuilds end
 --- addon arms nothing (slash-commands-§7): the rebuild is owed, and the stand-up runs it.
 function Range.Rebuild()
     if NS.IsStoodDown and NS.IsStoodDown() then
+        local owed = rebuildOwed
         Range.CancelRebuild()
         rebuildOwed = true
+        if not owed then NS.Debug("Range", "spells wait for the addon to be switched on") end
         return
     end
     if rebuildTimer then rebuildTimer:Cancel() end

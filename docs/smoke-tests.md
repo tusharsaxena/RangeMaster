@@ -13,23 +13,23 @@ unless a check names one. The anchors are run as a matrix, one result per mode a
 |---|---|---|
 | INSTALL-1..10 | Install | load, reload, the first-run prompts, an upgrade keeping stored looks, the one move onto the skin, the first-run default preset (retired), the starter seed and the picker over it, the first-run prompts waiting for idle after login |
 | SLASH-1..8 | Slash | help, the schema CLI, disabled refusals, the container, band-set, pick and preset verbs |
-| PANEL-1..6 | Panel | the landing page, General's four tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0 |
-| PROFILE-1..3 | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
+| PANEL-1..8 | Panel | the landing page, General's five tabs, Defaults, tooltips, Defaults keeping the skin picker closed, window titles and kept tab bodies on LibKa0s v1.138.0, what each window title says, the Window tab's order |
+| PROFILE-1..3 (4 retired) | Profiles | the Profiles page, `/rm profile`, a profile's own containers |
 | STATE-1..3 | State | enable and disable, the latch, the launcher menu |
-| MODES-1..17 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out |
+| MODES-1..19 | Modes | Test mode and Sim mode: start, refuse in combat, end on combat, placeholders, the sweep, the step panel on every start, the idle panel closable, a sim refused while Test mode is on, in a group and in an instance, the Sim mode box following the idle panel, the sweep's 5–8 band, the sweep ending on unknown, no real name in either mode, a chip that never lights live staying dark in both, the marker leaving with the display as it fades out, the sweep's pace, its sounds at that pace |
 | COMBAT-1..2 | Combat | the settings panel under combat lockdown, a confirmation accepted after combat started |
-| DIAG-1..7 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar |
+| DIAG-1..14 | Diagnostics | the console, the report, the perf verb, the copy window's close-only title bar, a feature verb under a capture, the ticker section, the console's fold to its title bar, the lines a display writes when its band or its shown state changes, the login's lines waiting for logging, one line for each edit and bulk act, the anchors' lines, the report's displays and band sets, refusals and held windows, the spell list edited on the page and what a page turns down |
 | PERF-1..7 | Frame budgets | the `[TIMING]` lines of the preset picker, a pick and its close, the band set dialog, the Containers and Band sets pages, the diagnostics timing section, the long-frame watch |
 | DEGRADED-1 | Degraded | the library-absent install |
 | LOC-1 | Non-English client | a deDE or frFR client |
-| RANGE-1..21 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes |
-| DRAW-1..13 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08 |
-| CONT-1..23 | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08 |
-| BANDS-1..44 | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you |
-| PRESET-1..7 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep and over Test mode |
+| RANGE-1..25 | Range engine | brackets, unknown, the Forever ladder, the ticker's rate and stop, the seed spells; the anchor probes: reported ranges under talents, rank IDs, the talent event, overrides, Auto Shot unarmed; the seed-validation ladder changes; where each spec's range ends |
+| DRAW-1..14 | Containers drawn | brackets drawn, unknown gray, elements and order, the skin face, disable, the Bar dot's border and gloss, Fixed colors, outline and shadow, the border and the spell chips following the skin, Class mode in test mode, High Contrast's HUD shadow, the spell icons cropped 0.08, the gap between them |
+| CONT-1..23, CONT-25..26 (24 retired) | Containers page | New container (no band preview), the rail, Position, Duplicate / Delete / Copy settings from, Defaults, Color from, the Dot tab and its Style tiles, Border opacity, the caption's positions, the caption's styling, one line, the skin companion rows, the Style tiles' Scope, the frame picker's label, the Frame name row, the element tick's tooltip, the spell list: edit, per class and back to the defaults, unknown spells, its cap, edited in Test mode; both drag lists on the pooled list, the Spell list's icons cropped 0.08; the rows under an off switch, what the tooltips say |
+| BANDS-1..44, BANDS-46..49 (45 retired) | Band sets page | the picker, the Bands editor (no band ribbon), shared sets, the friendly override, the unknown label; spell bands: the rule controls, the read-out, the owner's Hawk Eye case, the dead zone, the v1 -> v2 conversion, the band rail; every class's own set per client, the tier roles, an old profile kept; the band set manager: Delete in the header, Add and Remove band side by side, every class preset listed, New from a preset, modified and Restore, Copy bands from, a preset read-only, Undo; the band set per character: two characters on one profile, a character's class default and "(default)", the upgrade, a deleted set, the friendly pick; the assignment: a new profile's one set, the second character assigned and shown, swaps and a /reload, Use for this character, a deleted assigned set, the Ka0s preset, an existing profile kept, a Devourer, a profile copy and reset, Use for this character on an old profile; round 5: the picker's group rows, your class sets in class colors, the general presets' own colors, only the class's set made for you; the header's acts by their full names; a shipped set that follows the spec |
+| PRESET-1..9 | Presets | the first-run picker, Apply on an empty profile, Apply over containers with Undo, what each of the six shows, the dropdown's selected row, no note flush on its control, the picker under a running sweep, over Test mode and over the skin picker; the cards' lines and Undo with no heading |
 | ANCHOR-1..19 | Anchors | every mode on both clients: screen, unit frames (Blizzard, EllesmereUI, custom, missing), own nameplate, all nameplates, cursor, the picker, all nameplates except target, the drag strip's marks, the cast bar part, Frame strata and Frame level on a plate, the preview nameplate, the drag strip's right-click; the library-placed drag strip, its flip at the screen's top, the TestStrip docked beyond it; ElvUI and Shadowed Unit Frames unit frames, and Test and Sim mode on them |
 | VIS-1..3 | Visibility | combat and reaction rules, out-of-combat opacity, the master rows |
-| SOUND-1..2 | Sounds | the debounced band sound, none on nameplates |
+| SOUND-1..3 | Sounds | the debounced band sound, none on nameplates, its delay and interval |
 | FADE-1..13 | Fade | the General > Window tab; a container, the preset picker, the band set dialog and the library's windows fading in and out, reversed by a second press, at once at 0 s and with the fade off; the per-plate instances left out; combat ending a fade-out; a sweep and the unlock reversed mid-fade; Tool window scale, a composed row's default sentence and the windows the scale's tooltip names |
 
 ## Before you start
@@ -141,12 +141,12 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
 - **PANEL-1. Landing page.** Settings → AddOns → Ka0s Range Master → the logo, the Notes line and the
   slash command list; reopening does not stack a second copy. The sidebar lists General, Containers,
   Band sets and Profiles under it, in that order. Result: PASS (owner, 2026-11-24, both clients)
-- **PANEL-2. General's tabs.** General → **Master controls** is the first tab, **Window** the second,
-  **Presets** the third and **Skin** the fourth (the last); Master controls' rows read Enable Range
+- **PANEL-2. General's tabs.** General → **Master controls** is the first tab, **Simulator** the second,
+  **Window** the third, **Presets** the fourth and **Skin** the fifth (the last); Master controls' rows read Enable Range
   Master, General visibility, Master scale, Master opacity, Lock frame, Debug console, Minimap button,
   Test mode, Sim mode, then Reset position and Reset all settings. Result: pass (owner-marked 2026-12-16)
 - **PANEL-3. Defaults.** Hover the header **Defaults** → its tooltip says it restores every Master
-  controls, Window and Skin setting on this profile and keeps the minimap button, the containers, the
+  controls, Simulator, Window and Skin setting on this profile and keeps the minimap button, the containers, the
   band sets and the other profiles (not the Reset all settings wording). Change Master scale, set
   Fade-in duration (s) to 0.5, untick Minimap button, press **Defaults** → scale is back to 1.00x, the
   fade-in back to 0.2 and the minimap button stays hidden. Result: pass (owner-marked 2026-12-16)
@@ -157,13 +157,25 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   press the header **Defaults** → Font outline is back to its default; `/reload` → the skin picker does
   not open. **Fail:** the Choose a skin window opening after the reload. Result: pass (owner-marked 2026-12-16)
 - **PANEL-6. Window titles and kept tab bodies (IR-R-RangeMaster, LibKa0s v1.138.0: #140, #160).**
-  Open the preset picker (`/rm preset`), a band set dialog (Band sets → New…), `/rm debug` and the sim
+  Open the preset picker (`/rm preset`), a band set dialog (Band sets → New band set…), `/rm debug` and the sim
   step panel (`/rm sim panel`) → each title is centered while it fits and never runs under the marks at
   its right; drag a window narrower where it allows → a title that no longer fits slides left and ends
-  in an ellipsis. In General, visit Master controls, Window, Presets and Skin, then go back to each →
+  in an ellipsis. In General, visit Master controls, Simulator, Window, Presets and Skin, then go back to each →
   each tab shows its rows at once, as you left them; change the profile (Profiles) or the skin and go
   back → the tab shows the new values. **Fail:** a title clipped under a mark or off-center while it
   fits, a tab drawn blank or stale after a profile or skin change. Result: owner reported pass (2026-12-25)
+
+- **PANEL-7. What each window title says (RM-30; standalone-windows, *Title text*).** Open each window
+  and read its title bar: the debug console (`/rm debug`) → `Range Master — Debug`; the performance
+  panel (`/rm perf`) → `Range Master — Perf Run`; the sim step panel (`/rm sim panel`) →
+  `Range Master - SIM`; the preset picker (`/rm preset`) → `Choose a preset`; the band set dialogs
+  (Band sets) → `New band set`, `Copy bands from` and `Restore <name> preset`. **Fail:** `Ka0s` in any
+  title bar (the preset picker's line under its title is not one, and does read Ka0s Range Master).
+  Result: pass (the owner's word, 2027-01-01)
+- **PANEL-8. General > Window, top to bottom (settings review 2026-12-30, D-5).** General → **Window** →
+  the tab reads, left to right and down: **Fade windows and displays**, **Fade-in duration (s)**,
+  **Fade-out duration (s)**, **Tool window scale**. `/rm list` prints the four in the same order.
+  **Fail:** the scale first, or the fade switch last. Result: pass (the owner's word, 2027-01-01)
 
 ## Profiles
 
@@ -204,7 +216,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   on screen, the own-plate one and the all-nameplates one (no plate on screen) at their screen points,
   the in-combat ones out of combat. Untick → each goes back to what its rules say. Result: PASS (owner, 2026-11-24, both clients)
 - **MODES-6. The sweep.** `/rm sim` → the `Range Master - SIM` step panel opens and every container
-  walks `0–1` out to `50+` and back over about 20 s, each band's color in turn, with a cyan `SIM`
+  walks `0–1` out to `50+` and back over about 20 s (at the default step delay), each band's color in turn, with a cyan `SIM`
   strip; the Expert preset's target plays its out-of-range chime once on the way out. At the end
   the panel closes and Sim mode unticks. `/rm sim status`, `/rm sim pause`, `/rm sim resume` and
   `/rm sim stop` answer in chat. Result: PASS (owner, 2026-11-24, both clients)
@@ -278,6 +290,19 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   unlock` then `/rm lock` → its stand-in fades out with the other containers instead of vanishing at
   once. Put the durations back. **Fail:** a display fading out bare, a strip left on a live display,
   or the stand-in vanishing at once or popping back. Result: pass (owner-marked 2026-12-17)
+- **MODES-18. The simulation's pace (settings review 2026-12-30, D-3).** General → **Simulator**, the
+  tab after Master controls → **Simulation step delay (seconds)** reads 1. `/rm sim` → a step a second.
+  While it runs, set the slider to 0.2 → the sweep runs fast from the next step; to 5 → it waits five
+  seconds between steps. The header **Defaults** puts it back to 1. **Fail:** a change that waits for
+  the next sweep, or the row on another tab. Result: pass (the owner's word, 2027-01-01)
+- **MODES-19. A sweep's sounds at its pace (test-sim re-look 2026-12-31, TS-1).** Give all five bands of a
+  Melee / Ranged set a sound and put a Target container on it, with **Play band sounds** ticked, Sound
+  delay 0.2 and Sound interval 1. General → **Simulator** → **Simulation step delay (seconds)** to 2,
+  `/rm sim` → eight sounds, one at each band entered after the first, none on `Range unknown`. Back to
+  1 → count them again and write the number down: a step and the interval are both one second here.
+  At 0.2 → fewer than eight, never two within a second. At 0.2 with Sound delay and Sound interval both
+  0 → eight again, fast. **Fail:** fewer than eight at a step delay of 2, a sound on `Range unknown`, or
+  a count that ignores the two sound sliders. Result: pass (the owner's word, 2027-01-01)
 
 ## Combat
 
@@ -286,7 +311,7 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   combat is refused with a gray line. Result: PASS (owner, 2026-11-24, both clients)
 - **COMBAT-2. A confirmation's Yes in combat (LibKa0s v1.130.0, `O.RefuseInCombat`; options-ui-§2).**
   Out of combat, open each of these and leave it up: Containers → General → **Delete container…**,
-  Band sets → the header's **Delete…** (on a set of your own, with more than one), General → Master
+  Band sets → the header's **Delete band set…** (on a set of your own, with more than one), General → Master
   controls → **Reset all settings**, and General → Presets → **Apply Simple…** (with a container on the
   profile). Enter combat (a target dummy) and click **Yes** → nothing is deleted, reset or applied, one
   gray line `settings are locked during combat …` shows once for the whole combat (not once per Yes),
@@ -334,6 +359,57 @@ starts with a cyan `[RM]`. Most checks need a container: apply a preset (General
   once in combat → both work. Retail and WoW Forever. **Fail:** a blank square for either mark, a title
   bar that jumps on the click, a size lost on expand, or a Lua error naming a file under
   `libs/LibKa0s/`. Result: pass (owner-marked 2026-12-16)
+- **DIAG-8. What a display shows and why (DC-1, DC-2).** With a Target container shown, `/rm debug on`,
+  `/rm debug`. Target a dummy and walk from melee out past 40 yd and back → one `[Range]` line per change
+  of band, naming the band, the yards, the band set and the spell that decided it, never a stream. Stand
+  still for ten seconds → no new line. `/rm unlock`, then `/rm lock` → no line
+  per display for the unlock. Set the container to hide with no unit and clear the target →
+  `[Visibility] ... hidden: no unit`; target again → `shown`. Set its reaction to Hostile only and target
+  a friend → `hidden: not hostile`. Do it once in combat too. Retail and WoW Forever. **Fail:** a line per
+  step inside one band, lines while standing still, a line for each nameplate, a Lua error, or no line
+  when the band on screen changes. Result: pass (the owner's word, 2027-01-01)
+- **DIAG-9. What the login did (DC-3, DC-4, DC-6).** On a character with no Range Master settings yet,
+  log in, `/rm debug on`, `/rm debug` → after the `[Init]` line, once each: the profile seeded with
+  Simple, the band set given to the character, and `[Range] spells for <class> spec <id>:` with the
+  spell IDs of each role. `/rm debug off`, `/rm debug on` → none of them again. Change spec or a talent
+  that adds or removes a range spell → one new `spells for` line, and none for a talent that touches no
+  range spell. Retail and WoW Forever. **Fail:** a line missing, repeated, or above `[Init]`. Result: pass (the owner's word, 2027-01-01)
+- **DIAG-10. One act, one line (DC-5, DC-15, DC-18).** Logging on, the console open. On Band sets → Bands
+  move a band's edge, change its label and Defined by, add a band and remove it → one `[BandSets]` line
+  each. Drag a Frame color through the picker for a few seconds → one line, a second after you stop, with
+  the color as `#RRGGBB`. Duplicate the set, then delete the copy → one line each. Apply Expert and undo
+  it, then `/rm resetposition` → one line per act, none per display. Create a display, drag it and delete
+  it → a line each. Delete a spare profile → `[Profile] deleted <name>`. Retail and WoW Forever.
+  **Fail:** an edit with no line, or a line for every display of a preset. Result: pass (the owner's word, 2027-01-01)
+- **DIAG-11. Where a display sits (DC-7, DC-8, DC-10).** Logging on. Put a Target container on its
+  nameplate, then target something far off with no plate → `[Anchor] ... no nameplate for target`; walk up
+  until the plate shows → `on target's nameplate`. With an All nameplates container, pull a pack → no
+  line per plate. Unlock and press a drag strip's close mark → `[Containers] <id> enabled = false (drag
+  strip)`. With a container on the target's unit frame, change that container's settings during a fight →
+  a deferred line, and one `held apply done` line when the fight ends; a fight in which nothing was
+  changed adds neither. Retail and WoW Forever. **Fail:** a line per nameplate, or a held line with no
+  line at the end of the fight. Result: pass (the owner's word, 2027-01-01)
+- **DIAG-12. The report's displays and band sets (DC-11, DC-12).** With a target in range, `/rm diagnostics`
+  → a `[Displays]` pair of lines for each display: its settings, then the range, the band and whether it
+  shows, the same as on screen. Hide one by a rule and run it again → the rule is named. Under
+  `[BandSets]`: your class and spec, the set you were given, a line per set with its bands, and the spells
+  asked, all yours. `/rm disable`, `/rm diagnostics` → both sections still print. Retail and WoW Forever.
+  **Fail:** a `section ... failed` line, or a range, band or spell that is not the one in play. Result: pass (the owner's word, 2027-01-01)
+- **DIAG-13. What did not happen (DC-13, DC-14, DC-16, DC-17, DC-19).** Logging on. `/rm new banana`,
+  `/rm delete nothing`, `/rm preset nonsense`, `/rm preset undo` with nothing to undo → chat answers as
+  before, and one `[Cmd] refused` line each. Create a new profile during a fight → `[Presets] first-run
+  picker held: in combat`, and it shows after the fight. Give a band a sound from an addon you then
+  switch off, `/reload`, logging on, cross into the band twice → one `[Sound] ... not found` line.
+  `/rm test on`, `/rm test off` → two `[Mode]` lines, not four. `/rm unlock` → the `[Set]` line alone;
+  enter a fight → `show-all ended`. Retail and WoW Forever. **Fail:** a refusal seen in chat alone, or
+  two lines for one act. Result: pass (the owner's word, 2027-01-01)
+- **DIAG-14. The spell list, and what a page turns down (DC-1, DC-2 of 2026-12-31).** Logging on, the
+  console open. On Containers → Display → Spell chips drag a spell, remove one, add one and press Use
+  class defaults → one `[Containers] <id> spell chips (<CLASS>) =` line each, with the list as it now
+  shows, the last reading `class defaults`. Add a spell that is already listed → chat answers, and one
+  `refused: already listed` line. On Band sets → Bands, in a band defined by a spell, type a word in
+  Spell IDs and press Enter → chat answers, and one `spell IDs refused` line. Retail and WoW Forever.
+  **Fail:** an edit with no line, two lines for one edit, or a refusal seen in chat alone. Result: pass (the owner's word, 2027-01-01)
 
 ## Frame budgets
 
@@ -353,7 +429,7 @@ Result, with the client, whether it passed or not: the figures decide the deferr
   pick, each under 16 ms, the preset's key at its end; no `long frame:` line after a pick (the next
   frame's container rebuild). **Fail:** any pick over 16 ms, or a long-frame line naming `Preset pick`.
   Result: owner reported pass (2026-12-25)
-- **PERF-3. The band set dialog opens in budget.** Settings → Range Master → Band sets → **New…** →
+- **PERF-3. The band set dialog opens in budget.** Settings → Range Master → Band sets → **New band set…** →
   `Band set dialog (first):` under 50 ms with its `body` part; Cancel, then **Copy bands from…** and
   **Restore … preset…** → each `Band set dialog:` under 16 ms. Result: owner reported pass (2026-12-25)
 - **PERF-4. The Containers page in budget.** With five containers (apply the Expert preset), `/reload`,
@@ -485,7 +561,8 @@ a training dummy for each. The spell IDs are the anchors in `defaults/SpellSeeds
 - **RANGE-16. Spell IDs added in the review.** `/dump C_SpellBook.IsSpellKnown(<id>)` on the class
   that should know it: Forever Paladin L6+ 679 (Holy Strike); Retail Resto Shaman 77472; Holy Priest
   14914; Devourer 473662 and 1226019; Vengeance 263642 or 203782, and 228477. A new Devourer profile
-  starts on Caster 40. Result: PASS (owner, 2026-11-24, both clients)
+  starts on Caster 40. Result: PASS (owner, 2026-11-24, both clients). The last sentence is superseded
+  by BANDS-47: a new Devourer profile starts on the Devourer set (RangeMaster#25).
 - **RANGE-17. Dead targets and restricted content.** A dead hostile target and a dead friend: write
   down what the container shows (OOR would mean the anchor answered false on a corpse). In a Mythic+
   key or an encounter on Retail, the bands still change with distance. Result: PASS (owner, 2026-11-24, both clients)
@@ -515,6 +592,22 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   training dummy and walk away from it → the brackets step as RANGE-1 describes (LibRangeCheck answers
   on Retail; the ladder is never walked), and Heroic Throw's chip still turns in range between 8 and
   30 yd. Result: PASS (owner, 2026-11-25, Retail)
+
+RANGE-22 to RANGE-25 and BANDS-47 to BANDS-49 are the per-spec ranges of RangeMaster#25. Each walk is in a
+city or the open world, out of an instance, with a training dummy as target and the character on its
+spec's shipped set.
+
+- **RANGE-22. A Devourer is out of range past 25 yards (Retail, Demon Hunter in the Devourer spec).**
+  Walk away from the dummy → CLOSE, CAST, then OOR as Consume and Reap stop reaching, at about 25 yd;
+  between 25 and 30 yd the display says OOR while Throw Glaive would still reach. **Fail:** it still
+  says in range where Consume does not reach. Result: pass (owner, 2027-01-01: Devourer and Vengeance Demon Hunter, Protection Paladin)
+- **RANGE-23. Survival and Holy Paladin (Retail, either one you play).** Survival: RANGED until Wildfire
+  Bomb stops at about 40 yd, then OOR, not at 50. Holy Paladin: RANGE until Holy Shock stops at about
+  40 yd, then OOR, not at 30. Result: pass (the owner's word, 2027-01-01)
+- **RANGE-24. A Death Knight with Death's Reach (Retail).** With the talent, walk away → OOR at about
+  30 yd, where Death Coil or Howling Blast stops, though Death Grip still reaches 40. Result: pass (the owner's word, 2027-01-01)
+- **RANGE-25. An Augmentation Evoker with Arcane Reach (Retail).** With the talent, walk away → OOR at
+  about 25 yd, where Eruption stops, though Living Flame still reaches 30. Result: pass (the owner's word, 2027-01-01)
 
 ## Containers drawn
 
@@ -587,6 +680,11 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   Switch the dot's Shape back to Dot, then Bar → the dot draws whole, the bar a full flat strip, with
   nothing cut from either. Both clients. **Fail:** a bevel line at an icon's edge, a dot or ring with
   its rim cut off, a bar thinner than its frame. Result: owner reported pass (2026-12-25)
+- **DRAW-14. The gap between spell chips (settings review 2026-12-30, D-1).** On a container with **Show
+  spell chips** ticked and three spells or more → the chips stand 2 px apart, as before this build.
+  Display → Spell chips → **Spacing (px)** to 0 → they touch; to 20 → they spread, and the container's
+  border and background widen with them; `/rm set container.elements.spells.spacing 2` → back. **Fail:**
+  a stored container looking different after the update, or chips past the border. Result: pass (the owner's word, 2027-01-01)
 
 ## Containers page
 
@@ -629,17 +727,17 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   mode. Result: PASS (owner, 2026-11-24, both clients)
 - **CONT-9. The caption's text and positions.** Display → Text: Show band label leads alone, then
   the band label's **Font** block ending with Uppercase, then **Caption**: Show caption, Caption text,
-  Position, Align, Gap (px), then the **Caption font** block; a new container has Show caption off and
+  Position, Align, Spacing (px), then the **Caption font** block; a new container has Show caption off and
   draws no caption. Tick **Show caption** → a caption reading the container's name shows above its
   elements, inside its border; rename the container on General → the caption follows. Type a Caption text and
   press Enter → the caption reads it; clear it → the name again. Position Bottom, Left, Right → the
   caption moves to that side and the container grows to hold it, the elements and the caption
   centered on each other; Align shows only for Top and Bottom, where Left / Center / Right moves the
-  caption along the edge. Raise Gap (px) → the space between the caption and the elements widens.
+  caption along the edge. Raise Spacing (px) → the space between the caption and the elements widens.
   `/rm unlock` with the caption on Top → the drag strip sits above the border, clear of the caption.
   Turn every element off → the caption alone, with no gap. Set Layout's Size to Fixed size → the box
   keeps its width and height, the caption inside it. Position lists Inside and Outside for each side:
-  Outside top / bottom / left / right → the caption sits beyond the border, Gap (px) off the edge, and
+  Outside top / bottom / left / right → the caption sits beyond the border, Spacing (px) off the edge, and
   the container shrinks to its elements; Align moves an outside top or bottom caption along the edge.
   `/rm unlock` with Outside top → the drag strip sits above the caption, not over it; `/rm test` while
   locked → the TEST strip sits above it too. Untick Show caption → the caption goes and the
@@ -733,6 +831,24 @@ failure is a bracket edge that moved. Reverse one by putting its id back in `def
   Display → Spell chips → each row's spell icon (and the question mark of an unknown spell) shows no
   gray bevel at its edge, cropped 8% a side as the HUD chips are. **Fail:** a bevel line at an icon's
   edge. Result: owner reported pass (2026-12-25)
+- **CONT-25. Rows under an off switch (settings review 2026-12-30, D-7, D-10 to D-14).** Pick a Target
+  container. For each switch below, untick it → the rows named gray at once, and wake when it is ticked
+  again; color swatches and **Color from** stay live throughout. General: **Play band sounds** → Sound
+  channel. Display > Frame: **Show background** → Band tint opacity (set **Color from** to Fixed color →
+  that row is gone; back to Band color → it returns). Number: **Show number** → Format and the Font
+  rows. Text: **Show band label** → its Font rows and Uppercase; **Show caption** → the Caption and
+  Caption font rows. Dot: **Show dot** → Shape, Size and the style tiles, which take no click. Spell
+  chips: **Show spell chips** → Style and Size, while the Spell list still takes a drag. **Number and
+  text on one line** is gray until the number and the band label are both on. On an All nameplates
+  container, General shows no **Hide with no unit**. **Fail:** a row that stays gray after its switch is
+  on, or a gray swatch. Result: pass (the owner's word, 2027-01-01)
+- **CONT-26. What the tooltips say (settings review 2026-12-30, D-7 to D-14).** Hover five rows on
+  Containers, among them **Band set**, **Frame level (0 = automatic)**, Display > Layout > **Container
+  scale**, Frame > **Border style** and Text > Caption > **Spacing (px)** → each says what it changes,
+  then its default once (`Default: Default band set.`, `Default: 0.`, `Default: 1.`, `Default: Solid.`,
+  `Default: 2 px.`), then any **Needs** or **Multiplied by** sentence last. Layout > Element order names
+  **Band label**, as its switch does. **Fail:** a default said twice, missing, or after a Needs
+  sentence. Result: pass (the owner's word, 2027-01-01)
 
 ## Band sets page
 
@@ -819,14 +935,17 @@ showing the number and the band's label.
   - Warrior: MELEE, CLOSE, CHARGE (8–25), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail)
   - Paladin: MELEE, HAMMER (to 10, Hammer of Justice), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail)
   - Hunter: MELEE, RANGED, OOR, as before. Result: PASS (owner, 2026-11-25, Retail)
-  - Rogue: MELEE, STEP (to 25, Shadowstep; an Outlaw without it reads the yards), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail)
+  - Rogue: MELEE, STEP (to 25, Shadowstep; an Outlaw without it reads the yards), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail).
+    For an Outlaw, superseded by BANDS-49: it has a set of its own (RangeMaster#25).
   - Priest, Mage, Warlock: CLOSE, CAST (to 40), OOR, named after the class. Result: PASS (owner, 2026-11-25, Retail)
   - Death Knight: MELEE, FREEZE (to 15, Mind Freeze), RANGE (to 30), OOR. Result: PASS (owner, 2026-11-25, Retail)
   - Shaman: MELEE, SHEAR (to 30, Wind Shear), CAST (to 40), OOR. Result: PASS (owner, 2026-11-25, Retail)
   - Monk: MELEE, RANGE (to 40), OOR. Result: PASS (owner, 2026-11-25, Retail)
-  - Druid: MELEE, BASH (to 13, Skull Bash in Cat or Bear Form), RANGE (to 40), OOR. Result: PASS (owner, 2026-11-25, Retail)
+  - Druid: MELEE, BASH (to 13, Skull Bash in Cat or Bear Form), RANGE (to 40), OOR. Result: PASS (owner, 2026-11-25, Retail).
+    For Balance and Restoration, superseded by BANDS-49: they have a set of their own (RangeMaster#25).
   - Demon Hunter: MELEE, BLADE (to 15, Felblade if talented), RANGE (to 30), OOR; a Devourer's new
-    profile still starts on Caster 40, with the Demon Hunter set second in its list. Result: PASS (owner, 2026-11-25, Retail)
+    profile still starts on Caster 40, with the Demon Hunter set second in its list. Result: PASS (owner, 2026-11-25, Retail).
+    For a Devourer, superseded by BANDS-47: its new profile holds the Devourer set alone (RangeMaster#25).
   - Evoker: CLOSE, CAST (to 25), OOR. Result: PASS (owner, 2026-11-25, Retail)
 - **BANDS-16. The tier roles in the editor (both clients).** On any band set, pick Spell on a band →
   **Role** lists Melee, Ranged, Friendly, then `10 yd tier` to `30 yd tier`; pick `10 yd tier` on a
@@ -843,11 +962,11 @@ both clients, on a profile with at least two band sets of your own and one conta
 check names Paladin, use your own class's set and preset.
 
 - **BANDS-18. Delete sits beside the picker** ("There is no option to delete a band set").
-  Band sets → the header reads the picker, then **New…**, **Duplicate**, **Copy bands from…** and
-  **Delete…**, and the General tab has none of them (only Name, Match band by, the Unknown range rows and
-  `Used by:`). **Delete…** on a set with a container → it asks, naming the set; Yes → the set is gone,
+  Band sets → the header reads the picker, then **New band set…**, **Duplicate band set**, **Copy bands from…** and
+  **Delete band set…**, and the General tab has none of them (only Name, Match band by, the Unknown range rows and
+  `Used by:`). **Delete band set…** on a set with a container → it asks, naming the set; Yes → the set is gone,
   `Deleted band set '...'.` in chat, its container now on the default set, and the picker on the set
-  after it. Delete down to one set → **Delete…** is grayed. Result: PASS (owner, 2026-11-25); pass (owner-marked 2026-12-10)
+  after it. Delete down to one set → **Delete band set…** is grayed. Result: PASS (owner, 2026-11-25); pass (owner-marked 2026-12-10)
 - **BANDS-19. Add band and Remove band side by side** ("Add band and remove band should be next to
   each other"). Bands → **Add band** and **Remove band** share one row under the rail, Remove band on
   the right; neither is among the selected band's own controls. Select band 2, **Remove band** → band 2
@@ -859,9 +978,10 @@ check names Paladin, use your own class's set and preset.
   `(default)`. Classes lists every class this client has (13 on Retail, 9 on WoW Forever, Hunter among
   them), each name in its class color and yours `(your class)`. General lists Melee / Ranged, Caster 40
   and Healer. Nothing in the profile changed by opening it (`/rm bands` lists only your own sets).
-  Result: PASS (owner, 2026-11-25)
+  Result: PASS (owner, 2026-11-25). Since RangeMaster#25, Retail's Classes list also has Outlaw, Caster
+  Druid and Devourer, each under its class.
 - **BANDS-21. A new set from a shipped preset** ("a way to setup a new band set using one of the
-  shipped prebuilt band sets"). **New…** → a dialog: Name, then Start from with **A shipped preset**
+  shipped prebuilt band sets"). **New band set…** → a dialog: Name, then Start from with **A shipped preset**
   picked and its dropdown on your class, **A copy of one of my sets** and **Blank: one open-ended band**.
   Pick the Mage preset → the name follows (`Mage`, or `Mage 2` when taken); **Create** → `Made the band
   set '...'.`, the picker on the new set, its bands the Mage preset's and the line under the picker
@@ -887,8 +1007,8 @@ check names Paladin, use your own class's set and preset.
 - **BANDS-24. A shipped preset is read-only** (the owner's two picks). Pick **Shipped presets ·
   Classes → Warrior** → the line under the picker reads `A shipped preset: read-only. Make it yours to
   use it on a container or to edit it.` beside **Use this preset…** and **Copy into a set of mine…**;
-  both tabs show the Warrior bands with every control grayed; **Duplicate**, **Copy bands from…** and
-  **Delete…** are grayed and **New…** is not; the header **Defaults**, `/rm set bandSet.matchBy min`
+  both tabs show the Warrior bands with every control grayed; **Duplicate band set**, **Copy bands from…** and
+  **Delete band set…** are grayed and **New band set…** is not; the header **Defaults**, `/rm set bandSet.matchBy min`
   and `/rm reset bandSet.matchBy` each print `A shipped preset is being viewed, and it is read-only: ...` and change nothing.
   **Use this preset…** → the New dialog with the Warrior preset picked and the name `Warrior` (or `Warrior 2`) prefilled. **Copy into a set
   of mine…** → Copy bands from with Warrior as the source and a dropdown of your sets under Into. No
@@ -925,8 +1045,8 @@ different classes, for example a paladin and a hunter, on one profile (Profiles 
   before the update goes to whichever character logs in first; if that is not the character that chose
   it, the chooser reads its own class set and has to pick Caster 40 again. Result: not run
 - **BANDS-29. A deleted set falls back on every character.** On the paladin, pick a set of your own
-  (**New…** → Melee / Ranged, named `Test`) as a container's Band set; do the same on the hunter. On
-  the paladin, Band sets → `Test` → **Delete…** → Yes → the container reads **Default band set
+  (**New band set…** → Melee / Ranged, named `Test`) as a container's Band set; do the same on the hunter. On
+  the paladin, Band sets → `Test` → **Delete band set…** → Yes → the container reads **Default band set
   (Paladin)**. Before deleting, the General tab's Used by line on the paladin ends **1 other
   character(s)**: the hunter's pick, which the delete clears too. Log onto the hunter → it reads
   **Default band set (Hunter)**, with no error. Result: not run
@@ -964,11 +1084,11 @@ paladin and a hunter, as BANDS-26, on a NEW profile made for the run unless a ch
   reads Paladin. Result: owner reported pass (2026-12-25)
 - **BANDS-35. Deleting an assigned set reassigns it, never re-creates it.** On the paladin, Band sets →
   **Caster 40** → the General tab's Used by line ends **1 other character(s)** (the hunter's
-  assignment) → **Delete…** → Yes. Log onto the hunter → its containers read **Default band set
+  assignment) → **Delete band set…** → Yes. Log onto the hunter → its containers read **Default band set
   (Paladin)**, the first set (the delete moved the assignment where the containers went), no error,
   and Caster 40 is not back in **Your band sets**. Pick **Hunter** → **Use for this character** → the
   hunter reads Hunter again. Still on the hunter, make **Melee / Ranged** yours (Shipped presets ·
-  General → **Use this preset…** → Create), then Band sets → **Hunter** → **Delete…** → Yes → the
+  General → **Use this preset…** → Create), then Band sets → **Hunter** → **Delete band set…** → Yes → the
   hunter's containers read **Default band set (Melee / Ranged)**, never Paladin (a character deleting
   its own set never lands on another class's). Result: owner reported pass (2026-12-25)
 - **BANDS-36. The Ka0s preset uses the character's set.** On the hunter, rename the Hunter set `My
@@ -983,7 +1103,8 @@ paladin and a hunter, as BANDS-26, on a NEW profile made for the run unless a ch
 - **BANDS-38. A Devourer (Retail, Demon Hunter in the Devourer spec; skip without one).** Log in as the
   Devourer on a new profile → **Your band sets** lists Caster 40 alone, marked `(default)`. On a
   profile a paladin made, its first load adds Caster 40 and assigns it, not the Demon Hunter set.
-  Respec to Havoc → still Caster 40. Result: owner reported pass (2026-12-25)
+  Respec to Havoc → still Caster 40. Result: owner reported pass (2026-12-25). Superseded by BANDS-47:
+  a Devourer starts on its own set, and an unedited set follows the spec (RangeMaster#25).
 - **BANDS-39. A profile copy carries the assignments; a reset forgets them.** On the hunter (assigned
   Caster 40 or Hunter on SmokeR4), Profiles → new profile `SmokeR4b` → Copy from **SmokeR4** → the Band
   sets page opens on the same set, marked `(default)`. Reset `SmokeR4b` → **Your band sets** holds the
@@ -1006,7 +1127,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   presets · Classes** and **Shipped presets · General** each draw larger than the rows under them,
   flush left, in the heading color, with **no colored band behind them** (R6-RM-01, the owner's round 6
   of 2026-11-27: "remove that yellow band from headers, looks ugly"), and clicking one changes nothing.
-  **New…**, **Copy bands from…** and **Restore** → their preset dropdowns show their group rows the
+  **New band set…**, **Copy bands from…** and **Restore** → their preset dropdowns show their group rows the
   same way, with no band. Close the panel, open another addon's settings dropdown (any AceGUI one) →
   its rows are the normal size. Result: owner reported pass (2026-12-25)
 - **BANDS-42. Your class sets wear their class color** ("Color code your band sets which are spawned
@@ -1018,7 +1139,7 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   closed picker shows the chosen set in its color too. Result: owner reported pass (2026-12-25)
 - **BANDS-43. The general presets have colors of their own** ("Give unique non class colors for
   Shipped Presets"). The picker → **Shipped presets · General** → Melee / Ranged reads lime, Caster 40
-  rose and Healer aqua: none looks like any class color above it, and no two match. **New…** → its
+  rose and Healer aqua: none looks like any class color above it, and no two match. **New band set…** → its
   preset dropdown shows them the same. Result: owner reported pass (2026-12-25)
 - **BANDS-44. Only the class's set is made for you** ("Why is Healer a 'your bandset' preset for my
   level 11 retribution paladin? it should only be there if i create it - only that should get auto
@@ -1031,6 +1152,25 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   Healer set appears. On **SmokeTest5** (the profile from the report) the old Healer set is still
   there: no update removes it (it cannot be told from one you made); delete it by hand if you want it
   gone, and the three displays read Same as Band set for friends after. Result: owner reported pass (2026-12-25)
+- **BANDS-46. The header's acts name their noun, and three tooltips (settings review 2026-12-30, D-15
+  and D-16).** Band sets → the header reads the picker, then **New band set…**, **Duplicate band set**,
+  **Copy bands from…** and **Delete band set…**, all on one row and each label whole, at the settings
+  window's usual size and in the skin you use; the picker still shows the set's name. General: hover
+  **Match band by** → `Default: Upper bound (farthest range).`, and **Unknown label** → its default.
+  Bands: hover a band's **Label** → *The band's name, which Show band label draws.* **Fail:** a button
+  wrapped to a second row or cut off. Result: pass (the owner's word, 2027-01-01)
+- **BANDS-47. A shipped set follows your spec (Retail; a Demon Hunter, a Rogue or a Druid).** On a
+  character whose band set is unedited, change to Devourer (or Outlaw, or Balance) → the display and
+  Band sets use **Devourer** (Outlaw, Caster Druid), marked `(default)`, with no /reload. Change back →
+  the Demon Hunter (Rogue, Druid) set is used again. Result: pass (owner, 2027-01-01: Devourer and Vengeance Demon Hunter)
+- **BANDS-48. Your own set stays.** Edit one band's label on the set in use, change spec → the set does
+  not change. Restore the preset, press **Use for this character** on any set, change spec and /reload →
+  that set is still the one in use. With `/rm debug on`, a spec change that leaves the set writes one
+  `[BandSets] spec <id>: band set <n> stays, not <preset>:` line with the reason, and `/rm diagnostics`
+  gives the same reason after `follows the spec=no:`. Result: pass (the owner's word, 2027-01-01)
+- **BANDS-49. The labels of Outlaw and the caster Druids (Retail).** An Outlaw's set has MELEE, RANGE and
+  OOR and never says STEP; a Balance or Restoration Druid's has MELEE, RANGE and OOR and never says
+  BASH. Result: pass (the owner's word, 2027-01-01)
 
 ## Presets
 
@@ -1100,6 +1240,18 @@ Check each under Ka0s Default and one other skin (Obsidian, or WoW Forever on Fo
   **Not now** → Test mode stays on (its amber strip and the placeholder ranges stay). **Fail:** a picker
   over the sweep's cyan strip, a first-run picker that never comes after the stop, or Test mode off after
   Not now when you had turned it on. Result: ruled passed (owner, 2026-12-26)
+- **PRESET-8. The preset picker over the skin picker turns Test mode off at its close (test-sim
+  2026-12-30, TS-2; fixed in c102b25).** On a profile you have used before, with Test mode off, `/rm skin`
+  → the skin picker opens and every display shows its placeholder under the amber strip. `/rm preset` →
+  the skin picker goes away and the preset picker shows, the displays still in test mode. **Not now** →
+  the preset picker closes, Test mode is off (the Master controls box is clear, no amber strip) and your
+  displays read live ranges. **Fail:** Test mode still on after **Not now**, both pickers on screen at
+  once, or a Lua error. Result: pass (the owner's word, 2027-01-01)
+- **PRESET-9. The cards' lines, and Undo with no heading (settings review 2026-12-30, D-6).** General →
+  **Presets** → six headings, one per card; **Undo last preset** stands last with no *Undo* heading over
+  it. The Advanced card reads `Dot, range number and band label`, and the Expert card `Target on its own
+  nameplate, and a dot on every other plate, friend or foe`. **Fail:** a seventh heading, or a plus sign
+  in a card's lines. Result: pass (the owner's word, 2027-01-01)
 
 ## Anchors
 
@@ -1316,6 +1468,13 @@ Set the rules on Containers → General → General → **Visibility** (a rail e
   chain chimes (at most one a second); retargeting while out of range is silent. Result: PASS (owner, 2026-11-24, both clients)
 - **SOUND-2. None on nameplates.** Put a sound on every band of the all-nameplates container's set and
   pull a pack → no sound plays from it. Result: PASS (owner, 2026-11-24, both clients)
+- **SOUND-3. Sound delay and Sound interval (settings review 2026-12-30, D-2).** With Expert applied,
+  select Target → General → **Sounds** → **Sound delay (seconds)** reads 0.2 and **Sound interval
+  (seconds, 0 = no limit)** reads 1. Walk out past 40 yd → the chime sounds as before. Set the delay to
+  2 and walk out again → it comes two seconds after the crossing; step out and back within two seconds →
+  silence. Give two neighboring bands a sound, set the delay to 0 and the interval to 0, and cross both
+  quickly → each sounds at once; set the interval to 10 → the second is skipped. **Fail:** a chime at
+  the old timing after a change, or the labels cut off. Result: pass (the owner's word, 2027-01-01)
 
 ## Fade
 
@@ -1324,7 +1483,7 @@ The window fade (LibKa0s#98, LibKa0s v1.134.0; Ka0sAddonsCommonTasks
 options-ui-§24). The default is 0.2 s each way: a fade is a short ramp, not a blink. For a slow look
 set both durations to 1.0 first, and put them back after.
 
-- **FADE-1. The Window tab.** General → **Window** is the second tab, after Master controls and
+- **FADE-1. The Window tab.** General → **Window** is the third tab, after Simulator and
   before Presets and Skin. It holds **Fade windows and displays** (ticked), **Fade-in duration (s)**
   and **Fade-out duration (s)** (sliders at 0.2, 0 to 1 in 0.05 steps), with no heading. Untick the box
   → both sliders gray; tick it again → they wake. `/rm set general.fadeIn 0.6`, `/reload` → the slider
@@ -1348,8 +1507,8 @@ set both durations to 1.0 first, and put them back after.
   → the second click does nothing (one hint, one apply). Open it and press **Escape** → it closes at
   once. **Fail:** a blink, a second hint or apply, the skin picker opening over a picker still up, or
   the fade-out's end acting as a second close. Result: pass (owner-marked 2026-12-16)
-- **FADE-5. The band set dialog.** Band sets → **New…** → the dialog fades in. **Cancel** → it fades
-  out with its controls still drawn until it is gone. With the durations at 1.0, Cancel then **New…**
+- **FADE-5. The band set dialog.** Band sets → **New band set…** → the dialog fades in. **Cancel** → it fades
+  out with its controls still drawn until it is gone. With the durations at 1.0, Cancel then **New band set…**
   again while it fades → it climbs back with a fresh body. Press **Create** during a fade-out → nothing
   is made. **Escape** → closes at once. **Fail:** the dialog emptying before it fades, a set made by a
   press during the fade-out, or the dialog popping out and back. Result: pass (owner-marked 2026-12-16)
@@ -1390,7 +1549,7 @@ set both durations to 1.0 first, and put them back after.
   **Tool window scale** → "Scales this addon's debug console, copy, simulator, performance and skin picker
   windows. Separate from Master scale.", then "Default: 1." Open each: `/rm debug`, the console's **Copy**,
   `/rm sim panel`, `/rm perf` and `/rm skin`. **Fail:** an export or icon window named, one of the five
-  missing, or a Lua error. Result:
+  missing, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Pending sign-off
 
@@ -1425,7 +1584,8 @@ set both durations to 1.0 first, and put them back after.
 | BANDS-41 (amended) | the picker's group rows without the band (branch feat/2026-11-27-owner-feedback-round6, R6-RM-01; the owner's round 6 of 2026-11-27), 2026-11-27 | BANDS-41 now expects the group rows larger and flush left with no colored band behind them, in the page picker and the New…, Copy bands from… and Restore dialogs; it has not been seen in a client yet |
 | BANDS-44 | the one auto-created set (branch feat/2026-11-26-owner-feedback-round5, R5-RM-04; the owner's round 5 of 2026-11-26) | Expert and Ka0s making no Healer set, using the player's own for friends when there is one, and an old preset-made Healer set left in place have not been seen in a client yet |
 | BANDS-30, BANDS-36, PRESET-1, PRESET-4 (amended) | the one auto-created set (R5-RM-04), 2026-11-26 | wherever these expect Expert or Ka0s to read the Healer set on friends, or Your band sets to gain Healer when one is applied, BANDS-44 supersedes them: a preset makes no Healer set, and its friendly override is your own Healer set only when you made one (else Same as Band set) |
-| BANDS-1, BANDS-13, BANDS-14, BANDS-15 (amended) | the one-set seed (R4-RM-02), 2026-11-26 | wherever these expect a new profile's picker to list the four generic sets (Melee / Ranged, Caster 40, Healer, Hunter) after the class's own, or a Devourer's new profile to list the Demon Hunter set second, BANDS-31 and BANDS-38 supersede them: a new profile holds its creator's set alone, and the generic sets are under Shipped presets · General. Each class's own bands (BANDS-14, BANDS-15) are unchanged |
+| BANDS-1, BANDS-13, BANDS-14, BANDS-15 (amended) | the one-set seed (R4-RM-02), 2026-11-26 | wherever these expect a new profile's picker to list the four generic sets (Melee / Ranged, Caster 40, Healer, Hunter) after the class's own, or a Devourer's new profile to list the Demon Hunter set second, BANDS-31 and BANDS-38 supersede them: a new profile holds its creator's set alone, and the generic sets are under Shipped presets · General. Each class's own bands (BANDS-14, BANDS-15) are unchanged. Since RangeMaster#25 BANDS-38 is itself superseded by BANDS-47, and an Outlaw's and the caster Druids' bands by BANDS-49 (next row) |
+| RANGE-16, BANDS-15, BANDS-20, BANDS-38 (amended) | the per-spec ranges (RangeMaster#25), 2027-01-01 | wherever these expect a Devourer on Caster 40, or staying on it after a respec, BANDS-47 supersedes them; wherever they give an Outlaw the Rogue bands or a Balance or Restoration Druid the Druid bands, BANDS-49 does. Retail's Shipped presets · Classes now lists 16 rows, the 13 classes and the three spec sets. Their recorded results stand for what was tested then |
 | BANDS-26, BANDS-27, BANDS-29 (amended) | the band set assigned to each character (R4-RM-01), 2026-11-26 | wherever these expect a character with no set of its own on the profile (a rogue on the paladin's profile) to read Melee / Ranged, a container whose own set is generic to keep it, or a deleted set's character to fall back by class, BANDS-32, BANDS-35 and BANDS-37 supersede them: every character is assigned its own class set at its first load, a container with no pick follows the assignment, and a delete moves the assignment where the containers went |
 | BANDS-1, BANDS-2, BANDS-11 (amended) | the band set manager (RangeMaster#21), 2026-11-25 | wherever these name **New band set**, **Duplicate band set** or **Delete band set…** on the General tab, or Remove band among a band's controls, BANDS-18, BANDS-19 and BANDS-21 supersede them: the acts are in the header as New…, Duplicate and Delete…, and Remove band sits beside Add band under the rail |
 | CONT-15, CONT-16 | the LibKa0s v1.124.0 adoptions (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-RM), 2026-12-01 | the Frame name row gated on both Attach to and Unit frames from (OptionsSwitch 2's `all` form), and the element tick's tooltip drawn and hidden through LibKa0s-Tooltip ShowLines and HideFor, have not been seen in a client yet |
@@ -1457,6 +1617,23 @@ set both durations to 1.0 first, and put them back after.
 | PRESET-7 | the test-sim re-look (`docs/test-sim/2026-12-26/`, TS-1 and TS-2; the 2026-12-26 release run), 2026-12-26 | the preset picker refused while a sweep runs, the first-run picker waiting for the sweep's stop, and a picker opened over Test mode leaving it on at its close have not been seen in a client yet, on either client |
 | FADE-11, FADE-12 | the LibKa0s v1.148.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, RV-RM; `docs/revendor/2026-12-28-v1.148.0/`; LibKa0s#167, #168), 2026-12-28 | the Tool window scale row, the library's windows resizing while open, and a composed row's tooltip giving its default have not been seen in a client yet, on either client |
 | FADE-13 | the LibKa0s v1.149.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, R2-RM; `docs/revendor/2026-12-29-v1.149.0/`; LibKa0s#179), 2026-12-29 | the scale row's tooltip naming this addon's own five tool windows has not been seen in a client yet, on either client |
+| PRESET-8 | the test-sim re-look (`docs/test-sim/2026-12-30/`, TS-2; the pre-release run), 2026-12-30 | the preset picker opened over the skin picker putting Test mode back to the player's own state at its close (c102b25, in 2.2.0) has a headless case and has not been seen in a client yet, on either client |
+| PANEL-7 | the window titles read from one constant (the 2026-12-30 audit, RM-30; the pre-release run), 2026-12-31 | no row read what each window's title says before this one; the words did not change, and have not been checked in a client since, on either client |
+| PANEL-8, PRESET-9 | the settings review (`docs/settings/2026-12-30/`, D-5 and D-6; the pre-release run), 2026-12-31 | the Window tab's rows right way up, the Undo heading gone and the two reworded card lines have not been seen in a client yet, on either client |
+| CONT-25, CONT-26 | the settings review (`docs/settings/2026-12-30/`, D-7 to D-14; the pre-release run), 2026-12-31 | the grayed rows under each switch, the style tiles gray with the dot off, the hidden Hide with no unit and Band tint opacity, and the tooltips' defaults have not been seen in a client yet, on either client |
+| DRAW-14 | the settings review (`docs/settings/2026-12-30/`, D-1; the pre-release run), 2026-12-31 | the spell chips' own Spacing slider has not been seen in a client yet, on either client |
+| SOUND-3 | the settings review (`docs/settings/2026-12-30/`, D-2; the pre-release run), 2026-12-31 | the two timing sliders have not been seen, nor other timings heard, in a client yet, on either client |
+| MODES-18 | the settings review (`docs/settings/2026-12-30/`, D-3; the pre-release run), 2026-12-31 | the Simulator tab and a sweep at another pace have not been seen in a client yet, on either client |
+| MODES-19 | the test-sim re-look (`docs/test-sim/2026-12-31/`, TS-1; the pre-release run), 2026-12-31 | a sweep's band sounds have not been counted at any pace in a client yet, on either client: whether the default pace, whose step equals the sound interval, plays every one |
+| DIAG-8 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-1 and DC-2; the pre-release run), 2026-12-31 | the band, shown and hidden lines have not been seen in a client yet, on either client: how often they come while walking, and whether a range the client keeps back reads as one |
+| DIAG-9 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-3, DC-4 and DC-6; the pre-release run), 2026-12-31 | the login's held lines and the spells line have not been seen in a client yet, on either client: whether the spec is known by the time logging starts, and whether the spells named are the character's own |
+| DIAG-10 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-5, DC-15 and DC-18; the pre-release run), 2026-12-31 | the band set edits' lines, the color picker's one line and the single line of a preset or a reset have not been seen in a client yet, on either client |
+| DIAG-11 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-7, DC-8 and DC-10; the pre-release run), 2026-12-31 | the nameplate, close mark and held work lines have not been seen in a client yet, on either client: whether the client ever refuses a plate the anchor is one of the things they are for |
+| DIAG-12 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-11 and DC-12; the pre-release run), 2026-12-31 | the report's displays and band sets sections have not been read against a real character yet, on either client |
+| DIAG-13 | the debug coverage check (`docs/debug-coverage/2026-12-30/`, DC-13, DC-14, DC-16, DC-17 and DC-19; the pre-release run), 2026-12-31 | the refusal, held window and sound lines, and the single line of a mode or the lock, have not been seen in a client yet, on either client |
+| DIAG-14 | the debug coverage check (`docs/debug-coverage/2026-12-31/`, DC-1 and DC-2; the pre-release run), 2026-12-31 | the lines for the spell list edited on the page, and for what a page or a band set dialog turns down, have not been seen in a client yet, on either client |
+| BANDS-46 | the settings review (`docs/settings/2026-12-30/`, D-15 and D-16; the pre-release run), 2026-12-31 | the longer act names on the header's one row, their widths and the narrower picker have not been seen in a client yet, on either client |
+| RANGE-22..25, BANDS-47..49 | the per-spec ranges (RangeMaster#25), 2027-01-01 | worked out from the build's data and the real code, never seen in a client: where each spec's range ends, and a shipped set following a spec change |
 
 ## Release load check
 
@@ -1464,4 +1641,4 @@ set both durations to 1.0 first, and put them back after.
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
