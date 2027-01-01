@@ -988,8 +988,8 @@
       "recommendation": "Yes. \"I changed spec and my bands did not change\" is the likeliest report about the new behavior, and today nothing explains it.",
       "changes_files": true,
       "blocks_release": true,
-      "answer": null,
-      "date": null,
+      "answer": "yes",
+      "date": "2027-01-01",
       "applied": false
     },
     {
@@ -1004,8 +1004,8 @@
       "recommendation": "Yes. The reason is often older than the log, so only the report can show it. It shares its code with DC-1.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes",
+      "date": "2027-01-01",
       "applied": false
     },
     {
@@ -1020,8 +1020,8 @@
       "recommendation": "Yes. The second line repeats the first and says that the set took its own place.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes",
+      "date": "2027-01-01",
       "applied": false
     }
   ],
