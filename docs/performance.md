@@ -138,7 +138,7 @@ does not include; the long-frame watch names that frame if it runs long.
 
 None. RangeMaster loads no LoadOnDemand addon and calls no ForeverDB, ForeverDB_Full, Locales or
 QuestieDB function (`tests/_kit/test_foreverdb_loads.lua` is wired in `tests/run.lua`). Its own data
-files (`defaults/BandSetPresets.lua`, `SpellSeeds.lua`, `Profile.lua`; 36 KB) and `RangeMasterDB` are
+files (`defaults/BandSetPresets.lua`, `SpellSeeds.lua`, `Profile.lua`; 40 KB) and `RangeMasterDB` are
 small. Since LibKa0s v1.138.0 (LibKa0s#153) the library's Forever data files (`ForeverDB.lua`,
 `RecipesForever.lua` and the rest of `LibKa0sForever.xml`) are opt-in, and this addon declares
 `LibKa0s forever: no.`, so they are neither vendored nor parsed at load (2026-12-22). With no large load there is no load line in diagnostics.

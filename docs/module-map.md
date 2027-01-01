@@ -31,7 +31,7 @@ runner's load list to the TOC.
 | `core/Data.lua` | `NS.GetSetting`, the minimap row's inverted storage, `NS.GetLSM` |
 | `core/Database.lua` | AceDB, the profile backfill, the migration runner, the registries' load pass (`PrepareProfile`), and `SeedStarters`, which seeds a brand-new profile with Simple once, at the end of the load pass |
 | `core/DebugLogSetup.lua` | `LibKa0s-DebugLog-1.0`: `NS.DebugLog`, `NS.Debug` and its gates, the diagnostics brand and sections. LOAD-BEARING |
-| `core/LauncherSetup.lua` | `LibKa0s-Launcher-1.0`: one broker object registered twice, menu Enabled · Locked · Test mode · Sim mode |
+| `core/LauncherSetup.lua` | `LibKa0s-Launcher-1.0`: one broker object registered twice, menu Enabled · Locked · Test mode · Sim mode · Open settings · Open skin selector |
 | `core/RangeMaster.lua` | The AceAddon; `OnInitialize` / `OnEnable`; the lifecycle events (routing the unit and plate events to the renderer, the anchors and the ticker); Test mode and Sim mode's one writer each; `NS.ResetPositions`; the profile callbacks. LOAD-BEARING: reclaims `NS.Print` |
 
 ## Defaults, modules, settings

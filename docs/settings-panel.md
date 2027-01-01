@@ -282,7 +282,7 @@ refused while a preset is viewed.
 One LibDataBroker launcher object registered with LibDBIcon (`core/LauncherSetup.lua`), labeled
 `Ka0s Range Master`, with the 128 logo. Left-click opens the settings; right-click opens the menu:
 **Enabled**, **Locked**, **Test mode**, **Sim mode** (ticked while a sweep runs or the sim window shows, the box's own pair), each the matching slash verb's own handler, and
-the library's *Open skin selector*. While disabled, every entry but Enabled is grayed. There is no
+the library's own *Open settings* and *Open skin selector*. While disabled, every entry but Enabled and Open settings is grayed. There is no
 Show window entry and no key binding: the addon has no primary window.
 
 ## Fixed by design
