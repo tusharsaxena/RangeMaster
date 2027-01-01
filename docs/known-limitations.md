@@ -65,6 +65,10 @@ A limitation that rests on an in-game check names its `docs/smoke-tests.md` row.
     stand-in plate shows the look.
   - **A talent, rank or form change moving a spell band's reach**: the reach is the client's at the
     last rebuild, and the sweep already reads it, so a change made before a sweep shows in it.
+  - **A spec change that moves the band set** (RangeMaster#25): the spec is the character's own, and a
+    sweep writes nothing to saved data, so a step cannot change it. A real spec change while Test mode
+    or a sweep runs is followed: the display redraws on the new spec's set, and its spells are read
+    half a second later. A sweep started on a spec ends its range where that spec does.
   - **Entering combat**: the sweep is refused in combat and ended by it.
   - **A late unit frame re-anchoring**: it waits on another addon's frame. Test mode draws a
     container whose frame is missing at its screen point.

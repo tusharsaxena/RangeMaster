@@ -9,6 +9,7 @@ local NS, M = T.NS, T.mocks
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 local B = NS.BandSets
+local H = dofile("tests/anchors_env.lua")
 local LRC = M.LibStub("LibRangeCheck-3.0", true)
 local RETAIL = NS.Compat.ClientKey() == "retail"
 local SPECS, ASKED = dofile("tests/spec_reach.lua")
@@ -154,4 +155,89 @@ test("spec reach: a spec with none of its own spells learned asks its class's li
   asSpec(row, nil, { yd = 10 }, function()
     assertEqual((NS.Range.Anchor("ranged") or {}).id, 185245, "Torment, until Consume is learned")
   end)
+end)
+
+-- ---------------------------------------------------------------------------
+-- The same lists under the two preview modes (test-sim re-look 2027-01-01, TS-1 and TS-2)
+-- ---------------------------------------------------------------------------
+
+--- The farthest distance the running sweep draws in range on `inst`, whose set ends with OOR.
+local function sweptReach(inst, oor)
+  local session, last = NS.Sim.Session(), 0
+  for _ = 1, 60 do
+    local step = session:Steps()[session:Status().pos]
+    if step and step.kind == "distance" and inst.bandIndex ~= oor then last = math.max(last, step.yd) end
+    session:Step()
+    if not session:IsActive() then break end
+  end
+  return last
+end
+
+test("spec reach: test_sim_ends_where_the_spec_does — a sweep reads each Retail spec out of range where live play does", function()
+  -- red under: a sweep that read the class's list, or a class list with no spec's own (Devourer 30 not 25).
+  if not RETAIL then return end
+  NS.EndModes("test reset")
+  for _, row in ipairs(SPECS) do
+    asSpec(row, nil, { yd = 1 }, function()
+      H.with(function()
+        local setId = B.Create("Swept", NS.BandSetPresets.DefaultFor(row.class, row.spec))
+        local _, inst = H.container("target", { bandSet = setId })
+        assertTrue(NS.SetSimMode(true, "test"), "the sweep starts")
+        assertEqual(sweptReach(inst, #B.Get(setId).bands), row.reach, row.name .. " " .. row.class)
+        NS.EndModes("test reset")
+      end)
+    end)
+  end
+end)
+
+test("spec reach: test_modes_follow_a_spec_change — a spec change redraws Test mode and a held sweep on the new spec's set", function()
+  -- red under: a set that stays on a spec change (modules/BandSetChoice.lua's followSpec), or one spell
+  -- list for the class, which leaves the held 30 yd in range for a Devourer.
+  if not RETAIL then return end
+  NS.EndModes("test reset")
+  local bySpec, spec = {}, 577
+  for _, row in ipairs(SPECS) do bySpec[row.spec] = row end
+  local restore = dofile("tests/_kit/mock_paint.lua")(M)
+  --- The band label the display has on screen, and the preset its set came from.
+  local function shown(id)
+    local label = NS.Container.Get(id).elements.text.fs:GetText()
+    return B.Get(B.ForUnit(NS.CM.Get(id), "target", id)).origin .. " " .. tostring(label)
+  end
+  -- A Devourer's row knows Consume and Throw Glaive both, so only the spec decides what is asked.
+  local ok, err = pcall(asSpec, bySpec[1480], nil, { yd = 1 }, function()
+    NS.Compat.PlayerSpecID = function() return spec end
+    H.with(function()
+      -- A character's own store, which the assignment is kept in (H.with's db has none).
+      NS.db.char, NS.db.GetCurrentProfile = {}, function() return "Default" end
+      NS:OnSpellsChanged()
+      local id = H.container("target", { elements = { text = { enabled = true }, number = { enabled = false } } })
+      --- The event, then the frame its apply waits for and the rebuild that runs half a second after it.
+      local function respec(to)
+        spec = to
+        NS:OnSpellsChanged()
+        NS.CM.FlushPending()
+        NS.Range.__rebuildNow()
+      end
+      assertTrue(NS.SetTestMode(true, "test"))
+      assertEqual(shown(id), "demonhunter RANGE", "Test mode's 20-25 on the class's set")
+      respec(1480)
+      assertEqual(shown(id), "devourer CAST", "and on the spec's, with the mode still on")
+      assertTrue(NS.IsTestMode(), "a spec change ends no mode")
+      NS.SetTestMode(false, "test")
+      respec(577)
+      assertTrue(NS.SetSimMode(true, "test"))
+      local session = NS.Sim.Session()
+      for _ = 1, 20 do
+        if session:Steps()[session:Status().pos].yd == 30 then break end
+        session:Step()
+      end
+      assertEqual(shown(id), "demonhunter RANGE", "the sweep at 30 yd on the class's set")
+      respec(1480)
+      assertEqual(shown(id), "devourer OOR", "the same 30 yd is past a Devourer's reach")
+      assertTrue(NS.IsSimMode(), "the sweep goes on")
+      NS.EndModes("test reset")
+    end)
+  end)
+  restore()
+  if not ok then error(err, 0) end
 end)

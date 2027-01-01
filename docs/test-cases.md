@@ -547,13 +547,15 @@ Total.
 - rules: a min-range anchor's false inside its min is not OOR (a 5-8 bracket, no gap band)
 - rules: every spell out of range beats a yard band's yards (owner, 2026-11-19: Evoker healer NEAR)
 
-### test_spec_reach.lua (5)
+### test_spec_reach.lua (7)
 
 - spec reach: the data was made for the spells shipped now
 - spec reach: every Retail spec reads out of range right where its main spell stops
 - spec reach: a talent that lengthens another spell never moves a spec's edge
 - spec reach: no spec's set has a band named for a spell the spec cannot have
 - spec reach: a spec with none of its own spells learned asks its class's list
+- spec reach: test_sim_ends_where_the_spec_does — a sweep reads each Retail spec out of range where live play does
+- spec reach: test_modes_follow_a_spec_change — a spec change redraws Test mode and a held sweep on the new spec's set
 
 ### test_ticker.lua (13)
 
@@ -1349,7 +1351,7 @@ Total.
 | test_sounds.lua | 15 |
 | test_compat.lua | 14 |
 | test_range.lua | 60 |
-| test_spec_reach.lua | 5 |
+| test_spec_reach.lua | 7 |
 | test_ticker.lua | 13 |
 | test_envsetup.lua | 6 |
 | test_coresetup.lua | 8 |
@@ -1406,4 +1408,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1080** |
+| **Total** | **1082** |
